@@ -24,5 +24,6 @@ tools/oracle/temp_oracle/
 tools/oracle/oracle_superfighters.swf
 tools/oracle/oracle_run.log
 
-# Runtime mod cache (downloaded from multiplayer host)
+# Runtime mod cache & telemetry logs
 mods/.cache/
+logs/
