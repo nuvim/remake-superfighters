@@ -1,0 +1,74 @@
+[
+  {
+    "Id": 1,
+    "Key": "JOHNNY",
+    "Name": "Johnny",
+    "SpriteKey": "player_johnny",
+    "SpriteFolder": "sprites/DefineSprite_649_player_johnny",
+    "LockedByDefault": false,
+    "Brightness": 0.05
+  },
+  {
+    "Id": 2,
+    "Key": "BORIS",
+    "Name": "Boris",
+    "SpriteKey": "player_boris",
+    "SpriteFolder": "sprites/DefineSprite_799_player_boris",
+    "LockedByDefault": false,
+    "Brightness": 0.05
+  },
+  {
+    "Id": 3,
+    "Key": "AGENT",
+    "Name": "Agent",
+    "SpriteKey": "player_agent",
+    "SpriteFolder": "sprites/DefineSprite_1162_player_agent",
+    "LockedByDefault": false,
+    "Brightness": 0.05
+  },
+  {
+    "Id": 4,
+    "Key": "BILLY",
+    "Name": "Billy",
+    "SpriteKey": "player_billy",
+    "SpriteFolder": "sprites/DefineSprite_1372_player_billy",
+    "LockedByDefault": false,
+    "Brightness": 0.05
+  },
+  {
+    "Id": 5,
+    "Key": "SCOTT",
+    "Name": "Scott",
+    "SpriteKey": "player_scott",
+    "SpriteFolder": "sprites/DefineSprite_1513_player_scott",
+    "LockedByDefault": false,
+    "Brightness": 0.05
+  },
+  {
+    "Id": 6,
+    "Key": "FUNNYMAN",
+    "Name": "Funnyman",
+    "SpriteKey": "player_funnyman",
+    "SpriteFolder": "sprites/DefineSprite_1686_player_funnyman",
+    "LockedByDefault": true,
+    "Brightness": 0.05
+  },
+  {
+    "Id": 7,
+    "Key": "MAC",
+    "Name": "Mac",
+    "SpriteKey": "player_mac",
+    "SpriteFolder": "sprites/DefineSprite_1827_player_mac",
+    "LockedByDefault": false,
+    "Brightness": 0.05
+  },
+  {
+    "Id": 8,
+    "Key": "JEFF",
+    "Name": "Jeff",
+    "SpriteKey": "player_jeff",
+    "SpriteFolder": "sprites/DefineSprite_1968_player_jeff",
+    "LockedByDefault": false,
+    "Brightness": 0.05
+  }
+]

@@ -1,0 +1,2626 @@
+[
+  {
+    "Type": "BARREL",
+    "ShapeKind": "Box",
+    "Width": 9,
+    "Height": 13,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 50,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_75_barrel_02"
+  },
+  {
+    "Type": "BARREL_DEBRIS_01",
+    "ShapeKind": "Box",
+    "Width": 2,
+    "Height": 5,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_83_barrel_debris_01"
+  },
+  {
+    "Type": "BARREL_DEBRIS_02",
+    "ShapeKind": "Polygon",
+    "Width": 3,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -2,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        2
+      ]
+    ],
+    "Material": "METAL",
+    "MaxHp": 50,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_86_barrel_debris_02"
+  },
+  {
+    "Type": "BARREL_DEBRIS_03",
+    "ShapeKind": "Box",
+    "Width": 2,
+    "Height": 3,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_89_barrel_debris_03"
+  },
+  {
+    "Type": "BARREL_EXPLOSIVE",
+    "ShapeKind": "Box",
+    "Width": 9,
+    "Height": 13,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": true,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BARREL_EXPLOSION",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_47_barrel_01"
+  },
+  {
+    "Type": "BARREL_WRECK",
+    "ShapeKind": "Box",
+    "Width": 9,
+    "Height": 13,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": true,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BARREL_EXPLOSION",
+    "DebrisTypes": [
+      "BARREL_DEBRIS_02",
+      "BARREL_DEBRIS_01",
+      "BARREL_DEBRIS_03"
+    ],
+    "SpriteFolder": "sprites/DefineSprite_80_barrel_03"
+  },
+  {
+    "Type": "BEACHBALL",
+    "ShapeKind": "Circle",
+    "Width": 12,
+    "Height": 12,
+    "Radius": 6,
+    "PolygonVerticesPx": [],
+    "Material": "BEACHBALL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_508_beachball"
+  },
+  {
+    "Type": "BEACHBALL_FLAT",
+    "ShapeKind": "Box",
+    "Width": 4,
+    "Height": 2,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "BEACHBALL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": true,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_508_beachball"
+  },
+  {
+    "Type": "BUTTON_01",
+    "ShapeKind": "Box",
+    "Width": 4,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_21_blank_mc"
+  },
+  {
+    "Type": "CHAIR",
+    "ShapeKind": "Polygon",
+    "Width": 7,
+    "Height": 10,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -2,
+        -6
+      ],
+      [
+        3.5,
+        0
+      ],
+      [
+        3.5,
+        4
+      ],
+      [
+        -3.5,
+        4
+      ],
+      [
+        -3.5,
+        -6
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 40,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTWOOD",
+    "DebrisTypes": [
+      "TABLE_DEBRIS_01",
+      "TABLE_DEBRIS_02",
+      "TABLE_DEBRIS_03"
+    ],
+    "SpriteFolder": "sprites/DefineSprite_666_chair"
+  },
+  {
+    "Type": "CHAIR_R",
+    "ShapeKind": "Polygon",
+    "Width": 7,
+    "Height": 10,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        2,
+        -6
+      ],
+      [
+        -3.5,
+        0
+      ],
+      [
+        -3.5,
+        4
+      ],
+      [
+        3.5,
+        4
+      ],
+      [
+        3.5,
+        -6
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 40,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTWOOD",
+    "DebrisTypes": [
+      "TABLE_DEBRIS_01",
+      "TABLE_DEBRIS_02",
+      "TABLE_DEBRIS_03"
+    ],
+    "SpriteFolder": "sprites/DefineSprite_666_chair"
+  },
+  {
+    "Type": "CHAR_GIB_01",
+    "ShapeKind": "Box",
+    "Width": 5,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_66_char_gib_01"
+  },
+  {
+    "Type": "CHAR_GIB_02",
+    "ShapeKind": "Box",
+    "Width": 5,
+    "Height": 3,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_69_char_gib_02"
+  },
+  {
+    "Type": "CHAR_GIB_03",
+    "ShapeKind": "Box",
+    "Width": 3,
+    "Height": 5,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_72_char_gib_03"
+  },
+  {
+    "Type": "CHAR_GIB_04",
+    "ShapeKind": "Box",
+    "Width": 4,
+    "Height": 3,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_448_char_gib_04"
+  },
+  {
+    "Type": "CHAR_GIB_05",
+    "ShapeKind": "Box",
+    "Width": 4,
+    "Height": 3,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "RAGDOLL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_451_char_gib_05"
+  },
+  {
+    "Type": "COMFY_CHAIR",
+    "ShapeKind": "Circle",
+    "Width": 13,
+    "Height": 13,
+    "Radius": 6.5,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 10,
+    "Destructible": false,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_982_comfy_chair"
+  },
+  {
+    "Type": "COMP",
+    "ShapeKind": "Box",
+    "Width": 5,
+    "Height": 10,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 10,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "COMP_EXPLODE",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1516_comp"
+  },
+  {
+    "Type": "COMP_SCREEN",
+    "ShapeKind": "Polygon",
+    "Width": 9,
+    "Height": 10,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -4.5,
+        -5
+      ],
+      [
+        4.5,
+        -5
+      ],
+      [
+        4.5,
+        3
+      ],
+      [
+        2.5,
+        5
+      ],
+      [
+        -2.5,
+        5
+      ],
+      [
+        -4.5,
+        3
+      ]
+    ],
+    "Material": "METAL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "COMP_EXPLODE",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1519_comp_screen"
+  },
+  {
+    "Type": "CRATE",
+    "ShapeKind": "Box",
+    "Width": 14,
+    "Height": 14,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTWOOD",
+    "DebrisTypes": [
+      "CRATE_DEBRIS_01",
+      "CRATE_DEBRIS_02",
+      "CRATE_DEBRIS_03"
+    ],
+    "SpriteFolder": "sprites/DefineSprite_50_crate_01"
+  },
+  {
+    "Type": "CRATE_DEBRIS_01",
+    "ShapeKind": "Polygon",
+    "Width": 8,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -4,
+        -2
+      ],
+      [
+        4,
+        -2
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        -2,
+        4
+      ],
+      [
+        -4,
+        4
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_60_crate_debris_01"
+  },
+  {
+    "Type": "CRATE_DEBRIS_02",
+    "ShapeKind": "Polygon",
+    "Width": 8,
+    "Height": 2,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -4,
+        -1
+      ],
+      [
+        1,
+        -1
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        -3,
+        1
+      ],
+      [
+        -4,
+        0
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_27_crate_debris_02"
+  },
+  {
+    "Type": "CRATE_DEBRIS_03",
+    "ShapeKind": "Polygon",
+    "Width": 12,
+    "Height": 2,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -5,
+        -1
+      ],
+      [
+        6,
+        -1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        -6,
+        1
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_24_crate_debris_03"
+  },
+  {
+    "Type": "CRATE_HANGING",
+    "ShapeKind": "Box",
+    "Width": 27,
+    "Height": 14,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_20_crate_hanging"
+  },
+  {
+    "Type": "CRATE_HANGING_HOLDER",
+    "ShapeKind": "Box",
+    "Width": 9,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 6,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_985_crate_hanging_holder"
+  },
+  {
+    "Type": "DESK",
+    "ShapeKind": "Box",
+    "Width": 25,
+    "Height": 12,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 100,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1522_desk"
+  },
+  {
+    "Type": "DESK_1",
+    "ShapeKind": "Box",
+    "Width": 25,
+    "Height": 12,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 100,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1525_desk_1"
+  },
+  {
+    "Type": "ELEVATOR_01",
+    "ShapeKind": "Box",
+    "Width": 41,
+    "Height": 44,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_161_elevator_01"
+  },
+  {
+    "Type": "EMPTY_SHELL_BIG",
+    "ShapeKind": "Box",
+    "Width": 3,
+    "Height": 20,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "SHELL",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_221_empty_shell_big"
+  },
+  {
+    "Type": "EMPTY_SHELL_SHOTGUN",
+    "ShapeKind": "Box",
+    "Width": 20,
+    "Height": 20,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_224_empty_shell_shotgun"
+  },
+  {
+    "Type": "EMPTY_SHELL_SMALL",
+    "ShapeKind": "Box",
+    "Width": 20,
+    "Height": 20,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_227_empty_shell_small"
+  },
+  {
+    "Type": "FILECAB",
+    "ShapeKind": "Box",
+    "Width": 11,
+    "Height": 13,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 50,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_53_filecab_01"
+  },
+  {
+    "Type": "GASCAN",
+    "ShapeKind": "Box",
+    "Width": 7,
+    "Height": 9,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "FIREBURST",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_663_gascan"
+  },
+  {
+    "Type": "GLASS_SHARD_1",
+    "ShapeKind": "Polygon",
+    "Width": 4,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -2,
+        2
+      ],
+      [
+        0,
+        -2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "Material": "GLASS",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_973_glass_shard_1"
+  },
+  {
+    "Type": "GRENADE_THROWN",
+    "ShapeKind": "Polygon",
+    "Width": 4,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -1,
+        2
+      ]
+    ],
+    "Material": "METAL",
+    "MaxHp": 10,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": true,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BARREL_EXPLOSION",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_195_wpn_grenade_thrown"
+  },
+  {
+    "Type": "HANGING_LAMP",
+    "ShapeKind": "Polygon",
+    "Width": 10,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -5,
+        1
+      ],
+      [
+        -3.5,
+        -2
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        3.5,
+        -2
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "Material": "METAL",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1530_hanging_lamp"
+  },
+  {
+    "Type": "HANGING_LAMP_B",
+    "ShapeKind": "Polygon",
+    "Width": 10,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -5,
+        1
+      ],
+      [
+        -3.5,
+        -2
+      ],
+      [
+        0,
+        -3
+      ],
+      [
+        3.5,
+        -2
+      ],
+      [
+        5,
+        1
+      ]
+    ],
+    "Material": "METAL",
+    "MaxHp": 5,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1530_hanging_lamp"
+  },
+  {
+    "Type": "LAMP_1",
+    "ShapeKind": "Box",
+    "Width": 21,
+    "Height": 5,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "ELECTRICLAMP",
+    "MaxHp": 10,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTGLASS",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_976_lamp_1"
+  },
+  {
+    "Type": "LAMP_1_B",
+    "ShapeKind": "Box",
+    "Width": 21,
+    "Height": 5,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "ELECTRICLAMP",
+    "MaxHp": 10,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_979_lamp_1_b"
+  },
+  {
+    "Type": "LIFT_01",
+    "ShapeKind": "Box",
+    "Width": 35,
+    "Height": 7,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": true,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_967_lift_01"
+  },
+  {
+    "Type": "LIFT_SMALL_01",
+    "ShapeKind": "Box",
+    "Width": 25,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": true,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1231_lift_small_01"
+  },
+  {
+    "Type": "MOLOTOV_THROWN",
+    "ShapeKind": "Polygon",
+    "Width": 4,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -2,
+        -1
+      ],
+      [
+        -1,
+        -2
+      ],
+      [
+        1,
+        -2
+      ],
+      [
+        2,
+        -1
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -1,
+        2
+      ]
+    ],
+    "Material": "METAL",
+    "MaxHp": 0,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTMOLOTOV",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_203_wpn_molotov_thrown"
+  },
+  {
+    "Type": "PAPER",
+    "ShapeKind": "Box",
+    "Width": 7,
+    "Height": 7,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "PAPER",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1533_paper"
+  },
+  {
+    "Type": "PLATFORM_MOTOR",
+    "ShapeKind": "Circle",
+    "Width": 60,
+    "Height": 60,
+    "Radius": 30,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 10,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_21_blank_mc"
+  },
+  {
+    "Type": "POOL_TABLE",
+    "ShapeKind": "Box",
+    "Width": 40,
+    "Height": 12,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 100,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_63_pool_table_01"
+  },
+  {
+    "Type": "ROLLING_PIPE",
+    "ShapeKind": "Circle",
+    "Width": 54,
+    "Height": 54,
+    "Radius": 27,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 10,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_57_rolling_pipe"
+  },
+  {
+    "Type": "SOLID_GLASS_01",
+    "ShapeKind": "Box",
+    "Width": 37,
+    "Height": 3,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "GLASS",
+    "MaxHp": 5,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTGLASS",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_21_blank_mc"
+  },
+  {
+    "Type": "SOLID_INVISIBLE_METAL",
+    "ShapeKind": "Box",
+    "Width": 20,
+    "Height": 20,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_21_blank_mc"
+  },
+  {
+    "Type": "SOLID_INVISIBLE_METAL_GIB",
+    "ShapeKind": "Box",
+    "Width": 20,
+    "Height": 20,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_21_blank_mc"
+  },
+  {
+    "Type": "SPARK",
+    "ShapeKind": "Box",
+    "Width": 1,
+    "Height": 1,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "SPARK",
+    "MaxHp": 40,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_165_spark"
+  },
+  {
+    "Type": "STATUE",
+    "ShapeKind": "Polygon",
+    "Width": 14.5,
+    "Height": 12,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -6.5,
+        -3
+      ],
+      [
+        6,
+        -3
+      ],
+      [
+        8,
+        9
+      ],
+      [
+        -6.5,
+        9
+      ]
+    ],
+    "Material": "GROUND",
+    "MaxHp": 50,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_655_statue"
+  },
+  {
+    "Type": "STATUE_GLOBE",
+    "ShapeKind": "Circle",
+    "Width": 34,
+    "Height": 34,
+    "Radius": 17,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 10,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_652_statue_globe"
+  },
+  {
+    "Type": "TABLE",
+    "ShapeKind": "Box",
+    "Width": 18,
+    "Height": 10,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 40,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTWOOD",
+    "DebrisTypes": [
+      "TABLE_DEBRIS_01",
+      "TABLE_DEBRIS_02",
+      "TABLE_DEBRIS_03"
+    ],
+    "SpriteFolder": "sprites/DefineSprite_121_table_01"
+  },
+  {
+    "Type": "TABLE_DEBRIS_01",
+    "ShapeKind": "Polygon",
+    "Width": 4,
+    "Height": 8,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -1,
+        -4
+      ],
+      [
+        3,
+        -4
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        -1,
+        4
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_124_table_debris_01"
+  },
+  {
+    "Type": "TABLE_DEBRIS_02",
+    "ShapeKind": "Polygon",
+    "Width": 9,
+    "Height": 2,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -3.5,
+        -0.5
+      ],
+      [
+        3.5,
+        -0.5
+      ],
+      [
+        4.5,
+        0.5
+      ],
+      [
+        -4.5,
+        0.5
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_127_table_debris_02"
+  },
+  {
+    "Type": "TABLE_DEBRIS_03",
+    "ShapeKind": "Polygon",
+    "Width": 3,
+    "Height": 8,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -2,
+        -4
+      ],
+      [
+        1,
+        -4
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        -2,
+        -3
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_130_table_debris_03"
+  },
+  {
+    "Type": "TABLE_SMALL",
+    "ShapeKind": "Box",
+    "Width": 13,
+    "Height": 7,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 40,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTWOOD",
+    "DebrisTypes": [
+      "TABLE_DEBRIS_01",
+      "TABLE_DEBRIS_02",
+      "TABLE_DEBRIS_03"
+    ],
+    "SpriteFolder": "sprites/DefineSprite_1975_table_small_01"
+  },
+  {
+    "Type": "TRASHCAN",
+    "ShapeKind": "Box",
+    "Width": 9,
+    "Height": 13,
+    "Radius": 10,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 50,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_658_trashcan"
+  },
+  {
+    "Type": "TUTORIAL_TARGET",
+    "ShapeKind": "Circle",
+    "Width": 11,
+    "Height": 11,
+    "Radius": 5.5,
+    "PolygonVerticesPx": [],
+    "Material": "WOOD",
+    "MaxHp": 5,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "BUSTWOOD",
+    "DebrisTypes": [
+      "TUTORIAL_TARGET_DEBRIS_01",
+      "TUTORIAL_TARGET_DEBRIS_02",
+      "TUTORIAL_TARGET_DEBRIS_03"
+    ],
+    "SpriteFolder": "sprites/DefineSprite_1219_tutorial_target"
+  },
+  {
+    "Type": "TUTORIAL_TARGET_DEBRIS_01",
+    "ShapeKind": "Polygon",
+    "Width": 4,
+    "Height": 7,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        0,
+        -5
+      ],
+      [
+        2,
+        -5
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -2,
+        0
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1222_tutorial_target_debris_01"
+  },
+  {
+    "Type": "TUTORIAL_TARGET_DEBRIS_02",
+    "ShapeKind": "Polygon",
+    "Width": 6,
+    "Height": 2,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        0,
+        -1
+      ],
+      [
+        3,
+        -1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        -3,
+        1
+      ],
+      [
+        -3,
+        0
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1225_tutorial_target_debris_02"
+  },
+  {
+    "Type": "TUTORIAL_TARGET_DEBRIS_03",
+    "ShapeKind": "Polygon",
+    "Width": 6,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        1,
+        -2
+      ],
+      [
+        3,
+        0
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        -3,
+        -2
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": true,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": true,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1228_tutorial_target_debris_03"
+  },
+  {
+    "Type": "WINDMILL_PROPELLER",
+    "ShapeKind": "Circle",
+    "Width": 41,
+    "Height": 41,
+    "Radius": 20.5,
+    "PolygonVerticesPx": [],
+    "Material": "METAL",
+    "MaxHp": 10,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": true,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_1972_windmill_propeller"
+  },
+  {
+    "Type": "WPN_AXE",
+    "ShapeKind": "Polygon",
+    "Width": 16,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -8,
+        -2
+      ],
+      [
+        8,
+        -3
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        -8,
+        -1
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_422_wpn_axe"
+  },
+  {
+    "Type": "WPN_BAZOOKA",
+    "ShapeKind": "Polygon",
+    "Width": 21,
+    "Height": 4.5,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -11,
+        -1
+      ],
+      [
+        10,
+        -1
+      ],
+      [
+        10,
+        1
+      ],
+      [
+        4,
+        3.5
+      ],
+      [
+        -11,
+        1
+      ]
+    ],
+    "Material": "METAL",
+    "MaxHp": 10,
+    "Destructible": false,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_174_wpn_bazooka"
+  },
+  {
+    "Type": "WPN_FLAMETHROWER",
+    "ShapeKind": "Polygon",
+    "Width": 6,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -3,
+        -3
+      ],
+      [
+        3,
+        -3
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        -3,
+        3
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_427_wpn_flamethrower"
+  },
+  {
+    "Type": "WPN_GRENADES",
+    "ShapeKind": "Polygon",
+    "Width": 10,
+    "Height": 4,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -5,
+        -2
+      ],
+      [
+        5,
+        -2
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        -5,
+        2
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_200_wpn_grenades"
+  },
+  {
+    "Type": "WPN_MACHETE",
+    "ShapeKind": "Polygon",
+    "Width": 14,
+    "Height": 2,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -7,
+        -1
+      ],
+      [
+        7,
+        -1
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        -7,
+        1
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_218_wpn_machete"
+  },
+  {
+    "Type": "WPN_MAGNUM",
+    "ShapeKind": "Polygon",
+    "Width": 7,
+    "Height": 3,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -3,
+        -1
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -3,
+        2
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_709_wpn_magnum"
+  },
+  {
+    "Type": "WPN_MEDKIT",
+    "ShapeKind": "Polygon",
+    "Width": 10,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -5,
+        -3
+      ],
+      [
+        5,
+        -3
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        -5,
+        3
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_699_wpn_medkit"
+  },
+  {
+    "Type": "WPN_MOLOTOVS",
+    "ShapeKind": "Polygon",
+    "Width": 11,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -5.5,
+        -3
+      ],
+      [
+        5.5,
+        -3
+      ],
+      [
+        5.5,
+        3
+      ],
+      [
+        -5.5,
+        3
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_208_wpn_molotovs"
+  },
+  {
+    "Type": "WPN_PILLS",
+    "ShapeKind": "Polygon",
+    "Width": 8,
+    "Height": 8,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -4,
+        -4
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        -4,
+        4
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_704_wpn_pills"
+  },
+  {
+    "Type": "WPN_PISTOL",
+    "ShapeKind": "Polygon",
+    "Width": 6,
+    "Height": 3,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -2,
+        -1
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        4,
+        0
+      ],
+      [
+        -1,
+        2
+      ],
+      [
+        -2,
+        2
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_140_wpn_pistol"
+  },
+  {
+    "Type": "WPN_RIFLE",
+    "ShapeKind": "Polygon",
+    "Width": 19,
+    "Height": 5,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -10,
+        -1
+      ],
+      [
+        -3,
+        -2
+      ],
+      [
+        2,
+        -2
+      ],
+      [
+        9,
+        -1
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        1,
+        3
+      ],
+      [
+        -10,
+        1
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_145_wpn_rifle"
+  },
+  {
+    "Type": "WPN_SHOTGUN",
+    "ShapeKind": "Polygon",
+    "Width": 16,
+    "Height": 3,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -7,
+        0
+      ],
+      [
+        -3,
+        -1
+      ],
+      [
+        9,
+        -1
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        -5,
+        2
+      ],
+      [
+        -7,
+        2
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_150_wpn_shotgun"
+  },
+  {
+    "Type": "WPN_SLOWMO_05",
+    "ShapeKind": "Polygon",
+    "Width": 8,
+    "Height": 8,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -4,
+        -4
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        -4,
+        4
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_803_wpn_slowmo_05"
+  },
+  {
+    "Type": "WPN_SLOWMO_10",
+    "ShapeKind": "Polygon",
+    "Width": 8,
+    "Height": 8,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -4,
+        -4
+      ],
+      [
+        4,
+        -4
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        -4,
+        4
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_458_wpn_slowmo_10"
+  },
+  {
+    "Type": "WPN_SNIPER",
+    "ShapeKind": "Polygon",
+    "Width": 23,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -11,
+        -1
+      ],
+      [
+        -1,
+        -4
+      ],
+      [
+        1,
+        -4
+      ],
+      [
+        12,
+        -1
+      ],
+      [
+        12,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        -5,
+        2
+      ],
+      [
+        -11,
+        1
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_155_wpn_sniper"
+  },
+  {
+    "Type": "WPN_SWORD",
+    "ShapeKind": "Polygon",
+    "Width": 20,
+    "Height": 2,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -10,
+        -1
+      ],
+      [
+        10,
+        -1
+      ],
+      [
+        10,
+        1
+      ],
+      [
+        -10,
+        1
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_213_wpn_sword"
+  },
+  {
+    "Type": "WPN_UZI",
+    "ShapeKind": "Polygon",
+    "Width": 7,
+    "Height": 6,
+    "Radius": 10,
+    "PolygonVerticesPx": [
+      [
+        -3,
+        -2
+      ],
+      [
+        3,
+        -2
+      ],
+      [
+        4,
+        -1
+      ],
+      [
+        0,
+        4
+      ],
+      [
+        -1,
+        4
+      ],
+      [
+        -3,
+        0
+      ]
+    ],
+    "Material": "WOOD",
+    "MaxHp": 30,
+    "Destructible": true,
+    "Flammable": false,
+    "IsExplosive": false,
+    "IsCloud": false,
+    "AllowCover": false,
+    "BulletTransparent": false,
+    "PlayerTransparent": false,
+    "FixedRotation": false,
+    "LinearDamping": 0,
+    "AngularDamping": 0,
+    "DestroySound": "",
+    "DebrisTypes": [],
+    "SpriteFolder": "sprites/DefineSprite_814_wpn_uzi"
+  }
+]

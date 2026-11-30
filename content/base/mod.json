@@ -1,0 +1,10 @@
+{
+  "Id": "base-superfighters",
+  "Name": "Superfighters Base (2011 1:1)",
+  "Version": "0.1.0",
+  "Author": "MythoLogic Interactive (Remake Extraction)",
+  "Description": "Canonical data extracted directly from decompiled ActionScript 3 ground truth.",
+  "Priority": 0,
+  "Enabled": true,
+  "Dependencies": []
+}

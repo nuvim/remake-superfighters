@@ -1,0 +1,60 @@
+namespace Superfighters.Content.Models;
+
+public sealed class CharacterDef
+{
+    public int Id { get; set; }
+    public string Key { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string SpriteKey { get; set; } = string.Empty;
+    public string SpriteFolder { get; set; } = string.Empty;
+    public bool LockedByDefault { get; set; }
+    public double Brightness { get; set; } = 0.05;
+}
+
+public sealed class SpriteMatrixDef
+{
+    public double X { get; set; }
+    public double Y { get; set; }
+    public double ScaleX { get; set; } = 1.0;
+    public double ScaleY { get; set; } = 1.0;
+    public double Rotation { get; set; }
+}
+
+public sealed class AnimationLabelDef
+{
+    public int FrameNumber { get; set; }
+    public int? ChildId { get; set; }
+    public string? ChildName { get; set; }
+    public SpriteMatrixDef? Matrix { get; set; }
+}
+
+public sealed class CharacterSpriteDef
+{
+    public int SpriteId { get; set; }
+    public int FrameCount { get; set; }
+    public Dictionary<string, AnimationLabelDef> Labels { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}
+
+public sealed class FrameOffsetDef
+{
+    public double X { get; set; }
+    public double Y { get; set; }
+}
+
+public sealed class SubSpriteDef
+{
+    public int SpriteId { get; set; }
+    public string DirName { get; set; } = string.Empty;
+    public int FrameCount { get; set; }
+    public string BasePath { get; set; } = string.Empty;
+    public double OffsetX { get; set; }
+    public double OffsetY { get; set; }
+    public List<FrameOffsetDef> Frames { get; set; } = new();
+}
+
+public sealed class SpriteDatabase
+{
+    public string GeneratedAt { get; set; } = string.Empty;
+    public Dictionary<string, CharacterSpriteDef> Characters { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, SubSpriteDef> SubSprites { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+}

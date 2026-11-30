@@ -1,0 +1,481 @@
+{
+  "DefaultEffectVolume": 0.8,
+  "MenuMusic": "sounds/2566_superfighters_theme.mp3",
+  "AmbientMusic": "sounds/2567_ambient_loop_1.mp3",
+  "Groups": [
+    {
+      "Key": "SHELLBOUNCE",
+      "Volume": 2,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2613_shellbounce00.mp3",
+        "sounds/2614_shellbounce01.mp3"
+      ]
+    },
+    {
+      "Key": "BARREL_EXPLOSION",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2586_explosion00.mp3",
+        "sounds/2587_explosion01.mp3",
+        "sounds/2588_explosion02.mp3",
+        "sounds/2589_explosion03.mp3"
+      ]
+    },
+    {
+      "Key": "MELEE_HIT",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2604_punch00.mp3",
+        "sounds/2605_punch01.mp3",
+        "sounds/2606_punch02.mp3",
+        "sounds/2607_punch03.mp3"
+      ]
+    },
+    {
+      "Key": "MELEE_SWING",
+      "Volume": 4,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2634_svisch4.mp3",
+        "sounds/2635_svisch6.mp3"
+      ]
+    },
+    {
+      "Key": "KICK_SWING",
+      "Volume": 4,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2634_svisch4.mp3",
+        "sounds/2635_svisch6.mp3"
+      ]
+    },
+    {
+      "Key": "KATANA_HIT",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2582_cut00.mp3",
+        "sounds/2583_cut01.mp3",
+        "sounds/2584_cut02.mp3"
+      ]
+    },
+    {
+      "Key": "KICK",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2604_punch00.mp3",
+        "sounds/2605_punch01.mp3",
+        "sounds/2606_punch02.mp3",
+        "sounds/2607_punch03.mp3"
+      ]
+    },
+    {
+      "Key": "STAIRBOUNCE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2604_punch00.mp3",
+        "sounds/2605_punch01.mp3",
+        "sounds/2606_punch02.mp3",
+        "sounds/2607_punch03.mp3"
+      ]
+    },
+    {
+      "Key": "OBJECTBOUNCE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2604_punch00.mp3",
+        "sounds/2605_punch01.mp3",
+        "sounds/2606_punch02.mp3",
+        "sounds/2607_punch03.mp3"
+      ]
+    },
+    {
+      "Key": "JUMP",
+      "Volume": 0.06,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2600_jump_00.mp3"
+      ]
+    },
+    {
+      "Key": "ROLL",
+      "Volume": 0.75,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2612_roll.mp3"
+      ]
+    },
+    {
+      "Key": "DIVE_CATCH",
+      "Volume": 0.7,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2585_dive_catch.mp3"
+      ]
+    },
+    {
+      "Key": "BODYFALL",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2604_punch00.mp3",
+        "sounds/2605_punch01.mp3",
+        "sounds/2606_punch02.mp3",
+        "sounds/2607_punch03.mp3"
+      ]
+    },
+    {
+      "Key": "PISTOL_AIM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2576_aim_small.mp3"
+      ]
+    },
+    {
+      "Key": "PISTOL_FIRE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2595_gun00.mp3",
+        "sounds/2596_gun01.mp3",
+        "sounds/2597_gun02.mp3",
+        "sounds/2598_gun03.mp3"
+      ]
+    },
+    {
+      "Key": "RIFLE_AIM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2609_rifle_draw.mp3"
+      ]
+    },
+    {
+      "Key": "RIFLE_FIRE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2610_rifle00.mp3",
+        "sounds/2611_rifle01.mp3"
+      ]
+    },
+    {
+      "Key": "UZI_AIM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2576_aim_small.mp3"
+      ]
+    },
+    {
+      "Key": "UZI_FIRE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2622_uzi00.mp3",
+        "sounds/2623_uzi01.mp3"
+      ]
+    },
+    {
+      "Key": "MAGNUM_AIM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2576_aim_small.mp3"
+      ]
+    },
+    {
+      "Key": "MAGNUM_FIRE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2601_magnum.mp3"
+      ]
+    },
+    {
+      "Key": "BAZOOKA_AIM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2625_bazooka_aim.mp3"
+      ]
+    },
+    {
+      "Key": "BAZOOKA_FIRE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2577_bazooka.mp3"
+      ]
+    },
+    {
+      "Key": "FLAMETHROWER_AIM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2625_bazooka_aim.mp3"
+      ]
+    },
+    {
+      "Key": "FLAMETHROWER_FIRE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2590_fireplosion.mp3"
+      ]
+    },
+    {
+      "Key": "SHOTGUN_AIM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2633_shotgun_aim.mp3"
+      ]
+    },
+    {
+      "Key": "SHOTGUN_FIRE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2617_shotgun00.mp3",
+        "sounds/2618_shotgun01.mp3",
+        "sounds/2619_shotgun02.mp3"
+      ]
+    },
+    {
+      "Key": "SHOTGUN_PUMP_P1",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2615_shotgun_pump_p1.mp3"
+      ]
+    },
+    {
+      "Key": "SHOTGUN_PUMP_P2",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2616_shotgun_pump_p2.mp3"
+      ]
+    },
+    {
+      "Key": "SNIPER_AIM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2609_rifle_draw.mp3"
+      ]
+    },
+    {
+      "Key": "SNIPER_FIRE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2620_sniper00.mp3",
+        "sounds/2621_sniper01.mp3"
+      ]
+    },
+    {
+      "Key": "COMP_EXPLODE",
+      "Volume": 0.6,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2572_comp_explode_01.mp3",
+        "sounds/2573_comp_explode_02.mp3"
+      ]
+    },
+    {
+      "Key": "BULLET_HITWOOD",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2624_wood_impact00.mp3"
+      ]
+    },
+    {
+      "Key": "BULLET_HITDEFAULT",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2608_ric00.mp3"
+      ]
+    },
+    {
+      "Key": "BULLET_HITMETAL",
+      "Volume": 0.65,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2626_bullet_hitmetal_01.mp3",
+        "sounds/2627_bullet_hitmetal_02.mp3",
+        "sounds/2628_bullet_hitmetal_03.mp3",
+        "sounds/2629_bullet_hitmetal_04.mp3",
+        "sounds/2630_bullet_hitmetal_05.mp3"
+      ]
+    },
+    {
+      "Key": "BULLET_HITFLESH",
+      "Volume": 0.55,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2568_bullet_hit_1.mp3",
+        "sounds/2569_bullet_hit_2.mp3",
+        "sounds/2570_bullet_hit_3.mp3"
+      ]
+    },
+    {
+      "Key": "NOAMMO_LIGHT",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2603_outofammo_light.mp3"
+      ]
+    },
+    {
+      "Key": "NOAMMO_HEAVY",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2602_outofammo_heavy.mp3"
+      ]
+    },
+    {
+      "Key": "ROCKET_EXPLOSION",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2586_explosion00.mp3",
+        "sounds/2587_explosion01.mp3",
+        "sounds/2588_explosion02.mp3",
+        "sounds/2589_explosion03.mp3"
+      ]
+    },
+    {
+      "Key": "BUSTWOOD",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2579_bustwood_1.mp3",
+        "sounds/2580_bustwood_2.mp3"
+      ]
+    },
+    {
+      "Key": "FIREBURST",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2590_fireplosion.mp3"
+      ]
+    },
+    {
+      "Key": "MELEE_GRAB",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2632_katana_01.mp3"
+      ]
+    },
+    {
+      "Key": "GRENADE_SAFE",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2631_grenade_safe.mp3"
+      ]
+    },
+    {
+      "Key": "HEARTBEAT",
+      "Volume": 1.5,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2599_heartbeat.mp3"
+      ]
+    },
+    {
+      "Key": "GIB",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2592_gib_00.mp3"
+      ]
+    },
+    {
+      "Key": "GET_HEALTH",
+      "Volume": 0.5,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2591_getHealth_00.mp3"
+      ]
+    },
+    {
+      "Key": "BUSTGLASS",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2593_glass_1.mp3"
+      ]
+    },
+    {
+      "Key": "BUSTMOLOTOV",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2594_glass_2.mp3"
+      ]
+    },
+    {
+      "Key": "ELECTRIC_SPARK",
+      "Volume": 0.4,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2636_voltage_02.mp3"
+      ]
+    },
+    {
+      "Key": "GROOVY",
+      "Volume": 0.6,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2637_groovy00.mp3"
+      ]
+    },
+    {
+      "Key": "WILHELM",
+      "Volume": 1,
+      "IsMighty": false,
+      "Files": [
+        "sounds/2571_wilhelm.mp3"
+      ]
+    },
+    {
+      "Key": "ACCEPT",
+      "Volume": 1,
+      "IsMighty": true,
+      "Files": [
+        "sounds/2574_accept_02.mp3"
+      ]
+    },
+    {
+      "Key": "CANCEL",
+      "Volume": 1,
+      "IsMighty": true,
+      "Files": [
+        "sounds/2581_cancel_02.mp3"
+      ]
+    },
+    {
+      "Key": "ACHIEVEMENT",
+      "Volume": 1,
+      "IsMighty": true,
+      "Files": [
+        "sounds/2638_achievement_sound.mp3"
+      ]
+    }
+  ]
+}
