@@ -205,6 +205,14 @@ public sealed class B2Body
     public B2Vec2 GetLocalPoint(B2Vec2 worldPoint) => B2Math.MulXT(XForm, worldPoint);
     public B2Vec2 GetWorldVector(B2Vec2 localVector) => B2Math.MulMV(XForm.R, localVector);
 
+    // AS3: Code/Box2D/Dynamics/b2Body.as:GetLinearVelocityFromWorldPoint
+    public B2Vec2 GetLinearVelocityFromWorldPoint(B2Vec2 worldPoint)
+    {
+        return new B2Vec2(
+            LinearVelocity.X - AngularVelocity * (worldPoint.Y - Sweep.C.Y),
+            LinearVelocity.Y + AngularVelocity * (worldPoint.X - Sweep.C.X));
+    }
+
     public void SynchronizeTransform()
     {
         XForm.R.Set(Sweep.A);

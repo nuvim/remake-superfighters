@@ -142,6 +142,22 @@ public sealed class HitMask2D
         return false;
     }
 
+    /// <summary>
+    /// Exact AS3 Player.HitTestWorldOnly semantics (Player.as:7914-7924):
+    /// static world hit AND NOT covered by a dynamic hitbox object.
+    /// </summary>
+    public bool HitTestWorldExcludingDynamic(double xPx, double yPx, B2World? dynamicWorld)
+    {
+        if (!HitTestWorldOnly(xPx, yPx)) return false;
+        if (dynamicWorld != null && HitTestDynamicObjects(xPx, yPx, dynamicWorld, cloudOnly: false) != null) return false;
+        return true;
+    }
+
+    public bool HitTestDynamicObjectsOnly(double xPx, double yPx, B2World? dynamicWorld)
+    {
+        return dynamicWorld != null && HitTestDynamicObjects(xPx, yPx, dynamicWorld, cloudOnly: false) != null;
+    }
+
     public bool HitTestWorld(double xPx, double yPx, B2World? dynamicWorld = null)
     {
         if (HitTestWorldOnly(xPx, yPx)) return true;
@@ -206,6 +222,111 @@ public sealed class HitMask2D
         return 0;
     }
 
+    public B2Body? GetStairBodyAt(double xPx, double yPx)
+    {
+        double pad = StrokeHalfWidthPx;
+        for (int i = 0; i < _worldPolys.Count; i++)
+        {
+            if (_worldPolys[i].TiltValue != 0 && _worldPolys[i].Body != null && PointInPolygon(_worldPolys[i], xPx, yPx, pad))
+                return _worldPolys[i].Body;
+        }
+        for (int i = 0; i < _cloudBoxes.Count; i++)
+        {
+            if (_cloudBoxes[i].TiltValue != 0 && _cloudBoxes[i].Body != null && PointInBox(_cloudBoxes[i], xPx, yPx, pad))
+                return _cloudBoxes[i].Body;
+        }
+        for (int i = 0; i < _worldBoxes.Count; i++)
+        {
+            if (_worldBoxes[i].TiltValue != 0 && _worldBoxes[i].Body != null && PointInBox(_worldBoxes[i], xPx, yPx, pad))
+                return _worldBoxes[i].Body;
+        }
+        return null;
+    }
+
+    public B2Body? GetLadderBodyAt(double xPx, double yPx)
+    {
+        double pad = StrokeHalfWidthPx;
+        for (int i = 0; i < _ladderBoxes.Count; i++)
+        {
+            if (_ladderBoxes[i].Body != null && PointInBox(_ladderBoxes[i], xPx, yPx, pad))
+                return _ladderBoxes[i].Body;
+        }
+        return null;
+    }
+
+    public B2Body? GetStaticBodyAt(double xPx, double yPx)
+    {
+        double pad = StrokeHalfWidthPx;
+        for (int i = 0; i < _worldBoxes.Count; i++)
+        {
+            if (_worldBoxes[i].Body != null && PointInBox(_worldBoxes[i], xPx, yPx, pad))
+                return _worldBoxes[i].Body;
+        }
+        for (int i = 0; i < _worldPolys.Count; i++)
+        {
+            if (_worldPolys[i].Body != null && PointInPolygon(_worldPolys[i], xPx, yPx, pad))
+                return _worldPolys[i].Body;
+        }
+        return null;
+    }
+
+    public B2Body? GetStaticCoverAt(double xPx, double yPx)
+    {
+        double pad = StrokeHalfWidthPx;
+        for (int i = 0; i < _worldBoxes.Count; i++)
+        {
+            var b = _worldBoxes[i].Body;
+            if (b?.UserData?.AllowCover == true && PointInBox(_worldBoxes[i], xPx, yPx, pad))
+                return b;
+        }
+        return null;
+    }
+
+    public B2Body? GetRotatedCloudAt(double xPx, double yPx)
+    {
+        double pad = StrokeHalfWidthPx;
+        for (int i = 0; i < _cloudBoxes.Count; i++)
+        {
+            var b = _cloudBoxes[i].Body;
+            if (b != null && Math.Abs(b.GetAngle()) > 1e-6 && PointInBox(_cloudBoxes[i], xPx, yPx, pad))
+                return b;
+        }
+        return null;
+    }
+
+    public B2Body? GetGlassAt(double xPx, double yPx, B2World world)
+    {
+        double pad = StrokeHalfWidthPx;
+        var list = world.IsGlassList;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b.IsDestroyed) continue;
+            if (PointInDynamicBody(b, xPx, yPx, pad))
+                return b;
+        }
+        return null;
+    }
+
+    public bool PointInDynamicBody(B2Body body, double xPx, double yPx, double pad = 0.25)
+    {
+        var tag = body.UserData;
+        if (tag == null) return false;
+        double cx = body.GetPosition().X * B2Settings.PixelsPerMeter;
+        double cy = body.GetPosition().Y * B2Settings.PixelsPerMeter;
+        double angle = body.GetAngle();
+        double dx = xPx - cx;
+        double dy = yPx - cy;
+        double cos = Math.Cos(-angle);
+        double sin = Math.Sin(-angle);
+        double lx = dx * cos - dy * sin;
+        double ly = dx * sin + dy * cos;
+        double hx = tag.WidthPx * 0.5 + pad;
+        double hy = (tag.CollisionBoxHeightPx > 0 ? tag.CollisionBoxHeightPx : tag.HeightPx) * 0.5 + pad;
+        double offY = tag.CollisionBoxOffsetYPx;
+        return Math.Abs(lx) <= hx && Math.Abs(ly - offY) <= hy;
+    }
+
     private B2Body? HitTestDynamicObjects(double xPx, double yPx, B2World world, bool cloudOnly)
     {
         var list = world.DynamicHitBoxObjectList;
@@ -268,9 +389,15 @@ public sealed class HitMask2D
             if (((yi > y) != (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi))
                 inside = !inside;
 
-            // Stroke thickness tolerance around edges
-            if (pad > 0 && PointToSegmentDistSq(x, y, xi, yi, xj, yj) <= padSq)
-                return true;
+            // Stroke thickness tolerance around edges:
+            // Flash/Ruffle lineStyle(0.5) renders axis-aligned edges at +-0.25px and diagonal hairline edges at +-0.50px.
+            if (pad > 0)
+            {
+                bool isDiagonal = Math.Abs(xi - xj) > 1e-6 && Math.Abs(yi - yj) > 1e-6;
+                double edgePadSq = isDiagonal ? (pad * 2.0) * (pad * 2.0) : padSq;
+                if (PointToSegmentDistSq(x, y, xi, yi, xj, yj) <= edgePadSq)
+                    return true;
+            }
         }
 
         return inside;
