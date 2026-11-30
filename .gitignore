@@ -1,18 +1,14 @@
-# Dependencies
-node_modules/
-package-lock.json.backup
-
-# Build outputs
-dist/
+# .NET / C#
 bin/
 obj/
-*.exe.config
-
-# IDE & OS files
-.vs/
-.vscode/
+publish/
 *.user
 *.suo
+*.cache
+.vs/
+.vscode/
+
+# OS
 .DS_Store
 Thumbs.db
 
@@ -21,14 +17,12 @@ __pycache__/
 *.py[cod]
 *$py.class
 
-# Large binaries / temporary archives
-superfighters-flash-game/*.zip
-archive/superfighters-flash-game/*.zip
-tools/ffdec.zip
+# Large / generated tool artifacts
 tools/extract/swf.xml
 tools/extract/temp/
-tools/temp_oracle/
-tools/oracle_run.log
-tools/ruffle_out.txt
-tools/test_replace_out.swf
+tools/oracle/temp_oracle/
+tools/oracle/oracle_superfighters.swf
+tools/oracle/oracle_run.log
 
+# Runtime mod cache (downloaded from multiplayer host)
+mods/.cache/

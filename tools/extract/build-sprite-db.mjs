@@ -4,8 +4,8 @@ import readline from 'node:readline';
 
 const XML_PATH = path.resolve('tools/extract/swf.xml');
 const SPRITES_DIR = path.resolve('decompiled/assets/sprites');
-const OUTPUT_DIR = path.resolve('superfighters-web/src/data/generated');
-const OUTPUT_FILE = path.join(OUTPUT_DIR, 'spriteDatabase.json');
+const OUTPUT_DIR = path.resolve('content/base/characters');
+const OUTPUT_FILE = path.join(OUTPUT_DIR, 'sprite_database.json');
 
 // Personagens conhecidos por ID e nome
 const CHARACTER_SPRITES = {
