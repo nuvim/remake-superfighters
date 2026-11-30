@@ -73,7 +73,12 @@ public sealed class TelemetryLogger : IDisposable
                 SingleReader = true,
                 SingleWriter = false
             });
-            _writerTask = Task.Run(() => WriterLoopAsync(JsonlFilePath, _channel.Reader, _cts.Token));
+            // Dedicated thread so ThreadPool saturation never delays JSONL flushing
+            _writerTask = Task.Factory.StartNew(
+                () => WriterLoopAsync(JsonlFilePath, _channel.Reader, _cts.Token),
+                CancellationToken.None,
+                TaskCreationOptions.LongRunning,
+                TaskScheduler.Default).Unwrap();
         }
     }
 
@@ -270,7 +275,7 @@ public sealed class TelemetryLogger : IDisposable
         _channel?.Writer.TryComplete();
         try
         {
-            _writerTask?.Wait(TimeSpan.FromSeconds(3));
+            _writerTask?.Wait(TimeSpan.FromSeconds(10));
         }
         catch
         {

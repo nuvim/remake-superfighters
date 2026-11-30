@@ -637,6 +637,138 @@ public sealed class MapRuntime
         World.AddObjectToLists(body);
         return body;
     }
+
+    public B2Body SpawnThrowableBody(
+        string throwType,
+        double xPx,
+        double yPx,
+        double velX,
+        double velY,
+        int ownerPlayerId,
+        double fuseTicks)
+    {
+        bool isMolotov = string.Equals(throwType, "MOLOTOV", StringComparison.OrdinalIgnoreCase);
+        bool isGrenade = string.Equals(throwType, "GRENADE", StringComparison.OrdinalIgnoreCase);
+
+        var bodyDef = new B2BodyDef
+        {
+            Position = new B2Vec2(xPx / B2Settings.PixelsPerMeter, yPx / B2Settings.PixelsPerMeter),
+            IsBullet = true
+        };
+        var body = World.CreateBody(bodyDef);
+
+        if (isGrenade)
+        {
+            var cDef = new B2CircleDef
+            {
+                Radius = 3.0 / B2Settings.PixelsPerMeter,
+                Density = 2.0,
+                Friction = 0.5,
+                Restitution = 0.45
+            };
+            cDef.Filter.CategoryBits = 2;
+            cDef.Filter.MaskBits = 0xFFFF;
+            body.CreateShape(cDef);
+        }
+        else
+        {
+            var pDef = new B2PolygonDef
+            {
+                Density = 1.5,
+                Friction = 0.4,
+                Restitution = 0.1
+            };
+            pDef.SetAsBox(3.5 / B2Settings.PixelsPerMeter, 5.0 / B2Settings.PixelsPerMeter);
+            pDef.Filter.CategoryBits = 2;
+            pDef.Filter.MaskBits = 0xFFFF;
+            body.CreateShape(pDef);
+        }
+
+        body.SetMassFromShapes();
+        body.SetLinearVelocity(new B2Vec2(velX, velY));
+        body.SetAngularVelocity(velX >= 0 ? 10.0 : -10.0);
+
+        var data = new BodyData(isMolotov ? 1 : 25)
+        {
+            Body = body,
+            QueueDestroyCallback = _queueDestroy,
+            PremadeType = isMolotov ? "MOLOTOV" : "GRENADE",
+            MaterialType = isMolotov ? "GLASS" : "METAL",
+            SpriteFolder = isMolotov ? "sprites/DefineSprite_208_wpn_molotovs" : "sprites/DefineSprite_200_wpn_grenades",
+            DestroySound = isMolotov ? "GLASS_SHATTER" : "EXPLOSION",
+            DrawHitBox = false,
+            DrawShapeMC = true,
+            IsThrowable = true,
+            IsMolotov = isMolotov,
+            IsGrenade = isGrenade,
+            IsGlass = isMolotov,
+            AffectedByExplosions = true,
+            CanKnockDownPlayer = false,
+            BulletTransparent = !isMolotov,
+            ObjectTimer = fuseTicks
+        };
+        data.UserValues[0] = ownerPlayerId;
+        data.UserValues[1] = velX;
+        data.UserValues[2] = velY;
+        data.UserValues[3] = 0; // flight ticks
+
+        if (isGrenade)
+        {
+            double timer = fuseTicks > 0 ? fuseTicks : 72.0;
+            data.UpdateFunction = (b, gameSpeed) =>
+            {
+                timer -= gameSpeed;
+                data.ObjectTimer = timer;
+                if (timer <= 0)
+                {
+                    data.ForceDestruction();
+                }
+            };
+        }
+        else if (isMolotov)
+        {
+            data.UpdateFunction = (b, gameSpeed) =>
+            {
+                data.UserValues[3] += gameSpeed;
+                var v = b.GetLinearVelocity();
+                double dvx = v.X - data.UserValues[1];
+                double dvy = v.Y - data.UserValues[2];
+                double impulseDelta = Math.Sqrt(dvx * dvx + dvy * dvy);
+                var pPx = b.GetPosition() * B2Settings.PixelsPerMeter;
+
+                // Shatter on hard contact / bounce / floor hit after launching
+                bool hitWorld = HitMask.HitTestWorld(pPx.X, pPx.Y + 4, World) ||
+                                HitMask.HitTestWorld(pPx.X + Math.Sign(v.X) * 4, pPx.Y, World) ||
+                                HitMask.HitTestCloud(pPx.X, pPx.Y + 4, World);
+
+                if (data.UserValues[3] >= 2.0 && (impulseDelta > 2.2 || (hitWorld && v.Length() < 4.0)))
+                {
+                    data.ForceDestruction();
+                    return;
+                }
+                data.UserValues[1] = v.X;
+                data.UserValues[2] = v.Y;
+            };
+        }
+
+        body.UserData = new PhysicsBodyTag
+        {
+            IdNumber = AllocateBodyId(),
+            DrawHitBox = false,
+            DrawShapeMC = true,
+            IsGlass = isMolotov,
+            IsMolotov = isMolotov,
+            BulletTransparent = !isMolotov,
+            MaterialType = data.MaterialType,
+            WidthPx = 7,
+            HeightPx = isMolotov ? 10 : 6,
+            OnForceDestruction = data.ForceDestruction,
+            Payload = data
+        };
+
+        World.AddObjectToLists(body);
+        return body;
+    }
 }
 
 public sealed record WeaponDropPayload(WeaponInstance Weapon, BodyData BodyData);

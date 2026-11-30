@@ -81,8 +81,6 @@ public sealed partial class Player
     private bool _startAimAsap;
     private bool _cancelAimingAsap;
     private bool _afsUpdated;
-    private int _flameAwayTicks;
-    private bool _flameAwayActivated;
     private bool _prevOnGround = true;
 
     private readonly GameSimulation _sim;
@@ -105,7 +103,20 @@ public sealed partial class Player
         PlayerNr = playerNr;
         Name = name;
         CharacterIndex = Math.Clamp(characterIndex, 1, 8);
-        CharacterKey = $"character_{CharacterIndex}";
+        CharacterKey = sim.Content.Characters.Values
+            .FirstOrDefault(c => c.Id == CharacterIndex)?.SpriteKey
+            ?? CharacterIndex switch
+            {
+                1 => "player_johnny",
+                2 => "player_boris",
+                3 => "player_agent",
+                4 => "player_billy",
+                5 => "player_scott",
+                6 => "player_funnyman",
+                7 => "player_mac",
+                8 => "player_jeff",
+                _ => "player_johnny"
+            };
 
         State = new PlayerState
         {
@@ -115,7 +126,8 @@ public sealed partial class Player
         };
         Animation = new PlayerAnimation(State, spriteDb, CharacterKey);
 
-        if (sim.Content.Weapons.TryGetValue("FIST", out var fistDef))
+        if (sim.Content.Weapons.TryGetValue("FISTS", out var fistDef) ||
+            sim.Content.Weapons.TryGetValue("FIST", out fistDef))
         {
             State.DefaultMeleeWeapon = new WeaponInstance(fistDef, 999);
         }

@@ -91,8 +91,6 @@ public sealed partial class Player
     {
         State.CancelAFS();
         _cancelAimingAsap = false;
-        _flameAwayActivated = false;
-        _flameAwayTicks = 0;
     }
 
     private void UpPressed()
