@@ -161,23 +161,23 @@ Nenhum marco é entregue "no olhômetro". Antes de entregar a **v0.1**, o script
 ### Fase 0 — Faxina & Fundação da Solution .NET 8
 - [x] **T0.1** Criar branch `feat/csharp-remake`, resgatar `reference/superfighters.swf`, `tests/golden/` (10 arquivos), `sprite_database.json` e núcleo de `tools/`.
 - [x] **T0.2** Apagar protótipos antigos (`superfighters-web/`, `archive/`, `docs/`, planos velhos, scripts descartáveis) mantendo `decompiled/` **100% intocado** (5.591 arquivos).
-- [ ] **T0.3** Criar `Superfighters.sln` + projetos `Superfighters.Physics`, `Superfighters.Content`, `Superfighters.Core`, `Superfighters.Net`, `Superfighters.Client`, `Superfighters.Server`, `Superfighters.Tools`, `tests/Superfighters.Tests` + `run.ps1` apontando para `%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe`.
+- [x] **T0.3** Criar `Superfighters.sln` + projetos `Superfighters.Physics`, `Superfighters.Content`, `Superfighters.Core`, `Superfighters.Net`, `Superfighters.Client`, `Superfighters.Server`, `Superfighters.Tools`, `tests/Superfighters.Tests` + `run.ps1` apontando para `%LOCALAPPDATA%\Microsoft\dotnet\dotnet.exe`.
   - *Agent/Skill:* `game-developer` / `clean-code`
   - *INPUT:* Estrutura da seção 3 → *OUTPUT:* Solution `.NET 8` com NuGets (`Raylib-cs`, `LiteNetLib`, `xunit`) → *VERIFY:* `dotnet build` e `dotnet test` passam com 0 erros.
 
 ### Fase 1 — Pipeline de Conteúdo & `ModLoader` (`Superfighters.Content` + `Superfighters.Tools`)
-- [ ] **T1.1** Definir schemas JSON limpos em `Superfighters.Content`: `ModManifest`, `MapDef`, `WeaponDef` (firearms/melee/throwables/powerups + `FireSequence`), `CharacterDef`, `SpriteDatabase`, `MaterialDef`, `SoundTableDef` + `ModLoader` (camadas `content/base/` → `mods/*`).
+- [x] **T1.1** Definir schemas JSON limpos em `Superfighters.Content`: `ModManifest`, `MapDef`, `WeaponDef` (firearms/melee/throwables/powerups + `FireSequence`), `CharacterDef`, `SpriteDatabase`, `MaterialDef`, `SoundTableDef` + `ModLoader` (camadas `content/base/` → `mods/*`).
   - *Agent/Skill:* `game-developer` / `clean-code`, `testing-patterns`
   - *INPUT:* `Weapons.as`, `Maps.as`, `MapPremadeItems.as`, `MaterialsData.as`, `PlayerCharacter.as`, `Sounds.as` → *OUTPUT:* Models + `ModLoader` → *VERIFY:* `ModLoaderTests` valida base + mod de teste que altera dano da Pistol e adiciona 1 arma nova.
-- [ ] **T1.2** Implementar `Superfighters.Tools` (extrator C# lendo `decompiled/scripts/scripts/Code/`) para gerar `content/base/`: `maps/storage.json`, `weapons/weapons.json` (18 armas/itens exatos), `characters/characters.json` (8 personagens), `materials/materials.json`, `materials/premade_objects.json`, `sounds/sounds.json` (74 sons).
+- [x] **T1.2** Implementar `Superfighters.Tools` (extrator C# lendo `decompiled/scripts/scripts/Code/`) para gerar `content/base/`: `maps/storage.json`, `weapons/weapons.json` (18 armas/itens exatos), `characters/characters.json` (8 personagens), `materials/materials.json`, `materials/premade_objects.json`, `sounds/sounds.json` (74 sons).
   - *Agent/Skill:* `game-developer` / `clean-code`, `testing-patterns`
   - *INPUT:* `decompiled/` → *OUTPUT:* `content/base/` completo e auditável → *VERIFY:* Teste `xUnit` valida contagens exatas contra o AS3 e existência de todos os assets referenciados em `decompiled/assets/`.
 
 ### Fase 2 — Física Box2DFlash 2.0 1:1 & `HitMask2D` (`Superfighters.Physics`)
-- [ ] **T2.1** Portar mecanicamente os 74 arquivos de `decompiled/scripts/scripts/Code/Box2D/` (`Common`, `Collision`, `Shapes`, `Dynamics`, `Contacts`, `Joints`, incluindo `b2FilterData.isCloud` e `Step(dt, 20)`) para `Superfighters.Physics`.
+- [x] **T2.1** Portar mecanicamente os 74 arquivos de `decompiled/scripts/scripts/Code/Box2D/` (`Common`, `Collision`, `Shapes`, `Dynamics`, `Contacts`, `Joints`, incluindo `b2FilterData.isCloud` e `Step(dt, 20)`) para `Superfighters.Physics`.
   - *Agent/Skill:* `game-developer` / `clean-code`, `testing-patterns`
   - *INPUT:* `decompiled/scripts/scripts/Code/Box2D/` → *OUTPUT:* `Superfighters.Physics/Box2D/` → *VERIFY:* `Box2DTests` valida queda livre, empilhamento, `isCloud`, juntas e determinismo bit-a-bit.
-- [ ] **T2.2** Implementar `HitMask2D` (`HitTestWorld`, `HitTestCloud`, `HitTestLadder`, suporte a corpos dinâmicos rotacionados + `IncreaseCorners`) e calibrar contra os 3 hitmaps golden.
+- [x] **T2.2** Implementar `HitMask2D` (`HitTestWorld`, `HitTestCloud`, `HitTestLadder`, suporte a corpos dinâmicos rotacionados + `IncreaseCorners`) e calibrar contra os 3 hitmaps golden.
   - *Agent/Skill:* `game-developer` / `testing-patterns`
   - *INPUT:* `tests/golden/hitmap_{world,cloud,ladder}.txt` + `content/base/maps/storage.json` → *OUTPUT:* `HitMask2D.cs` → *VERIFY:* `OracleParityTests` valida paridade >99.9% nos 798.000 pontos (world, cloud, ladder).
 
