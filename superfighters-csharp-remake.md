@@ -201,13 +201,13 @@ Nenhum marco é entregue "no olhômetro". Antes de entregar a **v0.1**, o script
   - *INPUT:* Handlers AS3 correspondentes → *OUTPUT:* Caos físico completo + soak/fuzz suite → *VERIFY:* Reação em cadeia (barril explosivo → fogo → rolar apaga fogo → quebra caixas → vitória de round) e 5.000 ticks de stress passam com 0 erros críticos no Watchdog.
 
 ### Fase 5 — Cliente Desktop Jogável, Telemetria `F9` & Smoke Test (`Superfighters.Client`)
-- [ ] **T5.1** Implementar `FlashSpriteRenderer` lendo `sprite_database.json` + PNGs de `decompiled/assets/` com as matrizes afins exatas do Flash (personagens, armas, caixas/barris, projéteis, fogo, explosões, partículas) + interpolação 60–144 FPS + overlay de debug (`F1` hitboxes/Box2D + painel live de FPS/Ping/Anomalias).
+- [x] **T5.1** Implementar `FlashSpriteRenderer` lendo `sprite_database.json` + PNGs de `decompiled/assets/` com as matrizes afins exatas do Flash (personagens, armas, caixas/barris, projéteis, fogo, explosões, partículas) + interpolação 60–144 FPS + overlay de debug (`F1` hitboxes/Box2D + painel live de FPS/Ping/Anomalias).
   - *Agent/Skill:* `game-developer` / `game-development`
   - *INPUT:* `sprite_database.json` + `decompiled/assets/` → *OUTPUT:* `FlashSpriteRenderer.cs`, `ParticleRenderer.cs`, `DebugOverlay.cs` → *VERIFY:* 8 personagens alinhados pixel-perfect à hitbox em todas as 55 labels; 0 `missing_sprite`.
-- [ ] **T5.2** Portar `Cam.as` (câmera dinâmica multi-jogador com zoom suave + screen shake), `AudioManager` (todos os 74 sons + pitch slowmo), `InputManager` (2 jogadores no teclado + gamepads + rebind salvável) e HUD/Scoreboard de partida.
+- [x] **T5.2** Portar `Cam.as` (câmera dinâmica multi-jogador com zoom suave + screen shake), `AudioManager` (todos os 74 sons + pitch slowmo), `InputManager` (2 jogadores no teclado + gamepads + rebind salvável) e HUD/Scoreboard de partida.
   - *Agent/Skill:* `game-developer` / `game-development`
   - *INPUT:* `Cam.as`, `Sounds.as`, `InputKeyboard.as`, `PlayerBars.as`, `Scoreboard.as` → *OUTPUT:* Cliente 100% jogável localmente → *VERIFY:* Partida local 1v1 no `Storage` roda lisa com som, câmera, armas, explosões e múltiplos rounds.
-- [ ] **T5.3** Integrar **Marcador de Bug `F9`** (dump de 120 ticks + `logs/bug_<ts>.png` + `logs/repro_<ts>.sfrep`), gerador automático de `logs/latest_summary.md` ao encerrar e modo **`Superfighters.Client --smoke-test`** (carrega 100% dos assets/personagens/sons, roda 120 frames, valida zero assets ausentes e zero exceções).
+- [x] **T5.3** Integrar **Marcador de Bug `F9`** (dump de 120 ticks + `logs/bug_<ts>.png` + `logs/repro_<ts>.sfrep`), gerador automático de `logs/latest_summary.md` ao encerrar e modo **`Superfighters.Client --smoke-test`** (carrega 100% dos assets/personagens/sons, roda 120 frames, valida zero assets ausentes e zero exceções).
   - *Agent/Skill:* `game-developer` / `testing-patterns`
   - *INPUT:* `TelemetryLogger` + `Raylib-cs` → *OUTPUT:* Fluxo completo de observabilidade + smoke test automatizado → *VERIFY:* `Superfighters.Client --smoke-test` sai com código `0` e gera `logs/latest_summary.md` limpo.
 
