@@ -24,6 +24,7 @@ using var telemetry = new TelemetryLogger(paths.LogsDir, "session")
     ModeLabel = "menu",
     MapId = "storage"
 };
+AppDomain.CurrentDomain.ProcessExit += (_, _) => telemetry.Dispose();
 
 Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.VSyncHint);
 Raylib.InitWindow(1280, 720, "Superfighters Remake v0.1 — C# (.NET 8)");

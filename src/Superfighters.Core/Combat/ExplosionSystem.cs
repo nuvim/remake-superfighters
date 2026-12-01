@@ -84,6 +84,9 @@ public sealed class ExplosionSystem
         _sim.EmitSound("EXPLOSION", x, y);
         _sim.EmitEvent(SimEventKind.Explosion, sourceType, x, y, param1: BaseRadius);
         _sim.EmitParticle("explosion_centrum", x, y);
+        _sim.Telemetry?.Log(_sim.Tick, "combat", "explosion_triggered", TelemetrySeverity.Info,
+            x: x, y: y,
+            data: new Dictionary<string, object?> { ["source"] = sourceType, ["radius"] = BaseRadius });
 
         var rayEndX = new double[RayCount];
         var rayEndY = new double[RayCount];

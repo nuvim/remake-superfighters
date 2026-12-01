@@ -23,6 +23,8 @@ tools/extract/temp/
 tools/oracle/temp_oracle/
 tools/oracle/oracle_superfighters.swf
 tools/oracle/oracle_run.log
+tools/oracle/temp_telemetry/
+tools/oracle/telemetry_superfighters.swf
 
 # Runtime mod cache & telemetry logs
 mods/.cache/

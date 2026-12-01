@@ -112,4 +112,30 @@ public sealed class TelemetryAndReplayTests
                 Directory.Delete(tempLogDir, recursive: true);
         }
     }
+
+    [Fact]
+    public void TelemetryLoggerFlushesSessionStartImmediatelyBeforeDispose()
+    {
+        string tempLogDir = Path.Combine(Path.GetTempPath(), "sf_telemetry_flush_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var logger = new TelemetryLogger(tempLogDir, "flush_check");
+            logger.Flush();
+
+            Assert.NotNull(logger.JsonlFilePath);
+            Assert.True(File.Exists(logger.JsonlFilePath));
+
+            // Read with FileShare.ReadWrite while logger is still open (simulating abrupt exit / live tail)
+            using var fs = new FileStream(logger.JsonlFilePath!, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            using var sr = new StreamReader(fs);
+            string content = sr.ReadToEnd();
+            Assert.False(string.IsNullOrWhiteSpace(content));
+            Assert.Contains("\"session_start\"", content);
+        }
+        finally
+        {
+            if (Directory.Exists(tempLogDir))
+                Directory.Delete(tempLogDir, recursive: true);
+        }
+    }
 }

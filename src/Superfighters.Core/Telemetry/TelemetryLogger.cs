@@ -79,6 +79,12 @@ public sealed class TelemetryLogger : IDisposable
                 CancellationToken.None,
                 TaskCreationOptions.LongRunning,
                 TaskScheduler.Default).Unwrap();
+
+            Log(0, "session", "session_start", TelemetrySeverity.Info, data: new Dictionary<string, object?>
+            {
+                ["prefix"] = sessionPrefix,
+                ["pid"] = Environment.ProcessId
+            });
         }
     }
 
@@ -254,14 +260,18 @@ public sealed class TelemetryLogger : IDisposable
         try
         {
             await using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.ReadWrite, 4096, useAsync: true);
-            await using var writer = new StreamWriter(stream, new UTF8Encoding(false));
+            await using var writer = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true };
             await foreach (string line in reader.ReadAllAsync(ct))
             {
                 await writer.WriteLineAsync(line);
                 if (Interlocked.Decrement(ref _pendingWrites) <= 0)
+                {
                     await writer.FlushAsync();
+                    await stream.FlushAsync(ct);
+                }
             }
             await writer.FlushAsync();
+            await stream.FlushAsync(CancellationToken.None);
         }
         catch (OperationCanceledException)
         {

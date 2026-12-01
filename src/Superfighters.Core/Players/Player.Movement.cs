@@ -1169,6 +1169,15 @@ public sealed partial class Player
         _thisY -= 6;
         _thisX += State.MovingDirectionX;
         DrainEnergy("SPRINT_DIVE");
+        _sim.Telemetry?.Log(_sim.Tick, "movement", "dive_start", Telemetry.TelemetrySeverity.Info, PlayerNr, _thisX, _thisY,
+            new Dictionary<string, object?>
+            {
+                ["vx"] = Math.Round(State.AirVelocityX, 3),
+                ["vy"] = Math.Round(State.AirVelocityY, 3),
+                ["diveSpeed"] = State.DiveSpeed,
+                ["sprinting"] = State.Sprinting,
+                ["energy"] = Math.Round(State.SprintEnergy, 1)
+            });
     }
 
     public void Roll()
@@ -1177,6 +1186,12 @@ public sealed partial class Player
         DrainEnergy("ROLL");
         State.DecreaseBurnState();
         State.Rolling = true;
+        _sim.Telemetry?.Log(_sim.Tick, "movement", "roll_start", Telemetry.TelemetrySeverity.Info, PlayerNr, _thisX, _thisY,
+            new Dictionary<string, object?>
+            {
+                ["sprinting"] = State.Sprinting,
+                ["energy"] = Math.Round(State.SprintEnergy, 1)
+            });
     }
 
     public void Fall(bool addInputVel = true)
