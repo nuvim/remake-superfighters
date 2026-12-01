@@ -1,7 +1,9 @@
+using Superfighters.Content;
 using Superfighters.Content.Models;
 using Superfighters.Core.Combat;
 using Superfighters.Core.Players;
 using Superfighters.Core.Simulation;
+using Superfighters.Core.Snapshots;
 using Superfighters.Core.Stage;
 using Superfighters.Physics.Box2D;
 
@@ -306,6 +308,176 @@ public sealed class RenderWorldState
             var p1 = rope.Body1.GetWorldPoint(rope.LocalAnchor1) * B2Settings.PixelsPerMeter;
             var p2 = rope.Body2.GetWorldPoint(rope.LocalAnchor2) * B2Settings.PixelsPerMeter;
             Ropes.Add(new RenderRopeState { X1 = p1.X, Y1 = p1.Y, X2 = p2.X, Y2 = p2.Y });
+        }
+    }
+
+    /// <summary>
+    /// Populates interpolated render state from authoritative network WorldSnapshots (60-144 FPS over 24 Hz UDP).
+    /// </summary>
+    public void SyncFromSnapshot(MapDef map, WorldSnapshot? prev, WorldSnapshot curr, double alpha, GameContentRegistry content)
+    {
+        alpha = Math.Clamp(alpha, 0.0, 1.0);
+        Map = map;
+        Tick = curr.Tick;
+        RoundNumber = curr.RoundNumber;
+        RoundsToWin = curr.RoundsToWin;
+        Phase = curr.Phase;
+        CountdownTicks = curr.CountdownTicks;
+        LastWinnerPlayerId = curr.LastWinnerPlayerId;
+        Slowmo = curr.Slowmo;
+        ShakeX = curr.ShakeX;
+        ShakeY = curr.ShakeY;
+
+        Players.Clear();
+        for (int i = 0; i < curr.Players.Count; i++)
+        {
+            var cp = curr.Players[i];
+            var pp = prev?.Players.FirstOrDefault(x => x.PlayerId == cp.PlayerId);
+            bool teleported = (cp.Flags & SnapshotPlayerFlags.Teleported) != 0;
+            double ix = (pp != null && !teleported && Math.Abs(cp.PosX - pp.PosX) < 35) ? Lerp(pp.PosX, cp.PosX, alpha) : cp.PosX;
+            double iy = (pp != null && !teleported && Math.Abs(cp.PosY - pp.PosY) < 35) ? Lerp(pp.PosY, cp.PosY, alpha) : cp.PosY;
+            double dy = iy - cp.PosY;
+
+            string charKey = content.Characters.TryGetValue(cp.CharacterIndex, out var cd) ? cd.SpriteKey : "player_johnny";
+
+            var rp = new RenderPlayerState
+            {
+                PlayerId = cp.PlayerId,
+                Name = cp.Name,
+                CharacterIndex = cp.CharacterIndex,
+                CharacterKey = charKey,
+                Team = cp.Team,
+                PosX = ix,
+                PosY = iy,
+                MidPosY = cp.MidPosY + dy,
+                Facing = (cp.Flags & SnapshotPlayerFlags.FacingRight) != 0 ? 1 : -1,
+                Hp = cp.Hp,
+                BarHp = cp.BarHp,
+                SprintEnergy = cp.SprintEnergy,
+                PlayerHeight = cp.PlayerHeight,
+                PlayerEdgeDistance = 4.0,
+                ShowHealthBar = (cp.Flags & SnapshotPlayerFlags.ShowHealthBar) != 0,
+                IgnoreMe = (cp.Flags & SnapshotPlayerFlags.IgnoreMe) != 0,
+                Gone = (cp.Flags & SnapshotPlayerFlags.Gone) != 0,
+                CameraIgnoreMe = (cp.Flags & SnapshotPlayerFlags.CameraIgnoreMe) != 0,
+                Burned = (cp.Flags & SnapshotPlayerFlags.Burned) != 0,
+                BurnState = cp.BurnState,
+                Aiming = (cp.Flags & SnapshotPlayerFlags.Aiming) != 0,
+                CurrentAimPitch = cp.CurrentAimPitch,
+                Animation = cp.Animation,
+                AnimFrame = cp.AnimFrame,
+                WeaponFrameNr = cp.WeaponFrameNr,
+                HelpRotation = cp.HelpRotation,
+                Alpha = cp.Alpha,
+                RangeWeaponId = string.IsNullOrEmpty(cp.RangeWeaponId) ? null : cp.RangeWeaponId,
+                RangeAmmo = cp.RangeAmmo,
+                MeleeWeaponId = string.IsNullOrEmpty(cp.MeleeWeaponId) ? null : cp.MeleeWeaponId,
+                ThrowableWeaponId = string.IsNullOrEmpty(cp.ThrowableWeaponId) ? null : cp.ThrowableWeaponId,
+                ThrowableAmmo = cp.ThrowableAmmo,
+                PowerupWeaponId = string.IsNullOrEmpty(cp.PowerupWeaponId) ? null : cp.PowerupWeaponId,
+                LaserVisible = (cp.Flags & SnapshotPlayerFlags.LaserVisible) != 0,
+                Kills = cp.Kills,
+                Wins = cp.Wins
+            };
+            foreach (var lp in cp.LaserPoints)
+                rp.LaserPoints.Add((lp.X, lp.Y));
+            Players.Add(rp);
+        }
+
+        Bodies.Clear();
+        Dictionary<int, SnapshotBody>? prevBodyMap = null;
+        if (prev != null && prev.Bodies.Count > 0)
+        {
+            prevBodyMap = new Dictionary<int, SnapshotBody>(prev.Bodies.Count);
+            for (int i = 0; i < prev.Bodies.Count; i++) prevBodyMap[prev.Bodies[i].Id] = prev.Bodies[i];
+        }
+
+        for (int i = 0; i < curr.Bodies.Count; i++)
+        {
+            var cb = curr.Bodies[i];
+            double bx = cb.PosX, by = cb.PosY, bang = cb.AngleRad;
+            if (prevBodyMap != null && prevBodyMap.TryGetValue(cb.Id, out var pb) &&
+                Math.Abs(cb.PosX - pb.PosX) < 40 && Math.Abs(cb.PosY - pb.PosY) < 40)
+            {
+                bx = Lerp(pb.PosX, cb.PosX, alpha);
+                by = Lerp(pb.PosY, cb.PosY, alpha);
+                bang = LerpAngle(pb.AngleRad, cb.AngleRad, alpha);
+            }
+
+            string spriteFolder = cb.SpriteFolder;
+            if (string.IsNullOrEmpty(spriteFolder))
+            {
+                if (cb.PremadeType.StartsWith("WEAPON_", StringComparison.OrdinalIgnoreCase) &&
+                    content.Weapons.TryGetValue(cb.PremadeType["WEAPON_".Length..], out var wDef))
+                {
+                    spriteFolder = wDef.SpriteFolder;
+                }
+                else if (content.PremadeObjects.TryGetValue(cb.PremadeType, out var pDef))
+                {
+                    spriteFolder = pDef.SpriteFolder;
+                }
+                else if (cb.PremadeType == "GRENADE" && content.Weapons.TryGetValue("GRENADE", out var gDef))
+                {
+                    spriteFolder = gDef.SpriteFolder;
+                }
+                else if (cb.PremadeType == "MOLOTOV" && content.Weapons.TryGetValue("MOLOTOV", out var mDef))
+                {
+                    spriteFolder = mDef.SpriteFolder;
+                }
+            }
+
+            Bodies.Add(new RenderBodyState
+            {
+                Id = cb.Id,
+                PremadeType = cb.PremadeType,
+                SpriteFolder = spriteFolder,
+                PosX = bx,
+                PosY = by,
+                AngleRad = bang,
+                WidthPx = cb.WidthPx,
+                HeightPx = cb.HeightPx,
+                VisualFrame = cb.VisualFrame,
+                OnFire = (cb.Flags & SnapshotBodyFlags.OnFire) != 0,
+                IsWeaponDrop = (cb.Flags & SnapshotBodyFlags.IsWeaponDrop) != 0,
+                IsGlass = (cb.Flags & SnapshotBodyFlags.IsGlass) != 0,
+                IsElevator = (cb.Flags & SnapshotBodyFlags.IsElevator) != 0,
+                IsDebris = (cb.Flags & SnapshotBodyFlags.IsDebris) != 0,
+                IsExplosive = (cb.Flags & SnapshotBodyFlags.IsExplosive) != 0,
+                DrawHitBox = (cb.Flags & SnapshotBodyFlags.DrawHitBox) != 0
+            });
+        }
+
+        Projectiles.Clear();
+        foreach (var pr in curr.Projectiles)
+        {
+            Projectiles.Add(new RenderProjectileState
+            {
+                Id = pr.Id,
+                IsRocket = pr.IsRocket,
+                PrevX = pr.PrevX,
+                PrevY = pr.PrevY,
+                PosX = Lerp(pr.PrevX, pr.PosX, alpha),
+                PosY = Lerp(pr.PrevY, pr.PosY, alpha),
+                AngleDeg = pr.AngleDeg
+            });
+        }
+
+        Fires.Clear();
+        foreach (var f in curr.Fires)
+        {
+            Fires.Add(new RenderFireState
+            {
+                PosX = f.PosX,
+                PosY = f.PosY,
+                IsFlamethrower = f.IsFlamethrower,
+                Radius = f.Radius
+            });
+        }
+
+        Ropes.Clear();
+        foreach (var r in curr.Ropes)
+        {
+            Ropes.Add(new RenderRopeState { X1 = r.X1, Y1 = r.Y1, X2 = r.X2, Y2 = r.Y2 });
         }
     }
 

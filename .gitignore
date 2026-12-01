@@ -27,3 +27,4 @@ tools/oracle/oracle_run.log
 # Runtime mod cache & telemetry logs
 mods/.cache/
 logs/
+keybindings.json

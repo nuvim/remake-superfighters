@@ -1,6 +1,6 @@
 # Superfighters Remake — Plano Mestre em C# (.NET 8)
 
-> **Status:** APROVADO — Branch `feat/csharp-remake` criada, faxina executada, telemetria e bateria de testes automatizados especificados. Pronto para `/goal` da **v0.1**.
+> **Status:** MARCO v0.1 CONCLUÍDO & VERIFICADO (`verify-v01.ps1` EXIT 0 — 42/42 testes em Release, `--smoke-test` 474 sprites / 71 sons / 0 erros, build portátil `win-x64` validada fora do repositório). Branch `feat/csharp-remake`.
 > **Project Type:** PC / Desktop 2D Action Multiplayer Game (**C# / .NET 8 + Raylib-cs + LiteNetLib + Box2DFlash 2.0 1:1**)
 > **Ground Truth:** 442 classes ActionScript 3 + 5.149 assets em `decompiled/` (5.591 arquivos intocados) + `reference/superfighters.swf` + Oráculo em `tests/golden/`
 > **Estratégia de Entrega:** **Vertical Slice v0.1 primeiro** (Mapa `Storage` 100% fiel + física Box2DFlash 2.0 + combate completo + 18 armas/itens + **Telemetria/Watchdog de bugs** + **Bateria de Testes Automatizados em 5 camadas** + **Multiplayer Local / Radmin VPN / IP Direto**) → **v0.2** (7 mapas restantes + IA Bots/PathGrid + Modos Stage/Survival/Challenges/Tutorial + Menus completos) → **v0.3** (Auto-sync de mods no Lobby + Editor de Mapas visual).
@@ -212,13 +212,13 @@ Nenhum marco é entregue "no olhômetro". Antes de entregar a **v0.1**, o script
   - *INPUT:* `TelemetryLogger` + `Raylib-cs` → *OUTPUT:* Fluxo completo de observabilidade + smoke test automatizado → *VERIFY:* `Superfighters.Client --smoke-test` sai com código `0` e gera `logs/latest_summary.md` limpo.
 
 ### Fase 6 — Multiplayer Real (Local + Radmin VPN / LAN + IP Direto) & Portão Final — **FECHA v0.1!**
-- [ ] **T6.1** Implementar `Superfighters.Core/Snapshots/` (`InputFrame` bitmask, `DeltaSnapshot` binário + eventos confiáveis) + `Superfighters.Net` (`LiteNetLib`: `HostServer`, `GameClient`, interpolação de snapshots no cliente + telemetria de rede RTT/packet loss/desync).
+- [x] **T6.1** Implementar `Superfighters.Core/Snapshots/` (`InputFrame` bitmask, `DeltaSnapshot` binário + eventos confiáveis) + `Superfighters.Net` (`LiteNetLib`: `HostServer`, `GameClient`, interpolação de snapshots no cliente + telemetria de rede RTT/packet loss/desync).
   - *Agent/Skill:* `game-developer` / `game-development`, `testing-patterns`
   - *INPUT:* `GameSimulation` → *OUTPUT:* Camada de rede autoritativa a 24 Hz → *VERIFY:* `MultiplayerIntegrationTests` conecta 4 clientes ao `HostServer` com latência simulada (100 ms + 2% perda) jogando 3 rounds completos sem desync.
-- [ ] **T6.2** Implementar `LanDiscovery` (auto-descoberta na rede local e no **Radmin VPN**), UI de Menu Inicial + **Lobby Multiplayer** (Criar Sala, Lista LAN/Radmin, Conectar por IP:Porta, personagem/time, limite de rounds, pronto/iniciar) + `Superfighters.Server` dedicado headless.
+- [x] **T6.2** Implementar `LanDiscovery` (auto-descoberta na rede local e no **Radmin VPN**), UI de Menu Inicial + **Lobby Multiplayer** (Criar Sala, Lista LAN/Radmin, Conectar por IP:Porta, personagem/time, limite de rounds, pronto/iniciar) + `Superfighters.Server` dedicado headless.
   - *Agent/Skill:* `game-developer` / `game-development`
   - *INPUT:* `Superfighters.Net` + `Superfighters.Client/UI/` → *OUTPUT:* Fluxo completo Local / Host / Entrar LAN-Radmin / IP Direto → *VERIFY:* Teste automatizado + 2 instâncias conectadas jogam 3 rounds completos com caixas, fogo, explosões, armas e placar sincronizados.
-- [ ] **T6.3** Criar script de verificação total **`scripts/verify-v01.ps1`** (executa build Release + todas as 5 camadas de testes + `--smoke-test` + verificação de integridade de `decompiled/`), empacotamento portátil (`dotnet publish -r win-x64 --self-contained`) e guia rápido no `README.md` (Radmin VPN, tecla `F9`/logs e exemplo de mod).
+- [x] **T6.3** Criar script de verificação total **`scripts/verify-v01.ps1`** (executa build Release + todas as 5 camadas de testes + `--smoke-test` + verificação de integridade de `decompiled/`), empacotamento portátil (`dotnet publish -r win-x64 --self-contained`) e guia rápido no `README.md` (Radmin VPN, tecla `F9`/logs e exemplo de mod).
   - *Agent/Skill:* `game-developer` / `verify-changes`
   - *INPUT:* Solução completa v0.1 → *OUTPUT:* `scripts/verify-v01.ps1` passando 100% + release portátil `v0.1` → *VERIFY:* Execução real de `scripts/verify-v01.ps1` com exit code `0` e build portátil testada fora do repo.
 
@@ -242,13 +242,13 @@ Nenhum marco é entregue "no olhômetro". Antes de entregar a **v0.1**, o script
 
 ## Phase X — Checklist Final de Verificação da v0.1 (Executado ANTES da Entrega)
 
-- [ ] `scripts/verify-v01.ps1` executado do início ao fim com exit code `0`.
-- [ ] `dotnet build -c Release` passa com 0 erros em todos os projetos da `Superfighters.sln`.
-- [ ] **Camada 1 (Oráculo):** `OracleParityTests` verde (HitMask 798k pontos + cenários golden `< 1e-4` px).
-- [ ] **Camada 2 (Box2D & Determinismo):** `Box2DTests` e `DeterminismTests` (2.000 ticks bit-a-bit) verdes.
-- [ ] **Camada 3 (Combate & 18 Armas):** `CombatAndWeaponsTests` cobrindo todas as 18 armas/itens, melee/deflexão, fogo, explosões e rounds.
-- [ ] **Camada 4 (Soak/Fuzz + Watchdog):** `SimulationSoakTests` (5.000+ ticks no `Storage`) passa com `0` erros críticos no `AnomalyWatchdog`.
-- [ ] **Camada 5 (Rede, Mods & Smoke Cliente):** `MultiplayerIntegrationTests` (4 clientes UDP c/ 100ms + 2% perda), `ModLoaderTests` e `Superfighters.Client --smoke-test` (`0 missing_sprite`, `0 missing_sound`, `0 exceptions`) verdes.
-- [ ] Telemetria verificada: `logs/session_*.jsonl`, `logs/latest_summary.md` e marcador **`F9`** (dump 120 ticks + screenshot + replay `.sfrep`) testados e funcionais.
-- [ ] `decompiled/` permanece 100% intocado (`git diff decompiled/` vazio, 5.591 arquivos).
-- [ ] Build portátil `win-x64 --self-contained` gerada e verificada fora do repositório.
+- [x] `scripts/verify-v01.ps1` executado do início ao fim com exit code `0`.
+- [x] `dotnet build -c Release` passa com 0 erros em todos os projetos da `Superfighters.sln`.
+- [x] **Camada 1 (Oráculo):** `OracleParityTests` verde (HitMask 798k pontos + cenários golden `< 1e-4` px).
+- [x] **Camada 2 (Box2D & Determinismo):** `Box2DTests` e `DeterminismTests` (2.000 ticks bit-a-bit) verdes.
+- [x] **Camada 3 (Combate & 18 Armas):** `CombatAndWeaponsTests` cobrindo todas as 18 armas/itens, melee/deflexão, fogo, explosões e rounds.
+- [x] **Camada 4 (Soak/Fuzz + Watchdog):** `SimulationSoakTests` (5.000+ ticks no `Storage`) passa com `0` erros críticos no `AnomalyWatchdog`.
+- [x] **Camada 5 (Rede, Mods & Smoke Cliente):** `MultiplayerIntegrationTests` (4 clientes UDP c/ 100ms + 2% perda), `ModLoaderTests` e `Superfighters.Client --smoke-test` (`0 missing_sprite`, `0 missing_sound`, `0 exceptions`) verdes.
+- [x] Telemetria verificada: `logs/session_*.jsonl`, `logs/latest_summary.md` e marcador **`F9`** (dump 120 ticks + screenshot + replay `.sfrep`) testados e funcionais.
+- [x] `decompiled/` permanece 100% intocado (`git diff decompiled/` vazio, 5.591 arquivos).
+- [x] Build portátil `win-x64 --self-contained` gerada e verificada fora do repositório.
