@@ -295,7 +295,68 @@ public sealed class FlashSpriteRenderer : IDisposable
             !_content.SpriteDatabase.SubSprites.TryGetValue(labelEntry.ChildId.Value.ToString(), out var sub))
             return;
 
-        int clampedFrame = Math.Clamp(p.AnimFrame, 1, Math.Max(1, sub.FrameCount));
+        byte alphaByte = (byte)Math.Clamp((int)(p.Alpha * 255), 0, 255);
+        Color tint = p.Burned
+            ? new Color((byte)70, (byte)55, (byte)50, alphaByte)
+            : p.BurnState >= 15
+                ? new Color((byte)255, (byte)175, (byte)125, alphaByte)
+                : new Color((byte)255, (byte)255, (byte)255, alphaByte);
+
+        // In Flash, AIM_* weapon labels (ChildName == "ANIM_WPN") place ONLY the rotating arms+gun
+        // on top of the standing character body. Draw the character body first, then pivot ANIM_WPN at the shoulder.
+        if (string.Equals(labelEntry.ChildName, "ANIM_WPN", StringComparison.OrdinalIgnoreCase))
+        {
+            if (charSprite.Labels.TryGetValue("IDLE", out var bodyLabel) &&
+                bodyLabel.ChildId.HasValue &&
+                _content.SpriteDatabase.SubSprites.TryGetValue(bodyLabel.ChildId.Value.ToString(), out var bodySub))
+            {
+                DrawCharacterSubSprite(p, bodyLabel, bodySub, frameNumber: 1, tint, applyHelpRotation: false);
+            }
+
+            int wpnFrame = Math.Clamp(p.WeaponFrameNr, 1, Math.Max(1, sub.FrameCount));
+            string wpnBase = sub.BasePath.TrimStart('/');
+            Texture2D? wTex = GetOrLoadTexture($"{wpnBase}/{wpnFrame}.png", reportMissing: false)
+                              ?? GetOrLoadTexture($"{wpnBase}/1.png", reportMissing: true);
+            if (wTex.HasValue)
+            {
+                var wt = wTex.Value;
+                double mx = labelEntry.Matrix?.X ?? -3.0;
+                double my = labelEntry.Matrix?.Y ?? -12.0;
+                double sx = labelEntry.Matrix?.ScaleX ?? 1.0;
+                double sy = labelEntry.Matrix?.ScaleY ?? 1.0;
+                float drawW = (float)(wt.Width * sx);
+                float drawH = (float)(wt.Height * sy);
+
+                // Shoulder pivot in Flash local coordinates: (facing * mx, my)
+                float shoulderX = (float)(p.PosX + p.Facing * mx);
+                float shoulderY = (float)(p.PosY + my);
+                float pitch = (float)(p.Facing >= 0 ? p.CurrentAimPitch : -p.CurrentAimPitch);
+
+                // Arm/shoulder sits at left edge (right-facing) or right edge (left-facing) of ANIM_WPN texture
+                Rectangle wSrc = p.Facing >= 0
+                    ? new Rectangle(0, 0, wt.Width, wt.Height)
+                    : new Rectangle(0, 0, -wt.Width, wt.Height);
+                Vector2 wOrigin = p.Facing >= 0
+                    ? new Vector2(3.0f, drawH * 0.5f)
+                    : new Vector2(drawW - 3.0f, drawH * 0.5f);
+                var wDst = new Rectangle(shoulderX, shoulderY, drawW, drawH);
+                Raylib.DrawTexturePro(wt, wSrc, wDst, wOrigin, pitch, tint);
+            }
+            return;
+        }
+
+        DrawCharacterSubSprite(p, labelEntry, sub, p.AnimFrame, tint, applyHelpRotation: true);
+    }
+
+    private void DrawCharacterSubSprite(
+        RenderPlayerState p,
+        AnimationLabelDef labelEntry,
+        SubSpriteDef sub,
+        int frameNumber,
+        Color tint,
+        bool applyHelpRotation)
+    {
+        int clampedFrame = Math.Clamp(frameNumber, 1, Math.Max(1, sub.FrameCount));
         string baseRel = sub.BasePath.TrimStart('/');
         Texture2D? tex = GetOrLoadTexture($"{baseRel}/{clampedFrame}.png", reportMissing: false)
                          ?? GetOrLoadTexture($"{baseRel}/1.png", reportMissing: true);
@@ -303,9 +364,27 @@ public sealed class FlashSpriteRenderer : IDisposable
         if (!tex.HasValue) return;
         var t = tex.Value;
 
-        int fIdx = Math.Clamp(clampedFrame - 1, 0, Math.Max(0, sub.Frames.Count - 1));
-        double fx = fIdx < sub.Frames.Count ? sub.Frames[fIdx].X : sub.OffsetX;
-        double fy = fIdx < sub.Frames.Count ? sub.Frames[fIdx].Y : sub.OffsetY;
+        // FFDec exports every frame of a DefineSprite on the union bounding box of the whole sprite
+        // (anchored to global minX/minY, NOT per-frame sub-shape translation).
+        double minFx = sub.OffsetX;
+        double minFy = sub.OffsetY;
+        if (sub.Frames.Count > 0)
+        {
+            minFx = double.MaxValue;
+            minFy = double.MaxValue;
+            for (int i = 0; i < sub.Frames.Count; i++)
+            {
+                if (sub.Frames[i].X < minFx) minFx = sub.Frames[i].X;
+                if (sub.Frames[i].Y < minFy) minFy = sub.Frames[i].Y;
+            }
+        }
+
+        // Grounded animations like KNOCKDOWN have empty top padding in their 21x21 FFDec canvas
+        // so the lying body sits at the bottom of the canvas (y = +1); align bottom to ground PosY.
+        if (minFy + t.Height > 4.0 && !applyHelpRotation || (p.Animation == "KNOCKDOWN" && minFy + t.Height > 2.0))
+        {
+            minFy = 1.0 - t.Height;
+        }
 
         double mx = labelEntry.Matrix?.X ?? 0;
         double my = labelEntry.Matrix?.Y ?? 0;
@@ -315,18 +394,11 @@ public sealed class FlashSpriteRenderer : IDisposable
         float drawW = (float)(t.Width * sx);
         float drawH = (float)(t.Height * sy);
 
-        byte alphaByte = (byte)Math.Clamp((int)(p.Alpha * 255), 0, 255);
-        Color tint = p.Burned
-            ? new Color((byte)70, (byte)55, (byte)50, alphaByte)
-            : p.BurnState >= 15
-                ? new Color((byte)255, (byte)175, (byte)125, alphaByte)
-                : new Color((byte)255, (byte)255, (byte)255, alphaByte);
-
         Rectangle src = p.Facing >= 0
             ? new Rectangle(0, 0, t.Width, t.Height)
             : new Rectangle(0, 0, -t.Width, t.Height);
 
-        if (Math.Abs(p.HelpRotation) > 0.01)
+        if (applyHelpRotation && Math.Abs(p.HelpRotation) > 0.01)
         {
             // Rotate around torso pivot for DIVE, FALL_F, FALL_B, ROCKET_RIDE
             var dst = new Rectangle((float)p.PosX, (float)(p.PosY - 9.0), drawW, drawH);
@@ -335,36 +407,13 @@ public sealed class FlashSpriteRenderer : IDisposable
         }
         else
         {
-            double worldTop = p.PosY + my + fy * sy;
+            double worldTop = p.PosY + my + minFy * sy;
             double worldLeft = p.Facing >= 0
-                ? p.PosX + mx + fx * sx
-                : p.PosX - (mx + (fx + t.Width) * sx);
+                ? p.PosX + mx + minFx * sx
+                : p.PosX - (mx + (minFx + t.Width) * sx);
 
             var dst = new Rectangle((float)worldLeft, (float)worldTop, drawW, drawH);
             Raylib.DrawTexturePro(t, src, dst, Vector2.Zero, 0f, tint);
-        }
-
-        // Draw aimed firearm overlay tilted at exact CurrentAimPitch
-        if (p.Aiming && !string.IsNullOrWhiteSpace(p.RangeWeaponId) &&
-            _content.Weapons.TryGetValue(p.RangeWeaponId, out var wpnDef) &&
-            !string.IsNullOrWhiteSpace(wpnDef.SpriteFolder))
-        {
-            int wFrame = Math.Max(1, p.WeaponFrameNr);
-            Texture2D? wTex = GetOrLoadTexture($"{wpnDef.SpriteFolder.TrimEnd('/')}/{wFrame}.png", reportMissing: false)
-                              ?? GetOrLoadTexture($"{wpnDef.SpriteFolder.TrimEnd('/')}/1.png", reportMissing: false);
-            if (wTex.HasValue)
-            {
-                var wt = wTex.Value;
-                var wSrc = p.Facing >= 0
-                    ? new Rectangle(0, 0, wt.Width, wt.Height)
-                    : new Rectangle(0, 0, -wt.Width, wt.Height);
-                float shoulderX = (float)(p.PosX + p.Facing * 3.0);
-                float shoulderY = (float)(p.MidPosY - 2.0);
-                float pitch = (float)(p.Facing >= 0 ? p.CurrentAimPitch : -p.CurrentAimPitch);
-                var wDst = new Rectangle(shoulderX, shoulderY, wt.Width, wt.Height);
-                var wOrigin = new Vector2(wt.Width * 0.5f, wt.Height * 0.5f);
-                Raylib.DrawTexturePro(wt, wSrc, wDst, wOrigin, pitch, Color.White);
-            }
         }
     }
 

@@ -49,16 +49,14 @@ public sealed class DebugOverlay
             }
         }
 
-        // Dynamic Bodies
+        // Dynamic Bodies (rotated oriented boxes matching exact Box2D transforms)
         for (int i = 0; i < world.Bodies.Count; i++)
         {
             var b = world.Bodies[i];
             Color col = b.IsWeaponDrop ? new Color(90, 255, 130, 180)
                 : b.IsExplosive ? new Color(255, 70, 50, 210)
                 : new Color(255, 190, 60, 160);
-            Raylib.DrawRectangleLinesEx(
-                new Rectangle((float)(b.PosX - b.WidthPx * 0.5), (float)(b.PosY - b.HeightPx * 0.5), (float)b.WidthPx, (float)b.HeightPx),
-                0.7f, col);
+            DrawRotatedBoxLines((float)b.PosX, (float)b.PosY, (float)b.WidthPx, (float)b.HeightPx, (float)b.AngleRad, 0.7f, col);
         }
 
         // Player Hitboxes & Feet probes
@@ -123,5 +121,24 @@ public sealed class DebugOverlay
         {
             Raylib.DrawText("Anomalies: 0 detected (clean)", x + 8, row, 11, new Color(120, 220, 140, 255));
         }
+    }
+
+    private static void DrawRotatedBoxLines(float cx, float cy, float w, float h, float angleRad, float thick, Color col)
+    {
+        float hw = w * 0.5f;
+        float hh = h * 0.5f;
+        float cos = MathF.Cos(angleRad);
+        float sin = MathF.Sin(angleRad);
+
+        Vector2 Rot(float lx, float ly) => new(cx + lx * cos - ly * sin, cy + lx * sin + ly * cos);
+        var p0 = Rot(-hw, -hh);
+        var p1 = Rot(hw, -hh);
+        var p2 = Rot(hw, hh);
+        var p3 = Rot(-hw, hh);
+
+        Raylib.DrawLineEx(p0, p1, thick, col);
+        Raylib.DrawLineEx(p1, p2, thick, col);
+        Raylib.DrawLineEx(p2, p3, thick, col);
+        Raylib.DrawLineEx(p3, p0, thick, col);
     }
 }

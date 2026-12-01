@@ -57,6 +57,8 @@ public sealed class ClientBugMarker
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            // Flush queued screen-space HUD & DebugOverlay batch to GPU before reading framebuffer
+            Rlgl.DrawRenderBatchActive();
             Image img = Raylib.LoadImageFromScreen();
             if (img.Width > 0 && img.Height > 0)
             {

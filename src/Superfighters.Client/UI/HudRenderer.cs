@@ -62,52 +62,67 @@ public sealed class HudRenderer
         Raylib.DrawLine(0, 64, screenWidth, 64, new Color(75, 82, 96, 255));
 
         // Center Round & Map badge
-        string centerTitle = $"ROUND {world.RoundNumber}  •  FIRST TO {world.RoundsToWin}";
-        int titleW = Raylib.MeasureText(centerTitle, 16);
-        Raylib.DrawText(centerTitle, (screenWidth - titleW) / 2, 10, 16, new Color(255, 215, 85, 255));
+        string centerTitle = $"R{world.RoundNumber} • FT{world.RoundsToWin}";
+        int centerBadgeW = Math.Max(155, Math.Min(230, screenWidth - 4 * 155));
+        if (screenWidth >= 1080)
+            centerTitle = $"ROUND {world.RoundNumber} • FIRST TO {world.RoundsToWin}";
+        int titleW = Raylib.MeasureText(centerTitle, 15);
+        Raylib.DrawText(centerTitle, (screenWidth - titleW) / 2, 12, 15, new Color(255, 215, 85, 255));
 
         string sub = $"{world.Map?.MapName ?? "STORAGE"}";
-        if (!string.IsNullOrWhiteSpace(networkLabel))
-            sub += $"  |  {networkLabel}" + (pingMs > 0 ? $" ({pingMs:F0} ms)" : "");
+        if (!string.IsNullOrWhiteSpace(networkLabel) && screenWidth >= 1040)
+            sub += $" | {networkLabel}" + (pingMs > 0 ? $" ({pingMs:F0}ms)" : "");
+        else if (pingMs > 0)
+            sub += $" ({pingMs:F0}ms)";
         if (world.Slowmo < 0.95)
-            sub += "  |  SLOWMO!";
-        int subW = Raylib.MeasureText(sub, 12);
-        Raylib.DrawText(sub, (screenWidth - subW) / 2, 34, 12, world.Slowmo < 0.95 ? new Color(120, 225, 255, 255) : Color.LightGray);
+            sub += " • SLOWMO";
+        int subW = Raylib.MeasureText(sub, 11);
+        Raylib.DrawText(sub, (screenWidth - subW) / 2, 36, 11, world.Slowmo < 0.95 ? new Color(120, 225, 255, 255) : Color.LightGray);
 
-        // Per-player cards (left/right sides)
+        // Responsive per-player cards (never overlap center badge even at 800x600 with 4 players)
         int maxCards = Math.Min(world.Players.Count, 4);
+        int perSide = (maxCards + 1) / 2;
+        int availSideW = Math.Max(120, (screenWidth - centerBadgeW) / 2 - 18);
+        int cardGap = 6;
+        int cardW = Math.Clamp((availSideW - Math.Max(0, perSide - 1) * cardGap) / Math.Max(1, perSide), 118, 215);
+
         for (int i = 0; i < maxCards; i++)
         {
             var p = world.Players[i];
             bool rightSide = (i % 2) == 1;
-            int cardW = 215;
-            int cx = rightSide ? screenWidth - cardW - 14 - (i / 2) * (cardW + 10) : 14 + (i / 2) * (cardW + 10);
+            int slotOnSide = i / 2;
+            int cx = rightSide
+                ? screenWidth - 10 - (slotOnSide + 1) * cardW - slotOnSide * cardGap
+                : 10 + slotOnSide * (cardW + cardGap);
             int cy = 6;
             Color accent = PlayerPalette[p.PlayerId % PlayerPalette.Length];
 
             Raylib.DrawRectangle(cx, cy, cardW, 52, new Color(24, 28, 36, 225));
             Raylib.DrawRectangleLines(cx, cy, cardW, 52, accent);
 
-            Raylib.DrawText($"{p.Name} [{p.Wins}W]", cx + 8, cy + 5, 13, accent);
-            string hpTxt = p.Hp > 0 ? $"{(int)Math.Ceiling(p.Hp)} HP" : "KO";
-            Raylib.DrawText(hpTxt, cx + cardW - 52, cy + 5, 12, p.Hp > 0 ? Color.White : Color.Red);
+            string shortName = p.Name.Length > 9 ? p.Name[..9] : p.Name;
+            Raylib.DrawText($"{shortName}[{p.Wins}W]", cx + 6, cy + 5, 12, accent);
+            string hpTxt = p.Hp > 0 ? $"{(int)Math.Ceiling(p.Hp)}" : "KO";
+            int hpW = Raylib.MeasureText(hpTxt, 12);
+            Raylib.DrawText(hpTxt, cx + cardW - hpW - 6, cy + 5, 12, p.Hp > 0 ? Color.White : Color.Red);
 
             // HP Bar
-            Raylib.DrawRectangle(cx + 8, cy + 21, cardW - 16, 6, new Color(45, 20, 20, 255));
-            int fillW = (int)((cardW - 16) * Math.Clamp(p.Hp / 100.0, 0.0, 1.0));
-            Raylib.DrawRectangle(cx + 8, cy + 21, fillW, 6, new Color(70, 215, 95, 255));
+            Raylib.DrawRectangle(cx + 6, cy + 21, cardW - 12, 6, new Color(45, 20, 20, 255));
+            int fillW = (int)((cardW - 12) * Math.Clamp(p.Hp / 100.0, 0.0, 1.0));
+            Raylib.DrawRectangle(cx + 6, cy + 21, fillW, 6, new Color(70, 215, 95, 255));
 
             // Stamina Bar
-            int stamW = (int)((cardW - 16) * Math.Clamp(p.SprintEnergy / 100.0, 0.0, 1.0));
-            Raylib.DrawRectangle(cx + 8, cy + 29, stamW, 3, new Color(75, 185, 255, 255));
+            int stamW = (int)((cardW - 12) * Math.Clamp(p.SprintEnergy / 100.0, 0.0, 1.0));
+            Raylib.DrawRectangle(cx + 6, cy + 29, stamW, 3, new Color(75, 185, 255, 255));
 
-            // Loadout summary
+            // Loadout summary (clipped cleanly to card width)
             string gun = p.RangeWeaponId != null ? $"{p.RangeWeaponId}({p.RangeAmmo})" : "-";
             string melee = p.MeleeWeaponId ?? "FISTS";
-            string thr = p.ThrowableWeaponId != null ? $"{p.ThrowableWeaponId[..Math.Min(3, p.ThrowableWeaponId.Length)]}({p.ThrowableAmmo})" : "";
-            string pwr = p.PowerupWeaponId != null ? $" [{p.PowerupWeaponId}]" : "";
-            string loadout = $"{gun} | {melee}" + (thr.Length > 0 ? $" | {thr}" : "") + pwr;
-            Raylib.DrawText(loadout, cx + 8, cy + 36, 11, Color.LightGray);
+            string thr = p.ThrowableWeaponId != null ? $"|{p.ThrowableWeaponId[..Math.Min(3, p.ThrowableWeaponId.Length)]}({p.ThrowableAmmo})" : "";
+            string loadout = cardW < 155 ? $"{gun}" : $"{gun} | {melee}{thr}";
+            if (loadout.Length > (cardW - 12) / 6)
+                loadout = loadout[..Math.Max(4, (cardW - 12) / 6)];
+            Raylib.DrawText(loadout, cx + 6, cy + 36, 10, Color.LightGray);
         }
 
         // Countdown banner
@@ -139,15 +154,15 @@ public sealed class HudRenderer
         Raylib.DrawRectangle(0, screenHeight - 22, screenWidth, 22, new Color(12, 14, 18, 195));
         Raylib.DrawText(footer, 10, screenHeight - 17, 11, new Color(185, 192, 204, 255));
 
-        // F9 Bug Marker confirmation toast
+        // F9 Bug Marker confirmation toast (left-aligned below top bar so it never collides with F1 Debug panel on the right)
         if (bugMarker.ToastTimerSeconds > 0 && !string.IsNullOrWhiteSpace(bugMarker.LastToastMessage))
         {
-            int tw = Raylib.MeasureText(bugMarker.LastToastMessage, 16);
-            int tx = (screenWidth - tw) / 2;
-            int ty = 78;
-            Raylib.DrawRectangle(tx - 14, ty - 6, tw + 28, 30, new Color(28, 120, 58, 235));
-            Raylib.DrawRectangleLines(tx - 14, ty - 6, tw + 28, 30, new Color(120, 255, 160, 255));
-            Raylib.DrawText(bugMarker.LastToastMessage, tx, ty, 16, Color.White);
+            int tw = Raylib.MeasureText(bugMarker.LastToastMessage, 14);
+            int tx = 20;
+            int ty = 80;
+            Raylib.DrawRectangle(tx - 10, ty - 6, tw + 20, 26, new Color(28, 120, 58, 235));
+            Raylib.DrawRectangleLines(tx - 10, ty - 6, tw + 20, 26, new Color(120, 255, 160, 255));
+            Raylib.DrawText(bugMarker.LastToastMessage, tx, ty, 14, Color.White);
         }
     }
 }
