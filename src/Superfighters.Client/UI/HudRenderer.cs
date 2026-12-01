@@ -61,11 +61,11 @@ public sealed class HudRenderer
         Raylib.DrawRectangle(0, 0, screenWidth, 64, new Color(14, 16, 22, 210));
         Raylib.DrawLine(0, 64, screenWidth, 64, new Color(75, 82, 96, 255));
 
-        // Center Round & Map badge
-        string centerTitle = $"R{world.RoundNumber} • FT{world.RoundsToWin}";
+        // Center Round & Map badge (ASCII-only for Raylib default bitmap font)
+        string centerTitle = $"R{world.RoundNumber} | FT{world.RoundsToWin}";
         int centerBadgeW = Math.Max(155, Math.Min(230, screenWidth - 4 * 155));
         if (screenWidth >= 1080)
-            centerTitle = $"ROUND {world.RoundNumber} • FIRST TO {world.RoundsToWin}";
+            centerTitle = $"ROUND {world.RoundNumber} | FIRST TO {world.RoundsToWin}";
         int titleW = Raylib.MeasureText(centerTitle, 15);
         Raylib.DrawText(centerTitle, (screenWidth - titleW) / 2, 12, 15, new Color(255, 215, 85, 255));
 
@@ -75,7 +75,7 @@ public sealed class HudRenderer
         else if (pingMs > 0)
             sub += $" ({pingMs:F0}ms)";
         if (world.Slowmo < 0.95)
-            sub += " • SLOWMO";
+            sub += " | SLOWMO";
         int subW = Raylib.MeasureText(sub, 11);
         Raylib.DrawText(sub, (screenWidth - subW) / 2, 36, 11, world.Slowmo < 0.95 ? new Color(120, 225, 255, 255) : Color.LightGray);
 
@@ -139,7 +139,7 @@ public sealed class HudRenderer
             var winner = world.Players.FirstOrDefault(pl => pl.PlayerId == world.LastWinnerPlayerId);
             if (winner != null) winnerName = $"{winner.Name} WINS!";
 
-            string header = world.Phase == RoundPhase.MatchOver ? $"MATCH OVER — {winnerName}" : $"ROUND {world.RoundNumber} — {winnerName}";
+            string header = world.Phase == RoundPhase.MatchOver ? $"MATCH OVER - {winnerName}" : $"ROUND {world.RoundNumber} - {winnerName}";
             int hw = Raylib.MeasureText(header, 32);
             Raylib.DrawRectangle(screenWidth / 2 - hw / 2 - 28, screenHeight / 2 - 40, hw + 56, 78, new Color(12, 14, 20, 225));
             Raylib.DrawRectangleLines(screenWidth / 2 - hw / 2 - 28, screenHeight / 2 - 40, hw + 56, 78, new Color(255, 205, 65, 255));

@@ -115,7 +115,7 @@ public sealed class MenuSystem
         Raylib.DrawText(title, (sw - tw) / 2 + 2, 18, 36, Color.Black);
         Raylib.DrawText(title, (sw - tw) / 2, 16, 36, AccentGold);
 
-        string sub = $"v0.1 C# (.NET 8)  •  {subtitle}  •  Mods: {_content.LoadedMods.Count}  •  Hash: {_content.ContentHash[..Math.Min(10, _content.ContentHash.Length)]}";
+        string sub = $"v0.1 C# (.NET 8)  |  {subtitle}  |  Mods: {_content.LoadedMods.Count}  |  Hash: {_content.ContentHash[..Math.Min(10, _content.ContentHash.Length)]}";
         int swText = Raylib.MeasureText(sub, 14);
         Raylib.DrawText(sub, (sw - swText) / 2, 60, 14, Color.LightGray);
     }
@@ -214,7 +214,7 @@ public sealed class MenuSystem
     public void DrawJoinBrowser(MenuState st, int sw, int sh, List<DiscoveredRoom> rooms, Action<string, int> onConnect, Action onBack)
     {
         Raylib.ClearBackground(BgDark);
-        DrawHeader(sw, "ENTRAR NA SALA — LAN / RADMIN VPN / IP DIRETO");
+        DrawHeader(sw, "ENTRAR NA SALA - LAN / RADMIN VPN / IP DIRETO");
 
         int pw = 760;
         int px = (sw - pw) / 2;
@@ -408,9 +408,9 @@ public sealed class MenuSystem
 
         Raylib.DrawText("OBSERVABILIDADE & TESTE DE BUGS:", px + 22, y, 16, AccentCyan); y += 24;
         Raylib.DrawText("F1: Liga/Desliga Hitboxes Box2D + Painel de FPS/Ping/Watchdog   |   F2: Camera Mapa Inteiro", px + 22, y, 14, Color.White); y += 22;
-        Raylib.DrawText("F9: MARCADOR DE BUG — Salva ultimos 120 ticks em logs/*.jsonl + screenshot bug_*.png + replay repro_*.sfrep!", px + 22, y, 14, AccentGreen); y += 34;
+        Raylib.DrawText("F9: MARCADOR DE BUG - Salva ultimos 120 ticks em logs/*.jsonl + screenshot bug_*.png + replay repro_*.sfrep!", px + 22, y, 14, AccentGreen); y += 34;
 
-        Raylib.DrawText($"MODS CARREGADOS ({_content.LoadedMods.Count}) — Pasta mods/ sobrescreve content/base/:", px + 22, y, 16, AccentGold); y += 24;
+        Raylib.DrawText($"MODS CARREGADOS ({_content.LoadedMods.Count}) - Pasta mods/ sobrescreve content/base/:", px + 22, y, 16, AccentGold); y += 24;
         foreach (var mod in _content.LoadedMods.Take(4))
         {
             Raylib.DrawText($"- {mod.Name} ({mod.Id} v{mod.Version}) by {mod.Author}", px + 30, y, 14, Color.LightGray);
