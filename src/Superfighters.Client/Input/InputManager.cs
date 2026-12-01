@@ -1,8 +1,16 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Raylib_cs;
 using Superfighters.Core.Simulation;
 
 namespace Superfighters.Client.Input;
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum ControlPreset
+{
+    ClassicFlash,
+    ModernWasd
+}
 
 public sealed class PlayerKeyBindings
 {
@@ -20,7 +28,51 @@ public sealed class PlayerKeyBindings
     public KeyboardKey Drop { get; set; }
     public KeyboardKey Powerup { get; set; }
 
-    public static PlayerKeyBindings DefaultPlayer1() => new()
+    /// <summary>
+    /// Exact original Flash Superfighters Player 1 layout (Options.as:101-114):
+    /// Arrows (UP=Jump, DOWN=Kneel/Roll/Dive), N=Melee, M=Aim/Fire, Comma=Throw, Period=Powerup,
+    /// double-tap Left/Right=Sprint (RightShift optional hold-sprint), auto-pickup + DOWN+N=Swap.
+    /// </summary>
+    public static PlayerKeyBindings ClassicFlashPlayer1() => new()
+    {
+        Left = KeyboardKey.Left,
+        Right = KeyboardKey.Right,
+        Up = KeyboardKey.Up,
+        Down = KeyboardKey.Down,
+        Jump = KeyboardKey.Up,
+        Kneel = KeyboardKey.Down,
+        Sprint = KeyboardKey.RightShift,
+        Melee = KeyboardKey.N,
+        Fire = KeyboardKey.M,
+        Throw = KeyboardKey.Comma,
+        Pickup = KeyboardKey.Null,
+        Drop = KeyboardKey.Null,
+        Powerup = KeyboardKey.Period
+    };
+
+    /// <summary>
+    /// Exact original Flash Superfighters Player 2 layout (Options.as:116-129):
+    /// WASD (W=Jump, S=Kneel/Roll/Dive), 1=Melee, 2=Aim/Fire, 3=Throw, 4=Powerup,
+    /// double-tap A/D=Sprint (LeftShift optional hold-sprint), auto-pickup + S+1=Swap.
+    /// </summary>
+    public static PlayerKeyBindings ClassicFlashPlayer2() => new()
+    {
+        Left = KeyboardKey.A,
+        Right = KeyboardKey.D,
+        Up = KeyboardKey.W,
+        Down = KeyboardKey.S,
+        Jump = KeyboardKey.W,
+        Kneel = KeyboardKey.S,
+        Sprint = KeyboardKey.LeftShift,
+        Melee = KeyboardKey.One,
+        Fire = KeyboardKey.Two,
+        Throw = KeyboardKey.Three,
+        Pickup = KeyboardKey.Null,
+        Drop = KeyboardKey.Null,
+        Powerup = KeyboardKey.Four
+    };
+
+    public static PlayerKeyBindings ModernWasdPlayer1() => new()
     {
         Left = KeyboardKey.A,
         Right = KeyboardKey.D,
@@ -37,7 +89,7 @@ public sealed class PlayerKeyBindings
         Powerup = KeyboardKey.R
     };
 
-    public static PlayerKeyBindings DefaultPlayer2() => new()
+    public static PlayerKeyBindings ModernWasdPlayer2() => new()
     {
         Left = KeyboardKey.Left,
         Right = KeyboardKey.Right,
@@ -53,50 +105,87 @@ public sealed class PlayerKeyBindings
         Drop = KeyboardKey.Kp4,
         Powerup = KeyboardKey.Kp6
     };
+
+    public static PlayerKeyBindings DefaultPlayer1() => ClassicFlashPlayer1();
+    public static PlayerKeyBindings DefaultPlayer2() => ClassicFlashPlayer2();
 }
 
 public sealed class InputConfigFile
 {
-    public PlayerKeyBindings Player1 { get; set; } = PlayerKeyBindings.DefaultPlayer1();
-    public PlayerKeyBindings Player2 { get; set; } = PlayerKeyBindings.DefaultPlayer2();
+    public int SchemaVersion { get; set; } = 2;
+    public ControlPreset Preset { get; set; } = ControlPreset.ClassicFlash;
+    public PlayerKeyBindings Player1 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer1();
+    public PlayerKeyBindings Player2 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer2();
 }
 
 /// <summary>
-/// Reads live keyboard & gamepad input for up to 2 local players and saves/loads keybindings.json.
+/// Reads live keyboard & gamepad input for up to 2 local players with 60Hz->24Hz edge-latching
+/// and saves/loads keybindings.json (defaulting to authentic Classic Flash controls).
 /// </summary>
 public sealed class InputManager
 {
-    public PlayerKeyBindings P1 { get; private set; } = PlayerKeyBindings.DefaultPlayer1();
-    public PlayerKeyBindings P2 { get; private set; } = PlayerKeyBindings.DefaultPlayer2();
+    private readonly InputEdgeLatch _p1Latch = new();
+    private readonly InputEdgeLatch _p2Latch = new();
+    private string? _configPath;
+
+    public ControlPreset ActivePreset { get; private set; } = ControlPreset.ClassicFlash;
+    public PlayerKeyBindings P1 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer1();
+    public PlayerKeyBindings P2 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer2();
 
     public void LoadOrCreate(string configPath)
     {
+        _configPath = configPath;
         try
         {
             if (File.Exists(configPath))
             {
                 var loaded = JsonSerializer.Deserialize<InputConfigFile>(File.ReadAllText(configPath));
-                if (loaded != null)
+                if (loaded != null && loaded.SchemaVersion >= 2)
                 {
+                    ActivePreset = loaded.Preset;
                     P1 = loaded.Player1;
                     P2 = loaded.Player2;
                     return;
                 }
             }
-            Save(configPath);
+            ApplyPreset(ControlPreset.ClassicFlash, save: true);
         }
         catch
         {
-            P1 = PlayerKeyBindings.DefaultPlayer1();
-            P2 = PlayerKeyBindings.DefaultPlayer2();
+            ApplyPreset(ControlPreset.ClassicFlash, save: false);
         }
+    }
+
+    public void ApplyPreset(ControlPreset preset, bool save = true)
+    {
+        ActivePreset = preset;
+        if (preset == ControlPreset.ModernWasd)
+        {
+            P1 = PlayerKeyBindings.ModernWasdPlayer1();
+            P2 = PlayerKeyBindings.ModernWasdPlayer2();
+        }
+        else
+        {
+            P1 = PlayerKeyBindings.ClassicFlashPlayer1();
+            P2 = PlayerKeyBindings.ClassicFlashPlayer2();
+        }
+        ResetLatches();
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
     }
 
     public void Save(string configPath)
     {
+        _configPath = configPath;
         try
         {
-            var cfg = new InputConfigFile { Player1 = P1, Player2 = P2 };
+            var cfg = new InputConfigFile
+            {
+                SchemaVersion = 2,
+                Preset = ActivePreset,
+                Player1 = P1,
+                Player2 = P2
+            };
             File.WriteAllText(configPath, JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true }));
         }
         catch
@@ -104,56 +193,103 @@ public sealed class InputManager
         }
     }
 
+    public void ResetLatches()
+    {
+        _p1Latch.Reset();
+        _p2Latch.Reset();
+    }
+
+    /// <summary>
+    /// Must be called once every render frame (60+ FPS) so quick taps and double-taps
+    /// between 24 Hz simulation ticks are never missed.
+    /// </summary>
+    public void PollRenderFrame(double nowSeconds, bool allowP1SinglePlayerFallback = false)
+    {
+        _p1Latch.Poll(ReadLivePlayer1(allowP1SinglePlayerFallback), nowSeconds);
+        _p2Latch.Poll(ReadLivePlayer2(), nowSeconds);
+    }
+
+    public InputFrame ConsumePlayer1(int tick, int playerId, bool allowSinglePlayerFallback = false)
+    {
+        var live = ReadLivePlayer1(allowSinglePlayerFallback);
+        return new InputFrame(tick, playerId, _p1Latch.Consume(live));
+    }
+
+    public InputFrame ConsumePlayer2(int tick, int playerId)
+    {
+        var live = ReadLivePlayer2();
+        return new InputFrame(tick, playerId, _p2Latch.Consume(live));
+    }
+
     public InputFrame SamplePlayer1(int tick, int playerId, bool allowArrowFallback = false)
+        => new(tick, playerId, ReadLivePlayer1(allowArrowFallback));
+
+    public InputFrame SamplePlayer2(int tick, int playerId)
+        => new(tick, playerId, ReadLivePlayer2());
+
+    private InputButtons ReadLivePlayer1(bool allowSinglePlayerFallback)
     {
         var b = SampleKeyboard(P1);
-        if (allowArrowFallback)
+        if (allowSinglePlayerFallback)
         {
-            if (Raylib.IsKeyDown(KeyboardKey.Left)) b |= InputButtons.Left;
-            if (Raylib.IsKeyDown(KeyboardKey.Right)) b |= InputButtons.Right;
-            if (Raylib.IsKeyDown(KeyboardKey.Up)) b |= InputButtons.Up;
-            if (Raylib.IsKeyDown(KeyboardKey.Down)) b |= InputButtons.Down | InputButtons.Kneel;
+            if (ActivePreset == ControlPreset.ModernWasd)
+            {
+                if (Raylib.IsKeyDown(KeyboardKey.Left)) b |= InputButtons.Left;
+                if (Raylib.IsKeyDown(KeyboardKey.Right)) b |= InputButtons.Right;
+                if (Raylib.IsKeyDown(KeyboardKey.Up)) b |= InputButtons.Up;
+                if (Raylib.IsKeyDown(KeyboardKey.Down)) b |= InputButtons.Down | InputButtons.Kneel;
+                if (Raylib.IsKeyDown(KeyboardKey.J)) b |= InputButtons.Melee;
+                if (Raylib.IsKeyDown(KeyboardKey.K)) b |= InputButtons.Fire;
+                if (Raylib.IsKeyDown(KeyboardKey.L)) b |= InputButtons.Throw;
+            }
+            else
+            {
+                // In solo/online mode on Classic Flash, allow Space as extra Jump convenience without conflicting
+                if (Raylib.IsKeyDown(KeyboardKey.Space)) b |= InputButtons.Jump;
+            }
+        }
+        b |= SampleGamepad(0);
+        return b;
+    }
+
+    private InputButtons ReadLivePlayer2()
+    {
+        var b = SampleKeyboard(P2);
+        if (ActivePreset == ControlPreset.ModernWasd)
+        {
+            // Secondary laptop bindings when Modern preset is active without Numpad
             if (Raylib.IsKeyDown(KeyboardKey.J)) b |= InputButtons.Melee;
             if (Raylib.IsKeyDown(KeyboardKey.K)) b |= InputButtons.Fire;
             if (Raylib.IsKeyDown(KeyboardKey.L)) b |= InputButtons.Throw;
+            if (Raylib.IsKeyDown(KeyboardKey.Enter)) b |= InputButtons.Jump;
+            if (Raylib.IsKeyDown(KeyboardKey.U)) b |= InputButtons.Pickup;
+            if (Raylib.IsKeyDown(KeyboardKey.O)) b |= InputButtons.Drop;
+            if (Raylib.IsKeyDown(KeyboardKey.P)) b |= InputButtons.Powerup;
         }
-        b |= SampleGamepad(0);
-        return new InputFrame(tick, playerId, b);
-    }
-
-    public InputFrame SamplePlayer2(int tick, int playerId)
-    {
-        var b = SampleKeyboard(P2);
-        // Convenient secondary bindings for laptops without Numpad: I/O/P = Melee/Fire/Throw, U/Y/M = Pickup/Drop/Powerup
-        if (Raylib.IsKeyDown(KeyboardKey.J)) b |= InputButtons.Melee;
-        if (Raylib.IsKeyDown(KeyboardKey.K)) b |= InputButtons.Fire;
-        if (Raylib.IsKeyDown(KeyboardKey.L)) b |= InputButtons.Throw;
-        if (Raylib.IsKeyDown(KeyboardKey.Enter)) b |= InputButtons.Jump;
-        if (Raylib.IsKeyDown(KeyboardKey.U)) b |= InputButtons.Pickup;
-        if (Raylib.IsKeyDown(KeyboardKey.O)) b |= InputButtons.Drop;
-        if (Raylib.IsKeyDown(KeyboardKey.P)) b |= InputButtons.Powerup;
         b |= SampleGamepad(1);
-        return new InputFrame(tick, playerId, b);
+        return b;
     }
 
     private static InputButtons SampleKeyboard(PlayerKeyBindings k)
     {
         InputButtons b = InputButtons.None;
-        if (Raylib.IsKeyDown(k.Left)) b |= InputButtons.Left;
-        if (Raylib.IsKeyDown(k.Right)) b |= InputButtons.Right;
-        if (Raylib.IsKeyDown(k.Up)) b |= InputButtons.Up;
-        if (Raylib.IsKeyDown(k.Down)) b |= InputButtons.Down;
-        if (Raylib.IsKeyDown(k.Jump)) b |= InputButtons.Jump;
-        if (Raylib.IsKeyDown(k.Kneel)) b |= InputButtons.Kneel;
-        if (Raylib.IsKeyDown(k.Sprint)) b |= InputButtons.Sprint;
-        if (Raylib.IsKeyDown(k.Melee)) b |= InputButtons.Melee;
-        if (Raylib.IsKeyDown(k.Fire)) b |= InputButtons.Fire;
-        if (Raylib.IsKeyDown(k.Throw)) b |= InputButtons.Throw;
-        if (Raylib.IsKeyDown(k.Pickup)) b |= InputButtons.Pickup;
-        if (Raylib.IsKeyDown(k.Drop)) b |= InputButtons.Drop;
-        if (Raylib.IsKeyDown(k.Powerup)) b |= InputButtons.Powerup;
+        if (IsDown(k.Left)) b |= InputButtons.Left;
+        if (IsDown(k.Right)) b |= InputButtons.Right;
+        if (IsDown(k.Up)) b |= InputButtons.Up;
+        if (IsDown(k.Down)) b |= InputButtons.Down;
+        if (IsDown(k.Jump)) b |= InputButtons.Jump;
+        if (IsDown(k.Kneel)) b |= InputButtons.Kneel;
+        if (IsDown(k.Sprint)) b |= InputButtons.Sprint;
+        if (IsDown(k.Melee)) b |= InputButtons.Melee;
+        if (IsDown(k.Fire)) b |= InputButtons.Fire;
+        if (IsDown(k.Throw)) b |= InputButtons.Throw;
+        if (IsDown(k.Pickup)) b |= InputButtons.Pickup;
+        if (IsDown(k.Drop)) b |= InputButtons.Drop;
+        if (IsDown(k.Powerup)) b |= InputButtons.Powerup;
         return b;
     }
+
+    private static bool IsDown(KeyboardKey key) => key != KeyboardKey.Null && Raylib.IsKeyDown(key);
 
     private static InputButtons SampleGamepad(int padIndex)
     {

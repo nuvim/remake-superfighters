@@ -245,7 +245,24 @@ public sealed class FireSystem
                     n.PosY = wp.Y * B2Settings.PixelsPerMeter;
                     n.LifeSpan += gameSpeed;
                     bd.ApplyFireDamage(gameSpeed);
-                    if (bd.FireLifeSpan > 0 && n.LifeSpan > bd.FireLifeSpan)
+                    if (bd.OnlyBurnWhileWake)
+                    {
+                        if (n.BurningBody.IsSleeping())
+                        {
+                            bd.ObjectOnFire = false;
+                            n.Completed = true;
+                        }
+                        else if (n.BurningBody.GetLinearVelocity().LengthSquared() < 0.1)
+                        {
+                            n.BurnTimer -= gameSpeed * 10.0;
+                            if (n.BurnTimer <= 0)
+                            {
+                                bd.ObjectOnFire = false;
+                                n.Completed = true;
+                            }
+                        }
+                    }
+                    else if (bd.FireLifeSpan > 0 && n.LifeSpan > bd.FireLifeSpan)
                     {
                         bd.ObjectOnFire = false;
                         n.Completed = true;

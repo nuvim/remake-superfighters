@@ -10,6 +10,14 @@ public struct B2TimeStep
     public bool PositionCorrection;
 }
 
+public sealed class B2ContactPoint
+{
+    public B2Shape Shape1 { get; set; } = null!;
+    public B2Shape Shape2 { get; set; } = null!;
+    public B2Vec2 Position;
+    public B2Vec2 Normal;
+}
+
 public sealed class B2ContactResult
 {
     public B2Shape Shape1 { get; set; } = null!;
@@ -22,6 +30,7 @@ public sealed class B2ContactResult
 
 public interface IB2ContactListener
 {
+    void OnContactAdded(B2ContactPoint point) { }
     void OnContactResult(B2ContactResult result);
 }
 

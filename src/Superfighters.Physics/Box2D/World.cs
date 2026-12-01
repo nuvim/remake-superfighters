@@ -299,11 +299,27 @@ public sealed class B2World
                             _contactList.Add(contact);
                         }
 
+                        int prevPointCount = contact.Manifold.PointCount;
                         contact.Evaluate();
                         if (contact.Manifold.PointCount > 0)
                         {
                             if (!b1.IsStatic() && b1.IsSleepingFlag && !b2.IsStatic() && !b2.IsSleepingFlag) b1.WakeUp();
                             if (!b2.IsStatic() && b2.IsSleepingFlag && !b1.IsStatic() && !b1.IsSleepingFlag) b2.WakeUp();
+
+                            if (prevPointCount == 0 && ContactListener != null)
+                            {
+                                var pt = new B2ContactPoint
+                                {
+                                    Shape1 = s1,
+                                    Shape2 = s2,
+                                    Normal = contact.Manifold.Normal
+                                };
+                                for (int mp = 0; mp < contact.Manifold.PointCount; mp++)
+                                {
+                                    pt.Position = b1.GetWorldPoint(contact.Manifold.Points[mp].LocalPoint1);
+                                    ContactListener.OnContactAdded(pt);
+                                }
+                            }
                         }
                     }
                 }

@@ -61,6 +61,8 @@ public sealed partial class Player
     // Laser sight points (SNIPER)
     public List<(double X, double Y)> LaserPoints { get; } = new();
     public bool LaserVisible { get; private set; }
+    // Ground weapon body ID currently highlighted with Flash [ ] pickup reticle (Player.as:3530-3544)
+    public int IndicationWeaponBodyId { get; private set; } = -1;
 
     // Internal AS3 movement / action fields
     private double _gameSpeed = 1.0;
@@ -82,6 +84,7 @@ public sealed partial class Player
     private bool _cancelAimingAsap;
     private bool _afsUpdated;
     private bool _prevOnGround = true;
+    private int _dropPickupCooldownTicks;
 
     private readonly GameSimulation _sim;
     private B2World World => _sim.World;
@@ -253,6 +256,7 @@ public sealed partial class Player
             if (_downDoubleTapTicks <= 0)
                 _enableJumpDownLevel = false;
         }
+        if (_dropPickupCooldownTicks > 0) _dropPickupCooldownTicks--;
 
         if (WasKeyJustPressed(InputButtons.Up)) UpPressed();
         if (WasKeyJustPressed(InputButtons.Down)) DownPressed();
@@ -266,7 +270,7 @@ public sealed partial class Player
         if (WasKeyJustReleased(InputButtons.Throw)) ThrowUp();
         if (WasKeyJustPressed(InputButtons.Powerup)) UsePowerup();
         if (WasKeyJustPressed(InputButtons.Drop)) DropCurrentWeapon();
-        if (WasKeyJustPressed(InputButtons.Pickup)) GrabWeapon();
+        if (WasKeyJustPressed(InputButtons.Pickup)) TryGrabWeapon();
     }
 
     private void MainUpdate()
@@ -587,6 +591,6 @@ public sealed partial class Player
     partial void CheckAimDrop(bool force);
     partial void AbortAiming(bool force);
     partial void UpdateWeaponGrab();
-    partial void GrabWeapon();
+    partial void TryGrabWeapon();
     partial void CheckDeathBounce();
 }

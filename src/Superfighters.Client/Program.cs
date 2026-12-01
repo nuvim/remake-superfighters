@@ -27,7 +27,7 @@ using var telemetry = new TelemetryLogger(paths.LogsDir, "session")
 AppDomain.CurrentDomain.ProcessExit += (_, _) => telemetry.Dispose();
 
 Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.VSyncHint);
-Raylib.InitWindow(1280, 720, "Superfighters Remake v0.1 — C# (.NET 8)");
+Raylib.InitWindow(1280, 720, "Superfighters Remake v0.1.5 — C# (.NET 8)");
 Raylib.SetTargetFPS(60);
 Raylib.SetExitKey(KeyboardKey.Null); // ESC navigates back in menus instead of killing the window
 
@@ -75,6 +75,7 @@ void CleanupSessions()
     lanBrowser?.Dispose();
     lanBrowser = null;
     simAccumulator = 0;
+    inputMgr.ResetLatches();
     camCtrl.Reset();
 }
 
@@ -238,13 +239,16 @@ while (!shouldExit && !Raylib.WindowShouldClose())
             continue;
         }
 
+        bool isSandbox = menuState.Screen == AppScreen.SandboxMatch;
+        inputMgr.PollRenderFrame(now, allowP1SinglePlayerFallback: isSandbox);
+
         simAccumulator += dt;
         while (simAccumulator >= GameSimulation.FixedTickSeconds)
         {
             renderState.CapturePreviousBodies(localSim);
-            var inputs = menuState.Screen == AppScreen.SandboxMatch
-                ? new[] { inputMgr.SamplePlayer1(localSim.Tick, 0, allowArrowFallback: true) }
-                : new[] { inputMgr.SamplePlayer1(localSim.Tick, 0), inputMgr.SamplePlayer2(localSim.Tick, 1) };
+            var inputs = isSandbox
+                ? new[] { inputMgr.ConsumePlayer1(localSim.Tick, 0, allowSinglePlayerFallback: true) }
+                : new[] { inputMgr.ConsumePlayer1(localSim.Tick, 0), inputMgr.ConsumePlayer2(localSim.Tick, 1) };
             localSim.Step(inputs);
             renderState.IngestSimEvents(localSim.LastTickEvents);
             audio.PlaySimEvents(localSim.LastTickEvents, localSim.Slowmo.Slowmotion);
@@ -259,10 +263,11 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     {
         if (menuState.Screen == AppScreen.HostMatch && hostServer.Simulation != null)
         {
-            var localFrame = inputMgr.SamplePlayer1(hostServer.Simulation.Tick, hostLocalPlayerId, allowArrowFallback: true);
+            inputMgr.PollRenderFrame(now, allowP1SinglePlayerFallback: true);
+            int prevTick = hostServer.Simulation.Tick;
+            var localFrame = inputMgr.ConsumePlayer1(prevTick, hostLocalPlayerId, allowSinglePlayerFallback: true);
             hostServer.SetLocalInput(hostLocalPlayerId, localFrame.Buttons);
 
-            int prevTick = hostServer.Simulation.Tick;
             renderState.CapturePreviousBodies(hostServer.Simulation);
             hostServer.Update(dt);
 
@@ -290,9 +295,12 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     }
     else if (menuState.Screen is AppScreen.ClientLobby or AppScreen.ClientMatch && netClient != null)
     {
-        InputButtons? liveBtns = menuState.Screen == AppScreen.ClientMatch
-            ? inputMgr.SamplePlayer1(netClient.LatestSnapshot?.Tick ?? 0, netClient.LocalPlayerId, allowArrowFallback: true).Buttons
-            : null;
+        InputButtons? liveBtns = null;
+        if (menuState.Screen == AppScreen.ClientMatch)
+        {
+            inputMgr.PollRenderFrame(now, allowP1SinglePlayerFallback: true);
+            liveBtns = inputMgr.ConsumePlayer1(netClient.LatestSnapshot?.Tick ?? 0, netClient.LocalPlayerId, allowSinglePlayerFallback: true).Buttons;
+        }
         netClient.Update(dt, now, liveBtns);
 
         if (netClient.ConnectionState is ClientConnectionState.Rejected or ClientConnectionState.Disconnected)
@@ -407,7 +415,17 @@ while (!shouldExit && !Raylib.WindowShouldClose())
             break;
 
         case AppScreen.ControlsAndMods:
-            menuUi.DrawControlsAndMods(menuState, sw, sh, () => menuState.Screen = AppScreen.MainMenu);
+            menuUi.DrawControlsAndMods(
+                menuState, sw, sh,
+                inputMgr.ActivePreset,
+                preset =>
+                {
+                    inputMgr.ApplyPreset(preset, save: true);
+                    SetBanner(preset == ControlPreset.ClassicFlash
+                        ? "Controles: CLASSICO FLASH (Setas + N/M/,/.)"
+                        : "Controles: MODERNO WASD (WASD + F/G/H)");
+                },
+                () => menuState.Screen = AppScreen.MainMenu);
             break;
 
         case AppScreen.LocalMatch:

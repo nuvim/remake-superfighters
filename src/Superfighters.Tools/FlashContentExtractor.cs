@@ -189,22 +189,65 @@ public sealed class FlashContentExtractor
                 var matMatch = Regex.Match(block, @"material\s*=\s*this\._material\.(\w+)");
                 if (matMatch.Success) def.Material = matMatch.Groups[1].Value.ToUpperInvariant();
 
-                var bdMatch = Regex.Match(block, @"new\s+(BodyDataExplosiveBarrel|BodyData)\([^,]+,[^,]+,\s*([0-9.]+)(?:[^)]*,\s*(true|false))?\s*\)");
+                var bdMatch = Regex.Match(block, @"new\s+(BodyDataExplosiveBarrel|BodyData)\(([^)]*)\)");
                 if (bdMatch.Success)
                 {
-                    def.IsExplosive = bdMatch.Groups[1].Value == "BodyDataExplosiveBarrel";
-                    def.MaxHp = ParseDouble(bdMatch.Groups[2].Value);
-                    if (bdMatch.Groups[3].Success && bdMatch.Groups[3].Value == "true")
+                    def.IsExplosiveBarrel = bdMatch.Groups[1].Value == "BodyDataExplosiveBarrel";
+                    def.IsExplosive = def.IsExplosiveBarrel;
+                    var args = bdMatch.Groups[2].Value.Split(',').Select(s => s.Trim()).ToArray();
+                    // Signature: (mc, deconstructer, hp=50, ri=1, rf=1, rb=1, re=1, indestructible=false)
+                    def.MaxHp = args.Length > 2 ? ParseDouble(args[2]) : 50;
+                    def.ResistanceImpact = args.Length > 3 ? ParseDouble(args[3]) : 1.0;
+                    def.ResistanceFire = args.Length > 4 ? ParseDouble(args[4]) : 1.0;
+                    def.ResistanceBullet = args.Length > 5 ? ParseDouble(args[5]) : 1.0;
+                    def.ResistanceExplosion = args.Length > 6 ? ParseDouble(args[6]) : 1.0;
+                    if (args.Length > 7 && args[7].Equals("true", StringComparison.OrdinalIgnoreCase))
                         def.Destructible = false;
                 }
 
-                def.Flammable = block.Contains("CanBurn = true", StringComparison.Ordinal);
+                def.DrawHitBox = block.Contains("DrawHitBox = true", StringComparison.Ordinal);
                 def.IsCloud = block.Contains("DrawCloudBox = true", StringComparison.Ordinal) || block.Contains("isElevator = true", StringComparison.Ordinal);
-                def.AllowCover = block.Contains("DrawHitBox = true", StringComparison.Ordinal);
+                def.AllowCover = def.DrawHitBox;
+                def.Flammable = block.Contains("CanBurn = true", StringComparison.Ordinal);
+                def.CanCarryFire = block.Contains("CanCarryFire = true", StringComparison.Ordinal);
+                def.CanSmoke = block.Contains("CanSmoke = true", StringComparison.Ordinal);
+                def.OnlyBurnWhileWake = block.Contains("OnlyBurnWhileWake = true", StringComparison.Ordinal);
+                def.CanBlockExplosions = block.Contains("CanBlockExplosions = true", StringComparison.Ordinal);
+                def.CanBlockFire = block.Contains("CanBlockFire = true", StringComparison.Ordinal);
+                def.AffectedByExplosions = !block.Contains("AffectedByExplosions = false", StringComparison.Ordinal)
+                    && (block.Contains("AffectedByExplosions = true", StringComparison.Ordinal) || def.IsExplosiveBarrel);
+                def.CanGibb = block.Contains("CanGibb = true", StringComparison.Ordinal);
+                def.CanKnockDownPlayer = !block.Contains("CanKnockDownPlayer = false", StringComparison.Ordinal);
+                def.PlayerFragile = block.Contains("PlayerFragile = true", StringComparison.Ordinal);
+                def.PlayerBounce = block.Contains("PlayerBounce = true", StringComparison.Ordinal);
+                def.Kickable = block.Contains("Kickable = true", StringComparison.Ordinal);
+                def.KickWeightCalculation = block.Contains("KickWeightCalculation = true", StringComparison.Ordinal);
                 def.BulletTransparent = block.Contains("BulletTransparent = true", StringComparison.Ordinal);
+                def.AimTransparent = block.Contains("AimTransparent = true", StringComparison.Ordinal);
+                def.LaserTransparent = block.Contains("LaserTransparent = true", StringComparison.Ordinal);
+                def.LaserVisibleOnObject = block.Contains("LaserVisibleOnObject = true", StringComparison.Ordinal);
                 def.FixedRotation = block.Contains("fixedRotation = true", StringComparison.Ordinal);
-                if (block.Contains("TriggerExplosionAt_Box2DScale", StringComparison.Ordinal))
+
+                var strMatch = Regex.Match(block, @"Strength\s*=\s*([0-9]+)");
+                if (strMatch.Success) def.Strength = int.Parse(strMatch.Groups[1].Value, CultureInfo.InvariantCulture);
+                var flsMatch = Regex.Match(block, @"FireLifeSpan\s*=\s*([0-9.]+)");
+                if (flsMatch.Success) def.FireLifeSpan = ParseDouble(flsMatch.Groups[1].Value);
+                var kpMatch = Regex.Match(block, @"KickPower\s*=\s*([0-9.]+)");
+                if (kpMatch.Success) def.KickPower = ParseDouble(kpMatch.Groups[1].Value);
+                var cdMatch = Regex.Match(block, @"CrushDamage\s*=\s*([0-9.]+)");
+                if (cdMatch.Success) def.CrushDamage = ParseDouble(cdMatch.Groups[1].Value);
+
+                def.TriggersExplosion = block.Contains("TriggerExplosionAt_Box2DScale", StringComparison.Ordinal);
+                if (def.TriggersExplosion)
                     def.IsExplosive = true;
+
+                var fireBurstMatch = Regex.Match(block, @"TriggerFireAt_Box2DScale\(""([^""]+)""");
+                if (fireBurstMatch.Success)
+                    def.FireBurstType = fireBurstMatch.Groups[1].Value.ToUpperInvariant();
+
+                var wreckMatch = Regex.Match(block, @"Add(?:Box|Object)\(""(barrel_wreck|lamp_1_b|hanging_lamp_b)""", RegexOptions.IgnoreCase);
+                if (wreckMatch.Success)
+                    def.WreckType = wreckMatch.Groups[1].Value.ToUpperInvariant();
 
                 var mcMatch = Regex.Match(block, @"bodyDef\.userData\s*=\s*new\s+(\w+)\(\)");
                 if (mcMatch.Success)
@@ -253,8 +296,25 @@ public sealed class FlashContentExtractor
                 PolygonVerticesPx = chair.PolygonVerticesPx.Select(p => new[] { -p[0], p[1] }).ToList(),
                 Material = chair.Material,
                 MaxHp = chair.MaxHp,
+                ResistanceImpact = chair.ResistanceImpact,
+                ResistanceFire = chair.ResistanceFire,
+                ResistanceBullet = chair.ResistanceBullet,
+                ResistanceExplosion = chair.ResistanceExplosion,
                 Destructible = chair.Destructible,
+                Strength = chair.Strength,
+                FireLifeSpan = chair.FireLifeSpan,
+                DrawHitBox = chair.DrawHitBox,
+                AllowCover = chair.AllowCover,
                 Flammable = chair.Flammable,
+                CanCarryFire = chair.CanCarryFire,
+                CanSmoke = chair.CanSmoke,
+                AffectedByExplosions = chair.AffectedByExplosions,
+                PlayerFragile = chair.PlayerFragile,
+                PlayerBounce = chair.PlayerBounce,
+                Kickable = chair.Kickable,
+                KickPower = chair.KickPower,
+                KickWeightCalculation = chair.KickWeightCalculation,
+                LaserVisibleOnObject = chair.LaserVisibleOnObject,
                 SpriteFolder = chair.SpriteFolder,
                 DestroySound = chair.DestroySound,
                 DebrisTypes = new List<string>(chair.DebrisTypes)
@@ -268,6 +328,7 @@ public sealed class FlashContentExtractor
             glass.Height = 3;
             glass.MaxHp = 5;
             glass.Destructible = true;
+            glass.DrawHitBox = true;
             glass.AllowCover = true;
         }
 

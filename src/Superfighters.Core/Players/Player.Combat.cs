@@ -75,15 +75,33 @@ public sealed partial class Player
 
     private void DropWeaponInstance(WeaponInstance inst)
     {
+        _dropPickupCooldownTicks = 12;
         _sim.MapRuntime.SpawnWeaponPickup(inst, MidPosX, MidPosY - 4, State.LastDirX * 2.5, -2.5);
     }
 
-    // AS3: Player.as:3580-3665
+    // AS3: Player.as:7239-7290
     partial void MeleePressed()
     {
         if (State.Hp <= 0 || State.IgnoreMe || State.Gone || State.GrabbedByPlayer) return;
 
-        // If grabbing a weapon on the ground with Melee while idle and near pickup? Keep Pickup dedicated, but allow kick/melee cleanly
+        if (State.AFSInProgress)
+        {
+            _cancelAimingAsap = true;
+            return;
+        }
+
+        if (State.Aiming)
+        {
+            AbortAiming(true);
+            return;
+        }
+
+        // AS3: Player.as:7255-7265 — holding Down/Kneel + Melee swaps weapon when over a ground weapon
+        if (State.CanGrabWeapon && IsKeyDown(InputButtons.Kneel) && GrabWeaponInternal())
+        {
+            return;
+        }
+
         if (State.Jumping && !State.Climbing && !State.Diving)
         {
             if (!State.JumpKickPerformed)
@@ -100,11 +118,6 @@ public sealed partial class Player
                 }
             }
             return;
-        }
-
-        if (State.Aiming)
-        {
-            AbortAiming(true);
         }
 
         // Continue punch/melee combo (1 -> 2 -> 3)
@@ -762,34 +775,9 @@ public sealed partial class Player
         }
     }
 
-    partial void UpdateWeaponGrab()
+    // AS3: Player.as:6117-6156
+    private (B2Body Body, WeaponDropPayload Payload)? GetClosestReachableWeapon(double extraRadius = 0)
     {
-        if (!State.CanGrabWeapon) return;
-        // Auto-collect Pills/Medkit when injured and walking right over them
-        var weapons = World.WeaponList;
-        for (int i = weapons.Count - 1; i >= 0; i--)
-        {
-            var body = weapons[i];
-            if (body.IsDestroyed || body.UserData?.Payload is not WeaponDropPayload wp) continue;
-            if (wp.Weapon.Category != WeaponCategory.Powerup || wp.Weapon.Properties.HealAmount <= 0 || State.Hp >= 100) continue;
-
-            var posPx = body.GetPosition() * B2Settings.PixelsPerMeter;
-            double dx = posPx.X - MidPosX;
-            double dy = posPx.Y - MidPosY;
-            double rad = Math.Max(12.0, wp.Weapon.Properties.PickupRadius);
-            if (dx * dx + dy * dy <= rad * rad)
-            {
-                EquipWeaponInstance(wp.Weapon, dropExisting: false);
-                _sim.RemoveBodyImmediately(body);
-                return;
-            }
-        }
-    }
-
-    partial void GrabWeapon()
-    {
-        if (!State.CanGrabWeapon) return;
-
         B2Body? bestBody = null;
         WeaponDropPayload? bestPayload = null;
         double bestDistSq = double.MaxValue;
@@ -799,24 +787,91 @@ public sealed partial class Player
         {
             var body = weapons[i];
             if (body.IsDestroyed || body.UserData?.Payload is not WeaponDropPayload wp) continue;
+            if (wp.Weapon.Ammo <= 0) continue;
+
             var posPx = body.GetPosition() * B2Settings.PixelsPerMeter;
-            double dx = posPx.X - MidPosX;
-            double dy = posPx.Y - MidPosY;
-            double rad = Math.Max(16.0, wp.Weapon.Properties.PickupRadius + 8.0);
-            double dSq = dx * dx + dy * dy;
-            if (dSq <= rad * rad && dSq < bestDistSq)
+            double dx = MidPosX - posPx.X;
+            double dy = MidPosY + 4.0 - posPx.Y;
+            double pickupRad = (wp.Weapon.Properties.PickupRadius > 0 ? wp.Weapon.Properties.PickupRadius : 14.0) + extraRadius;
+
+            if (Math.Abs(dx) <= pickupRad && Math.Abs(dy) <= 10.0 + extraRadius * 0.5)
             {
-                bestDistSq = dSq;
-                bestBody = body;
-                bestPayload = wp;
+                double dSq = dx * dx + dy * dy;
+                if (dSq < bestDistSq)
+                {
+                    bestDistSq = dSq;
+                    bestBody = body;
+                    bestPayload = wp;
+                }
             }
         }
 
-        if (bestBody != null && bestPayload != null)
+        return bestBody != null && bestPayload != null ? (bestBody, bestPayload) : null;
+    }
+
+    // AS3: Player.as:3481-3545 — auto-pickup empty slots + highlight closest occupied-slot weapon with [ ]
+    partial void UpdateWeaponGrab()
+    {
+        if (!State.CanGrabWeapon)
         {
-            EquipWeaponInstance(bestPayload.Weapon, dropExisting: true);
-            _sim.RemoveBodyImmediately(bestBody);
+            IndicationWeaponBodyId = -1;
+            return;
         }
+
+        var found = GetClosestReachableWeapon();
+        if (!found.HasValue)
+        {
+            IndicationWeaponBodyId = -1;
+            return;
+        }
+
+        var (body, wp) = found.Value;
+        bool autoPick = wp.Weapon.Category switch
+        {
+            WeaponCategory.Firearm => State.CurrentRangeWeapon == null,
+            WeaponCategory.Throwable => State.CurrentThrowableWeapon == null || State.CurrentThrowableWeapon.Ammo <= 0,
+            WeaponCategory.Melee => State.CurrentMeleeWeapon == null,
+            WeaponCategory.Powerup => wp.Weapon.Properties.HealAmount > 0
+                ? State.Hp < 100
+                : State.CurrentPowerupWeapon == null,
+            _ => false
+        };
+
+        if (autoPick && _dropPickupCooldownTicks <= 0)
+        {
+            EquipWeaponInstance(wp.Weapon, dropExisting: false);
+            _sim.EmitEffect("PICKUP_" + wp.Weapon.Id, MidPosX, MidPosY - 10);
+            _sim.RemoveBodyImmediately(body);
+            IndicationWeaponBodyId = -1;
+            return;
+        }
+
+        IndicationWeaponBodyId = body.UserData?.IdNumber ?? -1;
+    }
+
+    partial void TryGrabWeapon() => GrabWeaponInternal(extraRadius: 6.0);
+
+    // AS3: Player.as:6158-6210 — swap weapon via DOWN + Melee (Classic) or Pickup key (Modern)
+    private bool GrabWeaponInternal(double extraRadius = 0)
+    {
+        if (!State.CanGrabWeapon) return false;
+
+        var found = GetClosestReachableWeapon(extraRadius);
+        if (!found.HasValue) return false;
+
+        var (bestBody, bestPayload) = found.Value;
+        if (bestPayload.Weapon.Category == WeaponCategory.Powerup &&
+            bestPayload.Weapon.Properties.HealAmount > 0 &&
+            State.Hp >= 100)
+        {
+            return false;
+        }
+
+        EquipWeaponInstance(bestPayload.Weapon, dropExisting: true);
+        _sim.EmitEffect("PICKUP_" + bestPayload.Weapon.Id, MidPosX, MidPosY - 10);
+        _sim.RemoveBodyImmediately(bestBody);
+        IndicationWeaponBodyId = -1;
+        return true;
     }
 
     // === Projectile / Fire / Explosion callbacks (called by ProjectilesUpdater, FireSystem, ExplosionSystem) ===

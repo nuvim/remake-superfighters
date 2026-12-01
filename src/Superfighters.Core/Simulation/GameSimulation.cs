@@ -92,6 +92,7 @@ public sealed partial class GameSimulation
         if (telemetry != null) telemetry.MapId = mapId;
 
         MapRuntime = new MapRuntime(mapDef, content, QueueBodyDestruction);
+        MapRuntime.World.ContactListener = new SimulationContactListener(this);
         InitializeSubsystems();
         MapRuntime.Build(Rng, spawnDynamicObjects);
     }
@@ -133,6 +134,7 @@ public sealed partial class GameSimulation
 
         // Rebuild map cleanly for the new round
         MapRuntime = new MapRuntime(MapRuntime.Map, Content, QueueBodyDestruction);
+        MapRuntime.World.ContactListener = new SimulationContactListener(this);
         ResetSubsystems();
         MapRuntime.Build(Rng, _spawnDynamicObjects);
 
@@ -552,4 +554,60 @@ public sealed partial class GameSimulation
     partial void GetActiveProjectileCountHook(ref int count);
     private int GetActiveFireCount() { int c = 0; GetActiveFireCountHook(ref c); return c; }
     partial void GetActiveFireCountHook(ref int count);
+
+    /// <summary>
+    /// 1:1 port of Code/Box2D/Dynamics/b2ContactListener.as:29-98:
+    /// Applies Box2D collision impact damage (relSpeed >= 2.0) and shatters glass on dynamic impact.
+    /// </summary>
+    private sealed class SimulationContactListener : IB2ContactListener
+    {
+        private readonly GameSimulation _sim;
+
+        public SimulationContactListener(GameSimulation sim) => _sim = sim;
+
+        public void OnContactAdded(B2ContactPoint point)
+        {
+            var b1 = point.Shape1.Body;
+            var b2 = point.Shape2.Body;
+            if (b1.IsDestroyed || b2.IsDestroyed) return;
+
+            var v1 = b1.GetLinearVelocityFromWorldPoint(point.Position);
+            var v2 = b2.GetLinearVelocityFromWorldPoint(point.Position);
+            double dvx = v1.X - v2.X;
+            double dvy = v1.Y - v2.Y;
+            double relSpeed = Math.Sqrt(dvx * dvx + dvy * dvy);
+
+            if (relSpeed >= 2.0)
+            {
+                ApplyBodyImpact(b1, relSpeed);
+                ApplyBodyImpact(b2, relSpeed);
+            }
+
+            if (!b1.IsStatic() && !b2.IsStatic())
+            {
+                if (b1.UserData?.Payload is BodyData bd1 && bd1.IsGlass)
+                    bd1.ForceDestruction();
+                if (b2.UserData?.Payload is BodyData bd2 && bd2.IsGlass)
+                    bd2.ForceDestruction();
+            }
+        }
+
+        public void OnContactResult(B2ContactResult result) { }
+
+        private void ApplyBodyImpact(B2Body body, double relSpeed)
+        {
+            if (body.IsStatic() || body.IsDestroyed) return;
+            body.WakeUp();
+            if (body.UserData?.Payload is BodyData bd)
+            {
+                var mat = _sim.Content.GetMaterialOrDefault(bd.MaterialType);
+                if (!string.IsNullOrWhiteSpace(mat.BounceImpactSound))
+                {
+                    var posPx = body.GetPosition() * B2Settings.PixelsPerMeter;
+                    _sim.EmitSound(mat.BounceImpactSound, posPx.X, posPx.Y);
+                }
+                bd.ApplyImpactDamage(relSpeed);
+            }
+        }
+    }
 }

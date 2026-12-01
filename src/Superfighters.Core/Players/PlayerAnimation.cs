@@ -95,6 +95,9 @@ public sealed class PlayerAnimation
                 _loopAnimation = true;
                 _rotateSpeed = 1.5;
                 _rotateIncrease = 0;
+                // Verified across 11 live Flash dives (logs/flash_capture_20261201_155432.jsonl):
+                // HELPMC inside DIVE starts tilted upward at -14.31 deg so frame 1 renders at -12.81 deg (+1.5/tick).
+                _helpRotation = -14.31;
                 break;
             case "FALL_B":
                 _helpAnimation = true;
@@ -142,6 +145,14 @@ public sealed class PlayerAnimation
         if (_currentFrame == 0)
         {
             _currentFrame = 1;
+            if (_helpAnimation)
+            {
+                _helpRotation += _rotateSpeed * gameSpeed;
+                if (Math.Abs(_rotateSpeed) < 36)
+                {
+                    _rotateSpeed += _rotateIncrease * gameSpeed;
+                }
+            }
             return;
         }
 

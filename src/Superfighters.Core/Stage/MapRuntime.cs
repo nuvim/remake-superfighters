@@ -239,7 +239,7 @@ public sealed class MapRuntime
             }
         }
 
-        // 4. Hanging Lamps (Maps.as: AddHangingLamp)
+        // 4. Hanging Lamps (Maps.as: AddHangingLamp -> HANGING_LAMP)
         foreach (var hl in Map.HangingLamps)
         {
             double cx = hl.CeilX / B2Settings.PixelsPerMeter;
@@ -247,11 +247,11 @@ public sealed class MapRuntime
             double lenM = hl.LineLength / B2Settings.PixelsPerMeter;
 
             var pin = World.CreateBody(new B2BodyDef { Position = new B2Vec2(cx, cy) });
-            var lamp = SpawnPremadeObject("LAMP_1", cx, cy + lenM, 0, 0, isFixedLamp: false);
+            var lamp = SpawnPremadeObject("HANGING_LAMP", cx, cy + lenM + (4.0 / B2Settings.PixelsPerMeter), 0, 0, isFixedLamp: false);
             if (lamp != null)
             {
                 var dj = new B2DistanceJointDef();
-                dj.Initialize(pin, lamp, new B2Vec2(cx, cy), new B2Vec2(cx, cy + lenM - 0.1));
+                dj.Initialize(pin, lamp, new B2Vec2(cx, cy), new B2Vec2(cx, lamp.GetPosition().Y - (4.0 / B2Settings.PixelsPerMeter)));
                 var joint = World.CreateJoint(dj);
                 Ropes.Add(new RopeVisual { Body1 = pin, Body2 = lamp, LocalAnchor1 = dj.LocalAnchor1, LocalAnchor2 = dj.LocalAnchor2, Joint = joint });
             }
@@ -385,13 +385,18 @@ public sealed class MapRuntime
         string matName = def?.Material ?? "WOOD";
         var mat = _content.GetMaterialOrDefault(matName);
 
-        bool isExplosive = def?.IsExplosive == true || upper is "BARREL_EXPLOSIVE" or "GASCAN";
+        bool isExplosive = def?.IsExplosive == true || upper is "BARREL_EXPLOSIVE" or "BARREL_WRECK" or "GASCAN";
+        bool isExplosiveBarrel = def?.IsExplosiveBarrel == true || upper is "BARREL_EXPLOSIVE" or "GASCAN";
+        bool triggersExplosion = def?.TriggersExplosion == true || upper is "BARREL_EXPLOSIVE" or "BARREL_WRECK";
         bool isTable = upper is "TABLE" or "TABLE_SMALL";
-        bool isLamp = upper.StartsWith("LAMP", StringComparison.Ordinal);
-        bool isPaper = upper.StartsWith("PAPER", StringComparison.Ordinal) || upper.Contains("DEBRIS");
-        bool isGlass = upper.Contains("GLASS") || string.Equals(matName, "GLASS", StringComparison.OrdinalIgnoreCase);
-        bool isLift = upper.Contains("LIFT") || upper.Contains("ELEVATOR");
-        bool drawHitBox = !isLamp && !isPaper && !isLift && !(def?.PlayerTransparent ?? false);
+        bool isLamp = upper.StartsWith("LAMP", StringComparison.Ordinal) || upper.StartsWith("HANGING_LAMP", StringComparison.Ordinal);
+        bool isDebris = upper.Contains("DEBRIS", StringComparison.Ordinal) || upper.StartsWith("GLASS_SHARD", StringComparison.Ordinal);
+        bool isPaper = upper.StartsWith("PAPER", StringComparison.Ordinal) || isDebris;
+        bool isGlass = upper.Contains("GLASS", StringComparison.Ordinal) || string.Equals(matName, "GLASS", StringComparison.OrdinalIgnoreCase);
+        bool isLift = upper.Contains("LIFT", StringComparison.Ordinal) || upper.Contains("ELEVATOR", StringComparison.Ordinal);
+        bool drawHitBox = def != null
+            ? (def.DrawHitBox && !isLift && !def.PlayerTransparent)
+            : (!isLamp && !isPaper && !isLift);
         bool drawCloudBox = isLift || (def?.IsCloud ?? false);
 
         var bodyDef = new B2BodyDef
@@ -418,6 +423,28 @@ public sealed class MapRuntime
             cDef.Filter.MaskBits = 0xFFFF;
             body.CreateShape(cDef);
         }
+        else if (def != null && string.Equals(def.ShapeKind, "Polygon", StringComparison.OrdinalIgnoreCase) &&
+                 def.PolygonVerticesPx.Count >= 3 && def.PolygonVerticesPx.Count <= 8)
+        {
+            var pDef = new B2PolygonDef
+            {
+                Density = density,
+                Friction = mat.Friction,
+                Restitution = mat.Restitution
+            };
+            var verts = new B2Vec2[def.PolygonVerticesPx.Count];
+            for (int v = 0; v < verts.Length; v++)
+            {
+                verts[v] = new B2Vec2(
+                    def.PolygonVerticesPx[v][0] / B2Settings.PixelsPerMeter,
+                    def.PolygonVerticesPx[v][1] / B2Settings.PixelsPerMeter);
+            }
+            pDef.SetVertices(verts);
+            pDef.Filter.CategoryBits = (ushort)(isPaper ? 4 : 2);
+            pDef.Filter.MaskBits = (ushort)(isPaper || upper is "CHAIR" or "CHAIR_R" ? 1 : 0xFFFF);
+            pDef.Filter.IsCloud = drawCloudBox;
+            body.CreateShape(pDef);
+        }
         else
         {
             var pDef = new B2PolygonDef
@@ -441,10 +468,15 @@ public sealed class MapRuntime
         if (Math.Abs(angularVelocity) > 1e-9)
             body.SetAngularVelocity(angularVelocity);
 
-        double maxHp = def?.MaxHp ?? (isExplosive ? 25 : 40);
+        double maxHp = def?.MaxHp ?? (isExplosive ? 50 : 40);
         if (maxHp <= 0) maxHp = 40;
+        double resImpact = def?.ResistanceImpact ?? 1.0;
+        double resFire = def?.ResistanceFire ?? 1.0;
+        double resBullet = def?.ResistanceBullet ?? 1.0;
+        double resExplosion = def?.ResistanceExplosion ?? 1.0;
+        bool indestructible = isLift || (def != null && !def.Destructible);
 
-        var data = new BodyData(maxHp, indestructible: isLift || (def != null && !def.Destructible))
+        var data = new BodyData(maxHp, resImpact, resFire, resBullet, resExplosion, indestructible)
         {
             Body = body,
             QueueDestroyCallback = _queueDestroy,
@@ -458,21 +490,53 @@ public sealed class MapRuntime
             DrawShapeMC = true,
             IsGlass = isGlass,
             IsExplosive = isExplosive,
-            CanBurn = def?.Flammable == true || upper is "CRATE" or "TABLE" or "TABLE_SMALL" or "CHAIR" or "PAPER" or "PAPER_BOX" or "BARREL_EXPLOSIVE" or "GASCAN",
-            CanCarryFire = isExplosive || upper is "CRATE" or "TABLE" or "CHAIR",
-            CanSmoke = true,
-            AffectedByExplosions = !isFixedLamp,
-            CanBlockExplosions = upper is "CRATE" or "BARREL" or "FILECAB" or "COMPUTER" or "DESK",
-            PlayerFragile = isTable || isGlass || upper is "CHAIR" or "PAPER_BOX",
-            Kickable = !isFixedLamp && !isLift,
-            KickPower = isTable ? 0.95 : 1.0,
-            CanKnockDownPlayer = !isPaper && !isLamp,
-            BulletTransparent = def?.BulletTransparent == true || isPaper,
-            LaserVisibleOnObject = !isPaper,
+            IsExplosiveBarrel = isExplosiveBarrel,
+            TriggersExplosion = triggersExplosion,
+            FireBurstType = def?.FireBurstType ?? string.Empty,
+            WreckType = def?.WreckType ?? string.Empty,
+            CanBurn = def != null ? def.Flammable : (isExplosive || upper is "CRATE" or "TABLE" or "TABLE_SMALL" or "CHAIR" or "PAPER" or "PAPER_BOX"),
+            CanCarryFire = def != null ? def.CanCarryFire : (isExplosive || upper is "CRATE" or "TABLE" or "CHAIR"),
+            CanSmoke = def != null ? def.CanSmoke : true,
+            OnlyBurnWhileWake = def?.OnlyBurnWhileWake ?? false,
+            AffectedByExplosions = def != null ? (def.AffectedByExplosions && !isFixedLamp) : !isFixedLamp,
+            CanBlockExplosions = def != null ? def.CanBlockExplosions : (upper is "CRATE" or "BARREL" or "FILECAB" or "COMPUTER" or "DESK"),
+            CanBlockFire = def?.CanBlockFire ?? false,
+            CanGibb = def?.CanGibb ?? false,
+            CrushDamage = def?.CrushDamage ?? 0,
+            PlayerFragile = def != null ? def.PlayerFragile : (isTable || isGlass || upper is "CHAIR" or "PAPER_BOX"),
+            PlayerBounce = def?.PlayerBounce ?? false,
+            Kickable = def != null ? (def.Kickable && !isFixedLamp && !isLift) : (!isFixedLamp && !isLift),
+            KickPower = def != null ? def.KickPower : (isTable ? 0.95 : 1.0),
+            KickWeightCalculation = def?.KickWeightCalculation ?? false,
+            CanKnockDownPlayer = def != null ? def.CanKnockDownPlayer : (!isPaper && !isLamp),
+            BulletTransparent = def != null ? def.BulletTransparent : isPaper,
+            AimTransparent = def?.AimTransparent ?? isPaper,
+            LaserTransparent = def?.LaserTransparent ?? isPaper,
+            LaserVisibleOnObject = def != null ? def.LaserVisibleOnObject : !isPaper,
+            Strength = def?.Strength ?? 10,
             IsElevator = isLift,
-            IsDebris = upper.Contains("DEBRIS"),
-            FireLifeSpan = isExplosive ? 15.0 : 90.0
+            IsDebris = isDebris,
+            FireLifeSpan = def != null ? def.FireLifeSpan : (isExplosive ? 6.0 : 0.0),
+            VisualFrame = upper == "HANGING_LAMP_B" ? 2 : 1
         };
+
+        // AS3 MapPremadeItems.as:1046-1064 — BARREL_WRECK 6-tick invulnerable flight then arms (100 impact/bullet/explosion; fire=1 when sleeping)
+        if (upper == "BARREL_WRECK")
+        {
+            data.ObjectTimer = 6.0;
+            data.UpdateFunction = (b, gameSpeed) =>
+            {
+                if (data.ObjectTimer > 0)
+                    data.ObjectTimer -= gameSpeed;
+                if (data.ObjectTimer <= 0)
+                {
+                    if (b.IsSleeping())
+                        data.SetResistance(100, 1, 100, 100);
+                    else
+                        data.SetResistance(100, 0, 100, 100);
+                }
+            };
+        }
 
         double collH = isTable ? 5.0 : heightPx;
         double collOffY = upper == "TABLE" ? -2.5 : upper == "TABLE_SMALL" ? -2.0 : 0.0;
@@ -480,7 +544,7 @@ public sealed class MapRuntime
         body.UserData = new PhysicsBodyTag
         {
             IdNumber = AllocateBodyId(),
-            AllowCover = def?.AllowCover == true || upper is "CRATE" or "BARREL" or "FILECAB" or "TABLE" or "DESK",
+            AllowCover = def != null ? def.AllowCover : (upper is "CRATE" or "BARREL" or "FILECAB" or "TABLE" or "DESK"),
             IsCloud = drawCloudBox,
             DrawHitBox = drawHitBox,
             DrawCloudBox = drawCloudBox,
@@ -491,6 +555,8 @@ public sealed class MapRuntime
             CanBeHazard = isExplosive,
             CanCarryFire = data.CanCarryFire,
             BulletTransparent = data.BulletTransparent,
+            AimTransparent = data.AimTransparent,
+            LaserTransparent = data.LaserTransparent,
             LaserVisibleOnObject = data.LaserVisibleOnObject,
             MaterialType = mat.Type,
             WidthPx = widthPx,
@@ -688,25 +754,26 @@ public sealed class MapRuntime
         body.SetLinearVelocity(new B2Vec2(velX, velY));
         body.SetAngularVelocity(velX >= 0 ? 10.0 : -10.0);
 
-        var data = new BodyData(isMolotov ? 1 : 25)
-        {
-            Body = body,
-            QueueDestroyCallback = _queueDestroy,
-            PremadeType = isMolotov ? "MOLOTOV" : "GRENADE",
-            MaterialType = isMolotov ? "GLASS" : "METAL",
-            SpriteFolder = isMolotov ? "sprites/DefineSprite_208_wpn_molotovs" : "sprites/DefineSprite_200_wpn_grenades",
-            DestroySound = isMolotov ? "GLASS_SHATTER" : "EXPLOSION",
-            DrawHitBox = false,
-            DrawShapeMC = true,
-            IsThrowable = true,
-            IsMolotov = isMolotov,
-            IsGrenade = isGrenade,
-            IsGlass = isMolotov,
-            AffectedByExplosions = true,
-            CanKnockDownPlayer = false,
-            BulletTransparent = !isMolotov,
-            ObjectTimer = fuseTicks
-        };
+        // AS3 MapPremadeItems.as:2262 — GRENADE_THROWN: HP=10, Res=(0, 0, 10, 10)
+        var data = isMolotov
+            ? new BodyData(1, 1.0, 1.0, 1.0, 1.0)
+            : new BodyData(10, 0.0, 0.0, 10.0, 10.0);
+        data.Body = body;
+        data.QueueDestroyCallback = _queueDestroy;
+        data.PremadeType = isMolotov ? "MOLOTOV" : "GRENADE";
+        data.MaterialType = isMolotov ? "GLASS" : "METAL";
+        data.SpriteFolder = isMolotov ? "sprites/DefineSprite_208_wpn_molotovs" : "sprites/DefineSprite_200_wpn_grenades";
+        data.DestroySound = isMolotov ? "GLASS_SHATTER" : "EXPLOSION";
+        data.DrawHitBox = false;
+        data.DrawShapeMC = true;
+        data.IsThrowable = true;
+        data.IsMolotov = isMolotov;
+        data.IsGrenade = isGrenade;
+        data.IsGlass = isMolotov;
+        data.AffectedByExplosions = true;
+        data.CanKnockDownPlayer = false;
+        data.BulletTransparent = false;
+        data.ObjectTimer = fuseTicks;
         data.UserValues[0] = ownerPlayerId;
         data.UserValues[1] = velX;
         data.UserValues[2] = velY;

@@ -386,40 +386,70 @@ public sealed class MenuSystem
         DrawStatusBanner(st, sw, sh);
     }
 
-    public void DrawControlsAndMods(MenuState st, int sw, int sh, Action onBack)
+    public void DrawControlsAndMods(
+        MenuState st,
+        int sw,
+        int sh,
+        Superfighters.Client.Input.ControlPreset activePreset,
+        Action<Superfighters.Client.Input.ControlPreset> onSelectPreset,
+        Action onBack)
     {
         Raylib.ClearBackground(BgDark);
         DrawHeader(sw, "CONTROLES, TELEMETRIA & MODS");
 
-        int pw = 860, ph = 460;
-        int px = (sw - pw) / 2, py = 112;
+        int pw = 880, ph = 500;
+        int px = (sw - pw) / 2, py = 104;
         Raylib.DrawRectangle(px, py, pw, ph, PanelBg);
         Raylib.DrawRectangleLines(px, py, pw, ph, PanelBorder);
 
-        int y = py + 18;
-        Raylib.DrawText("CONTROLES PLAYER 1 (Teclado / Gamepad 1):", px + 22, y, 16, AccentGold); y += 24;
-        Raylib.DrawText("Mover: A / D    Mirar / Escada: W / S    Pular: Espaco    Correr: Shift    Agachar/Rolar/Mergulhar: S", px + 22, y, 14, Color.White); y += 22;
-        Raylib.DrawText("Melee / Chute / Defletir Bala: F    Atirar (Segure p/ mirar, solte p/ atirar): G    Arremessar: H", px + 22, y, 14, Color.White); y += 22;
-        Raylib.DrawText("Pegar Arma: E    Largar Arma: Q    Usar Powerup (Slowmo/Cura): R", px + 22, y, 14, Color.White); y += 34;
+        int y = py + 16;
+        Raylib.DrawText("PRESET DE CONTROLES (salvo em keybindings.json):", px + 22, y + 6, 15, AccentCyan);
+        bool isClassic = activePreset == Superfighters.Client.Input.ControlPreset.ClassicFlash;
+        if (DrawButton(new Rectangle(px + 420, y, 215, 32), isClassic ? "[ATIVO] CLASSICO FLASH" : "CLASSICO FLASH", primary: isClassic))
+            onSelectPreset(Superfighters.Client.Input.ControlPreset.ClassicFlash);
+        if (DrawButton(new Rectangle(px + 645, y, 210, 32), !isClassic ? "[ATIVO] MODERNO WASD" : "MODERNO WASD", primary: !isClassic))
+            onSelectPreset(Superfighters.Client.Input.ControlPreset.ModernWasd);
+        y += 46;
 
-        Raylib.DrawText("CONTROLES PLAYER 2 (Local 1v1 / Gamepad 2):", px + 22, y, 16, AccentGold); y += 24;
-        Raylib.DrawText("Mover: Setas    Pular: RShift/Enter    Correr: RCtrl    Melee: Num1/J    Atirar: Num2/K    Arremessar: Num3/L", px + 22, y, 14, Color.White); y += 22;
-        Raylib.DrawText("Pegar Arma: Num5/U    Largar: Num4/O    Powerup: Num6/P", px + 22, y, 14, Color.White); y += 34;
+        if (isClassic)
+        {
+            Raylib.DrawText("PLAYER 1 - CLASSICO FLASH (Original / Gamepad 1):", px + 22, y, 16, AccentGold); y += 22;
+            Raylib.DrawText("Mover: Setas Esq/Dir   |   Pular/Escada: Seta Cima   |   Agachar/Rolar/Mergulhar: Seta Baixo", px + 22, y, 14, Color.White); y += 20;
+            Raylib.DrawText("Correr (Sprint): Duplo toque Esq/Dir (ou RShift)   |   Mergulho (Dive): Correndo + Baixo", px + 22, y, 14, AccentGreen); y += 20;
+            Raylib.DrawText("Melee / Chute / Defletir: N   |   Mirar/Atirar: M   |   Granada/Molotov: ,   |   Powerup: .", px + 22, y, 14, Color.White); y += 20;
+            Raylib.DrawText("Pegar Arma: Automatico (slot vazio)   |   Trocar Arma: Segure Baixo + N", px + 22, y, 14, Color.LightGray); y += 30;
 
-        Raylib.DrawText("OBSERVABILIDADE & TESTE DE BUGS:", px + 22, y, 16, AccentCyan); y += 24;
-        Raylib.DrawText("F1: Liga/Desliga Hitboxes Box2D + Painel de FPS/Ping/Watchdog   |   F2: Camera Mapa Inteiro", px + 22, y, 14, Color.White); y += 22;
-        Raylib.DrawText("F9: MARCADOR DE BUG - Salva ultimos 120 ticks em logs/*.jsonl + screenshot bug_*.png + replay repro_*.sfrep!", px + 22, y, 14, AccentGreen); y += 34;
+            Raylib.DrawText("PLAYER 2 - CLASSICO FLASH (Local 1v1 / Gamepad 2):", px + 22, y, 16, AccentGold); y += 22;
+            Raylib.DrawText("Mover: A / D   |   Pular: W   |   Agachar/Rolar/Mergulhar: S   |   Sprint: Duplo A/D (ou LShift)", px + 22, y, 14, Color.White); y += 20;
+            Raylib.DrawText("Melee: 1   |   Mirar/Atirar: 2   |   Arremessar: 3   |   Powerup: 4   |   Trocar Arma: S + 1", px + 22, y, 14, Color.White); y += 30;
+        }
+        else
+        {
+            Raylib.DrawText("PLAYER 1 - MODERNO WASD (Teclado / Gamepad 1):", px + 22, y, 16, AccentGold); y += 22;
+            Raylib.DrawText("Mover: A / D   |   Mirar / Escada: W / S   |   Pular: Espaco   |   Correr: LShift (ou duplo A/D)", px + 22, y, 14, Color.White); y += 20;
+            Raylib.DrawText("Agachar/Rolar/Mergulhar: S   |   Melee: F   |   Mirar/Atirar: G   |   Arremessar: H", px + 22, y, 14, Color.White); y += 20;
+            Raylib.DrawText("Pegar/Trocar Arma: E (ou auto-pickup / S+F)   |   Largar: Q   |   Powerup: R", px + 22, y, 14, Color.LightGray); y += 30;
 
-        Raylib.DrawText($"MODS CARREGADOS ({_content.LoadedMods.Count}) - Pasta mods/ sobrescreve content/base/:", px + 22, y, 16, AccentGold); y += 24;
-        foreach (var mod in _content.LoadedMods.Take(4))
+            Raylib.DrawText("PLAYER 2 - MODERNO (Local 1v1 / Gamepad 2):", px + 22, y, 16, AccentGold); y += 22;
+            Raylib.DrawText("Mover: Setas   |   Pular: RShift/Enter   |   Correr: RCtrl   |   Melee: Num1/J   |   Atirar: Num2/K", px + 22, y, 14, Color.White); y += 20;
+            Raylib.DrawText("Arremessar: Num3/L   |   Pegar: Num5/U   |   Largar: Num4/O   |   Powerup: Num6/P", px + 22, y, 14, Color.White); y += 30;
+        }
+
+        Raylib.DrawText("OBSERVABILIDADE & TESTE DE BUGS:", px + 22, y, 16, AccentCyan); y += 22;
+        Raylib.DrawText("F1: Hitboxes Box2D + Painel FPS/Ping/Watchdog   |   F2: Camera Mapa Inteiro   |   F9: Bug Marker", px + 22, y, 14, Color.White); y += 30;
+
+        Raylib.DrawText($"MODS CARREGADOS ({_content.LoadedMods.Count}) - Pasta mods/ sobrescreve content/base/:", px + 22, y, 16, AccentGold); y += 22;
+        foreach (var mod in _content.LoadedMods.Take(3))
         {
             Raylib.DrawText($"- {mod.Name} ({mod.Id} v{mod.Version}) by {mod.Author}", px + 30, y, 14, Color.LightGray);
-            y += 20;
+            y += 18;
         }
-        Raylib.DrawText($"Arsenal ativo: {_content.Weapons.Count} armas/itens  |  Mapas: {string.Join(", ", _content.Maps.Keys)}  |  Personagens: {_content.Characters.Count}", px + 22, y + 6, 14, AccentCyan);
+        Raylib.DrawText($"Arsenal: {_content.Weapons.Count} armas  |  Mapas: {string.Join(", ", _content.Maps.Keys)}  |  Personagens: {_content.Characters.Count}", px + 22, y + 6, 14, AccentCyan);
 
-        if (DrawButton(new Rectangle((sw - 220) / 2, py + ph - 54, 220, 40), "VOLTAR (ESC)") || Raylib.IsKeyPressed(KeyboardKey.Escape))
+        if (DrawButton(new Rectangle((sw - 220) / 2, py + ph - 52, 220, 40), "VOLTAR (ESC)") || Raylib.IsKeyPressed(KeyboardKey.Escape))
             onBack();
+
+        DrawStatusBanner(st, sw, sh);
     }
 
     private static void DrawStatusBanner(MenuState st, int sw, int sh)

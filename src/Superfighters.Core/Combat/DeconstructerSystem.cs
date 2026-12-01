@@ -78,11 +78,65 @@ public sealed class DeconstructerSystem
                     _sim.EmitSound("GLASS_SHATTER", posPx.X, posPx.Y);
                     _sim.Fires.TriggerFireAt("MOLOTOV", posPx.X, posPx.Y, ownerId);
                 }
-                else if (bd.IsExplosive || bd.PremadeType is "BARREL_EXPLOSIVE" or "GASCAN")
+                else if (bd.PremadeType == "BARREL_EXPLOSIVE" || (bd.TriggersExplosion && !string.IsNullOrEmpty(bd.WreckType)))
                 {
-                    string src = bd.PremadeType is "GASCAN" ? "GASCAN" : "BARREL_EXPLOSIVE";
-                    _sim.Explosions.TriggerExplosionAt(src, posPx.X, posPx.Y);
-                    _sim.Fires.TriggerFireAt(src, posPx.X, posPx.Y);
+                    // AS3 MapPremadeItems.as:1015-1022 — BARREL_EXPLOSIVE -> BARREL_WRECK (burning, launched) + fire + explosion
+                    _sim.EmitSound("FIREBURST", posPx.X, posPx.Y);
+                    string wreckType = !string.IsNullOrEmpty(bd.WreckType) ? bd.WreckType : "BARREL_WRECK";
+                    var wreckVel = new B2Vec2(vel.X + _sim.Rng.Range(-6.0, 6.0), vel.Y - 1.0);
+                    double wreckAngVel = body.GetAngularVelocity() + _sim.Rng.Range(-2.0, 2.0);
+                    var wreck = _sim.MapRuntime.SpawnPremadeObject(
+                        wreckType,
+                        body.GetPosition().X,
+                        body.GetPosition().Y,
+                        body.GetAngle(),
+                        wreckAngVel,
+                        isFixedLamp: false,
+                        initialVelocity: wreckVel);
+                    if (wreck != null)
+                    {
+                        _sim.Fires.AddFireToObject(wreck);
+                    }
+                    string fireType = !string.IsNullOrEmpty(bd.FireBurstType) ? bd.FireBurstType : "BARREL";
+                    _sim.Fires.TriggerFireAt(fireType, posPx.X, posPx.Y);
+                    _sim.Explosions.TriggerExplosionAt("BARREL_EXPLOSIVE", posPx.X, posPx.Y);
+                }
+                else if (bd.PremadeType == "BARREL_WRECK" || bd.TriggersExplosion)
+                {
+                    // AS3 MapPremadeItems.as:1065-1096 — BARREL_WRECK 2nd explosion -> BARREL_DEBRIS_01..03 + explosion
+                    SpawnDebrisFor(body, bd, posPx.X, posPx.Y, vel);
+                    _sim.Explosions.TriggerExplosionAt("BARREL_WRECK", posPx.X, posPx.Y);
+                }
+                else if (bd.PremadeType == "GASCAN" || (!bd.TriggersExplosion && !string.IsNullOrEmpty(bd.FireBurstType)))
+                {
+                    // AS3 MapPremadeItems.as:988-992 — GASCAN fireburst only, NO explosion shockwave!
+                    string fireType = !string.IsNullOrEmpty(bd.FireBurstType) ? bd.FireBurstType : "GASCAN";
+                    _sim.Fires.TriggerFireAt(fireType, posPx.X, posPx.Y);
+                }
+                else if (bd.PremadeType == "LAMP_1")
+                {
+                    // AS3 MapPremadeItems.as:932-951 — bustglass + ELECTRIC_SPARK + glass shards + sparks + LAMP_1_B
+                    _sim.EmitSound("ELECTRIC_SPARK", posPx.X, posPx.Y);
+                    _sim.EmitParticle("electric_spark", posPx.X, posPx.Y + 5.0);
+                    for (int ox = -10; ox <= 10; ox += 5)
+                    {
+                        var wp = body.GetWorldPoint(new B2Vec2(ox / B2Settings.PixelsPerMeter, 0));
+                        SpawnPremadeDebris("GLASS_SHARD_1", wp.X * B2Settings.PixelsPerMeter, wp.Y * B2Settings.PixelsPerMeter,
+                            new B2Vec2(_sim.Rng.Range(-1.0, 1.0), _sim.Rng.Range(0.0, 1.0)), _sim.Rng.Range(0, Math.PI), bd.ObjectOnFire);
+                        _sim.EmitParticle("spark", wp.X * B2Settings.PixelsPerMeter, wp.Y * B2Settings.PixelsPerMeter + 3.0);
+                    }
+                    _sim.MapRuntime.SpawnPremadeObject("LAMP_1_B", body.GetPosition().X, body.GetPosition().Y, 0, 0, isFixedLamp: true);
+                }
+                else if (bd.PremadeType == "HANGING_LAMP")
+                {
+                    _sim.EmitSound("BUSTGLASS", posPx.X, posPx.Y);
+                    _sim.EmitSound("ELECTRIC_SPARK", posPx.X, posPx.Y);
+                    _sim.EmitParticle("electric_spark", posPx.X, posPx.Y + 4.0);
+                    _sim.MapRuntime.SpawnPremadeObject("HANGING_LAMP_B", body.GetPosition().X, body.GetPosition().Y, body.GetAngle(), body.GetAngularVelocity(), isFixedLamp: false, initialVelocity: vel);
+                }
+                else if (bd.PremadeType is "COMP" or "COMP_SCREEN")
+                {
+                    _sim.EmitParticle("explosion_circle", posPx.X, posPx.Y);
                 }
                 else if (!bd.IsDebris && !bd.IsWeaponDrop)
                 {
@@ -119,41 +173,67 @@ public sealed class DeconstructerSystem
             double vy = vel.Y * 0.5 + _sim.Rng.Range(-3.0, -0.5);
             double angVel = _sim.Rng.Range(-8.0, 8.0);
 
-            var debris = _sim.MapRuntime.SpawnCustomBox(
-                debrisName,
-                (xPx + ox) / B2Settings.PixelsPerMeter,
-                (yPx + oy) / B2Settings.PixelsPerMeter,
-                widthPx: bd.IsGlass ? 4.0 : 6.0,
-                heightPx: 3.0,
-                angle: _sim.Rng.Range(0, Math.PI * 2),
-                materialName: bd.MaterialType,
-                hp: 8,
-                isStatic: false,
-                isGlass: bd.IsGlass,
-                drawHitBox: false,
-                playerFragile: false,
-                bulletTransparent: true,
-                isDebris: true,
-                initialVelocity: new B2Vec2(vx, vy),
-                angularVelocity: angVel);
-
-            if (debris?.UserData?.Payload is BodyData dbd)
+            if (!SpawnPremadeDebris(debrisName, xPx + ox, yPx + oy, new B2Vec2(vx, vy), angVel, bd.ObjectOnFire))
             {
-                double life = 96.0; // 4 seconds at 24 Hz
-                dbd.UpdateFunction = (b, gameSpeed) =>
-                {
-                    life -= gameSpeed;
-                    if (life <= 0)
-                    {
-                        _sim.QueueBodyDestruction(b);
-                    }
-                };
-                if (bd.ObjectOnFire && dbd.CanBurn)
-                {
-                    _sim.Fires.AddFireToObject(debris);
-                }
-                _activeDebris.Add(debris);
+                var debris = _sim.MapRuntime.SpawnCustomBox(
+                    debrisName,
+                    (xPx + ox) / B2Settings.PixelsPerMeter,
+                    (yPx + oy) / B2Settings.PixelsPerMeter,
+                    widthPx: bd.IsGlass ? 4.0 : 6.0,
+                    heightPx: 3.0,
+                    angle: _sim.Rng.Range(0, Math.PI * 2),
+                    materialName: bd.MaterialType,
+                    hp: 8,
+                    isStatic: false,
+                    isGlass: bd.IsGlass,
+                    drawHitBox: false,
+                    playerFragile: false,
+                    bulletTransparent: true,
+                    isDebris: true,
+                    initialVelocity: new B2Vec2(vx, vy),
+                    angularVelocity: angVel);
+
+                AttachDebrisLifecycle(debris, bd.ObjectOnFire);
             }
         }
+    }
+
+    private bool SpawnPremadeDebris(string premadeType, double xPx, double yPx, B2Vec2 vel, double angVel, bool carryFire)
+    {
+        if (_activeDebris.Count >= MaxActiveDebris) return false;
+        string upper = premadeType.ToUpperInvariant();
+        if (!_sim.Content.PremadeObjects.ContainsKey(upper)) return false;
+
+        var debris = _sim.MapRuntime.SpawnPremadeObject(
+            upper,
+            xPx / B2Settings.PixelsPerMeter,
+            yPx / B2Settings.PixelsPerMeter,
+            angle: _sim.Rng.Range(0, Math.PI * 2),
+            angularVelocity: angVel,
+            isFixedLamp: false,
+            initialVelocity: vel);
+
+        AttachDebrisLifecycle(debris, carryFire);
+        return debris != null;
+    }
+
+    private void AttachDebrisLifecycle(B2Body? debris, bool carryFire)
+    {
+        if (debris?.UserData?.Payload is not BodyData dbd) return;
+        dbd.IsDebris = true;
+        double life = 144.0; // ~6 seconds at 24 Hz (Flash fades debris after 240 ticks)
+        dbd.UpdateFunction = (b, gameSpeed) =>
+        {
+            life -= gameSpeed;
+            if (life <= 0)
+            {
+                _sim.QueueBodyDestruction(b);
+            }
+        };
+        if (carryFire && dbd.CanBurn)
+        {
+            _sim.Fires.AddFireToObject(debris);
+        }
+        _activeDebris.Add(debris);
     }
 }

@@ -54,6 +54,10 @@ public class BodyData
     public bool ThroughPortal { get; set; }
     public bool IsElevator { get; set; }
     public bool IsExplosive { get; set; }
+    public bool IsExplosiveBarrel { get; set; }
+    public bool TriggersExplosion { get; set; }
+    public string FireBurstType { get; set; } = string.Empty;
+    public string WreckType { get; set; } = string.Empty;
     public bool IsWeaponDrop { get; set; }
     public bool IsThrowable { get; set; }
     public bool IsMolotov { get; set; }
@@ -116,13 +120,17 @@ public class BodyData
         ResistanceFire = fire;
         ResistanceBullet = bullet;
         ResistanceExplosion = explosion;
+        if (Body?.UserData != null)
+        {
+            Body.UserData.ResistanceFire = fire;
+        }
     }
 
     public void ForceDestruction()
     {
         if (Destroyed) return;
         Hp = 0;
-        if (IsExplosive)
+        if (IsExplosiveBarrel)
         {
             TriggerExplosiveDelay();
             return;
@@ -161,7 +169,7 @@ public class BodyData
         if (Hp <= 0)
         {
             Hp = 0;
-            if (IsExplosive)
+            if (IsExplosiveBarrel)
             {
                 TriggerExplosiveDelay();
             }
