@@ -1,13 +1,14 @@
 # Memory Index
 
-## Project
-- [project] Always create a new dedicated branch for major code changes → project-conventions.md
-- [project] Supports Antigravity, Claude Code, and Gemini CLI as first-class AI environments → project-conventions.md
-- [project] Component metadata uses SemVer while toolkit releases use CalVer → tech-decisions.md
-- [project] Superfighters: TS+PixiJS+planck in superfighters-web, 30Hz, 1:1 from decompiled/ → tech-decisions.md
-- [project] Superfighters step-by-step session log + next step (READ FIRST) → superfighters-progress.md
-- [reference] Master plan (single source of truth): superfighters-remake-plan.md at repo root
+## User
+- [user] PT-BR communication, Windows 11/PowerShell, Classic Flash controls default, local/Radmin VPN + moddability focus → user-preferences.md
 
-## Feedback
-- [feedback] ALWAYS save context at session end (progress log + plan checkboxes) → feedback-history.md
-- [feedback] Strict 1:1 fidelity, no invented values; reply in pt-BR → feedback-history.md
+## Project
+- [project] Always create a new dedicated branch for major code changes (`feat/v015-flash-parity` active) → project-conventions.md
+- [project] `decompiled/` (5,591 files) and `reference/superfighters.swf` are strictly read-only; no Raylib-cs outside Client → project-conventions.md
+- [project] Local .NET 8 SDK at `%LOCALAPPDATA%\Microsoft\dotnet`; verify via `scripts/verify-v01.ps1` → project-conventions.md
+- [project] C# (.NET 8) + Raylib-cs + LiteNetLib + Box2DFlash 2.0 1:1 (24Hz sim / 60FPS render) + live Flash telemetry via FFDec/Ruffle → tech-decisions.md
+- [project] Supports Antigravity, Claude Code, and Gemini CLI; SemVer metadata / CalVer toolkit releases → project-conventions.md
+
+## Reference
+- [reference] v0.1.5 Flash parity findings: AIM multi-layer, COVER +8.5 offset bug, Dive -14.31° init rot, barrel 2-stage chain, effects & spikes → flash-parity-findings.md

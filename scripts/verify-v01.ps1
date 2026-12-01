@@ -1,5 +1,6 @@
 param(
-    [switch]$SkipPublish
+    [switch]$SkipPublish,
+    [string]$Version = "v0.1.5"
 )
 
 $ErrorActionPreference = "Stop"
@@ -75,8 +76,8 @@ Write-Host "[OK] decompiled/ untouched ($decompCount files, clean git diff)." -F
 
 # 6. Portable Self-Contained win-x64 Publish & External Directory Verification
 if (-not $SkipPublish) {
-    Step-Banner "6/6 Publishing Portable win-x64 Build & Testing Outside Repo"
-    $pubDir = Join-Path $repoRoot "publish\Superfighters-v0.1-win-x64"
+    Step-Banner "6/6 Publishing Portable win-x64 Build ($Version) & Testing Outside Repo"
+    $pubDir = Join-Path $repoRoot "publish\Superfighters-$Version-win-x64"
     if (Test-Path $pubDir) {
         Remove-Item $pubDir -Recurse -Force
     }

@@ -176,4 +176,161 @@ public static class SmokeTestRunner
         Console.WriteLine("[SMOKE-TEST][PASS] All sprites, sounds, 120 frames, F9 bug marker, and telemetry verified cleanly!");
         return 0;
     }
+
+    /// <summary>
+    /// Renders 4 zoomed-in visual audit scenes to logs/audit_v015_*.png so automated verification
+    /// can inspect exact pixel alignment for AIM_PISTOL, COVER next to BARREL_EXPLOSIVE, DIVE,
+    /// clean ground weapons + conditional [ ] reticle, and original Flash EXPLOSION_CENTRUM sprites.
+    /// </summary>
+    public static int RunVisualAudit()
+    {
+        var paths = ContentPaths.Discover();
+        var content = ContentPaths.LoadRegistry(paths);
+        Directory.CreateDirectory(paths.LogsDir);
+
+        Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
+        Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.1.5");
+
+        try
+        {
+            using var renderer = new FlashSpriteRenderer(content);
+            var hud = new HudRenderer();
+            var map = content.Maps["storage"];
+            renderer.PreloadMatchAssets(map, allCharacterFrames: true);
+
+            void CaptureScene(RenderWorldState state, double focusX, double focusY, float zoom, double timeSec, string fileName)
+            {
+                var cam = new Camera2D
+                {
+                    Offset = new System.Numerics.Vector2(320f, 180f),
+                    Target = new System.Numerics.Vector2((float)focusX, (float)focusY),
+                    Rotation = 0f,
+                    Zoom = zoom
+                };
+                string outPath = Path.Combine(paths.LogsDir, fileName);
+                // Render and export framebuffer cleanly even on a hidden window
+                Raylib.BeginDrawing();
+                Raylib.ClearBackground(new Color(14, 16, 20, 255));
+                Raylib.BeginMode2D(cam);
+                renderer.DrawWorld(state, timeSec);
+                hud.DrawWorldBars(state);
+                Raylib.EndMode2D();
+                Rlgl.DrawRenderBatchActive();
+                Image img = Raylib.LoadImageFromScreen();
+                if (img.Width > 0 && img.Height > 0)
+                {
+                    Raylib.ExportImage(img, outPath);
+                    Raylib.UnloadImage(img);
+                }
+                Raylib.EndDrawing();
+                Console.WriteLine($"[VISUAL-AUDIT] Saved {outPath} (exists={File.Exists(outPath)})");
+            }
+
+            // Scene 1: AIM_PISTOL (multi-layer armless torso + rotating head/arm/pistol) + clean ground RIFLE (far, no [ ]) + highlighted RIFLE (near, [ ])
+            {
+                var sim = new GameSimulation(content, "storage", seed: 101UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 200, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                p0.GiveWeapon("PISTOL");
+                // Drop a far rifle (no reticle) and a near rifle (highlighted [ ] because P0 already has PISTOL!)
+                var wRifle = content.Weapons["RIFLE"];
+                sim.MapRuntime.SpawnWeaponPickup(new Superfighters.Core.Combat.WeaponInstance(wRifle), 155, 270, 0, 0);
+                sim.MapRuntime.SpawnWeaponPickup(new Superfighters.Core.Combat.WeaponInstance(wRifle), 205, 270, 0, 0);
+                for (int t = 0; t < 18; t++)
+                {
+                    // In Classic Flash, holding Fire (M) draws weapon and aims; Down tilts pitch downward
+                    var btns = t >= 2 ? InputButtons.Fire : InputButtons.None;
+                    if (t >= 10 && t <= 13) btns |= InputButtons.Down;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+                }
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, 185, 262, 5.0f, 0.25, "audit_v015_aim_and_weapon.png");
+            }
+
+            // Scene 2: Johnny in COVER right next to a red BARREL_EXPLOSIVE (zero sprite overlap!)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 102UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 212, SpawnY = 272 }
+                });
+                sim.MapRuntime.SpawnPremadeObject("BARREL_EXPLOSIVE", 190.0 / 30.0, 265.0 / 30.0);
+                // Settle barrel, walk left into it, pause 2 ticks so !Running, then tap Left into barrel to enter COVER!
+                for (int t = 0; t < 34; t++)
+                {
+                    InputButtons btns = t < 12 ? InputButtons.None
+                        : t < 24 ? InputButtons.Left
+                        : t < 27 ? InputButtons.None
+                        : InputButtons.Left;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+                }
+                var p0 = sim.GetPlayer(0)!;
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 2 Cover: anim={p0.Animation.CurrentAnimation}, p0.x={p0.PosX:F2}, facing={p0.Facing}");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, 198, 262, 5.5f, 0.5, "audit_v015_cover_barrel.png");
+            }
+
+            // Scene 3: Mid-air DIVE (unrotated HELPMC rotated cleanly by -11.31 deg)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 103UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 160, SpawnY = 272 }
+                });
+                for (int t = 0; t < 12; t++) sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint) });
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint | InputButtons.Down | InputButtons.Kneel) });
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right) });
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right) });
+                var p0 = sim.GetPlayer(0)!;
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 3 Dive: anim={p0.Animation.CurrentAnimation}, helpRot={p0.Animation.HelpRotation:F2}, pos=({p0.PosX:F1},{p0.PosY:F1})");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, p0.PosX, p0.PosY - 8, 5.0f, 0.4, "audit_v015_dive.png");
+            }
+
+            // Scene 4: BARREL_EXPLOSIVE shot -> authentic Flash EXPLOSION_CENTRUM + FIRE sprites + flying BARREL_WRECK
+            {
+                var sim = new GameSimulation(content, "storage", seed: 104UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 155, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                p0.GiveWeapon("PISTOL");
+                sim.MapRuntime.SpawnPremadeObject("BARREL_EXPLOSIVE", 215.0 / 30.0, 265.0 / 30.0);
+                var rs = new RenderWorldState();
+                for (int t = 0; t < 30; t++)
+                {
+                    // Tap Fire on t=6 to draw pistol, release t=12, tap Fire on t=16 to shoot barrel!
+                    InputButtons btns = (t >= 6 && t <= 10) || (t >= 16 && t <= 18) ? InputButtons.Fire : InputButtons.None;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                    if (rs.Particles.Any(pt => pt.Kind == "EXPLOSION_CENTRUM"))
+                    {
+                        // Step 1 extra tick so explosion clouds are at full iconic pixel-art bloom
+                        sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+                        rs.IngestSimEvents(sim.LastTickEvents);
+                        rs.UpdateParticles(1.0 / 24.0);
+                        break;
+                    }
+                }
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 4 Explosion: particles={rs.Particles.Count}, fires={rs.Fires.Count}, bodies={string.Join(",", rs.Bodies.Select(b => b.PremadeType))}");
+                CaptureScene(rs, 200, 262, 4.5f, 0.35, "audit_v015_explosion.png");
+            }
+        }
+        finally
+        {
+            Raylib.CloseWindow();
+        }
+
+        return 0;
+    }
 }

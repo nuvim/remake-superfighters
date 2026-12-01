@@ -16,6 +16,7 @@ public sealed class GameContentRegistry
     public Dictionary<string, PremadeObjectDef> PremadeObjects { get; } = new(StringComparer.OrdinalIgnoreCase);
     public SoundTableDef SoundTable { get; internal set; } = new();
     public Dictionary<string, SoundGroupDef> SoundGroups { get; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, EffectSpriteDef> Effects { get; } = new(StringComparer.OrdinalIgnoreCase);
     public SpriteDatabase SpriteDatabase { get; internal set; } = new();
 
     // Ordered highest priority first (mods override base, base overrides decompiled/assets)

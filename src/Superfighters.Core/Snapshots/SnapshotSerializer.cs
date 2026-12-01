@@ -197,6 +197,7 @@ public static class SnapshotSerializer
             bw.Write(p.ThrowableWeaponId);
             bw.Write(p.ThrowableAmmo);
             bw.Write(p.PowerupWeaponId);
+            bw.Write(p.IndicationWeaponBodyId);
             bw.Write(p.Kills);
             bw.Write(p.Wins);
             bw.Write((byte)Math.Min(p.LaserPoints.Count, 8));
@@ -298,6 +299,7 @@ public static class SnapshotSerializer
                 ThrowableWeaponId = br.ReadString(),
                 ThrowableAmmo = br.ReadByte(),
                 PowerupWeaponId = br.ReadString(),
+                IndicationWeaponBodyId = br.ReadInt32(),
                 Kills = br.ReadInt16(),
                 Wins = br.ReadInt16()
             };

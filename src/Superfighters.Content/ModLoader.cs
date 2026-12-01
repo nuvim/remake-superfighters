@@ -180,6 +180,12 @@ public sealed class ModLoader
                 registry.Maps[key] = item;
         }, fileFilter: f => !Path.GetFileName(f).EndsWith("_raw.json", StringComparison.OrdinalIgnoreCase));
 
+        LoadDirectoryJson<EffectSpriteDef>(Path.Combine(layerDir, "effects"), "effects", sha, registry, (item) =>
+        {
+            if (!string.IsNullOrWhiteSpace(item.Key))
+                registry.Effects[item.Key] = item;
+        });
+
         string soundsDir = Path.Combine(layerDir, "sounds");
         if (Directory.Exists(soundsDir))
         {

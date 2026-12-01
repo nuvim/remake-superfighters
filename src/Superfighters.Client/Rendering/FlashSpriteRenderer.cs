@@ -67,10 +67,101 @@ public sealed class FlashSpriteRenderer : IDisposable
     }
 
     /// <summary>
-    /// Preloads and validates ALL 8 characters (all animation labels), ALL 18 weapons,
-    /// Storage map background, and all Storage premade objects for --smoke-test verification.
+    /// Loads a ground weapon sprite with the baked Flash pickup reticle ([ ]) stripped out
+    /// by subtracting frame 2's indicator alpha mask and cropping tightly to the weapon pixels.
+    /// Keeps decompiled/ untouched while aligning weapon center flush to the Box2D body.
     /// </summary>
-    public (int VerifiedSprites, int MissingSprites) VerifyAllAssetsForSmokeTest(MapDef map)
+    private Texture2D? GetOrLoadCleanWeaponTexture(string spriteFolder)
+    {
+        if (string.IsNullOrWhiteSpace(spriteFolder)) return null;
+        string folder = spriteFolder.TrimStart('/', '\\').TrimEnd('/', '\\').Replace('\\', '/');
+        if (folder.StartsWith("assets/", StringComparison.OrdinalIgnoreCase))
+            folder = folder.Substring("assets/".Length);
+
+        string cacheKey = $"clean_wpn:{folder}";
+        if (_textures.TryGetValue(cacheKey, out var cached))
+            return cached;
+
+        string rel1 = $"{folder}/1.png";
+        string? full1 = _content.ResolveAssetPath(rel1);
+        if (full1 == null || !File.Exists(full1))
+        {
+            _textures[cacheKey] = null;
+            return GetOrLoadTexture(rel1, reportMissing: true);
+        }
+
+        string? full2 = _content.ResolveAssetPath($"{folder}/2.png");
+        Image img1 = Raylib.LoadImage(full1);
+        if (img1.Width <= 0 || img1.Height <= 0)
+        {
+            _textures[cacheKey] = null;
+            return null;
+        }
+        Raylib.ImageFormat(ref img1, PixelFormat.UncompressedR8G8B8A8);
+
+        Image? img2 = null;
+        if (full2 != null && File.Exists(full2))
+        {
+            var loaded2 = Raylib.LoadImage(full2);
+            if (loaded2.Width == img1.Width && loaded2.Height == img1.Height)
+            {
+                Raylib.ImageFormat(ref loaded2, PixelFormat.UncompressedR8G8B8A8);
+                img2 = loaded2;
+            }
+            else if (loaded2.Width > 0)
+            {
+                Raylib.UnloadImage(loaded2);
+            }
+        }
+
+        int minX = img1.Width, minY = img1.Height, maxX = -1, maxY = -1;
+        for (int y = 0; y < img1.Height; y++)
+        {
+            for (int x = 0; x < img1.Width; x++)
+            {
+                Color c1 = Raylib.GetImageColor(img1, x, y);
+                if (c1.A == 0) continue;
+
+                if (img2.HasValue && Raylib.GetImageColor(img2.Value, x, y).A > 0)
+                {
+                    Raylib.ImageDrawPixel(ref img1, x, y, Color.Blank);
+                    continue;
+                }
+
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
+
+        if (img2.HasValue)
+            Raylib.UnloadImage(img2.Value);
+
+        if (maxX >= minX && maxY >= minY)
+        {
+            Raylib.ImageCrop(ref img1, new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1));
+        }
+
+        Texture2D tex = Raylib.LoadTextureFromImage(img1);
+        Raylib.UnloadImage(img1);
+
+        if (tex.Id == 0)
+        {
+            _textures[cacheKey] = null;
+            return null;
+        }
+
+        Raylib.SetTextureFilter(tex, TextureFilter.Point);
+        _textures[cacheKey] = tex;
+        return tex;
+    }
+
+    /// <summary>
+    /// Preloads all textures needed for a match (map background, all characters/frames, all clean weapons,
+    /// map objects + debris/wrecks, and all VFX frames in effects.json) so mid-match GPU uploads never stall.
+    /// </summary>
+    public int PreloadMatchAssets(MapDef map, bool allCharacterFrames = true)
     {
         int verified = 0;
 
@@ -80,7 +171,7 @@ public sealed class FlashSpriteRenderer : IDisposable
             if (GetOrLoadTexture(map.BackgroundImage).HasValue) verified++;
         }
 
-        // 2. All 8 characters × every mapped animation label in sprite_database.json
+        // 2. All 8 characters × every mapped animation layer (+ inner HELPMC)
         foreach (var ch in _content.Characters.Values)
         {
             if (!_content.SpriteDatabase.Characters.TryGetValue(ch.SpriteKey, out var charSprite))
@@ -93,23 +184,35 @@ public sealed class FlashSpriteRenderer : IDisposable
 
             foreach (var kv in charSprite.Labels)
             {
-                if (!kv.Value.ChildId.HasValue) continue;
-                if (!_content.SpriteDatabase.SubSprites.TryGetValue(kv.Value.ChildId.Value.ToString(), out var sub)) continue;
-                string rel = $"{sub.BasePath.TrimStart('/')}/1.png".Replace("//", "/");
-                if (GetOrLoadTexture(rel).HasValue) verified++;
+                if (kv.Value.Layers.Count > 0)
+                {
+                    foreach (var layer in kv.Value.Layers)
+                    {
+                        verified += PreloadSubSprite(layer.ChildId, allCharacterFrames);
+                    }
+                }
+                else if (kv.Value.ChildId.HasValue)
+                {
+                    verified += PreloadSubSprite(kv.Value.ChildId.Value, allCharacterFrames);
+                }
             }
         }
 
-        // 3. All 18 weapons (17 with world/pickup sprites; FISTS has empty SpriteFolder)
+        // 3. All 18 weapons (17 clean cropped ground sprites)
         foreach (var w in _content.Weapons.Values)
         {
             if (string.IsNullOrWhiteSpace(w.SpriteFolder)) continue;
-            string rel = $"{w.SpriteFolder.TrimEnd('/')}/1.png";
-            if (GetOrLoadTexture(rel).HasValue) verified++;
+            if (GetOrLoadCleanWeaponTexture(w.SpriteFolder).HasValue) verified++;
         }
 
-        // 4. Premade object sprites referenced by Storage map
-        var mapObjTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // 4. Premade object sprites referenced by map + their wrecks, debris, and lamps
+        var mapObjTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "BARREL_WRECK", "BARREL_DEBRIS_01", "BARREL_DEBRIS_02", "BARREL_DEBRIS_03",
+            "CRATE_DEBRIS_01", "CRATE_DEBRIS_02", "CRATE_DEBRIS_03",
+            "TABLE_DEBRIS_01", "TABLE_DEBRIS_02", "TABLE_DEBRIS_03",
+            "LAMP_1_B", "HANGING_LAMP", "HANGING_LAMP_B", "GLASS_SHARD_1"
+        };
         foreach (var o in map.Objects)
         {
             if (!string.IsNullOrWhiteSpace(o.PrimaryType)) mapObjTypes.Add(o.PrimaryType);
@@ -121,11 +224,59 @@ public sealed class FlashSpriteRenderer : IDisposable
         {
             if (_content.PremadeObjects.TryGetValue(t, out var def) && !string.IsNullOrWhiteSpace(def.SpriteFolder))
             {
-                string rel = $"{def.SpriteFolder.TrimEnd('/')}/1.png";
-                if (GetOrLoadTexture(rel).HasValue) verified++;
+                string folder = def.SpriteFolder.TrimEnd('/');
+                if (GetOrLoadTexture($"{folder}/1.png").HasValue) verified++;
+                if (def.IsExplosiveBarrel || t.Equals("HANGING_LAMP_B", StringComparison.OrdinalIgnoreCase))
+                    GetOrLoadTexture($"{folder}/2.png", reportMissing: false);
             }
         }
 
+        // 5. All Flash VFX frames defined in content/base/effects/effects.json
+        foreach (var eff in _content.Effects.Values)
+        {
+            int maxFrames = eff.FixedFrame.HasValue ? eff.FixedFrame.Value : Math.Max(1, eff.FrameCount);
+            int start = eff.FixedFrame.HasValue ? eff.FixedFrame.Value : 1;
+            foreach (string folder in eff.VariantFolders)
+            {
+                if (string.IsNullOrWhiteSpace(folder)) continue;
+                string f = folder.TrimEnd('/');
+                for (int frame = start; frame <= maxFrames; frame++)
+                {
+                    if (GetOrLoadTexture($"{f}/{frame}.png").HasValue) verified++;
+                }
+            }
+        }
+
+        return verified;
+    }
+
+    private int PreloadSubSprite(int childId, bool allFrames)
+    {
+        int count = 0;
+        if (!_content.SpriteDatabase.SubSprites.TryGetValue(childId.ToString(), out var sub))
+            return 0;
+
+        string baseRel = sub.BasePath.TrimStart('/').TrimEnd('/');
+        int limit = allFrames ? Math.Max(1, sub.FrameCount) : 1;
+        for (int f = 1; f <= limit; f++)
+        {
+            if (GetOrLoadTexture($"{baseRel}/{f}.png", reportMissing: f == 1).HasValue) count++;
+        }
+
+        if (sub.HelpMcChildId.HasValue)
+        {
+            count += PreloadSubSprite(sub.HelpMcChildId.Value, allFrames);
+        }
+        return count;
+    }
+
+    /// <summary>
+    /// Preloads and validates ALL 8 characters, ALL 18 weapons, Storage map + debris/wrecks,
+    /// and ALL original Flash VFX sprites for --smoke-test verification.
+    /// </summary>
+    public (int VerifiedSprites, int MissingSprites) VerifyAllAssetsForSmokeTest(MapDef map)
+    {
+        int verified = PreloadMatchAssets(map, allCharacterFrames: true);
         return (verified, MissingSpriteCount);
     }
 
@@ -154,10 +305,24 @@ public sealed class FlashSpriteRenderer : IDisposable
                 new Color(38, 38, 42, 255));
         }
 
+        // Collect ground weapons currently highlighted for swap by any player (Player.as:3530-3544)
+        HashSet<int>? highlightedWeapons = null;
+        for (int i = 0; i < world.Players.Count; i++)
+        {
+            int wid = world.Players[i].IndicationWeaponBodyId;
+            if (wid > 0)
+            {
+                highlightedWeapons ??= new HashSet<int>();
+                highlightedWeapons.Add(wid);
+            }
+        }
+
         // 3. Dynamic Box2D Objects (crates, barrels, tables, glass, elevator, debris, weapon pickups)
         for (int i = 0; i < world.Bodies.Count; i++)
         {
-            DrawDynamicBody(world.Bodies[i], timeSeconds);
+            var body = world.Bodies[i];
+            bool highlighted = body.IsWeaponDrop && highlightedWeapons != null && highlightedWeapons.Contains(body.Id);
+            DrawDynamicBody(body, timeSeconds, highlighted);
         }
 
         // 4. Sniper Lasers (behind fighters so muzzle looks connected)
@@ -183,18 +348,28 @@ public sealed class FlashSpriteRenderer : IDisposable
             DrawPlayer(world.Players[i], timeSeconds);
         }
 
-        // 6. Projectiles & Rockets
+        // 6. Projectiles & Rockets (original Flash bazooka_rocket 4-frame sprite)
         for (int i = 0; i < world.Projectiles.Count; i++)
         {
             var pr = world.Projectiles[i];
             if (pr.IsRocket)
             {
-                float rad = (float)(pr.AngleDeg * Math.PI / 180.0);
-                var tail = new Vector2((float)(pr.PosX - Math.Cos(rad) * 7), (float)(pr.PosY - Math.Sin(rad) * 7));
-                var nose = new Vector2((float)(pr.PosX + Math.Cos(rad) * 4), (float)(pr.PosY + Math.Sin(rad) * 4));
-                Raylib.DrawLineEx(tail, nose, 3.0f, new Color(95, 105, 95, 255));
-                Raylib.DrawCircleV(nose, 2.0f, new Color(215, 50, 40, 255));
-                Raylib.DrawCircleV(tail, 2.6f, new Color(255, 185, 55, 230));
+                int rFrame = 1 + ((int)(timeSeconds * 24.0 + pr.Id) % 4);
+                var rTex = GetOrLoadTexture($"sprites/DefineSprite_445_bazooka_rocket/{rFrame}.png", reportMissing: false);
+                if (rTex.HasValue)
+                {
+                    var rt = rTex.Value;
+                    var src = new Rectangle(0, 0, rt.Width, rt.Height);
+                    var dst = new Rectangle((float)pr.PosX, (float)pr.PosY, rt.Width, rt.Height);
+                    Raylib.DrawTexturePro(rt, src, dst, new Vector2(rt.Width * 0.5f, rt.Height * 0.5f), (float)pr.AngleDeg, Color.White);
+                }
+                else
+                {
+                    float rad = (float)(pr.AngleDeg * Math.PI / 180.0);
+                    var tail = new Vector2((float)(pr.PosX - Math.Cos(rad) * 7), (float)(pr.PosY - Math.Sin(rad) * 7));
+                    var nose = new Vector2((float)(pr.PosX + Math.Cos(rad) * 4), (float)(pr.PosY + Math.Sin(rad) * 4));
+                    Raylib.DrawLineEx(tail, nose, 3.0f, new Color(95, 105, 95, 255));
+                }
             }
             else
             {
@@ -207,33 +382,35 @@ public sealed class FlashSpriteRenderer : IDisposable
             }
         }
 
-        // 7. Fires
+        // 7. Fires (original Flash fire_01..03 / fire_01_flamethrower / fire_effect_air PNG frames)
         for (int i = 0; i < world.Fires.Count; i++)
         {
-            var f = world.Fires[i];
-            float pulse = (float)(0.8 + 0.35 * Math.Sin(timeSeconds * 22.0 + i * 1.7));
-            float rOuter = (float)(f.Radius * (f.IsFlamethrower ? 0.85 : 0.72) * pulse);
-            float rInner = rOuter * 0.52f;
-            Raylib.DrawCircleV(new Vector2((float)f.PosX, (float)f.PosY - 1.5f), rOuter, new Color(255, 105, 15, 195));
-            Raylib.DrawCircleV(new Vector2((float)f.PosX, (float)f.PosY - 2.0f), rInner, new Color(255, 230, 80, 225));
+            DrawFireNode(world.Fires[i], timeSeconds);
         }
 
-        // 8. Particles & Effects (explosions, muzzle flashes, blood, shells, dust, deflect sparks)
+        // 8. Particles & Effects (original Flash explosion_circle, muzzle flashes, blood, shells, traces, pickup signs)
         for (int i = 0; i < world.Particles.Count; i++)
         {
             DrawParticle(world.Particles[i]);
         }
     }
 
-    private void DrawDynamicBody(RenderBodyState b, double timeSeconds)
+    private void DrawDynamicBody(RenderBodyState b, double timeSeconds, bool highlightedWeapon = false)
     {
         float deg = (float)(b.AngleRad * (180.0 / Math.PI));
         Texture2D? tex = null;
         if (!string.IsNullOrWhiteSpace(b.SpriteFolder))
         {
-            int frame = Math.Max(1, b.VisualFrame);
-            tex = GetOrLoadTexture($"{b.SpriteFolder.TrimEnd('/')}/{frame}.png", reportMissing: false)
-                  ?? GetOrLoadTexture($"{b.SpriteFolder.TrimEnd('/')}/1.png", reportMissing: false);
+            if (b.IsWeaponDrop)
+            {
+                tex = GetOrLoadCleanWeaponTexture(b.SpriteFolder);
+            }
+            else
+            {
+                int frame = Math.Max(1, b.VisualFrame);
+                tex = GetOrLoadTexture($"{b.SpriteFolder.TrimEnd('/')}/{frame}.png", reportMissing: false)
+                      ?? GetOrLoadTexture($"{b.SpriteFolder.TrimEnd('/')}/1.png", reportMissing: false);
+            }
         }
 
         if (tex.HasValue)
@@ -252,13 +429,18 @@ public sealed class FlashSpriteRenderer : IDisposable
             }
             else if (b.IsWeaponDrop)
             {
-                // Subtle glint on ground weapons so players spot pickups clearly
-                float glow = (float)(0.88 + 0.12 * Math.Sin(timeSeconds * 6.0 + b.Id));
-                byte c = (byte)Math.Clamp((int)(255 * glow), 200, 255);
+                float glow = (float)(0.90 + 0.10 * Math.Sin(timeSeconds * 6.0 + b.Id));
+                byte c = (byte)Math.Clamp((int)(255 * glow), 215, 255);
                 tint = new Color(c, c, (byte)255, (byte)255);
             }
 
             Raylib.DrawTexturePro(t, src, dst, origin, deg, tint);
+
+            // Flash weapon swap indicator ([ ]): ONLY shown when player is in range with slot already occupied
+            if (highlightedWeapon)
+            {
+                DrawWeaponSwapReticle((float)b.PosX, (float)b.PosY, MathF.Max(w + 4f, 12f), MathF.Max(h + 4f, 9f), timeSeconds);
+            }
         }
         else
         {
@@ -280,6 +462,30 @@ public sealed class FlashSpriteRenderer : IDisposable
         }
     }
 
+    private static void DrawWeaponSwapReticle(float cx, float cy, float bw, float bh, double timeSeconds)
+    {
+        float x0 = MathF.Floor(cx - bw * 0.5f);
+        float y0 = MathF.Floor(cy - bh * 0.5f);
+        float x1 = MathF.Ceiling(cx + bw * 0.5f);
+        float y1 = MathF.Ceiling(cy + bh * 0.5f);
+        float arm = 3f;
+        bool cyanPulse = ((int)(timeSeconds * 8.0) % 2) == 0;
+        Color col = cyanPulse ? new Color(245, 252, 255, 240) : new Color(125, 225, 255, 240);
+
+        // Top-left
+        Raylib.DrawLineEx(new Vector2(x0, y0), new Vector2(x0 + arm, y0), 1f, col);
+        Raylib.DrawLineEx(new Vector2(x0, y0), new Vector2(x0, y0 + arm), 1f, col);
+        // Top-right
+        Raylib.DrawLineEx(new Vector2(x1 - arm, y0), new Vector2(x1, y0), 1f, col);
+        Raylib.DrawLineEx(new Vector2(x1, y0), new Vector2(x1, y0 + arm), 1f, col);
+        // Bottom-left
+        Raylib.DrawLineEx(new Vector2(x0, y1), new Vector2(x0 + arm, y1), 1f, col);
+        Raylib.DrawLineEx(new Vector2(x0, y1 - arm), new Vector2(x0, y1), 1f, col);
+        // Bottom-right
+        Raylib.DrawLineEx(new Vector2(x1 - arm, y1), new Vector2(x1, y1), 1f, col);
+        Raylib.DrawLineEx(new Vector2(x1, y1 - arm), new Vector2(x1, y1), 1f, col);
+    }
+
     private void DrawPlayer(RenderPlayerState p, double timeSeconds)
     {
         if (p.IgnoreMe || p.Gone || p.Animation == "EMPTY") return;
@@ -291,10 +497,6 @@ public sealed class FlashSpriteRenderer : IDisposable
             !charSprite.Labels.TryGetValue("IDLE", out labelEntry))
             return;
 
-        if (!labelEntry.ChildId.HasValue ||
-            !_content.SpriteDatabase.SubSprites.TryGetValue(labelEntry.ChildId.Value.ToString(), out var sub))
-            return;
-
         byte alphaByte = (byte)Math.Clamp((int)(p.Alpha * 255), 0, 255);
         Color tint = p.Burned
             ? new Color((byte)70, (byte)55, (byte)50, alphaByte)
@@ -302,60 +504,128 @@ public sealed class FlashSpriteRenderer : IDisposable
                 ? new Color((byte)255, (byte)175, (byte)125, alphaByte)
                 : new Color((byte)255, (byte)255, (byte)255, alphaByte);
 
-        // In Flash, AIM_* weapon labels (ChildName == "ANIM_WPN") place ONLY the rotating arms+gun
-        // on top of the standing character body. Draw the character body first, then pivot ANIM_WPN at the shoulder.
-        if (string.Equals(labelEntry.ChildName, "ANIM_WPN", StringComparison.OrdinalIgnoreCase))
+        // Multi-layer SWF timeline composition (sorted by depth ascending):
+        // AIM_* frames draw depth=1 ANIM (armless/headless torso) + depth=3 ANIM_WPN (rotating head+arms+gun).
+        if (labelEntry.Layers.Count > 0)
         {
-            if (charSprite.Labels.TryGetValue("IDLE", out var bodyLabel) &&
-                bodyLabel.ChildId.HasValue &&
-                _content.SpriteDatabase.SubSprites.TryGetValue(bodyLabel.ChildId.Value.ToString(), out var bodySub))
+            for (int i = 0; i < labelEntry.Layers.Count; i++)
             {
-                DrawCharacterSubSprite(p, bodyLabel, bodySub, frameNumber: 1, tint, applyHelpRotation: false);
-            }
+                var layer = labelEntry.Layers[i];
+                if (!_content.SpriteDatabase.SubSprites.TryGetValue(layer.ChildId.ToString(), out var sub))
+                    continue;
 
-            int wpnFrame = Math.Clamp(p.WeaponFrameNr, 1, Math.Max(1, sub.FrameCount));
-            string wpnBase = sub.BasePath.TrimStart('/');
-            Texture2D? wTex = GetOrLoadTexture($"{wpnBase}/{wpnFrame}.png", reportMissing: false)
-                              ?? GetOrLoadTexture($"{wpnBase}/1.png", reportMissing: true);
-            if (wTex.HasValue)
-            {
-                var wt = wTex.Value;
-                double mx = labelEntry.Matrix?.X ?? -3.0;
-                double my = labelEntry.Matrix?.Y ?? -12.0;
-                double sx = labelEntry.Matrix?.ScaleX ?? 1.0;
-                double sy = labelEntry.Matrix?.ScaleY ?? 1.0;
-                float drawW = (float)(wt.Width * sx);
-                float drawH = (float)(wt.Height * sy);
-
-                // Shoulder pivot in Flash local coordinates: (facing * mx, my)
-                float shoulderX = (float)(p.PosX + p.Facing * mx);
-                float shoulderY = (float)(p.PosY + my);
-                float pitch = (float)(p.Facing >= 0 ? p.CurrentAimPitch : -p.CurrentAimPitch);
-
-                // Arm/shoulder sits at left edge (right-facing) or right edge (left-facing) of ANIM_WPN texture
-                Rectangle wSrc = p.Facing >= 0
-                    ? new Rectangle(0, 0, wt.Width, wt.Height)
-                    : new Rectangle(0, 0, -wt.Width, wt.Height);
-                Vector2 wOrigin = p.Facing >= 0
-                    ? new Vector2(3.0f, drawH * 0.5f)
-                    : new Vector2(drawW - 3.0f, drawH * 0.5f);
-                var wDst = new Rectangle(shoulderX, shoulderY, drawW, drawH);
-                Raylib.DrawTexturePro(wt, wSrc, wDst, wOrigin, pitch, tint);
+                if (string.Equals(layer.ChildName, "ANIM_WPN", StringComparison.OrdinalIgnoreCase))
+                {
+                    DrawAimWeaponLayer(p, layer.Matrix, sub, tint);
+                }
+                else
+                {
+                    DrawCharacterSubSprite(p, layer.Matrix, sub, p.AnimFrame, tint, applyHelpRotation: true);
+                }
             }
             return;
         }
 
-        DrawCharacterSubSprite(p, labelEntry, sub, p.AnimFrame, tint, applyHelpRotation: true);
+        // Legacy fallback if a modded sprite_database.json lacks Layers[]
+        if (labelEntry.ChildId.HasValue &&
+            _content.SpriteDatabase.SubSprites.TryGetValue(labelEntry.ChildId.Value.ToString(), out var fallbackSub))
+        {
+            if (string.Equals(labelEntry.ChildName, "ANIM_WPN", StringComparison.OrdinalIgnoreCase))
+            {
+                DrawAimWeaponLayer(p, labelEntry.Matrix, fallbackSub, tint);
+            }
+            else
+            {
+                DrawCharacterSubSprite(p, labelEntry.Matrix, fallbackSub, p.AnimFrame, tint, applyHelpRotation: true);
+            }
+        }
+    }
+
+    private void DrawAimWeaponLayer(
+        RenderPlayerState p,
+        SpriteMatrixDef? matrix,
+        SubSpriteDef sub,
+        Color tint)
+    {
+        int wpnFrame = Math.Clamp(p.WeaponFrameNr, 1, Math.Max(1, sub.FrameCount));
+        string wpnBase = sub.BasePath.TrimStart('/');
+        Texture2D? wTex = GetOrLoadTexture($"{wpnBase}/{wpnFrame}.png", reportMissing: false)
+                          ?? GetOrLoadTexture($"{wpnBase}/1.png", reportMissing: true);
+        if (!wTex.HasValue) return;
+
+        var wt = wTex.Value;
+        double mx = matrix?.X ?? -3.0;
+        double my = matrix?.Y ?? -12.0;
+        double sx = matrix?.ScaleX ?? 1.0;
+        double sy = matrix?.ScaleY ?? 1.0;
+        float drawW = (float)(wt.Width * Math.Abs(sx));
+        float drawH = (float)(wt.Height * Math.Abs(sy));
+
+        // Exact Flash shoulder registration pivot: (p.PosX + facing * mx, p.PosY + my)
+        // Inside the PNG, Flash origin (0,0) lies at (-sub.OffsetX, -sub.OffsetY).
+        float shoulderX = (float)(p.PosX + p.Facing * mx);
+        float shoulderY = (float)(p.PosY + my);
+        float pitch = (float)(p.Facing >= 0 ? p.CurrentAimPitch : -p.CurrentAimPitch);
+
+        float origX = p.Facing >= 0
+            ? (float)(-sub.OffsetX * Math.Abs(sx))
+            : (float)(drawW + sub.OffsetX * Math.Abs(sx));
+        float origY = (float)(-sub.OffsetY * Math.Abs(sy));
+
+        Rectangle wSrc = p.Facing >= 0
+            ? new Rectangle(0, 0, wt.Width, wt.Height)
+            : new Rectangle(0, 0, -wt.Width, wt.Height);
+        var wDst = new Rectangle(shoulderX, shoulderY, drawW, drawH);
+        Raylib.DrawTexturePro(wt, wSrc, wDst, new Vector2(origX, origY), pitch, tint);
     }
 
     private void DrawCharacterSubSprite(
         RenderPlayerState p,
-        AnimationLabelDef labelEntry,
+        SpriteMatrixDef? matrix,
         SubSpriteDef sub,
         int frameNumber,
         Color tint,
         bool applyHelpRotation)
     {
+        double mx = matrix?.X ?? 0;
+        double my = matrix?.Y ?? 0;
+        double sx = matrix?.ScaleX ?? 1.0;
+        double sy = matrix?.ScaleY ?? 1.0;
+        bool flipX = (p.Facing < 0) ^ (sx < 0);
+        double absSx = Math.Abs(sx);
+        double absSy = Math.Abs(sy);
+
+        // If this animation wraps an inner HELPMC (DIVE, FALL_F, FALL_B), render the unrotated HELPMC
+        // around its exact Flash pivot using PlayerAnimation.HelpRotation so rotation never double-applies!
+        if (applyHelpRotation && sub.HelpMcChildId.HasValue &&
+            _content.SpriteDatabase.SubSprites.TryGetValue(sub.HelpMcChildId.Value.ToString(), out var helpSub))
+        {
+            int hFrame = Math.Clamp(frameNumber, 1, Math.Max(1, helpSub.FrameCount));
+            string hBase = helpSub.BasePath.TrimStart('/');
+            Texture2D? hTex = GetOrLoadTexture($"{hBase}/{hFrame}.png", reportMissing: false)
+                              ?? GetOrLoadTexture($"{hBase}/1.png", reportMissing: true);
+            if (!hTex.HasValue) return;
+
+            var ht = hTex.Value;
+            float hDrawW = (float)(ht.Width * absSx);
+            float hDrawH = (float)(ht.Height * absSy);
+            float pivotX = (float)(p.PosX + p.Facing * (mx + sub.HelpMcX));
+            float pivotY = (float)(p.PosY + my + sub.HelpMcY);
+            float rot = (float)(p.Facing >= 0 ? p.HelpRotation : -p.HelpRotation);
+
+            float hOrigX = !flipX
+                ? (float)(-helpSub.OffsetX * absSx)
+                : (float)(hDrawW + helpSub.OffsetX * absSx);
+            float hOrigY = (float)(-helpSub.OffsetY * absSy);
+
+            Rectangle hSrc = !flipX
+                ? new Rectangle(0, 0, ht.Width, ht.Height)
+                : new Rectangle(0, 0, -ht.Width, ht.Height);
+            var hDst = new Rectangle(pivotX, pivotY, hDrawW, hDrawH);
+            Raylib.DrawTexturePro(ht, hSrc, hDst, new Vector2(hOrigX, hOrigY), rot, tint);
+            return;
+        }
+
         int clampedFrame = Math.Clamp(frameNumber, 1, Math.Max(1, sub.FrameCount));
         string baseRel = sub.BasePath.TrimStart('/');
         Texture2D? tex = GetOrLoadTexture($"{baseRel}/{clampedFrame}.png", reportMissing: false)
@@ -364,101 +634,115 @@ public sealed class FlashSpriteRenderer : IDisposable
         if (!tex.HasValue) return;
         var t = tex.Value;
 
-        // FFDec exports every frame of a DefineSprite on the union bounding box of the whole sprite
-        // (anchored to global minX/minY, NOT per-frame sub-shape translation).
+        // Exact recursive SWF bounding-box top-left (minX, minY) exported by build-sprite-db.mjs
         double minFx = sub.OffsetX;
         double minFy = sub.OffsetY;
-        if (sub.Frames.Count > 0)
-        {
-            minFx = double.MaxValue;
-            minFy = double.MaxValue;
-            for (int i = 0; i < sub.Frames.Count; i++)
-            {
-                if (sub.Frames[i].X < minFx) minFx = sub.Frames[i].X;
-                if (sub.Frames[i].Y < minFy) minFy = sub.Frames[i].Y;
-            }
-        }
 
-        // Grounded animations like KNOCKDOWN have empty top padding in their 21x21 FFDec canvas
-        // so the lying body sits at the bottom of the canvas (y = +1); align bottom to ground PosY.
-        if (minFy + t.Height > 4.0 && !applyHelpRotation || (p.Animation == "KNOCKDOWN" && minFy + t.Height > 2.0))
-        {
-            minFy = 1.0 - t.Height;
-        }
+        float drawW = (float)(t.Width * absSx);
+        float drawH = (float)(t.Height * absSy);
 
-        double mx = labelEntry.Matrix?.X ?? 0;
-        double my = labelEntry.Matrix?.Y ?? 0;
-        double sx = labelEntry.Matrix?.ScaleX ?? 1.0;
-        double sy = labelEntry.Matrix?.ScaleY ?? 1.0;
-
-        float drawW = (float)(t.Width * sx);
-        float drawH = (float)(t.Height * sy);
-
-        Rectangle src = p.Facing >= 0
+        Rectangle src = !flipX
             ? new Rectangle(0, 0, t.Width, t.Height)
             : new Rectangle(0, 0, -t.Width, t.Height);
 
         if (applyHelpRotation && Math.Abs(p.HelpRotation) > 0.01)
         {
-            // Rotate around torso pivot for DIVE, FALL_F, FALL_B, ROCKET_RIDE
+            float rot = (float)(p.Facing >= 0 ? p.HelpRotation : -p.HelpRotation);
             var dst = new Rectangle((float)p.PosX, (float)(p.PosY - 9.0), drawW, drawH);
             var origin = new Vector2(drawW * 0.5f, drawH * 0.5f);
-            Raylib.DrawTexturePro(t, src, dst, origin, (float)p.HelpRotation, tint);
+            Raylib.DrawTexturePro(t, src, dst, origin, rot, tint);
         }
         else
         {
-            double worldTop = p.PosY + my + minFy * sy;
-            double worldLeft = p.Facing >= 0
-                ? p.PosX + mx + minFx * sx
-                : p.PosX - (mx + (minFx + t.Width) * sx);
+            double worldTop = p.PosY + my + minFy * absSy;
+            double worldLeft = !flipX
+                ? p.PosX + mx + minFx * absSx
+                : p.PosX - (mx + (minFx + t.Width) * absSx);
 
             var dst = new Rectangle((float)worldLeft, (float)worldTop, drawW, drawH);
             Raylib.DrawTexturePro(t, src, dst, Vector2.Zero, 0f, tint);
         }
     }
 
-    private static void DrawParticle(VisualParticle pt)
+    private void DrawFireNode(RenderFireState f, double timeSeconds)
     {
-        float t = (float)Math.Clamp(pt.Life / Math.Max(0.001, pt.MaxLife), 0.0, 1.0);
-        byte a = (byte)(t * 255);
-        var pos = new Vector2((float)pt.X, (float)pt.Y);
+        string effectKey = f.IsFlamethrower
+            ? (f.InAir ? "FIRE_FLAMETHROWER_AIR" : "FIRE_FLAMETHROWER")
+            : (f.InAir ? "FIRE_AIR" : "FIRE");
 
-        if (pt.Kind == "EXPLOSION_RING")
+        if (_content.Effects.TryGetValue(effectKey, out var def) && def.VariantFolders.Count > 0)
         {
-            float r = (float)(pt.Size * (1.15 - t * 0.75));
-            Raylib.DrawCircleV(pos, r * 0.65f, new Color((byte)255, (byte)155, (byte)30, (byte)(a * 0.75f)));
-            Raylib.DrawCircleV(pos, r * 0.35f, new Color((byte)255, (byte)245, (byte)170, a));
-            Raylib.DrawCircleLinesV(pos, r, new Color((byte)255, (byte)220, (byte)110, a));
+            int vIdx = Math.Abs(f.Id) % def.VariantFolders.Count;
+            string folder = def.VariantFolders[vIdx].TrimEnd('/');
+            int fc = Math.Max(1, def.FrameCount);
+            int frame = 1 + ((int)(timeSeconds * def.Fps + Math.Abs(f.Id) * 3) % fc);
+            var tex = GetOrLoadTexture($"{folder}/{frame}.png", reportMissing: false)
+                      ?? GetOrLoadTexture($"{folder}/1.png", reportMissing: false);
+            if (tex.HasValue)
+            {
+                var t = tex.Value;
+                bool flipX = (f.Id & 1) == 1;
+                var src = flipX ? new Rectangle(0, 0, -t.Width, t.Height) : new Rectangle(0, 0, t.Width, t.Height);
+                var dst = new Rectangle((float)f.PosX, (float)f.PosY - (f.InAir ? 0f : 2f), t.Width, t.Height);
+                var origin = new Vector2(t.Width * 0.5f, t.Height * 0.65f);
+                byte alpha = (byte)Math.Clamp((int)(def.Alpha * 255), 0, 255);
+                Raylib.DrawTexturePro(t, src, dst, origin, 0f, new Color((byte)255, (byte)255, (byte)255, alpha));
+                return;
+            }
         }
-        else if (pt.Kind == "DEFLECT_SPARK")
+
+        // Minimal fallback if effects.json is stripped by a custom mod
+        float pulse = (float)(0.8 + 0.3 * Math.Sin(timeSeconds * 22.0 + f.Id));
+        Raylib.DrawCircleV(new Vector2((float)f.PosX, (float)f.PosY - 1.5f), (float)(f.Radius * 0.72 * pulse), new Color(255, 115, 20, 195));
+    }
+
+    private void DrawParticle(VisualParticle pt)
+    {
+        float lifeRatio = (float)Math.Clamp(pt.Life / Math.Max(0.001, pt.MaxLife), 0.0, 1.0);
+
+        if (_content.Effects.TryGetValue(pt.Kind, out var def) && def.VariantFolders.Count > 0)
         {
-            Raylib.DrawCircleLinesV(pos, (float)(pt.Size * (1.2 - t * 0.5)), new Color((byte)180, (byte)240, (byte)255, a));
-            Raylib.DrawCircleV(pos, 2.5f, new Color((byte)255, (byte)255, (byte)255, a));
+            int vIdx = Math.Abs(pt.VariantIndex) % def.VariantFolders.Count;
+            string folder = def.VariantFolders[vIdx].TrimEnd('/');
+            int frame;
+            if (def.FixedFrame.HasValue)
+            {
+                frame = def.FixedFrame.Value;
+            }
+            else
+            {
+                int start = Math.Max(1, pt.StartFrame > 1 ? pt.StartFrame : def.StartFrame);
+                int adv = (int)Math.Floor(pt.Age * def.Fps);
+                frame = def.Loop
+                    ? 1 + ((start - 1 + adv) % Math.Max(1, def.FrameCount))
+                    : Math.Clamp(start + adv, 1, Math.Max(1, def.FrameCount));
+            }
+
+            var tex = GetOrLoadTexture($"{folder}/{frame}.png", reportMissing: false)
+                      ?? GetOrLoadTexture($"{folder}/1.png", reportMissing: false);
+            if (tex.HasValue)
+            {
+                var t = tex.Value;
+                double scaleX = def.Scale * pt.ScaleX;
+                double scaleY = def.Scale * pt.ScaleY;
+                float drawW = (float)(t.Width * Math.Abs(scaleX));
+                float drawH = (float)(t.Height * Math.Abs(scaleY));
+                var src = scaleX >= 0
+                    ? new Rectangle(0, 0, t.Width, t.Height)
+                    : new Rectangle(0, 0, -t.Width, t.Height);
+                var dst = new Rectangle((float)pt.X, (float)pt.Y, drawW, drawH);
+                var origin = new Vector2(drawW * 0.5f, drawH * 0.5f);
+
+                double alphaMul = def.FadeOut ? def.Alpha * lifeRatio : def.Alpha;
+                byte aByte = (byte)Math.Clamp((int)(alphaMul * 255.0), 0, 255);
+                Raylib.DrawTexturePro(t, src, dst, origin, (float)pt.AngleDeg, new Color((byte)255, (byte)255, (byte)255, aByte));
+                return;
+            }
         }
-        else if (pt.Kind.Contains("MUZZLE", StringComparison.OrdinalIgnoreCase))
-        {
-            Raylib.DrawCircleV(pos, (float)pt.Size * t, new Color((byte)255, (byte)230, (byte)110, a));
-        }
-        else if (pt.Kind.Contains("BLOOD", StringComparison.OrdinalIgnoreCase))
-        {
-            Raylib.DrawCircleV(pos, (float)pt.Size, new Color((byte)195, (byte)20, (byte)20, a));
-        }
-        else if (pt.Kind.Contains("SHELL", StringComparison.OrdinalIgnoreCase))
-        {
-            Raylib.DrawRectangle((int)pt.X, (int)pt.Y, 2, 1, new Color((byte)230, (byte)195, (byte)70, a));
-        }
-        else if (pt.Kind.Contains("SMOKE", StringComparison.OrdinalIgnoreCase) || pt.Kind.Contains("DUST", StringComparison.OrdinalIgnoreCase))
-        {
-            Raylib.DrawCircleV(pos, (float)(pt.Size * (1.5 - t * 0.6)), new Color((byte)165, (byte)165, (byte)170, (byte)(a * 0.6f)));
-        }
-        else if (pt.Kind.Contains("TRACE_", StringComparison.OrdinalIgnoreCase))
-        {
-            Raylib.DrawCircleLinesV(pos, 7.0f, new Color((byte)240, (byte)245, (byte)255, a));
-        }
-        else
-        {
-            Raylib.DrawCircleV(pos, (float)pt.Size * t, new Color((byte)255, (byte)185, (byte)65, a));
-        }
+
+        // Minimal fallback for custom/modded unknown particle kinds
+        byte a = (byte)(lifeRatio * 255);
+        Raylib.DrawCircleV(new Vector2((float)pt.X, (float)pt.Y), (float)Math.Max(1.5, pt.Size * lifeRatio), new Color((byte)255, (byte)195, (byte)85, a));
     }
 
     public void Dispose()

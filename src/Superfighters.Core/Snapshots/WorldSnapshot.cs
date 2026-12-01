@@ -79,6 +79,7 @@ public sealed class SnapshotPlayer
     public string ThrowableWeaponId { get; set; } = string.Empty;
     public byte ThrowableAmmo { get; set; }
     public string PowerupWeaponId { get; set; } = string.Empty;
+    public int IndicationWeaponBodyId { get; set; }
     public short Kills { get; set; }
     public short Wins { get; set; }
     public List<(float X, float Y)> LaserPoints { get; } = new();
@@ -217,6 +218,7 @@ public sealed class WorldSnapshot
                 ThrowableWeaponId = p.State.CurrentThrowableWeapon?.Id ?? string.Empty,
                 ThrowableAmmo = (byte)Math.Clamp(p.State.CurrentThrowableWeapon?.Ammo ?? 0, 0, 255),
                 PowerupWeaponId = p.State.CurrentPowerupWeapon?.Id ?? string.Empty,
+                IndicationWeaponBodyId = p.IndicationWeaponBodyId,
                 Kills = (short)p.Kills,
                 Wins = (short)sim.WinsByPlayer.GetValueOrDefault(p.PlayerNr)
             };

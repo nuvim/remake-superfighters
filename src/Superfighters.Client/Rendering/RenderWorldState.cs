@@ -44,6 +44,7 @@ public sealed class RenderPlayerState
     public string? ThrowableWeaponId { get; set; }
     public int ThrowableAmmo { get; set; }
     public string? PowerupWeaponId { get; set; }
+    public int IndicationWeaponBodyId { get; set; }
     public bool LaserVisible { get; set; }
     public List<(double X, double Y)> LaserPoints { get; } = new();
     public int Kills { get; set; }
@@ -84,9 +85,11 @@ public sealed class RenderProjectileState
 
 public sealed class RenderFireState
 {
+    public int Id { get; set; }
     public double PosX { get; set; }
     public double PosY { get; set; }
     public bool IsFlamethrower { get; set; }
+    public bool InAir { get; set; }
     public double Radius { get; set; }
 }
 
@@ -105,6 +108,14 @@ public sealed class VisualParticle
     public double Y { get; set; }
     public double Vx { get; set; }
     public double Vy { get; set; }
+    public double AngleDeg { get; set; }
+    public double AngularVelDeg { get; set; }
+    public double ScaleX { get; set; } = 1.0;
+    public double ScaleY { get; set; } = 1.0;
+    public int VariantIndex { get; set; }
+    public int StartFrame { get; set; } = 1;
+    public double Gravity { get; set; }
+    public double Age { get; set; }
     public double Life { get; set; }
     public double MaxLife { get; set; }
     public double Size { get; set; } = 2.0;
@@ -206,6 +217,7 @@ public sealed class RenderWorldState
                 ThrowableWeaponId = p.State.CurrentThrowableWeapon?.Id,
                 ThrowableAmmo = p.State.CurrentThrowableWeapon?.Ammo ?? 0,
                 PowerupWeaponId = p.State.CurrentPowerupWeapon?.Id,
+                IndicationWeaponBodyId = p.IndicationWeaponBodyId,
                 LaserVisible = p.LaserVisible,
                 Kills = p.Kills,
                 Wins = sim.WinsByPlayer.GetValueOrDefault(p.PlayerNr)
@@ -294,9 +306,11 @@ public sealed class RenderWorldState
         {
             Fires.Add(new RenderFireState
             {
+                Id = fn.Id,
                 PosX = fn.PosX,
                 PosY = fn.PosY,
                 IsFlamethrower = fn.IsFlamethrower,
+                InAir = fn.InAir,
                 Radius = fn.Radius
             });
         }
@@ -375,6 +389,7 @@ public sealed class RenderWorldState
                 ThrowableWeaponId = string.IsNullOrEmpty(cp.ThrowableWeaponId) ? null : cp.ThrowableWeaponId,
                 ThrowableAmmo = cp.ThrowableAmmo,
                 PowerupWeaponId = string.IsNullOrEmpty(cp.PowerupWeaponId) ? null : cp.PowerupWeaponId,
+                IndicationWeaponBodyId = cp.IndicationWeaponBodyId,
                 LaserVisible = (cp.Flags & SnapshotPlayerFlags.LaserVisible) != 0,
                 Kills = cp.Kills,
                 Wins = cp.Wins
@@ -463,10 +478,12 @@ public sealed class RenderWorldState
         }
 
         Fires.Clear();
-        foreach (var f in curr.Fires)
+        for (int i = 0; i < curr.Fires.Count; i++)
         {
+            var f = curr.Fires[i];
             Fires.Add(new RenderFireState
             {
+                Id = Math.Abs((int)Math.Round(f.PosX * 3.0 + f.PosY * 7.0)) + i,
                 PosX = f.PosX,
                 PosY = f.PosY,
                 IsFlamethrower = f.IsFlamethrower,
@@ -481,72 +498,164 @@ public sealed class RenderWorldState
         }
     }
 
+    private int _vfxSeq;
+
     public void IngestSimEvents(IReadOnlyList<SimEvent> events)
     {
         for (int i = 0; i < events.Count; i++)
         {
             var ev = events[i];
+            int seq = ++_vfxSeq;
             switch (ev.Kind)
             {
                 case SimEventKind.Explosion:
+                    // Exact 1:1 port of Code/Handler/Effects.as:268-290 (EXPLOSION_CENTRUM):
+                    // 1 central explosion_circle starting at frame 3 + 6 radial explosion_circle clouds
+                    // spaced every 60 deg (+-20 deg jitter), radius 12..19 px, starting at frames 1..3.
                     Particles.Add(new VisualParticle
                     {
-                        Kind = "EXPLOSION_RING",
+                        Kind = "EXPLOSION_CENTRUM",
                         X = ev.X,
                         Y = ev.Y,
-                        Life = 0.38,
-                        MaxLife = 0.38,
-                        Size = ev.Param1 > 0 ? ev.Param1 : 36
+                        StartFrame = 3,
+                        Life = 6.0 / 24.0,
+                        MaxLife = 6.0 / 24.0,
+                        Size = ev.Param1 > 0 ? ev.Param1 : 33.0
                     });
-                    for (int k = 0; k < 14; k++)
+                    for (int deg = 0; deg < 360; deg += 60)
                     {
-                        double ang = k * (Math.PI * 2.0 / 14.0);
-                        double spd = 35 + (k % 3) * 28;
+                        double h1 = Hash01(seq * 31 + deg);
+                        double h2 = Hash01(seq * 57 + deg + 13);
+                        double h3 = Hash01(seq * 97 + deg + 29);
+                        double dist = 12.0 + h1 * 7.0;
+                        double rad = (deg + h2 * 40.0 - 20.0) * (Math.PI / 180.0);
+                        int sf = Math.Clamp((int)Math.Round(0.51 + h3 * 2.98), 1, 3);
+                        double durExp = (9 - sf) / 24.0;
                         Particles.Add(new VisualParticle
                         {
-                            Kind = "FIRE_SPARK",
-                            X = ev.X,
-                            Y = ev.Y,
-                            Vx = Math.Cos(ang) * spd,
-                            Vy = Math.Sin(ang) * spd - 20,
-                            Life = 0.35 + (k % 4) * 0.08,
-                            MaxLife = 0.65,
-                            Size = 3.5
+                            Kind = "EXPLOSION_CIRCLE",
+                            X = ev.X + Math.Cos(rad) * dist,
+                            Y = ev.Y + Math.Sin(rad) * dist,
+                            StartFrame = sf,
+                            Life = durExp,
+                            MaxLife = durExp,
+                            Size = 24.0
+                        });
+                    }
+                    // Inner fire flashes for flash-faithful detonation punch
+                    for (int k = 0; k < 3; k++)
+                    {
+                        double rad = (k * 120.0 + Hash01(seq * 17 + k) * 50.0) * (Math.PI / 180.0);
+                        double dist = 5.0 + Hash01(seq * 41 + k) * 8.0;
+                        Particles.Add(new VisualParticle
+                        {
+                            Kind = "FIRE_CIRCLE",
+                            X = ev.X + Math.Cos(rad) * dist,
+                            Y = ev.Y + Math.Sin(rad) * dist,
+                            StartFrame = 1,
+                            Life = 6.0 / 24.0,
+                            MaxLife = 6.0 / 24.0,
+                            Size = 16.0
                         });
                     }
                     break;
 
                 case SimEventKind.Effect:
-                    double dur = ev.Name.Contains("MUZZLE", StringComparison.OrdinalIgnoreCase) ? 0.09
-                        : ev.Name.Contains("TRACE_", StringComparison.OrdinalIgnoreCase) ? 0.14
-                        : ev.Name.Contains("BLOOD", StringComparison.OrdinalIgnoreCase) ? 0.35
-                        : 0.22;
+                {
+                    string upper = ev.Name.ToUpperInvariant();
+                    if (upper.StartsWith("PICKUP_", StringComparison.Ordinal))
+                    {
+                        // AS3 Code/Particles/pickup_sign.as: drifts -0.5 px/tick (-12 px/s) for 24 ticks (1.0s)
+                        Particles.Add(new VisualParticle
+                        {
+                            Kind = upper,
+                            X = ev.X,
+                            Y = ev.Y,
+                            Vy = -12.0,
+                            ScaleX = 0.75,
+                            ScaleY = 0.75,
+                            Life = 1.0,
+                            MaxLife = 1.0
+                        });
+                        break;
+                    }
+
+                    double dur = upper.StartsWith("MUZZLE_FLASH_", StringComparison.Ordinal) ? (upper.Contains("RIFLE") ? 2.0 / 24.0 : upper.Contains("BAZOOKA") ? 4.0 / 24.0 : 3.0 / 24.0)
+                        : upper.StartsWith("TRACE_", StringComparison.Ordinal) ? 3.0 / 24.0
+                        : upper is "BULLET_IMPACT" or "BULLET_WHITE_SQUARE" or "DIVE_IMPACT" or "KICK_IMPACT" or "FIST_IMPACT" or "CRIT_HIT" or "GIB" ? 3.0 / 24.0
+                        : upper == "PAPER_HIT" ? 12.0 / 24.0
+                        : upper == "BLOOD" ? 0.32
+                        : 0.18;
+
                     Particles.Add(new VisualParticle
                     {
-                        Kind = ev.Name,
+                        Kind = upper,
                         X = ev.X,
                         Y = ev.Y,
-                        Vx = ev.VelX * 16,
-                        Vy = ev.VelY * 16,
+                        Vx = ev.VelX * 16.0,
+                        Vy = ev.VelY * 16.0,
+                        AngleDeg = (upper == "BLOOD" || upper == "BULLET_HITMETAL") ? Hash01(seq * 13) * 360.0 : 0.0,
+                        ScaleX = (upper == "PAPER_HIT" && (seq % 2) == 1) ? -1.0 : 1.0,
+                        VariantIndex = seq,
                         Life = dur,
-                        MaxLife = dur,
-                        Size = ev.Name.Contains("MUZZLE", StringComparison.OrdinalIgnoreCase) ? 5.5 : 3.5
+                        MaxLife = dur
                     });
+
+                    // AS3 Effects.as:426-454 — firearm muzzle flashes also emit rising muzzle smoke puffs
+                    if (upper.StartsWith("MUZZLE_FLASH_", StringComparison.Ordinal) && upper != "MUZZLE_FLASH_BAZOOKA")
+                    {
+                        int smokeCount = upper == "MUZZLE_FLASH_SHOTGUN" ? 3 : 2;
+                        for (int s = 0; s < smokeCount; s++)
+                        {
+                            Particles.Add(new VisualParticle
+                            {
+                                Kind = "MUZZLE_WEAPON_SMOKE",
+                                X = ev.X + (Hash01(seq * 19 + s) - 0.5) * 4.0,
+                                Y = ev.Y + (Hash01(seq * 23 + s) - 0.5) * 3.0,
+                                Vx = (Hash01(seq * 29 + s) - 0.5) * 14.0,
+                                Vy = -10.0 - Hash01(seq * 37 + s) * 12.0,
+                                Life = 0.28 + s * 0.06,
+                                MaxLife = 0.40
+                            });
+                        }
+                    }
                     break;
+                }
 
                 case SimEventKind.Particle:
+                {
+                    string upper = ev.Name.ToUpperInvariant();
+                    // ExplosionSystem already fires SimEventKind.Explosion which spawns the full EXPLOSION_CENTRUM cluster
+                    if (upper == "EXPLOSION_CENTRUM") break;
+
+                    bool isShell = upper.StartsWith("EMPTY_SHELL_", StringComparison.Ordinal);
+                    bool isBlood = upper.Contains("BLOOD", StringComparison.Ordinal);
+                    bool isRocketTrace = upper == "TRACE_BAZOOKA_ROCKET";
+                    bool isExplosionCircle = upper == "EXPLOSION_CIRCLE";
+
+                    double dur = isExplosionCircle ? 7.0 / 24.0
+                        : isRocketTrace ? 10.0 / 24.0
+                        : isShell ? 0.65
+                        : upper == "ELECTRIC_SPARK" ? 0.16
+                        : 0.42;
+
                     Particles.Add(new VisualParticle
                     {
-                        Kind = ev.Name,
+                        Kind = upper,
                         X = ev.X,
                         Y = ev.Y,
-                        Vx = ev.VelX * 28,
-                        Vy = ev.VelY * 28,
-                        Life = 0.55,
-                        MaxLife = 0.55,
-                        Size = ev.Name.Contains("SHELL", StringComparison.OrdinalIgnoreCase) ? 2.0 : 2.8
+                        Vx = ev.VelX * 26.0,
+                        Vy = ev.VelY * 26.0,
+                        AngleDeg = isShell ? Hash01(seq * 11) * 360.0 : 0.0,
+                        AngularVelDeg = isShell ? (Hash01(seq * 43) - 0.5) * 720.0 : 0.0,
+                        Gravity = (isShell || isBlood || upper == "SPARK") ? 190.0 : (upper.Contains("SMOKE") ? -18.0 : 0.0),
+                        StartFrame = isExplosionCircle ? 2 : 1,
+                        VariantIndex = seq,
+                        Life = dur,
+                        MaxLife = dur
                     });
                     break;
+                }
 
                 case SimEventKind.BulletDeflected:
                     Particles.Add(new VisualParticle
@@ -554,16 +663,17 @@ public sealed class RenderWorldState
                         Kind = "DEFLECT_SPARK",
                         X = ev.X,
                         Y = ev.Y,
-                        Life = 0.2,
-                        MaxLife = 0.2,
-                        Size = 8.0
+                        AngleDeg = Hash01(seq * 7) * 360.0,
+                        VariantIndex = seq,
+                        Life = 0.18,
+                        MaxLife = 0.18
                     });
                     break;
             }
         }
 
-        if (Particles.Count > 240)
-            Particles.RemoveRange(0, Particles.Count - 240);
+        if (Particles.Count > 260)
+            Particles.RemoveRange(0, Particles.Count - 260);
     }
 
     public void UpdateParticles(double dtSeconds)
@@ -571,6 +681,7 @@ public sealed class RenderWorldState
         for (int i = Particles.Count - 1; i >= 0; i--)
         {
             var p = Particles[i];
+            p.Age += dtSeconds;
             p.Life -= dtSeconds;
             if (p.Life <= 0)
             {
@@ -579,15 +690,20 @@ public sealed class RenderWorldState
             }
             p.X += p.Vx * dtSeconds;
             p.Y += p.Vy * dtSeconds;
-            if (p.Kind.Contains("SHELL", StringComparison.OrdinalIgnoreCase) || p.Kind.Contains("BLOOD", StringComparison.OrdinalIgnoreCase))
-            {
-                p.Vy += 180.0 * dtSeconds;
-            }
-            else if (p.Kind.Contains("SMOKE", StringComparison.OrdinalIgnoreCase))
-            {
-                p.Vy -= 15.0 * dtSeconds;
-            }
+            p.AngleDeg += p.AngularVelDeg * dtSeconds;
+            p.Vy += p.Gravity * dtSeconds;
         }
+    }
+
+    private static double Hash01(int seed)
+    {
+        uint x = (uint)seed;
+        x ^= x >> 16;
+        x *= 0x7feb352du;
+        x ^= x >> 15;
+        x *= 0x846ca68bu;
+        x ^= x >> 16;
+        return (x & 0xFFFFFF) / (double)0x1000000;
     }
 
     private static double Lerp(double a, double b, double t) => a + (b - a) * t;

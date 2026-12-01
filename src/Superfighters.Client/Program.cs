@@ -15,6 +15,10 @@ if (args.Any(a => a.Equals("--smoke-test", StringComparison.OrdinalIgnoreCase)))
 {
     return SmokeTestRunner.Run();
 }
+if (args.Any(a => a.Equals("--visual-audit", StringComparison.OrdinalIgnoreCase)))
+{
+    return SmokeTestRunner.RunVisualAudit();
+}
 
 var paths = ContentPaths.Discover();
 var content = ContentPaths.LoadRegistry(paths);
@@ -111,6 +115,10 @@ void StartLocalMatch(bool sandbox)
         }, startWithCountdown: true);
         menuState.Screen = AppScreen.LocalMatch;
     }
+
+    // Preload all match textures upfront to eliminate mid-match GPU upload frame spikes
+    renderer.PreloadMatchAssets(localSim.MapRuntime.Map, allCharacterFrames: true);
+    lastTime = clock.Elapsed.TotalSeconds;
 }
 
 void StartHostRoom()
@@ -313,6 +321,9 @@ while (!shouldExit && !Raylib.WindowShouldClose())
         else if (netClient.ConnectionState == ClientConnectionState.InMatch && menuState.Screen == AppScreen.ClientLobby)
         {
             camCtrl.Reset();
+            var preloadMap = content.Maps.TryGetValue(netClient.MapId, out var pmd) ? pmd : content.Maps.Values.First();
+            renderer.PreloadMatchAssets(preloadMap, allCharacterFrames: true);
+            lastTime = clock.Elapsed.TotalSeconds;
             menuState.Screen = AppScreen.ClientMatch;
         }
         else if (netClient.ConnectionState == ClientConnectionState.InLobby && menuState.Screen == AppScreen.ClientMatch)
@@ -386,6 +397,9 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     onStartMatch: () =>
                     {
                         hostServer.StartMatch(startWithCountdown: true);
+                        if (hostServer.Simulation != null)
+                            renderer.PreloadMatchAssets(hostServer.Simulation.MapRuntime.Map, allCharacterFrames: true);
+                        lastTime = clock.Elapsed.TotalSeconds;
                         camCtrl.Reset();
                         menuState.Screen = AppScreen.HostMatch;
                     },

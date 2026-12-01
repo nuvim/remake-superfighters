@@ -20,12 +20,21 @@ public sealed class SpriteMatrixDef
     public double Rotation { get; set; }
 }
 
+public sealed class AnimationLayerDef
+{
+    public int Depth { get; set; }
+    public int ChildId { get; set; }
+    public string? ChildName { get; set; }
+    public SpriteMatrixDef? Matrix { get; set; }
+}
+
 public sealed class AnimationLabelDef
 {
     public int FrameNumber { get; set; }
     public int? ChildId { get; set; }
     public string? ChildName { get; set; }
     public SpriteMatrixDef? Matrix { get; set; }
+    public List<AnimationLayerDef> Layers { get; set; } = new();
 }
 
 public sealed class CharacterSpriteDef
@@ -49,6 +58,11 @@ public sealed class SubSpriteDef
     public string BasePath { get; set; } = string.Empty;
     public double OffsetX { get; set; }
     public double OffsetY { get; set; }
+    public double BoundsWidth { get; set; }
+    public double BoundsHeight { get; set; }
+    public int? HelpMcChildId { get; set; }
+    public double HelpMcX { get; set; }
+    public double HelpMcY { get; set; }
     public List<FrameOffsetDef> Frames { get; set; } = new();
 }
 
