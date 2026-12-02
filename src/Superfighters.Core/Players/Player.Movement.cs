@@ -1,5 +1,6 @@
 using Superfighters.Core.Simulation;
 using Superfighters.Core.Stage;
+using Superfighters.Core.Telemetry;
 using Superfighters.Physics.Box2D;
 
 namespace Superfighters.Core.Players;
@@ -882,6 +883,19 @@ public sealed partial class Player
                             }
                         }
                         _standingOnObject = body;
+                        if (bd?.IsElevator == true && _sim.Tick % 4 == 0)
+                        {
+                            var ep = body.GetPosition() * B2Settings.PixelsPerMeter;
+                            var ev = body.GetLinearVelocity();
+                            _sim.Telemetry?.Log(_sim.Tick, "collision", "elevator_stand", TelemetrySeverity.Info, PlayerNr, _thisX, _thisY,
+                                new Dictionary<string, object?>
+                                {
+                                    ["elevId"] = body.UserData?.IdNumber ?? -1,
+                                    ["elevX"] = Math.Round(ep.X, 2),
+                                    ["elevY"] = Math.Round(ep.Y, 2),
+                                    ["elevVy"] = Math.Round(ev.Y, 3)
+                                });
+                        }
                         return;
                     }
                 }
@@ -1250,6 +1264,14 @@ public sealed partial class Player
                     State.GrabbedPlayerNr = other.PlayerNr;
                     State.GrabbedPlayerCharNr = other.State.CharNr;
                     other.GrabbedByOtherPlayer(true, State.LastDirX);
+                    _sim.Telemetry?.Log(_sim.Tick, "movement", "dive_grab", TelemetrySeverity.Info, PlayerNr, _thisX, _thisY,
+                        new Dictionary<string, object?>
+                        {
+                            ["victimId"] = other.PlayerNr,
+                            ["victimX"] = Math.Round(other.PosX, 2),
+                            ["victimY"] = Math.Round(other.PosY, 2),
+                            ["helpRot"] = Math.Round(Animation.HelpRotation, 2)
+                        });
                 }
             }
         }
@@ -1275,10 +1297,17 @@ public sealed partial class Player
     private void DropGrabbedPlayer()
     {
         if (!State.GrabbedPlayer) return;
+        int victimId = State.GrabbedPlayerNr;
         UpdateGrabbedPlayer(true);
-        var grabbed = _sim.GetPlayer(State.GrabbedPlayerNr);
+        var grabbed = _sim.GetPlayer(victimId);
         grabbed?.GrabbedByOtherPlayer(false, State.LastDirX);
         State.GrabbedPlayer = false;
+        _sim.Telemetry?.Log(_sim.Tick, "movement", "grab_drop", TelemetrySeverity.Info, PlayerNr, _thisX, _thisY,
+            new Dictionary<string, object?>
+            {
+                ["victimId"] = victimId,
+                ["helpRot"] = Math.Round(Animation.HelpRotation, 2)
+            });
     }
 
     public void GrabbedByOtherPlayer(bool grabbed, int dir = 0)

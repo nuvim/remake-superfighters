@@ -21,24 +21,29 @@ public sealed class ClientBugMarker
         GameSimulation? localSim,
         TelemetryLogger? telemetry,
         string logsDirectory,
-        string? note = null)
+        string? note = null,
+        double? videoOffsetSeconds = null)
     {
         Directory.CreateDirectory(logsDirectory);
         string stamp = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss");
         string screenshotPath = Path.Combine(logsDirectory, $"bug_{stamp}.png");
         string? replayPath = null;
+        string fullNote = videoOffsetSeconds.HasValue
+            ? $"{note ?? "F9 user bug marker"} [vid={videoOffsetSeconds.Value:F2}s]"
+            : (note ?? "F9 user bug marker");
 
         if (localSim != null)
         {
-            replayPath = localSim.TriggerUserBugMarker(logsDirectory, note ?? "F9 user bug marker");
+            replayPath = localSim.TriggerUserBugMarker(logsDirectory, fullNote);
         }
         else
         {
             telemetry?.Log(0, "client", "USER_BUG_MARKER", TelemetrySeverity.Warn,
                 data: new Dictionary<string, object?>
                 {
-                    ["note"] = note ?? "F9 user bug marker (remote client)",
-                    ["screenshot"] = Path.GetFileName(screenshotPath)
+                    ["note"] = fullNote,
+                    ["screenshot"] = Path.GetFileName(screenshotPath),
+                    ["videoOffsetSec"] = videoOffsetSeconds.HasValue ? Math.Round(videoOffsetSeconds.Value, 2) : null
                 });
             telemetry?.Flush();
         }

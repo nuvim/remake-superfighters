@@ -285,11 +285,44 @@ public sealed partial class GameSimulation
         // 13 & 14. Match round rules & overlays
         if (AutoManageRounds) UpdateMatchRules();
 
-        // Telemetry Watchdog & RingBuffer capture
+        // Telemetry Watchdog, optional v2 player tick stream, & RingBuffer capture
         Watchdog.InspectTick(Tick, _players, World, MapRuntime.Map.MapArea, Telemetry);
+        if (Telemetry?.EnablePlayerTickStream == true && Tick % 4 == 0)
+        {
+            EmitPlayerTickSamples();
+        }
         CaptureRingBufferTick(inputButtonsRow);
 
         Tick++;
+    }
+
+    private void EmitPlayerTickSamples()
+    {
+        if (Telemetry == null) return;
+        for (int i = 0; i < _players.Count; i++)
+        {
+            var p = _players[i];
+            if (p.State.Gone) continue;
+            Telemetry.Log(Tick, "simulation", "player_tick", TelemetrySeverity.Info, p.PlayerNr, Math.Round(p.PosX, 2), Math.Round(p.PosY, 2),
+                new Dictionary<string, object?>
+                {
+                    ["isBot"] = p.IsBot ? 1 : 0,
+                    ["vx"] = Math.Round(p.State.AirVelocityX, 3),
+                    ["vy"] = Math.Round(p.State.AirVelocityY, 3),
+                    ["facing"] = p.Facing,
+                    ["anim"] = p.Animation.CurrentAnimation,
+                    ["frame"] = p.Animation.CurrentFrame,
+                    ["helpRot"] = Math.Round(p.Animation.HelpRotation, 2),
+                    ["grabRot"] = Math.Round(p.Animation.GrabRotation, 2),
+                    ["aiming"] = p.State.Aiming ? 1 : 0,
+                    ["aimAngle"] = Math.Round(p.State.CurrentAimAngle, 2),
+                    ["backToIdle"] = p.State.BackToIdleTimer,
+                    ["hp"] = Math.Round(p.State.Hp, 1),
+                    ["energy"] = Math.Round(p.State.SprintEnergy, 1),
+                    ["onGround"] = p.State.OnGround ? 1 : 0,
+                    ["weapon"] = p.State.CurrentRangeWeapon?.Id ?? "-"
+                });
+        }
     }
 
     public bool CanActivateDeathSlowmo(int victimId)
@@ -562,6 +595,8 @@ public sealed partial class GameSimulation
     private sealed class SimulationContactListener : IB2ContactListener
     {
         private readonly GameSimulation _sim;
+        private int _lastImpactLogTick = -1;
+        private int _impactsLoggedThisTick;
 
         public SimulationContactListener(GameSimulation sim) => _sim = sim;
 
@@ -579,6 +614,31 @@ public sealed partial class GameSimulation
 
             if (relSpeed >= 2.0)
             {
+                if (_sim.Telemetry != null)
+                {
+                    if (_lastImpactLogTick != _sim.Tick)
+                    {
+                        _lastImpactLogTick = _sim.Tick;
+                        _impactsLoggedThisTick = 0;
+                    }
+                    if (_impactsLoggedThisTick < 12)
+                    {
+                        _impactsLoggedThisTick++;
+                        var b1Bd = b1.UserData?.Payload as BodyData;
+                        var b2Bd = b2.UserData?.Payload as BodyData;
+                        _sim.Telemetry.Log(_sim.Tick, "physics", "contact_impact", TelemetrySeverity.Info,
+                            x: Math.Round(point.Position.X * B2Settings.PixelsPerMeter, 2),
+                            y: Math.Round(point.Position.Y * B2Settings.PixelsPerMeter, 2),
+                            data: new Dictionary<string, object?>
+                            {
+                                ["idA"] = b1.UserData?.IdNumber ?? -1,
+                                ["typeA"] = b1Bd?.PremadeType ?? (b1.IsStatic() ? "STATIC" : "OBJ"),
+                                ["idB"] = b2.UserData?.IdNumber ?? -1,
+                                ["typeB"] = b2Bd?.PremadeType ?? (b2.IsStatic() ? "STATIC" : "OBJ"),
+                                ["relSpeed"] = Math.Round(relSpeed, 2)
+                            });
+                    }
+                }
                 ApplyBodyImpact(b1, relSpeed);
                 ApplyBodyImpact(b2, relSpeed);
             }

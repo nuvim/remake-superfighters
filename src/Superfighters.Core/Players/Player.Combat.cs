@@ -281,6 +281,15 @@ public sealed partial class Player
             _sim.EmitSound("KICK_SWING", PosX, PosY);
         }
 
+        _sim.Telemetry?.Log(_sim.Tick, "combat", "kick", TelemetrySeverity.Info, PlayerNr, PosX, PosY,
+            new Dictionary<string, object?>
+            {
+                ["fromStanding"] = fromStanding,
+                ["isJumpKick"] = isJumpKick,
+                ["vx"] = Math.Round(State.AirVelocityX, 3),
+                ["vy"] = Math.Round(State.AirVelocityY, 3)
+            });
+
         // Kick nearby enemies
         for (int i = 0; i < _sim.Players.Count; i++)
         {
@@ -393,6 +402,16 @@ public sealed partial class Player
             _cancelAimingAsap = false;
             if (!string.IsNullOrWhiteSpace(State.CurrentRangeWeapon.Properties.AimSound))
                 _sim.EmitSound(State.CurrentRangeWeapon.Properties.AimSound, PosX, PosY);
+
+            _sim.Telemetry?.Log(_sim.Tick, "combat", "ranged_down", TelemetrySeverity.Info, PlayerNr, PosX, PosY,
+                new Dictionary<string, object?>
+                {
+                    ["weapon"] = State.CurrentRangeWeapon.Id,
+                    ["aimAngle"] = Math.Round(State.CurrentAimAngle, 2),
+                    ["ammo"] = State.CurrentRangeWeapon.Ammo,
+                    ["backToIdle"] = State.BackToIdleTimer,
+                    ["cooldown"] = Math.Round(State.CurrentWeaponCooldown, 2)
+                });
         }
         else if (!State.AFSInProgress && State.CurrentWeaponCooldown <= 0 && !State.AimTurningAroundDelay)
         {
@@ -405,7 +424,20 @@ public sealed partial class Player
         _startAimAsap = false;
         if (!State.Aiming || State.AimMode != 0 || State.CurrentRangeWeapon == null) return;
 
-        if (!State.AFSInProgress && State.CurrentWeaponCooldown <= 0 && !State.AimTurningAroundDelay)
+        bool willFire = !State.AFSInProgress && State.CurrentWeaponCooldown <= 0 && !State.AimTurningAroundDelay;
+        _sim.Telemetry?.Log(_sim.Tick, "combat", "ranged_up", TelemetrySeverity.Info, PlayerNr, PosX, PosY,
+            new Dictionary<string, object?>
+            {
+                ["weapon"] = State.CurrentRangeWeapon.Id,
+                ["aimAngle"] = Math.Round(State.CurrentAimAngle, 2),
+                ["ammo"] = State.CurrentRangeWeapon.Ammo,
+                ["backToIdle"] = State.BackToIdleTimer,
+                ["drawDelay"] = State.DrawDelay,
+                ["cooldown"] = Math.Round(State.CurrentWeaponCooldown, 2),
+                ["willFire"] = willFire
+            });
+
+        if (willFire)
         {
             BeginAFS();
             _cancelAimingAsap = true;
@@ -553,7 +585,12 @@ public sealed partial class Player
                             ["weapon"] = wpn.Id,
                             ["angle"] = Math.Round(aimDeg, 1),
                             ["bullets"] = toFire,
-                            ["ammoAfter"] = wpn.Ammo
+                            ["ammoAfter"] = wpn.Ammo,
+                            ["playerX"] = Math.Round(PosX, 2),
+                            ["playerY"] = Math.Round(PosY, 2),
+                            ["dir"] = State.LastDirX,
+                            ["backToIdle"] = State.BackToIdleTimer,
+                            ["cancelAimQueued"] = _cancelAimingAsap
                         });
                 }
                 else
@@ -763,6 +800,17 @@ public sealed partial class Player
 
     partial void AbortAiming(bool force)
     {
+        if (State.Aiming)
+        {
+            _sim.Telemetry?.Log(_sim.Tick, "combat", "aim_abort", TelemetrySeverity.Info, PlayerNr, PosX, PosY,
+                new Dictionary<string, object?>
+                {
+                    ["force"] = force,
+                    ["weapon"] = State.CurrentRangeWeapon?.Id ?? "-",
+                    ["aimAngle"] = Math.Round(State.CurrentAimAngle, 2),
+                    ["backToIdle"] = State.BackToIdleTimer
+                });
+        }
         if (force || !State.AFSInProgress)
         {
             CancelAFS();

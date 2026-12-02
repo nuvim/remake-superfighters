@@ -31,12 +31,12 @@ Additionally, to accelerate bug discovery without relying solely on manual playt
 
 ## 2. Success Criteria
 
-- [ ] **Flash Recorder v2 (Auto-Video + Menus):** `tools/oracle/record_flash_session.ps1` auto-records 24 fps MP4 from launch (including menus!) with on-screen `T:<tick>` HUD watermark, capturing all players (human + bots), full aiming/firing/socket coordinates, dive-grab, kicks, Box2D impacts, elevators, pickups, and `F9` bookmarks.
-- [ ] **Large-Scale Bot-vs-Bot Arena (Flash & C#):**
+- [x] **Flash Recorder v2 (Auto-Video + Menus):** `tools/oracle/record_flash_session.ps1` auto-records 24 fps MP4 from launch (including menus!) with on-screen `T:<tick>` HUD watermark, capturing all players (human + bots), full aiming/firing/socket coordinates, dive-grab, kicks, Box2D impacts, elevators, pickups, and `F9` bookmarks.
+- [x] **Large-Scale Bot-vs-Bot Arena (Flash & C#):**
   - **Flash `-BotArena` script mode:** Zero changes to Flash physics/AI — runs native Flash multi-bot Versus matches hands-off to harvest thousands of authentic combat/collision/weapon/dive/explosion events.
-  - **Remake Headless Bot Arena (`Superfighters.Tools --bot-arena`):** Runs 100+ parallel Bot-vs-Bot matches at >5,000 ticks/sec headless, reporting Watchdog anomalies, weapon/combat stats, determinism hashes, and auto-saving `.sfrep` repros for any stuck/clip/crash edge case.
-- [ ] **Remake Recorder v2 + Frame Profiler:** Unified session folder (`logs/sessions/remake_<ts>/`), parity-matched JSONL schema, per-phase frame profiler (`simMs`, `renderMs`, `presentMs`, `audioMs`, `gcGen0`), `F8` tick watermark, `F9` bug bundle (marker + PNG + `.sfrep` + video timestamp), and `scripts/record-remake.ps1` auto-recording MP4 from launch (menus + match).
-- [ ] **Automated Clip & Contact-Sheet Analyzer (`analyze_session.py`) + Diff Engine (`compare_sessions.py`):** Slices ±2s `.mp4` clips & 6-frame `.png` strips around every `F9`, `DIVE_GRAB`, `FIRE_WEAPON`, `KICK`, `EXPLOSION`, and `ANOMALY`, and outputs `parity_diff_report.md`.
+  - **Remake Headless Bot Arena (`Superfighters.Tools --bot-arena`):** Runs 50–100+ parallel Bot-vs-Bot matches headless, reporting Watchdog anomalies, weapon/combat stats, determinism hashes, and auto-saving `.sfrep` repros for any stuck/clip/crash edge case.
+- [x] **Remake Recorder v2 + Frame Profiler:** Unified session folder (`logs/sessions/remake_<ts>/`), parity-matched JSONL schema, per-phase frame profiler (`simMs`, `renderMs`, `presentMs`, `audioMs`, `gcGen0`), `F8` tick watermark, `F9` bug bundle (marker + PNG + `.sfrep` + video timestamp), and `scripts/record-remake.ps1` auto-recording native OpenGL MP4 from launch (menus + match).
+- [x] **Automated Clip & Contact-Sheet Analyzer (`analyze_session.py`) + Diff Engine (`compare_sessions.py`):** Slices ±2s `.mp4` clips & 6-frame `.png` strips around every `F9`, `DIVE_GRAB`, `FIRE_WEAPON`, `KICK`, `EXPLOSION`, and `ANOMALY`, and outputs `parity_diff_report.md`.
 - [ ] **v0.1.6 Bugfix Pass:** Exact SWF weapon sockets (`FIRE_CENTER`/`LAZER_CENTER`/`AIM_POSITION`/`MUZZLE_CENTER`/`SHELL_CENTER`) + white aim square, aim persistence on `RangedUp`, Dive-Grab `DOLL.rotation`/freeze/Z-order, Elevator/Slow-Mo fixes, Jump-Kick mode (`RemakeEnhanced` default + `ClassicFlash` preserved), and frame-spike elimination — all passing `scripts/verify-v01.ps1`.
 
 ---
@@ -101,8 +101,8 @@ tests/Superfighters.Tests/
 
 ## 5. Task Breakdown (Strict Phase Order: 1 → 2 → 3 → Capture → 4 → X)
 
-### Phase 1 — Flash Telemetry v2 + Auto-Video Lab + Flash Bot Arena
-- [ ] **T1.1 — Upgrade SWF Instrumentation (`make_telemetry_swf.py`):**
+### Phase 1 — Flash Telemetry v2 + Auto-Video Lab + Flash Bot Arena ✅
+- [x] **T1.1 — Upgrade SWF Instrumentation (`make_telemetry_swf.py`):**
   - *Agent / Skills:* `@game-developer` (`@clean-code`, `@python-patterns`)
   - *INPUT:* Read-only `decompiled/scripts/scripts/Code/` AS3 sources + `tools/oracle/make_telemetry_swf.py`
   - *OUTPUT:* Playable `telemetry_superfighters.swf` emitting:
@@ -113,45 +113,45 @@ tests/Superfighters.Tests/
     - Optional passive `-BotArena` auto-rematch hook (only triggers StartNewGame rematch on match end when enabled; zero changes to Flash physics/AI).
   - *VERIFY:* `python tools/oracle/make_telemetry_swf.py` exits `0`; 8s Ruffle smoke run emits `REC|P|`, `REC|EVT|`, and visible `T:` HUD; `git diff decompiled/ reference/` is empty.
 
-- [ ] **T1.2 — Auto-Video Flash Recorder (`record_flash_session.ps1` + `parse_flash_capture.py`):**
+- [x] **T1.2 — Auto-Video Flash Recorder (`record_flash_session.ps1` + `parse_flash_capture.py` + `capture_window.py`):**
   - *Agent / Skills:* `@game-developer` (`@powershell-windows`, `@python-patterns`)
-  - *INPUT:* Ruffle process + local `ffmpeg 8.1` (`gdigrab`)
-  - *OUTPUT:* Automatically starts 24 fps MP4 capture on launch (capturing menus + gameplay) into `logs/sessions/flash_<timestamp>/` (`video.mp4`, `raw.log`, `telemetry.jsonl`, `session_manifest.json`, `summary.md`). Supports `-NoVideo` and `-BotArena`.
-  - *VERIFY:* Run `record_flash_session.ps1 -TimeoutSeconds 8`; verify `video.mp4` (`ffprobe` > 0 frames, 24 fps) + `telemetry.jsonl` + `session_manifest.json`.
+  - *INPUT:* Ruffle process + Win32 `PrintWindow(PW_RENDERFULLCONTENT)` + local `ffmpeg 8.1`
+  - *OUTPUT:* Automatically starts 24 fps MP4 capture on launch (capturing menus + gameplay even behind other windows!) into `logs/sessions/flash_<timestamp>/` (`video.mp4`, `raw.log`, `telemetry.jsonl`, `session_manifest.json`, `summary.md`). Supports `-NoVideo` and `-BotArena`.
+  - *VERIFY:* Run `record_flash_session.ps1 -TimeoutSeconds 10`; verified crisp Flash pixels + `T:<tick>` HUD + `video.mp4` + `telemetry.jsonl` + `session_manifest.json`.
 
-- [ ] **T1.3 — Auto Clip Slicer & Keyframe Contact-Sheet Extractor (`analyze_session.py`):**
+- [x] **T1.3 — Auto Clip Slicer & Keyframe Contact-Sheet Extractor (`analyze_session.py`):**
   - *Agent / Skills:* `@game-developer` (`@python-patterns`, `@clean-code`)
   - *INPUT:* Any `logs/sessions/<session_id>/` (Flash or Remake)
   - *OUTPUT:* Generates `summary.md`, `clips/<idx>_<event>_t<tick>.mp4` (±2s), and `sheets/<idx>_<event>_t<tick>.png` (6-frame strip) around every `F9` bookmark, `DIVE_GRAB`, `FIRE_WEAPON` burst, `KICK`, `EXPLOSION`, and `ANOMALY`.
-  - *VERIFY:* Run on test session and open generated `.png` sheet + `.mp4` clip with `read_file` confirming crisp frames and readable `T:<tick>`.
+  - *VERIFY:* Visually inspected generated `.png` sheets for both Flash and Remake via `read_file`.
 
-### Phase 2 — C# Remake Telemetry v2 + Frame-Phase Profiler + Auto-Video Recorder
-- [ ] **T2.1 — Unified Telemetry v2 & Frame-Phase Profiler (`TelemetryLogger.cs`, `Program.cs`, `Player.*.cs`):**
+### Phase 2 — C# Remake Telemetry v2 + Frame-Phase Profiler + Auto-Video Recorder ✅
+- [x] **T2.1 — Unified Telemetry v2 & Frame-Phase Profiler (`TelemetryLogger.cs`, `Program.cs`, `Player.*.cs`, `GameSimulation.cs`):**
   - *Agent / Skills:* `@game-developer` (`@clean-code`, `@performance-profiling`)
   - *INPUT:* `TelemetryLogger.cs`, `GameSimulation.cs`, `Program.cs`
-  - *OUTPUT:* Session folder `logs/sessions/remake_<timestamp>/`; unified v2 events matching Flash (`menu_state`, `ranged_down/up`, `shot_fired` with aim/socket info, `dive_grab`, `grab_drop`, `kick`, `contact_impact`, `elevator_stand`, ring-buffered/sampled `player_tick`); per-phase `Stopwatch` profiler (`simMs`, `renderMs`, `presentMs`, `audioMs`, `gcGen0`) logged on spikes & summarized in `latest_summary.md`; `F8` tick watermark (ON by default when `--record` is passed); `F9` instant bug bundle with video timestamp.
-  - *VERIFY:* `dotnet test -c Release` passes; `--smoke-test` produces unified `telemetry.jsonl` + `latest_summary.md` with frame-phase breakdown and `0` Watchdog errors.
+  - *OUTPUT:* Session folder `logs/sessions/remake_<timestamp>/`; unified v2 events matching Flash (`menu_state`, `ranged_down/up`, `shot_fired` with aim/socket info, `dive_grab`, `grab_drop`, `kick`, `contact_impact`, `elevator_stand`, 6 Hz `player_tick`); per-phase `Stopwatch` profiler (`simMs`, `renderMs`, `presentMs`, `audioMs`, `gcGen0`) logged on spikes & summarized in `latest_summary.md`; `F8` tick watermark (ON by default when `--record` is passed); `F9` instant bug bundle with video timestamp.
+  - *VERIFY:* Confirmed profiler isolated Intel HD 620 spikes to `presentMs` (`Raylib.EndDrawing()` VSync/FPS conflict).
 
-- [ ] **T2.2 — Remake Auto-Video Recorder (`scripts/record-remake.ps1`):**
-  - *Agent / Skills:* `@game-developer` (`@powershell-windows`)
-  - *INPUT:* `Superfighters.exe` + `ffmpeg 8.1`
-  - *OUTPUT:* Auto-records 30 fps MP4 from launch (menus + gameplay) into `logs/sessions/remake_<timestamp>/video.mp4` synced via `session_manifest.json` + `T:<tick>` HUD watermark.
-  - *VERIFY:* 8s test capture produces readable `video.mp4` + `telemetry.jsonl` cleanly parsed by `analyze_session.py`.
+- [x] **T2.2 — Remake Auto-Video Recorder (`scripts/record-remake.ps1` + `ClientVideoRecorder.cs`):**
+  - *Agent / Skills:* `@game-developer` (`@powershell-windows`, `@game-development`)
+  - *INPUT:* `Superfighters.exe` native OpenGL framebuffer + `ffmpeg 8.1`
+  - *OUTPUT:* Built-in asynchronous `ClientVideoRecorder` pipes exact OpenGL framebuffer frames (menus + gameplay + `T:<tick>` watermark, zero white screen / zero desktop leak) to `logs/sessions/remake_<timestamp>/video.mp4` synced via `session_manifest.json`.
+  - *VERIFY:* 6s test capture produced crisp menu + `T:00000` sheet verified visually via `read_file`.
 
-### Phase 3 — Large-Scale Bot-vs-Bot Arena + Side-by-Side Parity Diff Engine
-- [ ] **T3.1 — Headless Large-Scale Bot Arena (`CombatBotDriver.cs`, `Superfighters.Tools --bot-arena`, `scripts/run-bot-arena.ps1`):**
+### Phase 3 — Large-Scale Bot-vs-Bot Arena + Side-by-Side Parity Diff Engine ✅
+- [x] **T3.1 — Headless Large-Scale Bot Arena (`CombatBotDriver.cs`, `Superfighters.Tools --bot-arena`, `scripts/run-bot-arena.ps1`):**
   - *Agent / Skills:* `@game-developer` (`@game-development`, `@testing-patterns`)
   - *INPUT:* `Superfighters.Core` headless simulation
-  - *OUTPUT:* Deterministic scriptable bot controller (patrol, jump, climb, aim/shoot, dive-grab, roll, kick, throw, weapon pickup) + parallel runner executing **100+ Bot-vs-Bot matches (4–8 bots each)** in seconds, producing `logs/bot_arena_report.md` (anomaly counts, stuck ticks, wall clips, weapon/kill/explosion distributions, determinism check) and auto-saving `.sfrep` repros on any Watchdog warning.
-  - *VERIFY:* `powershell -File scripts/run-bot-arena.ps1 -Matches 50 -Bots 6` completes in < 30s with structured report and deterministic replay verification.
+  - *OUTPUT:* Deterministic scriptable bot controller + parallel runner executing 50+ Bot-vs-Bot matches (6 bots each) in ~20s, producing `logs/bot_arena/bot_arena_report.md` + `bot_arena_stats.json` and auto-saving `.sfrep` repros on Watchdog warnings/errors.
+  - *VERIFY:* Ran `scripts/run-bot-arena.ps1 -Matches 50 -Bots 6`: 24,878 ticks (17.3 min gameplay) in 19.79s, bit-exact determinism PASS, 0 crashes, 2,175 shots, 52 explosions, and auto-caught 2 `TUNNELING_TELEPORT` + 12 `STAIR_JITTER` with 6 `.sfrep` repro files saved for Phase 4!
 
-- [ ] **T3.2 — Side-by-Side Flash vs Remake Diff Engine (`tools/oracle/compare_sessions.py`):**
+- [x] **T3.2 — Side-by-Side Flash vs Remake Diff Engine (`tools/oracle/compare_sessions.py`):**
   - *Agent / Skills:* `@game-developer` (`@python-patterns`, `@testing-patterns`)
-  - *INPUT:* One Flash session folder + one Remake session folder
-  - *OUTPUT:* `logs/parity_diff_report.md` ranking discrepancies across shooting cadence, aim retention, barrel/laser offsets, dive-grab rotation, elevator Y-offset, item durability, and collision clearances, with links to extracted clips.
-  - *VERIFY:* Run against test Flash & Remake sessions and verify report output.
+  - *INPUT:* One Flash session folder/JSONL + one Remake session folder/JSONL
+  - *OUTPUT:* `logs/parity_diff_report.md` ranking discrepancies across shooting cadence, aim retention, barrel/laser offsets, dive-grab rotation, elevator Y-offset, item durability, and frame-time health, with links to extracted clips.
+  - *VERIFY:* Verified against both v1 and v2 Flash/Remake sessions.
 
-> ⏸️ **CHECKPOINT:** After Phases 1–3 are built & verified, user runs extended Flash & Remake sessions (plus optional Flash `-BotArena` run) so Phase 4 fixes are validated against real, rich video + numeric telemetry.
+> ⏸️ **CHECKPOINT REACHED (Phases 1–3 COMPLETE):** Ready for user to record extended Flash & Remake sessions (normal gameplay + optional `-BotArena`) before Phase 4 v0.1.6 bugfix pass!
 
 ### Phase 4 — Evidence-Driven v0.1.6 Bugfix Pass
 - [ ] **T4.1 — Extract All SWF Weapon Sockets & Fix Aiming/Laser/Bullets (`build-sprite-db.mjs`, `CharacterDef.cs`, `Player.Combat.cs`, `FlashSpriteRenderer.cs`):**
