@@ -31,6 +31,8 @@ public sealed class RenderPlayerState
     public bool CameraIgnoreMe { get; set; }
     public bool Burned { get; set; }
     public double BurnState { get; set; }
+    public bool BloodVisible { get; set; }
+    public bool FlashEffect { get; set; }
     public bool Aiming { get; set; }
     public double CurrentAimPitch { get; set; }
     public string Animation { get; set; } = "IDLE";
@@ -69,6 +71,7 @@ public sealed class RenderBodyState
     public double HeightPx { get; set; }
     public double Hp { get; set; }
     public int VisualFrame { get; set; } = 1;
+    public double VisualAlpha { get; set; } = 1.0;
     public bool OnFire { get; set; }
     public bool IsWeaponDrop { get; set; }
     public bool IsGlass { get; set; }
@@ -76,6 +79,7 @@ public sealed class RenderBodyState
     public bool IsDebris { get; set; }
     public bool IsExplosive { get; set; }
     public bool DrawHitBox { get; set; }
+    public bool IsThrowable { get; set; }
 }
 
 public sealed class RenderProjectileState
@@ -97,6 +101,7 @@ public sealed class RenderFireState
     public bool IsFlamethrower { get; set; }
     public bool InAir { get; set; }
     public double Radius { get; set; }
+    public int PlayerBurnRank { get; set; }
 }
 
 public sealed class RenderRopeState
@@ -141,6 +146,8 @@ public sealed class RenderWorldState
     public int CountdownTicks { get; set; }
     public int LastWinnerPlayerId { get; set; } = -1;
     public double Slowmo { get; set; } = 1.0;
+    public double SlowmoBrightness { get; set; }
+    public bool PortalFastSnapRequested { get; set; }
     public double ShakeX { get; set; }
     public double ShakeY { get; set; }
 
@@ -177,6 +184,7 @@ public sealed class RenderWorldState
         CountdownTicks = sim.CountdownTicks;
         LastWinnerPlayerId = sim.LastWinnerPlayerId;
         Slowmo = sim.Slowmo.Slowmotion;
+        SlowmoBrightness = sim.Slowmo.Brightness;
         ShakeX = sim.Shake.OffsetX;
         ShakeY = sim.Shake.OffsetY;
 
@@ -210,6 +218,8 @@ public sealed class RenderWorldState
                 CameraIgnoreMe = p.State.CameraIgnoreMe,
                 Burned = p.State.Burned,
                 BurnState = p.State.BurnState,
+                BloodVisible = p.State.BloodVisible,
+                FlashEffect = p.State.FlashEffectTimer > 0,
                 Aiming = p.State.Aiming,
                 CurrentAimPitch = p.State.CurrentAimPitch,
                 Animation = p.Animation.CurrentAnimation,
@@ -275,13 +285,15 @@ public sealed class RenderWorldState
                 HeightPx = b.UserData.HeightPx > 0 ? b.UserData.HeightPx : 14,
                 Hp = bd?.Hp ?? 0,
                 VisualFrame = bd?.VisualFrame ?? 1,
+                VisualAlpha = bd?.VisualAlpha ?? 1.0,
                 OnFire = bd?.ObjectOnFire ?? false,
                 IsWeaponDrop = bd?.IsWeaponDrop ?? b.UserData.IsWeapon,
                 IsGlass = bd?.IsGlass ?? b.UserData.IsGlass,
                 IsElevator = bd?.IsElevator ?? false,
                 IsDebris = bd?.IsDebris ?? false,
                 IsExplosive = bd?.IsExplosive ?? false,
-                DrawHitBox = b.UserData.DrawHitBox
+                DrawHitBox = b.UserData.DrawHitBox,
+                IsThrowable = bd?.IsThrowable ?? false
             });
         }
 
@@ -323,7 +335,8 @@ public sealed class RenderWorldState
                 PosY = fn.PosY,
                 IsFlamethrower = fn.IsFlamethrower,
                 InAir = fn.InAir,
-                Radius = fn.Radius
+                Radius = fn.Radius,
+                PlayerBurnRank = fn.PlayerBurnRank
             });
         }
 
@@ -351,6 +364,7 @@ public sealed class RenderWorldState
         CountdownTicks = curr.CountdownTicks;
         LastWinnerPlayerId = curr.LastWinnerPlayerId;
         Slowmo = curr.Slowmo;
+        SlowmoBrightness = curr.SlowmoBrightness;
         ShakeX = curr.ShakeX;
         ShakeY = curr.ShakeY;
 
@@ -388,6 +402,8 @@ public sealed class RenderWorldState
                 CameraIgnoreMe = (cp.Flags & SnapshotPlayerFlags.CameraIgnoreMe) != 0,
                 Burned = (cp.Flags & SnapshotPlayerFlags.Burned) != 0,
                 BurnState = cp.BurnState,
+                BloodVisible = (cp.Flags & SnapshotPlayerFlags.BloodVisible) != 0,
+                FlashEffect = (cp.Flags & SnapshotPlayerFlags.FlashEffect) != 0,
                 Aiming = (cp.Flags & SnapshotPlayerFlags.Aiming) != 0,
                 CurrentAimPitch = cp.CurrentAimPitch,
                 Animation = cp.Animation,
@@ -470,13 +486,15 @@ public sealed class RenderWorldState
                 WidthPx = cb.WidthPx,
                 HeightPx = cb.HeightPx,
                 VisualFrame = cb.VisualFrame,
+                VisualAlpha = cb.VisualAlpha,
                 OnFire = (cb.Flags & SnapshotBodyFlags.OnFire) != 0,
                 IsWeaponDrop = (cb.Flags & SnapshotBodyFlags.IsWeaponDrop) != 0,
                 IsGlass = (cb.Flags & SnapshotBodyFlags.IsGlass) != 0,
                 IsElevator = (cb.Flags & SnapshotBodyFlags.IsElevator) != 0,
                 IsDebris = (cb.Flags & SnapshotBodyFlags.IsDebris) != 0,
                 IsExplosive = (cb.Flags & SnapshotBodyFlags.IsExplosive) != 0,
-                DrawHitBox = (cb.Flags & SnapshotBodyFlags.DrawHitBox) != 0
+                DrawHitBox = (cb.Flags & SnapshotBodyFlags.DrawHitBox) != 0,
+                IsThrowable = (cb.Flags & SnapshotBodyFlags.IsThrowable) != 0
             });
         }
 
@@ -505,7 +523,8 @@ public sealed class RenderWorldState
                 PosX = f.PosX,
                 PosY = f.PosY,
                 IsFlamethrower = f.IsFlamethrower,
-                Radius = f.Radius
+                Radius = f.Radius,
+                PlayerBurnRank = f.PlayerBurnRank
             });
         }
 
@@ -653,6 +672,7 @@ public sealed class RenderWorldState
 
                     double dur = isExplosionCircle ? 7.0 / 24.0
                         : isRocketTrace ? 10.0 / 24.0
+                        : upper == "BULLET_TRACE_SLOMO" ? 11.0 / 24.0
                         : isShell ? 0.65
                         : upper == "ELECTRIC_SPARK" ? 0.16
                         : 0.42;
@@ -664,7 +684,7 @@ public sealed class RenderWorldState
                         Y = ev.Y,
                         Vx = ev.VelX * 26.0,
                         Vy = ev.VelY * 26.0,
-                        AngleDeg = isShell ? Hash01(seq * 11) * 360.0 : 0.0,
+                        AngleDeg = upper == "BULLET_TRACE_SLOMO" ? ev.Param1 : (isShell ? Hash01(seq * 11) * 360.0 : 0.0),
                         AngularVelDeg = isShell ? (Hash01(seq * 43) - 0.5) * 720.0 : 0.0,
                         Gravity = (isShell || isBlood || upper == "SPARK") ? 190.0 : (upper.Contains("SMOKE") ? -18.0 : 0.0),
                         StartFrame = isExplosionCircle ? 2 : 1,
@@ -674,6 +694,10 @@ public sealed class RenderWorldState
                     });
                     break;
                 }
+
+                case SimEventKind.PortalTeleport:
+                    PortalFastSnapRequested = true;
+                    break;
 
                 case SimEventKind.BulletDeflected:
                     Particles.Add(new VisualParticle

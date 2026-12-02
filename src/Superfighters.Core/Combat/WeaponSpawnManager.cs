@@ -1,5 +1,6 @@
 using Superfighters.Content.Models;
 using Superfighters.Core.Simulation;
+using Superfighters.Core.Stage;
 using Superfighters.Core.Telemetry;
 using Superfighters.Physics.Box2D;
 
@@ -13,6 +14,8 @@ namespace Superfighters.Core.Combat;
 public sealed class WeaponSpawnManager
 {
     private const double SpawnIntervalTicks = 72.0; // AS3: WeaponSpawn.as:22
+    public const double WeaponDespawnTicks = 20.0 * 24.0; // AS3: WeaponSpawnData.as:35 (480 ticks = 20s)
+    public const double WeaponBlinkTicks = 8.0 * 24.0;    // AS3: WeaponSpawnData.as:42 (last 192 ticks = 8s)
 
     // Exact 17 weights from AS3 WeaponSpawn.as:33-49
     private static readonly int[] DefaultSpawnWeights =
@@ -41,7 +44,9 @@ public sealed class WeaponSpawnManager
         public WeaponSpawnPointDef Def { get; init; } = null!;
         public B2Body? LinkedWeapon { get; set; }
         public bool SkipThisOnce { get; set; }
-        public double CooldownTicks { get; set; }
+        public double DespawnTimer { get; set; }
+        public double BlinkTimer { get; set; }
+        public bool BlinkDim { get; set; }
     }
 
     private readonly GameSimulation _sim;
@@ -84,32 +89,40 @@ public sealed class WeaponSpawnManager
     {
         if (!Enabled || _slots.Count == 0 || gameSpeed <= 0) return;
 
-        // Update linked weapon status (WeaponSpawnData.as:Update)
+        // Update linked weapon despawn & blink status (AS3: WeaponSpawnData.as:42-98)
         for (int i = 0; i < _slots.Count; i++)
         {
             var slot = _slots[i];
-            if (slot.CooldownTicks > 0)
-            {
-                slot.CooldownTicks -= gameSpeed;
-                if (slot.CooldownTicks <= 0) slot.SkipThisOnce = false;
-            }
-
             if (slot.LinkedWeapon != null)
             {
-                if (slot.LinkedWeapon.IsDestroyed)
+                if (slot.LinkedWeapon.IsDestroyed ||
+                    (slot.LinkedWeapon.UserData?.Payload is WeaponDropPayload wpDestroyed && wpDestroyed.BodyData.Destroyed))
                 {
                     slot.LinkedWeapon = null;
                     slot.SkipThisOnce = true;
-                    slot.CooldownTicks = 48;
                 }
                 else
                 {
-                    var posPx = slot.LinkedWeapon.GetPosition() * B2Settings.PixelsPerMeter;
-                    double dx = posPx.X - slot.Def.X;
-                    double dy = posPx.Y - slot.Def.Y;
-                    if (dx * dx + dy * dy > 24.0 * 24.0)
+                    slot.DespawnTimer -= gameSpeed;
+                    if (slot.LinkedWeapon.UserData?.Payload is WeaponDropPayload wp)
                     {
-                        slot.LinkedWeapon = null;
+                        wp.BodyData.ObjectTimer = slot.DespawnTimer;
+                        if (slot.DespawnTimer <= 0)
+                        {
+                            wp.BodyData.ForceDestruction();
+                            slot.LinkedWeapon = null;
+                            slot.SkipThisOnce = true;
+                        }
+                        else if (slot.DespawnTimer <= WeaponBlinkTicks)
+                        {
+                            slot.BlinkTimer += gameSpeed;
+                            if (slot.BlinkTimer >= 8.0)
+                            {
+                                slot.BlinkTimer -= 8.0;
+                                slot.BlinkDim = !slot.BlinkDim;
+                            }
+                            wp.BodyData.VisualAlpha = slot.BlinkDim ? 0.25 : 1.0;
+                        }
                     }
                 }
             }
@@ -119,12 +132,21 @@ public sealed class WeaponSpawnManager
         if (_spawnTimer > 0) return;
         _spawnTimer = SpawnIntervalTicks;
 
-        // Gather available slots (WeaponSpawn.as:78-91)
+        // Gather available slots (AS3: WeaponSpawn.as:78-91 — SkipThisOnce skips exactly one 72-tick wave)
         var available = new List<SpawnSlot>();
         for (int i = 0; i < _slots.Count; i++)
         {
-            if (_slots[i].LinkedWeapon == null && !_slots[i].SkipThisOnce)
-                available.Add(_slots[i]);
+            if (_slots[i].LinkedWeapon == null)
+            {
+                if (_slots[i].SkipThisOnce)
+                {
+                    _slots[i].SkipThisOnce = false;
+                }
+                else
+                {
+                    available.Add(_slots[i]);
+                }
+            }
         }
         if (available.Count == 0) return;
 
@@ -151,6 +173,9 @@ public sealed class WeaponSpawnManager
         var body = _sim.MapRuntime.SpawnWeaponPickup(wpnInst, chosenSlot.Def.X, chosenSlot.Def.Y, 0, 0);
         body.PutToSleep();
         chosenSlot.LinkedWeapon = body;
+        chosenSlot.DespawnTimer = WeaponDespawnTicks;
+        chosenSlot.BlinkTimer = 0;
+        chosenSlot.BlinkDim = false;
 
         _sim.Telemetry?.Log(_sim.Tick, "combat", "weapon_spawned", TelemetrySeverity.Info,
             x: chosenSlot.Def.X, y: chosenSlot.Def.Y,

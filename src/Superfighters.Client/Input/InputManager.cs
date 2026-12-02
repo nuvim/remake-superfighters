@@ -112,7 +112,11 @@ public sealed class PlayerKeyBindings
 
 public sealed class InputConfigFile
 {
-    public int SchemaVersion { get; set; } = 2;
+    public const int CurrentSchemaVersion = 3;
+
+    // Must default to 0 (NOT CurrentSchemaVersion) so legacy schema-less keybindings.json files
+    // do not silently bypass migration while claiming ActivePreset = ClassicFlash.
+    public int SchemaVersion { get; set; }
     public ControlPreset Preset { get; set; } = ControlPreset.ClassicFlash;
     public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public PlayerKeyBindings Player1 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer1();
@@ -142,7 +146,7 @@ public sealed class InputManager
             if (File.Exists(configPath))
             {
                 var loaded = JsonSerializer.Deserialize<InputConfigFile>(File.ReadAllText(configPath));
-                if (loaded != null && loaded.SchemaVersion >= 2)
+                if (loaded != null && loaded.SchemaVersion >= InputConfigFile.CurrentSchemaVersion)
                 {
                     ActivePreset = loaded.Preset;
                     JumpKickMode = loaded.JumpKickMode;
@@ -191,7 +195,7 @@ public sealed class InputManager
         {
             var cfg = new InputConfigFile
             {
-                SchemaVersion = 2,
+                SchemaVersion = InputConfigFile.CurrentSchemaVersion,
                 Preset = ActivePreset,
                 JumpKickMode = JumpKickMode,
                 Player1 = P1,

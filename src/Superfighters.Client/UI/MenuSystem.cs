@@ -115,7 +115,7 @@ public sealed class MenuSystem
         Raylib.DrawText(title, (sw - tw) / 2 + 2, 18, 36, Color.Black);
         Raylib.DrawText(title, (sw - tw) / 2, 16, 36, AccentGold);
 
-        string sub = $"v0.1.6 C# (.NET 8)  |  {subtitle}  |  Mods: {_content.LoadedMods.Count}  |  Hash: {_content.ContentHash[..Math.Min(10, _content.ContentHash.Length)]}";
+        string sub = $"v0.1.7 C# (.NET 8)  |  {subtitle}  |  Mods: {_content.LoadedMods.Count}  |  Hash: {_content.ContentHash[..Math.Min(10, _content.ContentHash.Length)]}";
         int swText = Raylib.MeasureText(sub, 14);
         Raylib.DrawText(sub, (sw - swText) / 2, 60, 14, Color.LightGray);
     }

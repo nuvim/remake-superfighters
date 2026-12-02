@@ -75,7 +75,7 @@ public sealed class DeconstructerSystem
                 else if (bd.IsMolotov)
                 {
                     int ownerId = (int)bd.UserValues[0];
-                    _sim.EmitSound("GLASS_SHATTER", posPx.X, posPx.Y);
+                    _sim.EmitSound("FIREBURST", posPx.X, posPx.Y);
                     _sim.Fires.TriggerFireAt("MOLOTOV", posPx.X, posPx.Y, ownerId);
                 }
                 else if (bd.PremadeType == "BARREL_EXPLOSIVE" || (bd.TriggersExplosion && !string.IsNullOrEmpty(bd.WreckType)))
@@ -134,6 +134,36 @@ public sealed class DeconstructerSystem
                     _sim.EmitParticle("electric_spark", posPx.X, posPx.Y + 4.0);
                     _sim.MapRuntime.SpawnPremadeObject("HANGING_LAMP_B", body.GetPosition().X, body.GetPosition().Y, body.GetAngle(), body.GetAngularVelocity(), isFixedLamp: false, initialVelocity: vel);
                 }
+                else if (bd.PremadeType is "GLASS_WALL" or "SOLID_GLASS_01")
+                {
+                    // AS3 MapPremadeItems.as:600-630 — shatter into GLASS_SHARD_1 every 6px along length
+                    double lenPx = body.UserData?.WidthPx ?? 36.0;
+                    double half = lenPx * 0.5;
+                    for (double ox = -half + 3.0; ox <= half - 3.0; ox += 6.0)
+                    {
+                        var wp = body.GetWorldPoint(new B2Vec2(ox / B2Settings.PixelsPerMeter, 0));
+                        SpawnPremadeDebris("GLASS_SHARD_1", wp.X * B2Settings.PixelsPerMeter, wp.Y * B2Settings.PixelsPerMeter,
+                            new B2Vec2(vel.X + _sim.Rng.Range(-2.0, 2.0), vel.Y + _sim.Rng.Range(-2.0, 1.0)),
+                            _sim.Rng.Range(-8.0, 8.0), bd.ObjectOnFire);
+                    }
+                }
+                else if (bd.PremadeType == "BEACHBALL")
+                {
+                    // AS3 MapPremadeItems.as:1928-1933 — pops into BEACHBALL_FLAT
+                    _sim.MapRuntime.SpawnPremadeObject("BEACHBALL_FLAT", body.GetPosition().X, body.GetPosition().Y,
+                        body.GetAngle(), body.GetAngularVelocity(), isFixedLamp: false, initialVelocity: vel);
+                }
+                else if (bd.PremadeType == "PAPER" && bd.LastDamageType != BodyData.DamageExplosion && bd.UserValues[0] < 5)
+                {
+                    // AS3 MapPremadeItems.as:1367-1412 — splits/respawns up to 5 times unless blown up
+                    var split = _sim.MapRuntime.SpawnPremadeObject("PAPER", body.GetPosition().X, body.GetPosition().Y,
+                        body.GetAngle(), _sim.Rng.Range(-6.0, 6.0), isFixedLamp: false,
+                        initialVelocity: new B2Vec2(vel.X + _sim.Rng.Range(-1.5, 1.5), vel.Y - 1.5));
+                    if (split?.UserData?.Payload is BodyData sbd)
+                    {
+                        sbd.UserValues[0] = bd.UserValues[0] + 1;
+                    }
+                }
                 else if (bd.PremadeType is "COMP" or "COMP_SCREEN")
                 {
                     _sim.EmitParticle("explosion_circle", posPx.X, posPx.Y);
@@ -141,6 +171,22 @@ public sealed class DeconstructerSystem
                 else if (!bd.IsDebris && !bd.IsWeaponDrop)
                 {
                     SpawnDebrisFor(body, bd, posPx.X, posPx.Y, vel);
+                    // AS3 MapPremadeItems.as:1528-1551 — CRATE 20% surprise loot (BEACHBALL / 2x PAPER / COMP / COMP_SCREEN)
+                    if (bd.PremadeType == "CRATE" && _sim.Rng.NextDouble() < 0.2)
+                    {
+                        double roll = _sim.Rng.NextDouble();
+                        if (roll < 0.25)
+                            _sim.MapRuntime.SpawnPremadeObject("BEACHBALL", body.GetPosition().X, body.GetPosition().Y, 0, 0, initialVelocity: vel);
+                        else if (roll < 0.50)
+                        {
+                            _sim.MapRuntime.SpawnPremadeObject("PAPER", body.GetPosition().X - 0.1, body.GetPosition().Y, 0, 0, initialVelocity: vel);
+                            _sim.MapRuntime.SpawnPremadeObject("PAPER", body.GetPosition().X + 0.1, body.GetPosition().Y, 0, 0, initialVelocity: vel);
+                        }
+                        else if (roll < 0.75)
+                            _sim.MapRuntime.SpawnPremadeObject("COMP", body.GetPosition().X, body.GetPosition().Y, 0, 0, initialVelocity: vel);
+                        else
+                            _sim.MapRuntime.SpawnPremadeObject("COMP_SCREEN", body.GetPosition().X, body.GetPosition().Y, 0, 0, initialVelocity: vel);
+                    }
                 }
 
                 _sim.Telemetry?.Log(_sim.Tick, "physics", "object_destroyed", TelemetrySeverity.Info,
@@ -221,13 +267,30 @@ public sealed class DeconstructerSystem
     {
         if (debris?.UserData?.Payload is not BodyData dbd) return;
         dbd.IsDebris = true;
-        double life = 144.0; // ~6 seconds at 24 Hz (Flash fades debris after 240 ticks)
+        // AS3 MapPremadeItems.as:21-50 — debris becomes bullet-solid after 5 ticks, fades over ticks 240..290
+        double elapsed = 0;
+        bool madeSolid = false;
         dbd.UpdateFunction = (b, gameSpeed) =>
         {
-            life -= gameSpeed;
-            if (life <= 0)
+            elapsed += gameSpeed;
+            if (!madeSolid && elapsed >= 5.0)
             {
-                _sim.QueueBodyDestruction(b);
+                madeSolid = true;
+                dbd.BulletTransparent = false;
+                if (b.UserData != null)
+                {
+                    b.UserData.BulletTransparent = false;
+                    if (!_sim.World.BulletSolidList.Contains(b))
+                        _sim.World.BulletSolidList.Add(b);
+                }
+            }
+            if (elapsed >= 240.0)
+            {
+                dbd.VisualAlpha = Math.Clamp(1.0 - (elapsed - 240.0) / 50.0, 0.0, 1.0);
+                if (elapsed >= 290.0)
+                {
+                    _sim.QueueBodyDestruction(b);
+                }
             }
         };
         if (carryFire && dbd.CanBurn)

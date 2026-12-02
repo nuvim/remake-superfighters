@@ -171,14 +171,18 @@ public sealed class FlashSpriteRenderer : IDisposable
             if (GetOrLoadTexture(map.BackgroundImage).HasValue) verified++;
         }
 
-        // 2. All 8 characters × every mapped animation layer (+ inner HELPMC)
-        foreach (var ch in _content.Characters.Values)
+        // 2. All 8 characters + player_burnt + player_blood overlays × every mapped animation layer (+ inner HELPMC/DOLL)
+        var spriteKeysToPreload = _content.Characters.Values.Select(c => c.SpriteKey).ToList();
+        if (_content.SpriteDatabase.Characters.ContainsKey("player_burnt")) spriteKeysToPreload.Add("player_burnt");
+        if (_content.SpriteDatabase.Characters.ContainsKey("player_blood")) spriteKeysToPreload.Add("player_blood");
+
+        foreach (string spriteKey in spriteKeysToPreload)
         {
-            if (!_content.SpriteDatabase.Characters.TryGetValue(ch.SpriteKey, out var charSprite))
+            if (!_content.SpriteDatabase.Characters.TryGetValue(spriteKey, out var charSprite))
             {
-                _reportedMissing.Add($"character:{ch.SpriteKey}");
+                _reportedMissing.Add($"character:{spriteKey}");
                 _telemetry?.Log(0, "client", "missing_sprite", TelemetrySeverity.Error,
-                    data: new Dictionary<string, object?> { ["spritePath"] = ch.SpriteKey, ["reason"] = "missing_character_entry" });
+                    data: new Dictionary<string, object?> { ["spritePath"] = spriteKey, ["reason"] = "missing_character_entry" });
                 continue;
             }
 
@@ -205,13 +209,16 @@ public sealed class FlashSpriteRenderer : IDisposable
             if (GetOrLoadCleanWeaponTexture(w.SpriteFolder).HasValue) verified++;
         }
 
-        // 4. Premade object sprites referenced by map + their wrecks, debris, and lamps
+        // 4. Premade object sprites referenced by map + their wrecks, debris, throwables, gibs, surprise loot, and lamps
         var mapObjTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "BARREL_WRECK", "BARREL_DEBRIS_01", "BARREL_DEBRIS_02", "BARREL_DEBRIS_03",
             "CRATE_DEBRIS_01", "CRATE_DEBRIS_02", "CRATE_DEBRIS_03",
             "TABLE_DEBRIS_01", "TABLE_DEBRIS_02", "TABLE_DEBRIS_03",
-            "LAMP_1_B", "HANGING_LAMP", "HANGING_LAMP_B", "GLASS_SHARD_1"
+            "LAMP_1_B", "HANGING_LAMP", "HANGING_LAMP_B", "GLASS_SHARD_1",
+            "GRENADE_THROWN", "MOLOTOV_THROWN",
+            "CHAR_GIB_01", "CHAR_GIB_02", "CHAR_GIB_03", "CHAR_GIB_04", "CHAR_GIB_05",
+            "BEACHBALL", "BEACHBALL_FLAT", "PAPER", "COMP", "COMP_SCREEN", "CHAIR"
         };
         foreach (var o in map.Objects)
         {
@@ -449,12 +456,11 @@ public sealed class FlashSpriteRenderer : IDisposable
             var src = new Rectangle(0, 0, w, h);
             var dst = new Rectangle((float)b.PosX, (float)b.PosY, w, h);
             var origin = new Vector2(w * 0.5f, h * 0.5f);
+            byte bodyAlpha = (byte)Math.Clamp((int)Math.Round(b.VisualAlpha * 255.0), 0, 255);
 
-            Color tint = Color.White;
-            if (b.OnFire)
-            {
-                tint = new Color(255, 175, 120, 255);
-            }
+            Color tint = b.OnFire
+                ? new Color((byte)255, (byte)175, (byte)120, bodyAlpha)
+                : new Color((byte)255, (byte)255, (byte)255, bodyAlpha);
 
             Raylib.DrawTexturePro(t, src, dst, origin, deg, tint);
 
@@ -463,24 +469,43 @@ public sealed class FlashSpriteRenderer : IDisposable
             {
                 DrawWeaponSwapReticle((float)b.PosX, (float)b.PosY, MathF.Max(w + 4f, 12f), MathF.Max(h + 4f, 9f), timeSeconds);
             }
+
+            // Flash animated grenade_marker crosshair on live thrown grenades/molotovs (MapPremadeItems.as:2389-2472)
+            if (b.IsThrowable || b.PremadeType is "GRENADE_THROWN" or "MOLOTOV_THROWN")
+            {
+                int mFrame = 1 + ((int)(timeSeconds * 12.0 + Math.Abs(b.Id)) % 5);
+                var mTex = GetOrLoadTexture($"sprites/DefineSprite_417_grenade_marker/{mFrame}.png", reportMissing: false);
+                if (mTex.HasValue)
+                {
+                    var mt = mTex.Value;
+                    Raylib.DrawTexturePro(
+                        mt,
+                        new Rectangle(0, 0, mt.Width, mt.Height),
+                        new Rectangle((float)b.PosX, (float)b.PosY, mt.Width, mt.Height),
+                        new Vector2(mt.Width * 0.5f, mt.Height * 0.5f),
+                        0f,
+                        Color.White);
+                }
+            }
         }
         else
         {
             // Clean stylized fallback for debris / custom glass / elevator without explicit sprite folder
             float w = (float)Math.Max(3.0, b.WidthPx);
             float h = (float)Math.Max(3.0, b.HeightPx);
-            Color fill = b.IsGlass ? new Color(175, 225, 255, 155)
-                : b.IsExplosive ? new Color(205, 45, 35, 255)
-                : b.IsElevator ? new Color(105, 115, 125, 255)
-                : b.IsDebris ? new Color(135, 95, 58, 220)
-                : new Color(145, 108, 66, 255);
+            byte bodyAlpha = (byte)Math.Clamp((int)Math.Round(b.VisualAlpha * 255.0), 0, 255);
+            Color fill = b.IsGlass ? new Color((byte)175, (byte)225, (byte)255, (byte)(bodyAlpha * 155 / 255))
+                : b.IsExplosive ? new Color((byte)205, (byte)45, (byte)35, bodyAlpha)
+                : b.IsElevator ? new Color((byte)105, (byte)115, (byte)125, bodyAlpha)
+                : b.IsDebris ? new Color((byte)135, (byte)95, (byte)58, (byte)(bodyAlpha * 220 / 255))
+                : new Color((byte)145, (byte)108, (byte)66, bodyAlpha);
 
             var rect = new Rectangle((float)b.PosX, (float)b.PosY, w, h);
             Raylib.DrawRectanglePro(rect, new Vector2(w * 0.5f, h * 0.5f), deg, fill);
             Raylib.DrawRectangleLinesEx(
                 new Rectangle((float)(b.PosX - w * 0.5), (float)(b.PosY - h * 0.5), w, h),
                 0.7f,
-                new Color(35, 30, 25, 200));
+                new Color((byte)35, (byte)30, (byte)25, (byte)(bodyAlpha * 200 / 255)));
         }
     }
 
@@ -512,19 +537,43 @@ public sealed class FlashSpriteRenderer : IDisposable
     {
         if (p.IgnoreMe || p.Gone || p.Animation == "EMPTY") return;
 
-        if (!_content.SpriteDatabase.Characters.TryGetValue(p.CharacterKey, out var charSprite))
-            return;
+        // AS3 Player.as:5632 — player_burnt applies SWF blackening ColorTransform to silhouette across all 55 labels
+        bool useBurntSprite = p.Burned && _content.SpriteDatabase.Characters.ContainsKey("player_burnt");
+        string activeKey = useBurntSprite ? "player_burnt" : p.CharacterKey;
 
-        if (!charSprite.Labels.TryGetValue(p.Animation, out var labelEntry) &&
-            !charSprite.Labels.TryGetValue("IDLE", out labelEntry))
+        if (!_content.SpriteDatabase.Characters.TryGetValue(activeKey, out var charSprite))
             return;
 
         byte alphaByte = (byte)Math.Clamp((int)(p.Alpha * 255), 0, 255);
         Color tint = p.Burned
-            ? new Color((byte)70, (byte)55, (byte)50, alphaByte)
+            ? new Color((byte)22, (byte)20, (byte)20, alphaByte)
             : p.BurnState >= 15
                 ? new Color((byte)255, (byte)175, (byte)125, alphaByte)
                 : new Color((byte)255, (byte)255, (byte)255, alphaByte);
+
+        DrawCharacterSprite(p, charSprite, tint);
+
+        // Original Flash player_blood overlay when Hp <= 25 && !Burned (PlayerAnimation.as:86)
+        if (p.BloodVisible && !p.Burned &&
+            _content.SpriteDatabase.Characters.TryGetValue("player_blood", out var bloodSprite))
+        {
+            DrawCharacterSprite(p, bloodSprite, new Color((byte)255, (byte)255, (byte)255, alphaByte));
+        }
+
+        // Heal white flash effect (PlayerState.ShowFlashEffect / FlashEffectTimer)
+        if (p.FlashEffect)
+        {
+            Raylib.BeginBlendMode(BlendMode.Additive);
+            DrawCharacterSprite(p, charSprite, new Color((byte)255, (byte)255, (byte)255, (byte)175));
+            Raylib.EndBlendMode();
+        }
+    }
+
+    private void DrawCharacterSprite(RenderPlayerState p, CharacterSpriteDef charSprite, Color tint)
+    {
+        if (!charSprite.Labels.TryGetValue(p.Animation, out var labelEntry) &&
+            !charSprite.Labels.TryGetValue("IDLE", out labelEntry))
+            return;
 
         // Multi-layer SWF timeline composition (sorted by depth ascending):
         // AIM_* frames draw depth=1 ANIM (armless/headless torso) + depth=3 ANIM_WPN (rotating head+arms+gun).
@@ -719,9 +768,12 @@ public sealed class FlashSpriteRenderer : IDisposable
 
     private void DrawFireNode(RenderFireState f, double timeSeconds)
     {
-        string effectKey = f.IsFlamethrower
-            ? (f.InAir ? "FIRE_FLAMETHROWER_AIR" : "FIRE_FLAMETHROWER")
-            : (f.InAir ? "FIRE_AIR" : "FIRE");
+        // AS3 Fires.as:261-265 — Rank 2 burning players render the larger FIRE_BIG (DefineSprite_113_fire_big)
+        string effectKey = f.PlayerBurnRank >= 2
+            ? "FIRE_BIG"
+            : f.IsFlamethrower
+                ? (f.InAir ? "FIRE_FLAMETHROWER_AIR" : "FIRE_FLAMETHROWER")
+                : (f.InAir ? "FIRE_AIR" : "FIRE");
 
         if (_content.Effects.TryGetValue(effectKey, out var def) && def.VariantFolders.Count > 0)
         {

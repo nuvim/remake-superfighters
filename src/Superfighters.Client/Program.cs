@@ -78,7 +78,7 @@ AppDomain.CurrentDomain.ProcessExit += (_, _) =>
 
 // Avoid combining VSyncHint + SetTargetFPS(60) which causes double-pacing 30Hz stalls on Intel integrated GPUs
 Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-Raylib.InitWindow(1280, 720, "Superfighters Remake v0.1.6 — C# (.NET 8)");
+Raylib.InitWindow(1280, 720, "Superfighters Remake v0.1.7 — C# (.NET 8)");
 Raylib.SetTargetFPS(60);
 Raylib.SetExitKey(KeyboardKey.Null); // ESC navigates back in menus instead of killing the window
 
@@ -252,6 +252,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     int sh = Raylib.GetScreenHeight();
 
     bool inMatch = menuState.Screen is AppScreen.LocalMatch or AppScreen.SandboxMatch or AppScreen.HostMatch or AppScreen.ClientMatch;
+    audio.UpdateMusic(inMatch, inMatch ? renderState.Slowmo : 1.0);
 
     if (Raylib.IsKeyPressed(KeyboardKey.F8))
         recordWatermark = !recordWatermark;

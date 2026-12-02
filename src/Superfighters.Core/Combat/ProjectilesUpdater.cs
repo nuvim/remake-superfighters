@@ -72,6 +72,13 @@ public sealed class ProjectilesUpdater
     public IReadOnlyList<Projectile> Projectiles => _projectiles;
     public IReadOnlyList<Projectile> Rockets => _rockets;
 
+    public Projectile? GetRocketById(int id)
+    {
+        for (int i = 0; i < _rockets.Count; i++)
+            if (_rockets[i].Id == id) return _rockets[i];
+        return null;
+    }
+
     public ProjectilesUpdater(GameSimulation sim) => _sim = sim;
 
     public void Reset()
@@ -100,6 +107,16 @@ public sealed class ProjectilesUpdater
             SinglePenetrationLeft = def.SinglePenetrationDepth
         };
         proj.AddPlayerAvoided(owner.PlayerNr);
+        // AS3 ProjectilesUpdater.as:134-145 — bots avoid shooting human teammates
+        if (owner.IsBot && owner.State.Team > 0)
+        {
+            for (int i = 0; i < _sim.Players.Count; i++)
+            {
+                var p = _sim.Players[i];
+                if (!p.IsBot && p.State.Team == owner.State.Team)
+                    proj.AddPlayerAvoided(p.PlayerNr);
+            }
+        }
         _projectiles.Add(proj);
         return proj;
     }
@@ -123,6 +140,15 @@ public sealed class ProjectilesUpdater
             SinglePenetrationLeft = def.SinglePenetrationDepth
         };
         proj.AddPlayerAvoided(owner.PlayerNr);
+        if (owner.IsBot && owner.State.Team > 0)
+        {
+            for (int i = 0; i < _sim.Players.Count; i++)
+            {
+                var p = _sim.Players[i];
+                if (!p.IsBot && p.State.Team == owner.State.Team)
+                    proj.AddPlayerAvoided(p.PlayerNr);
+            }
+        }
         _rockets.Add(proj);
         return proj;
     }
@@ -144,12 +170,11 @@ public sealed class ProjectilesUpdater
             if (Math.Abs(dx) <= swinger.State.MeleeWeaponRange + proj.BulletGameSpeed * proj.Properties.Speed * 0.5)
             {
                 double dist = Math.Sqrt(Math.Pow(swinger.MidPosX + swinger.State.LastDirX * 4 - proj.PosX, 2) + dy * dy);
-                if (dist <= swinger.State.MeleeWeaponRange + 4)
+                if (dist <= swinger.State.MeleeWeaponRange - 2)
                 {
                     _sim.EmitEffect("BULLET_WHITE_SQUARE", proj.PosX, proj.PosY);
                     proj.Angle = -90 + swinger.State.LastDirX * 90 + (80 - _sim.Rng.NextDouble() * 160);
                     proj.ResetPlayersAvoided();
-                    proj.AddPlayerAvoided(swinger.PlayerNr);
                     _sim.EmitSound("BULLET_HITMETAL", swinger.MidPosX, swinger.MidPosY);
                     _sim.EmitEvent(SimEventKind.BulletDeflected, proj.Properties.BulletType, proj.PosX, proj.PosY, actorId: swinger.PlayerNr);
                     _sim.Telemetry?.Log(_sim.Tick, "combat", "bullet_deflected", TelemetrySeverity.Info, swinger.PlayerNr, proj.PosX, proj.PosY,
@@ -161,7 +186,7 @@ public sealed class ProjectilesUpdater
         return deflected;
     }
 
-    // AS3: ProjectilesUpdater.as:340-485
+    // AS3: ProjectilesUpdater.as:340-485 — queries LaserSolidList, records red dots on glass/clouds, backtracks 0.1x, full 900px range
     public List<(double X, double Y)> CalculateLaser(double startX, double startY, double angleDeg, int coverObjectId, Player owner)
     {
         var pts = new List<(double X, double Y)>();
@@ -171,8 +196,9 @@ public sealed class ProjectilesUpdater
         double x = startX;
         double y = startY;
         bool inCloud = false;
+        int lastGlassId = -1;
 
-        for (int step = 0; step < 300; step++)
+        for (int step = 0; step < 460; step++)
         {
             x += stepX;
             y += stepY;
@@ -193,15 +219,43 @@ public sealed class ProjectilesUpdater
                 inCloud = false;
             }
 
-            var hitDyn = GetBulletSolidAt(x, y);
-            if (hitDyn != null && hitDyn.UserData?.IdNumber != coverObjectId && hitDyn.UserData?.LaserTransparent != true)
+            var hitDyn = _sim.HitMask.GetLaserSolidAt(x, y, _sim.World);
+            if (hitDyn != null && hitDyn.UserData?.IdNumber != coverObjectId)
             {
-                pts.Add((x, y));
-                return pts;
+                if (hitDyn.UserData?.LaserTransparent == true)
+                {
+                    if (hitDyn.UserData.LaserVisibleOnObject && hitDyn.UserData.IdNumber != lastGlassId)
+                    {
+                        pts.Add((x, y));
+                        lastGlassId = hitDyn.UserData.IdNumber;
+                    }
+                }
+                else
+                {
+                    double fx = stepX * 0.1, fy = stepY * 0.1;
+                    for (int k = 0; k < 10; k++)
+                    {
+                        x -= fx; y -= fy;
+                        if (_sim.HitMask.GetLaserSolidAt(x, y, _sim.World) != hitDyn) break;
+                    }
+                    if (hitDyn.UserData?.LaserVisibleOnObject != false)
+                        pts.Add((x, y));
+                    return pts;
+                }
+            }
+            else
+            {
+                lastGlassId = -1;
             }
 
             if (HitAnyPlayer(x, y, owner.PlayerNr) != null)
             {
+                double fx = stepX * 0.1, fy = stepY * 0.1;
+                for (int k = 0; k < 10; k++)
+                {
+                    x -= fx; y -= fy;
+                    if (HitAnyPlayer(x, y, owner.PlayerNr) == null) break;
+                }
                 pts.Add((x, y));
                 return pts;
             }
@@ -211,6 +265,12 @@ public sealed class ProjectilesUpdater
                 var stCover = _sim.HitMask.GetStaticCoverAt(x, y);
                 if (stCover?.UserData?.IdNumber != coverObjectId)
                 {
+                    double fx = stepX * 0.1, fy = stepY * 0.1;
+                    for (int k = 0; k < 10; k++)
+                    {
+                        x -= fx; y -= fy;
+                        if (!_sim.HitMask.HitTestWorldOnly(x, y)) break;
+                    }
                     pts.Add((x, y));
                     return pts;
                 }
@@ -292,17 +352,25 @@ public sealed class ProjectilesUpdater
 
     private void UpdateBullets(double gameSpeed)
     {
-        double bulletSpeedFactor = gameSpeed < 1.0 ? gameSpeed * 0.5 : gameSpeed;
+        double fallbackSpeed = gameSpeed < 1.0 ? gameSpeed * 0.5 : gameSpeed;
 
         for (int i = _projectiles.Count - 1; i >= 0; i--)
         {
             var proj = _projectiles[i];
-            proj.BulletGameSpeed = bulletSpeedFactor;
+            var owner = _sim.GetPlayer(proj.OwnerId);
+            // AS3 ProjectileData.as:354-357 — bullet uses owner's BulletGameSpeed (0.9x worldSpeed for slowmo user vs 0.5x for others)
+            proj.BulletGameSpeed = owner != null ? owner.BulletGameSpeed : fallbackSpeed;
+            int liveCoverId = owner != null ? owner.State.CoverObjectId : proj.OwnerCoverObjectId;
             proj.PrevX = proj.PosX;
             proj.PrevY = proj.PosY;
 
             double travel = proj.Properties.Speed * proj.BulletGameSpeed;
             if (travel <= 0) continue;
+
+            if (proj.BulletGameSpeed < 0.8)
+            {
+                _sim.EmitParticle("BULLET_TRACE_SLOMO", proj.PosX, proj.PosY, proj.DirectionX, proj.DirectionY);
+            }
 
             // Step at <= 2 px increments to match AS3 ProjectilesUpdater.as:511-525 and prevent tunneling
             double stepSize = 2.0;
@@ -312,7 +380,7 @@ public sealed class ProjectilesUpdater
 
             bool destroy = false;
             bool showHitEffect = true;
-            bool hitAnyPlayer = false;
+            bool touchedAnyPlayer = false;
 
             for (int s = 0; s < numSteps; s++)
             {
@@ -322,9 +390,10 @@ public sealed class ProjectilesUpdater
                 proj.PosY += dy;
 
                 var dynBody = GetBulletSolidAt(proj.PosX, proj.PosY);
-                if (dynBody != null && dynBody.UserData?.IdNumber != proj.OwnerCoverObjectId)
+                bool hitDyn = dynBody != null && dynBody.UserData?.IdNumber != liveCoverId;
+                if (hitDyn)
                 {
-                    var bd = dynBody.UserData?.Payload as BodyData;
+                    var bd = dynBody!.UserData?.Payload as BodyData;
                     var mat = _sim.Content.GetMaterialOrDefault(dynBody.UserData?.MaterialType);
 
                     if (bd != null && bd.PlayerCoverLevel <= 0)
@@ -346,6 +415,13 @@ public sealed class ProjectilesUpdater
 
                     if (bd != null && !bd.Indestructible && bd.Strength <= proj.StrengthLeft)
                     {
+                        // AS3 ProjectilesUpdater.as:544-550 — second impulse when breaking through object
+                        if (bd.PlayerCoverLevel <= 0)
+                        {
+                            dynBody.ApplyImpulse(
+                                new B2Vec2(proj.DirectionX * proj.Properties.ImpulseForce, proj.DirectionY * proj.Properties.ImpulseForce),
+                                new B2Vec2(proj.PosX / B2Settings.PixelsPerMeter, proj.PosY / B2Settings.PixelsPerMeter));
+                        }
                         proj.StrengthLeft -= bd.Strength;
                         bd.ForceDestruction();
                         if (proj.StrengthLeft <= 0) destroy = true;
@@ -357,12 +433,24 @@ public sealed class ProjectilesUpdater
                         destroy = true;
                     }
                 }
-                else
+
+                if (!destroy)
                 {
-                    var victim = HitAnyPlayer(proj.PosX, proj.PosY, -1, proj);
-                    if (victim != null)
+                    // AS3 ProjectilesUpdater.as:559-605, 686-689:
+                    // Check ALL overlapping players even on break-through substeps so bullets never tunnel
+                    // through a fighter standing inside/behind a shattered crate or glass pane!
+                    bool hitNewPlayer = false;
+                    var players = _sim.Players;
+                    for (int pIdx = 0; pIdx < players.Count; pIdx++)
                     {
-                        hitAnyPlayer = true;
+                        var victim = players[pIdx];
+                        if (victim.State.IgnoreMe || victim.State.Gone) continue;
+                        if (!victim.ContainsPoint(proj.PosX, proj.PosY)) continue;
+
+                        touchedAnyPlayer = true;
+                        if (proj.IsPlayerAvoided(victim.PlayerNr)) continue;
+
+                        hitNewPlayer = true;
                         if (victim.BulletWillHit())
                         {
                             victim.BulletDamage(proj);
@@ -370,7 +458,10 @@ public sealed class ProjectilesUpdater
                             if (!victim.State.Burned)
                             {
                                 _sim.EmitEffect("BLOOD", proj.PosX, proj.PosY);
-                                _sim.EmitParticle("PARTICLE_BLOOD", proj.PosX, proj.PosY, proj.DirectionX, proj.DirectionY);
+                                for (int b = 0; b < 3; b++)
+                                    _sim.EmitParticle("PARTICLE_BLOOD", proj.PosX, proj.PosY,
+                                        proj.DirectionX * (0.8 + _sim.Rng.NextDouble() * 0.6),
+                                        proj.DirectionY + _sim.Rng.Range(-0.5, 0.3));
                             }
                             else
                             {
@@ -385,23 +476,35 @@ public sealed class ProjectilesUpdater
                                     ["victimHpAfter"] = Math.Round(victim.State.Hp, 1)
                                 });
                             destroy = true;
+                            break;
                         }
                         else
                         {
                             proj.AddPlayerAvoided(victim.PlayerNr);
                         }
                     }
-                    else if (_sim.HitMask.HitTestWorldOnly(proj.PosX, proj.PosY) || _sim.HitMask.HitTestCloud(proj.PosX, proj.PosY))
+
+                    if (!hitDyn && !hitNewPlayer && !destroy)
                     {
-                        var cover = _sim.HitMask.GetStaticCoverAt(proj.PosX, proj.PosY);
-                        bool isOwnCover = cover != null && cover.UserData?.IdNumber == proj.OwnerCoverObjectId;
-                        if (!isOwnCover)
+                        if (_sim.HitMask.HitTestWorldOnly(proj.PosX, proj.PosY) || _sim.HitMask.HitTestCloud(proj.PosX, proj.PosY))
                         {
-                            bool hitCloud = _sim.HitMask.HitTestCloud(proj.PosX, proj.PosY);
-                            if (hitCloud)
+                            var cover = _sim.HitMask.GetStaticCoverAt(proj.PosX, proj.PosY);
+                            bool isOwnCover = cover != null && cover.UserData?.IdNumber == liveCoverId;
+                            if (!isOwnCover)
                             {
-                                if (!proj.PenetratingCloud)
+                                bool hitStaticWall = _sim.HitMask.HitTestWorldOnly(proj.PosX, proj.PosY);
+                                if (hitStaticWall)
                                 {
+                                    // AS3 ProjectilesUpdater.as:619-662 — CollisionStatic ALWAYS destroys bullets immediately
+                                    var stBody = _sim.HitMask.GetStaticBodyAt(proj.PosX, proj.PosY);
+                                    var mat = _sim.Content.GetMaterialOrDefault(stBody?.UserData?.MaterialType ?? "GROUND");
+                                    _sim.EmitSound(mat.BulletHitSound, proj.PosX, proj.PosY);
+                                    _sim.EmitEffect(mat.BulletHitEffect, proj.PosX, proj.PosY);
+                                    destroy = true;
+                                }
+                                else if (!proj.PenetratingCloud)
+                                {
+                                    // Static cloud allows pass-through while emitting one impact spark on entry
                                     var stBody = _sim.HitMask.GetStaticBodyAt(proj.PosX, proj.PosY);
                                     var mat = _sim.Content.GetMaterialOrDefault(stBody?.UserData?.MaterialType ?? "METAL");
                                     _sim.EmitSound(mat.BulletHitSound, proj.PosX, proj.PosY);
@@ -409,38 +512,15 @@ public sealed class ProjectilesUpdater
                                     proj.PenetratingCloud = true;
                                 }
                             }
-                            else if (!proj.Penetrating)
-                            {
-                                var stBody = _sim.HitMask.GetStaticBodyAt(proj.PosX, proj.PosY);
-                                var mat = _sim.Content.GetMaterialOrDefault(stBody?.UserData?.MaterialType ?? "GROUND");
-                                _sim.EmitSound(mat.BulletHitSound, proj.PosX, proj.PosY);
-                                _sim.EmitEffect(mat.BulletHitEffect, proj.PosX, proj.PosY);
-                                // Material penetration check
-                                if (proj.TotalPenetrationLeft > stepSize && proj.SinglePenetrationLeft > stepSize && mat.Type != "GROUND")
-                                {
-                                    proj.TotalPenetrationLeft -= stepSize;
-                                    proj.SinglePenetrationLeft -= stepSize;
-                                    proj.Penetrating = true;
-                                }
-                                else
-                                {
-                                    destroy = true;
-                                }
-                            }
                         }
-                    }
-                    else if (OutsideWorld(proj.PosX, proj.PosY))
-                    {
-                        destroy = true;
-                        showHitEffect = false;
-                    }
-                    else
-                    {
-                        if (proj.PenetratingCloud) proj.PenetratingCloud = false;
-                        if (proj.Penetrating)
+                        else if (OutsideWorld(proj.PosX, proj.PosY))
                         {
-                            proj.Penetrating = false;
-                            proj.SinglePenetrationLeft = proj.Properties.SinglePenetrationDepth;
+                            destroy = true;
+                            showHitEffect = false;
+                        }
+                        else if (proj.PenetratingCloud)
+                        {
+                            proj.PenetratingCloud = false;
                         }
                     }
                 }
@@ -458,7 +538,7 @@ public sealed class ProjectilesUpdater
                 }
             }
 
-            if (!destroy && !hitAnyPlayer)
+            if (!destroy && !touchedAnyPlayer)
             {
                 proj.ResetPlayersAvoided();
             }
@@ -467,19 +547,22 @@ public sealed class ProjectilesUpdater
 
     private void UpdateRockets(double gameSpeed)
     {
-        double rocketSpeedFactor = gameSpeed < 1.0 ? gameSpeed * 0.5 : gameSpeed;
+        double fallbackSpeed = gameSpeed < 1.0 ? gameSpeed * 0.5 : gameSpeed;
 
         for (int i = _rockets.Count - 1; i >= 0; i--)
         {
             var r = _rockets[i];
-            r.BulletGameSpeed = rocketSpeedFactor;
+            var owner = _sim.GetPlayer(r.OwnerId);
+            r.BulletGameSpeed = owner != null ? owner.BulletGameSpeed : fallbackSpeed;
+            int liveCoverId = owner != null ? owner.State.CoverObjectId : r.OwnerCoverObjectId;
             r.PrevX = r.PosX;
             r.PrevY = r.PosY;
 
+            // AS3 ProjectilesUpdater.as:718-725 — wobble accumulates onto Angle (player steering also adds directly to r.Angle)
             r.Angle += (_sim.Rng.NextDouble() * 8 - 4) * gameSpeed;
             if (r.PlayerStuck != null)
             {
-                r.Angle = r.PlayerStuck.State.RocketRideAngle;
+                r.PlayerStuck.State.RocketRideAngle = r.Angle;
             }
 
             double travel = r.Properties.Speed * r.BulletGameSpeed * (r.PlayerStuck != null ? 0.5 : 1.0);
@@ -489,6 +572,7 @@ public sealed class ProjectilesUpdater
 
             bool destroy = false;
             bool explode = false;
+            bool touchedAnyPlayer = false;
             double prevX = r.PosX, prevY = r.PosY;
 
             for (int s = 0; s < numSteps; s++)
@@ -501,10 +585,12 @@ public sealed class ProjectilesUpdater
                 if (s % 2 == 0)
                 {
                     _sim.EmitParticle("TRACE_BAZOOKA_ROCKET", r.PosX - r.DirectionX * 4, r.PosY - r.DirectionY * 4, r.DirectionX, r.DirectionY);
+                    if (_sim.Rng.NextDouble() < 0.3)
+                        _sim.EmitParticle("SMOKE_FIRE", r.PosX - r.DirectionX * 5, r.PosY - r.DirectionY * 5, 0, -0.3);
                 }
 
                 var dynBody = _sim.HitMask.GetDynamicHitBodyAt(r.PosX, r.PosY, _sim.World, includeCloud: false);
-                if (dynBody != null && dynBody.UserData?.IdNumber != r.OwnerCoverObjectId)
+                if (dynBody != null && dynBody.UserData?.IdNumber != liveCoverId)
                 {
                     var bd = dynBody.UserData?.Payload as BodyData;
                     dynBody.ApplyImpulse(
@@ -512,6 +598,9 @@ public sealed class ProjectilesUpdater
                         new B2Vec2(r.PosX / B2Settings.PixelsPerMeter, r.PosY / B2Settings.PixelsPerMeter));
                     if (bd != null && !bd.Indestructible && bd.Strength <= r.StrengthLeft)
                     {
+                        dynBody.ApplyImpulse(
+                            new B2Vec2(r.DirectionX * r.Properties.ImpulseForce, r.DirectionY * r.Properties.ImpulseForce),
+                            new B2Vec2(r.PosX / B2Settings.PixelsPerMeter, r.PosY / B2Settings.PixelsPerMeter));
                         bd.ForceDestruction();
                     }
                     else
@@ -524,7 +613,7 @@ public sealed class ProjectilesUpdater
                 else if (_sim.HitMask.HitTestWorldOnly(r.PosX, r.PosY))
                 {
                     var cover = _sim.HitMask.GetStaticCoverAt(r.PosX, r.PosY);
-                    if (cover == null || cover.UserData?.IdNumber != r.OwnerCoverObjectId)
+                    if (cover == null || cover.UserData?.IdNumber != liveCoverId)
                     {
                         destroy = true;
                         explode = true;
@@ -532,12 +621,39 @@ public sealed class ProjectilesUpdater
                 }
                 else
                 {
-                    var victim = HitAnyPlayer(r.PosX, r.PosY, -1, r);
-                    if (victim != null)
+                    bool hitNewPlayer = false;
+                    var players = _sim.Players;
+                    for (int pIdx = 0; pIdx < players.Count; pIdx++)
                     {
+                        var victim = players[pIdx];
+                        if (victim.State.IgnoreMe || victim.State.Gone) continue;
+                        if (!victim.ContainsPoint(r.PosX, r.PosY)) continue;
+
+                        touchedAnyPlayer = true;
+                        if (r.IsPlayerAvoided(victim.PlayerNr)) continue;
+
+                        hitNewPlayer = true;
                         if (victim.RocketWillHit())
                         {
-                            if (r.PlayerStuck != null)
+                            if (victim.State.StuckToRocket)
+                            {
+                                // AS3 ProjectilesUpdater.as:803-823 — hitting another rocket rider explodes both (or transfers if empty)
+                                var otherRocket = GetRocketById(victim.State.RocketRideProjectileId);
+                                if (r.PlayerStuck != null)
+                                {
+                                    if (otherRocket != null) otherRocket.DoExplode = true;
+                                    victim.GibPlayer();
+                                    destroy = true;
+                                    explode = true;
+                                }
+                                else if (otherRocket != null)
+                                {
+                                    otherRocket.DoExplode = true;
+                                    destroy = true;
+                                    explode = true;
+                                }
+                            }
+                            else if (r.PlayerStuck != null)
                             {
                                 victim.GibPlayer();
                                 destroy = true;
@@ -558,13 +674,15 @@ public sealed class ProjectilesUpdater
                                 destroy = true;
                                 explode = true;
                             }
+                            break;
                         }
                         else
                         {
                             r.AddPlayerAvoided(victim.PlayerNr);
                         }
                     }
-                    else if (OutsideWorld(r.PosX, r.PosY))
+
+                    if (!hitNewPlayer && !destroy && OutsideWorld(r.PosX, r.PosY))
                     {
                         destroy = true;
                     }
@@ -597,6 +715,11 @@ public sealed class ProjectilesUpdater
                     _rockets.RemoveAt(i);
                     break;
                 }
+            }
+
+            if (!destroy && !r.DoExplode && !touchedAnyPlayer && r.PlayerStuck == null)
+            {
+                r.ResetPlayersAvoided();
             }
         }
     }
@@ -634,6 +757,8 @@ public sealed class ProjectilesUpdater
         {
             var p = players[i];
             if (p.State.IgnoreMe || p.State.Gone || proj.IsPlayerAvoided(p.PlayerNr)) continue;
+            if (p.State.Diving || p.State.Falling || p.State.GrabbedByPlayer || p.State.StuckToRocket) continue;
+            if (p.State.Knockdowned && p.Animation.CurrentFrame <= 8) continue;
             // Tight inner AABB check (shrunk by 2px so grazing edges don't false-positive)
             double minX = p.PosX - 2.0, maxX = p.PosX + 2.0;
             double minY = p.PosY - p.State.PlayerHeight + 2.0, maxY = p.PosY - 2.0;
@@ -672,6 +797,6 @@ public sealed class ProjectilesUpdater
     private bool OutsideWorld(double x, double y)
     {
         var a = _sim.MapRuntime.Map.MapArea;
-        return x < a.X - 40 || y < a.Y - 40 || x > a.X + a.Width + 40 || y > a.Y + a.Height + 40;
+        return x < a.X || y < a.Y || x > a.X + a.Width || y > a.Y + a.Height;
     }
 }

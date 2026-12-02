@@ -713,7 +713,15 @@ public sealed partial class Player
 
             if (!brokeFragile) sideBounce = SidewayBounce();
 
-            if (fallDmg > 0) State.Hp -= fallDmg;
+            if (fallDmg > 0)
+            {
+                bool wasAlive = State.Hp > 0;
+                State.Hp -= fallDmg;
+                if (wasAlive && State.Hp <= 0)
+                {
+                    OnKilled(LastDamagerId, "FALL");
+                }
+            }
 
             if (sideBounce)
             {
@@ -1015,8 +1023,13 @@ public sealed partial class Player
 
         if (State.OnGround && !State.Knockdowned && bd.CrushDamage > 0)
         {
+            bool wasAlive = State.Hp > 0;
             State.Hp -= bd.CrushDamage;
             newBodyVy = -2;
+            if (wasAlive && State.Hp <= 0)
+            {
+                OnKilled(LastDamagerId, "CRUSH");
+            }
         }
 
         UpdateSides();
@@ -1140,8 +1153,28 @@ public sealed partial class Player
         return false;
     }
 
+    // AS3: Player.as:5840-5872 — push off overlapping dynamic objects during walljump
     private void Walljump()
     {
+        double edgePos = _thisX + State.PlayerEdgeDistance * State.LastDirX;
+        var dynList = World.DynamicHitBoxObjectList;
+        for (int i = 0; i < dynList.Count; i++)
+        {
+            var body = dynList[i];
+            if (body.IsDestroyed) continue;
+            for (int dy = 0; dy <= 8; dy += 2)
+            {
+                if (HitMask.PointInDynamicBody(body, edgePos, _thisY - dy))
+                {
+                    body.WakeUp();
+                    body.ApplyImpulse(
+                        new B2Vec2(State.LastDirX, 0),
+                        new B2Vec2(edgePos / B2Settings.PixelsPerMeter, _thisY / B2Settings.PixelsPerMeter));
+                    break;
+                }
+            }
+        }
+
         _scaleX *= -1;
         State.LastDirX *= -1;
         State.MovingDirectionX = State.LastDirX;
@@ -1269,7 +1302,7 @@ public sealed partial class Player
                     other.DiveCollision();
                     DiveCollision();
                 }
-                else if (!other.State.GrabbedByPlayer && !other.State.Falling && !other.State.Knockdowned && other.State.Hp > 0)
+                else if (other.CanBeCatched && !State.GrabbedPlayer)
                 {
                     _sim.EmitSound("DIVE_CATCH", PosX, PosY);
                     _sim.EmitEffect("DIVE_IMPACT", MidPosX + State.LastDirX * 12, MidPosY - 4);

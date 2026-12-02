@@ -201,22 +201,24 @@ public sealed partial class GameSimulation
         }
         Replay?.RecordTick(Tick, inputButtonsRow);
 
-        // Round countdown handling (GameMain.as:819-840)
+        // Round countdown handling (GameMain.as:819-840, PlayersKeeper.as:153 — 48 ticks immunity at countdown == 15)
         if (Phase == RoundPhase.Countdown)
         {
             CountdownTicks--;
-            if (CountdownTicks <= 15)
+            if (CountdownTicks == 15)
             {
-                for (int i = 0; i < _players.Count; i++) _players[i].Activated = true;
+                for (int i = 0; i < _players.Count; i++)
+                {
+                    _players[i].Activated = true;
+                    if (!_players[i].State.ImmunityDisabled)
+                        _players[i].State.ImmunityTimer = 48; // 2s start immunity
+                }
             }
             if (CountdownTicks <= 0)
             {
                 Phase = RoundPhase.Playing;
                 for (int i = 0; i < _players.Count; i++)
-                {
                     _players[i].Activated = true;
-                    _players[i].State.ImmunityTimer = 24; // 1s start immunity
-                }
             }
         }
 
@@ -329,15 +331,22 @@ public sealed partial class GameSimulation
         }
     }
 
+    // AS3: Player.as:8598-8643 — final-kill slowmo fires when <= 1 surviving team remains (works in 2v2!)
     public bool CanActivateDeathSlowmo(int victimId)
     {
-        int aliveCount = 0;
+        int soloAlive = 0;
+        var aliveTeams = new HashSet<int>();
         for (int i = 0; i < _players.Count; i++)
         {
-            if (_players[i].PlayerNr != victimId && _players[i].State.Hp > 0 && !_players[i].State.IgnoreMe)
-                aliveCount++;
+            var p = _players[i];
+            if (p.PlayerNr == victimId || p.State.Hp <= 0 || p.State.IgnoreMe || p.State.Gone)
+                continue;
+            if (p.State.Team > 0)
+                aliveTeams.Add(p.State.Team);
+            else
+                soloAlive++;
         }
-        return aliveCount <= 1;
+        return (soloAlive + aliveTeams.Count) <= 1;
     }
 
     private void UpdateMatchRules()
@@ -665,10 +674,14 @@ public sealed partial class GameSimulation
             if (body.UserData?.Payload is BodyData bd)
             {
                 var mat = _sim.Content.GetMaterialOrDefault(bd.MaterialType);
+                var posPx = body.GetPosition() * B2Settings.PixelsPerMeter;
                 if (!string.IsNullOrWhiteSpace(mat.BounceImpactSound))
                 {
-                    var posPx = body.GetPosition() * B2Settings.PixelsPerMeter;
                     _sim.EmitSound(mat.BounceImpactSound, posPx.X, posPx.Y);
+                }
+                if (relSpeed >= 2.0 && !string.IsNullOrWhiteSpace(mat.ImpactEffect))
+                {
+                    _sim.EmitParticle(mat.ImpactEffect, posPx.X, posPx.Y, 0, -0.4);
                 }
                 bd.ApplyImpactDamage(relSpeed);
             }

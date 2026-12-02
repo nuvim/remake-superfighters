@@ -60,6 +60,7 @@ public sealed class SlowmoSystem
 {
     private readonly List<SlowmoData> _active = new();
     private int _heartbeatTimer;
+    private double _brightnessCurve;
 
     public double Slowmotion { get; private set; } = 1.0;
     public double Brightness { get; private set; }
@@ -72,7 +73,15 @@ public sealed class SlowmoSystem
         Slowmotion = 1.0;
         Brightness = 0.0;
         _heartbeatTimer = 0;
+        _brightnessCurve = 0.0;
         HeartbeatTriggeredThisTick = false;
+    }
+
+    public bool HasTag(int tagId)
+    {
+        for (int i = 0; i < _active.Count; i++)
+            if (_active[i].TagId == tagId) return true;
+        return false;
     }
 
     public void AddSlowmotion(SlowmoData data)
@@ -125,14 +134,23 @@ public sealed class SlowmoSystem
                 _heartbeatTimer = 28;
                 HeartbeatTriggeredThisTick = true;
             }
-            if (Brightness > 0.18)
+            // AS3 Slowmo.as:148-187 — sine pulse 0.12 + sin(curve)*0.06 after initial activation flash
+            _brightnessCurve += 0.13;
+            if (_brightnessCurve > Math.PI) _brightnessCurve -= Math.PI;
+            double pulse = 0.12 + Math.Sin(_brightnessCurve) * 0.06;
+            if (Brightness > pulse + 0.04)
             {
-                Brightness = Math.Max(0.18, Brightness - 0.08);
+                Brightness = Math.Max(pulse, Brightness - 0.08);
+            }
+            else
+            {
+                Brightness = pulse;
             }
         }
         else if (Brightness > 0)
         {
-            Brightness = Math.Max(0.0, Brightness - 0.08);
+            _brightnessCurve = 0.0;
+            Brightness = Math.Max(0.0, Brightness - 0.02);
         }
     }
 }

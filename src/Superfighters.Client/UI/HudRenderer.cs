@@ -58,6 +58,13 @@ public sealed class HudRenderer
         double pingMs = 0,
         bool classicFlashControls = true)
     {
+        // AS3 Slowmotion.as:61-86 — full-screen bright pulse tint while slowmo is active
+        if (world.SlowmoBrightness > 0.005)
+        {
+            byte pulseAlpha = (byte)Math.Clamp((int)Math.Round(world.SlowmoBrightness * 140.0), 0, 72);
+            Raylib.DrawRectangle(0, 0, screenWidth, screenHeight, new Color((byte)230, (byte)245, (byte)255, pulseAlpha));
+        }
+
         // Top translucent bar
         Raylib.DrawRectangle(0, 0, screenWidth, 64, new Color(14, 16, 22, 210));
         Raylib.DrawLine(0, 64, screenWidth, 64, new Color(75, 82, 96, 255));
@@ -116,8 +123,14 @@ public sealed class HudRenderer
             int stamW = (int)((cardW - 12) * Math.Clamp(p.SprintEnergy / 100.0, 0.0, 1.0));
             Raylib.DrawRectangle(cx + 6, cy + 29, stamW, 3, new Color(75, 185, 255, 255));
 
-            // Loadout summary (clipped cleanly to card width)
-            string gun = p.RangeWeaponId != null ? $"{p.RangeWeaponId}({p.RangeAmmo})" : "-";
+            // Loadout summary (Flash HUD ammo counts: Shotgun = shells/4, Flamethrower = bursts/10; Player.as:411-418)
+            int displayAmmo = p.RangeWeaponId?.ToUpperInvariant() switch
+            {
+                "SHOTGUN" => (int)Math.Ceiling(p.RangeAmmo / 4.0),
+                "FLAMETHROWER" => (int)Math.Ceiling(p.RangeAmmo / 10.0),
+                _ => p.RangeAmmo
+            };
+            string gun = p.RangeWeaponId != null ? $"{p.RangeWeaponId}({displayAmmo})" : "-";
             string melee = p.MeleeWeaponId ?? "FISTS";
             string thr = p.ThrowableWeaponId != null ? $"|{p.ThrowableWeaponId[..Math.Min(3, p.ThrowableWeaponId.Length)]}({p.ThrowableAmmo})" : "";
             string loadout = cardW < 155 ? $"{gun}" : $"{gun} | {melee}{thr}";

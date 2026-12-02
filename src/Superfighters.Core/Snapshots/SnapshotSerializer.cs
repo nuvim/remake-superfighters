@@ -166,6 +166,7 @@ public static class SnapshotSerializer
         bw.Write(snap.CountdownTicks);
         bw.Write(snap.LastWinnerPlayerId);
         bw.Write(snap.Slowmo);
+        bw.Write(snap.SlowmoBrightness);
         bw.Write(snap.ShakeX);
         bw.Write(snap.ShakeY);
 
@@ -222,6 +223,7 @@ public static class SnapshotSerializer
             bw.Write((byte)Math.Clamp(Math.Round(b.WidthPx), 1, 255));
             bw.Write((byte)Math.Clamp(Math.Round(b.HeightPx), 1, 255));
             bw.Write(b.VisualFrame);
+            bw.Write((byte)Math.Clamp(Math.Round(b.VisualAlpha * 255f), 0, 255));
             bw.Write((byte)b.Flags);
         }
 
@@ -244,6 +246,7 @@ public static class SnapshotSerializer
             bw.Write(f.PosY);
             bw.Write(f.IsFlamethrower);
             bw.Write(f.Radius);
+            bw.Write(f.PlayerBurnRank);
         }
 
         bw.Write((byte)Math.Min(snap.Ropes.Count, 32));
@@ -268,6 +271,7 @@ public static class SnapshotSerializer
             CountdownTicks = br.ReadByte(),
             LastWinnerPlayerId = br.ReadSByte(),
             Slowmo = br.ReadSingle(),
+            SlowmoBrightness = br.ReadSingle(),
             ShakeX = br.ReadSingle(),
             ShakeY = br.ReadSingle()
         };
@@ -328,6 +332,7 @@ public static class SnapshotSerializer
                 WidthPx = br.ReadByte(),
                 HeightPx = br.ReadByte(),
                 VisualFrame = br.ReadByte(),
+                VisualAlpha = br.ReadByte() / 255f,
                 Flags = (SnapshotBodyFlags)br.ReadByte()
             });
         }
@@ -355,7 +360,8 @@ public static class SnapshotSerializer
                 PosX = br.ReadSingle(),
                 PosY = br.ReadSingle(),
                 IsFlamethrower = br.ReadBoolean(),
-                Radius = br.ReadSingle()
+                Radius = br.ReadSingle(),
+                PlayerBurnRank = br.ReadByte()
             });
         }
 

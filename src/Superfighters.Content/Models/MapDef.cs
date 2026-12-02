@@ -91,8 +91,10 @@ public sealed class PortalDef
     public RectDef Rect1 { get; set; } = new();
     public RectDef Rect2 { get; set; } = new();
     public Vec2Def Dir { get; set; } = new();
+    public bool InverseX { get; set; }
+    public bool InverseY { get; set; }
     public bool AllowPlayers { get; set; } = true;
-    public bool AllowObjects { get; set; }
+    public bool AllowObjects { get; set; } = true;
 }
 
 public sealed class WeaponSpawnPointDef

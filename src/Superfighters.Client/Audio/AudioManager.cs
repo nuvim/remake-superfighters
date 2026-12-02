@@ -28,6 +28,11 @@ public sealed class AudioManager : IDisposable
     private bool _audioReady;
     private bool _muted;
     private float _masterVolume = 0.7f;
+    private Music _menuMusic;
+    private bool _hasMenuMusic;
+    private Music _ambientMusic;
+    private bool _hasAmbientMusic;
+    private int _activeTrack; // 0 = none, 1 = menu, 2 = ambient
 
     public bool AudioReady => _audioReady;
     public bool Muted { get => _muted; set => _muted = value; }
@@ -54,6 +59,74 @@ public sealed class AudioManager : IDisposable
         }
 
         LoadAllMappedSounds(headlessAudioFallback);
+        LoadMusicStreams();
+    }
+
+    private void LoadMusicStreams()
+    {
+        if (!_audioReady) return;
+        TryLoadMusic(_content.SoundTable.MenuMusic, out _menuMusic, out _hasMenuMusic);
+        TryLoadMusic(_content.SoundTable.AmbientMusic, out _ambientMusic, out _hasAmbientMusic);
+    }
+
+    private void TryLoadMusic(string? relPath, out Music music, out bool loaded)
+    {
+        music = default;
+        loaded = false;
+        if (string.IsNullOrWhiteSpace(relPath)) return;
+        string? fullPath = _content.ResolveAssetPath(relPath);
+        if (fullPath == null || !File.Exists(fullPath)) return;
+        try
+        {
+            music = Raylib.LoadMusicStream(fullPath);
+            music.Looping = true;
+            loaded = music.FrameCount > 0;
+        }
+        catch
+        {
+            loaded = false;
+        }
+    }
+
+    /// <summary>
+    /// Loops Flash menu music (superfighters_theme) in menus and ambient_loop_1 in matches
+    /// with slowmotion pitch modulation (AS3: Sounds.as:37-179).
+    /// </summary>
+    public void UpdateMusic(bool inMatch, double slowmo = 1.0)
+    {
+        if (!_audioReady) return;
+
+        if (_muted)
+        {
+            if (_activeTrack == 1 && _hasMenuMusic) Raylib.StopMusicStream(_menuMusic);
+            if (_activeTrack == 2 && _hasAmbientMusic) Raylib.StopMusicStream(_ambientMusic);
+            _activeTrack = 0;
+            return;
+        }
+
+        int desired = inMatch ? 2 : 1;
+        if (desired != _activeTrack)
+        {
+            if (_activeTrack == 1 && _hasMenuMusic) Raylib.StopMusicStream(_menuMusic);
+            if (_activeTrack == 2 && _hasAmbientMusic) Raylib.StopMusicStream(_ambientMusic);
+            _activeTrack = desired;
+            if (desired == 1 && _hasMenuMusic) Raylib.PlayMusicStream(_menuMusic);
+            else if (desired == 2 && _hasAmbientMusic) Raylib.PlayMusicStream(_ambientMusic);
+        }
+
+        if (_activeTrack == 1 && _hasMenuMusic)
+        {
+            Raylib.SetMusicVolume(_menuMusic, Math.Clamp(0.45f * _masterVolume, 0f, 1f));
+            Raylib.SetMusicPitch(_menuMusic, 1.0f);
+            Raylib.UpdateMusicStream(_menuMusic);
+        }
+        else if (_activeTrack == 2 && _hasAmbientMusic)
+        {
+            float pitch = (float)Math.Clamp(slowmo, 0.45, 1.0);
+            Raylib.SetMusicVolume(_ambientMusic, Math.Clamp(0.35f * _masterVolume, 0f, 1f));
+            Raylib.SetMusicPitch(_ambientMusic, pitch);
+            Raylib.UpdateMusicStream(_ambientMusic);
+        }
     }
 
     private void LoadAllMappedSounds(bool headlessAudioFallback)
@@ -140,13 +213,17 @@ public sealed class AudioManager : IDisposable
     {
         if (!_audioReady || _muted || string.IsNullOrWhiteSpace(groupKey)) return;
 
-        // Normalize common aliases from AS3 Sound emitters
+        // Normalize common aliases from AS3 Sound emitters to exact content/base/sounds/sounds.json keys
         string key = groupKey.ToUpperInvariant() switch
         {
             "EXPLOSION" => "BARREL_EXPLOSION",
-            "ROCKET_EXPLOSION" => "BARREL_EXPLOSION",
-            "CRATE_BREAK" => "WOOD_BREAK",
-            "GLASS_SHATTER" => "GLASS_BREAK",
+            "ROCKET_EXPLOSION" => "ROCKET_EXPLOSION",
+            "CRATE_BREAK" or "WOOD_BREAK" => "BUSTWOOD",
+            "GLASS_SHATTER" or "GLASS_BREAK" => "BUSTGLASS",
+            "MOLOTOV_BREAK" => "BUSTMOLOTOV",
+            "KICK_IMPACT" => "KICK",
+            "FIST_IMPACT" => "MELEE_HIT",
+            "PLAYER_BURNED" => "FIREBURST",
             _ => groupKey
         };
 
@@ -173,6 +250,19 @@ public sealed class AudioManager : IDisposable
     {
         if (_audioReady)
         {
+            if (_hasMenuMusic)
+            {
+                Raylib.StopMusicStream(_menuMusic);
+                Raylib.UnloadMusicStream(_menuMusic);
+                _hasMenuMusic = false;
+            }
+            if (_hasAmbientMusic)
+            {
+                Raylib.StopMusicStream(_ambientMusic);
+                Raylib.UnloadMusicStream(_ambientMusic);
+                _hasAmbientMusic = false;
+            }
+            _activeTrack = 0;
             foreach (var bank in _banksByPath.Values)
             {
                 foreach (var alias in bank.Aliases)

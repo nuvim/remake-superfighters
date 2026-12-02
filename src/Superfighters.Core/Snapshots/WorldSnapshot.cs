@@ -52,7 +52,9 @@ public enum SnapshotPlayerFlags : ushort
     Teleported = 1 << 8,
     GrabbedPlayer = 1 << 9,
     GrabbedByPlayer = 1 << 10,
-    AimSquareVisible = 1 << 11
+    AimSquareVisible = 1 << 11,
+    BloodVisible = 1 << 12,
+    FlashEffect = 1 << 13
 }
 
 public sealed class SnapshotPlayer
@@ -101,7 +103,8 @@ public enum SnapshotBodyFlags : byte
     IsElevator = 1 << 3,
     IsDebris = 1 << 4,
     IsExplosive = 1 << 5,
-    DrawHitBox = 1 << 6
+    DrawHitBox = 1 << 6,
+    IsThrowable = 1 << 7
 }
 
 public sealed class SnapshotBody
@@ -115,6 +118,7 @@ public sealed class SnapshotBody
     public float WidthPx { get; set; }
     public float HeightPx { get; set; }
     public byte VisualFrame { get; set; } = 1;
+    public float VisualAlpha { get; set; } = 1f;
     public SnapshotBodyFlags Flags { get; set; }
 }
 
@@ -135,6 +139,7 @@ public sealed class SnapshotFire
     public float PosY { get; set; }
     public bool IsFlamethrower { get; set; }
     public float Radius { get; set; }
+    public byte PlayerBurnRank { get; set; }
 }
 
 public sealed class SnapshotRope
@@ -158,6 +163,7 @@ public sealed class WorldSnapshot
     public byte CountdownTicks { get; set; }
     public sbyte LastWinnerPlayerId { get; set; } = -1;
     public float Slowmo { get; set; } = 1f;
+    public float SlowmoBrightness { get; set; }
     public float ShakeX { get; set; }
     public float ShakeY { get; set; }
 
@@ -179,6 +185,7 @@ public sealed class WorldSnapshot
             CountdownTicks = (byte)Math.Clamp(sim.CountdownTicks, 0, 255),
             LastWinnerPlayerId = (sbyte)Math.Clamp(sim.LastWinnerPlayerId, -1, 127),
             Slowmo = (float)sim.Slowmo.Slowmotion,
+            SlowmoBrightness = (float)sim.Slowmo.Brightness,
             ShakeX = (float)sim.Shake.OffsetX,
             ShakeY = (float)sim.Shake.OffsetY
         };
@@ -199,6 +206,8 @@ public sealed class WorldSnapshot
             if (p.State.GrabbedPlayer) flags |= SnapshotPlayerFlags.GrabbedPlayer;
             if (p.State.GrabbedByPlayer) flags |= SnapshotPlayerFlags.GrabbedByPlayer;
             if (p.AimSquareVisible) flags |= SnapshotPlayerFlags.AimSquareVisible;
+            if (p.State.BloodVisible) flags |= SnapshotPlayerFlags.BloodVisible;
+            if (p.State.FlashEffectTimer > 0) flags |= SnapshotPlayerFlags.FlashEffect;
 
             var sp = new SnapshotPlayer
             {
@@ -260,6 +269,7 @@ public sealed class WorldSnapshot
             if (bd?.IsDebris == true) bf |= SnapshotBodyFlags.IsDebris;
             if (bd?.IsExplosive == true) bf |= SnapshotBodyFlags.IsExplosive;
             if (b.UserData.DrawHitBox) bf |= SnapshotBodyFlags.DrawHitBox;
+            if (bd?.IsThrowable == true) bf |= SnapshotBodyFlags.IsThrowable;
 
             snap.Bodies.Add(new SnapshotBody
             {
@@ -272,6 +282,7 @@ public sealed class WorldSnapshot
                 WidthPx = (float)(b.UserData.WidthPx > 0 ? b.UserData.WidthPx : 14),
                 HeightPx = (float)(b.UserData.HeightPx > 0 ? b.UserData.HeightPx : 14),
                 VisualFrame = (byte)Math.Clamp(bd?.VisualFrame ?? 1, 1, 255),
+                VisualAlpha = (float)Math.Clamp(bd?.VisualAlpha ?? 1.0, 0.0, 1.0),
                 Flags = bf
             });
         }
@@ -310,7 +321,8 @@ public sealed class WorldSnapshot
                 PosX = (float)fn.PosX,
                 PosY = (float)fn.PosY,
                 IsFlamethrower = fn.IsFlamethrower,
-                Radius = (float)fn.Radius
+                Radius = (float)fn.Radius,
+                PlayerBurnRank = (byte)Math.Clamp(fn.PlayerBurnRank, 0, 2)
             });
         }
 

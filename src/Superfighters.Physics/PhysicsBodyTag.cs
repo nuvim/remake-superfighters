@@ -34,6 +34,7 @@ public sealed class PhysicsBodyTag
     public bool IsThrowableFragile { get; set; }
     public bool IsThrowableObject { get; set; }
     public int IgnoreCoverId { get; set; } = -1;
+    public bool InPortal { get; set; }
 
     public string MaterialType { get; set; } = "GROUND";
     public double WidthPx { get; set; }

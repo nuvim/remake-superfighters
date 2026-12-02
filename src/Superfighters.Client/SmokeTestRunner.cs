@@ -158,11 +158,16 @@ public static class SmokeTestRunner
 
         Console.WriteLine($"[SMOKE-TEST] Summary={summaryExists} ({summaryPath}) | Replay={replayExists} | Screenshot={screenshotExists} | WatchdogErrors={watchdogErrors}");
 
+        // Verify SchemaVersion 3 migration from legacy schema-less keybindings.json -> Classic Flash defaults
+        bool keyMigrationOk = VerifyLegacyKeybindingsMigration();
+        Console.WriteLine($"[SMOKE-TEST] LegacyKeybindingsMigration={keyMigrationOk}");
+
         bool ok = verifiedSprites >= 450 &&
                   missingSprites == 0 &&
                   loadedSounds >= 69 &&
                   missingSounds == 0 &&
                   watchdogErrors == 0 &&
+                  keyMigrationOk &&
                   summaryExists &&
                   replayExists &&
                   screenshotExists;
@@ -175,6 +180,29 @@ public static class SmokeTestRunner
 
         Console.WriteLine("[SMOKE-TEST][PASS] All sprites, sounds, 120 frames, F9 bug marker, and telemetry verified cleanly!");
         return 0;
+    }
+
+    private static bool VerifyLegacyKeybindingsMigration()
+    {
+        string tmpFile = Path.Combine(Path.GetTempPath(), $"sf_keymig_{Guid.NewGuid():N}.json");
+        try
+        {
+            // Simulate legacy v0.1.3 keybindings.json without SchemaVersion (WASD defaults)
+            File.WriteAllText(tmpFile, "{ \"Player1\": { \"Jump\": 32 }, \"Player2\": { \"Jump\": 265 } }");
+            var mgr = new Superfighters.Client.Input.InputManager();
+            mgr.LoadOrCreate(tmpFile);
+            return mgr.ActivePreset == Superfighters.Client.Input.ControlPreset.ClassicFlash &&
+                   mgr.P1.Jump == KeyboardKey.Up &&
+                   mgr.P1.Melee == KeyboardKey.N &&
+                   mgr.P1.Fire == KeyboardKey.M &&
+                   mgr.P1.Throw == KeyboardKey.Comma &&
+                   mgr.P1.Powerup == KeyboardKey.Period &&
+                   mgr.P2.Jump == KeyboardKey.W;
+        }
+        finally
+        {
+            try { if (File.Exists(tmpFile)) File.Delete(tmpFile); } catch { }
+        }
     }
 
     /// <summary>
@@ -190,7 +218,7 @@ public static class SmokeTestRunner
 
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
-        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.1.5");
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.1.7");
 
         try
         {
@@ -305,10 +333,10 @@ public static class SmokeTestRunner
                 p0.GiveWeapon("PISTOL");
                 sim.MapRuntime.SpawnPremadeObject("BARREL_EXPLOSIVE", 215.0 / 30.0, 265.0 / 30.0);
                 var rs = new RenderWorldState();
-                for (int t = 0; t < 30; t++)
+                for (int t = 0; t < 40; t++)
                 {
-                    // Tap Fire on t=6 to draw pistol, release t=12, tap Fire on t=16 to shoot barrel!
-                    InputButtons btns = (t >= 6 && t <= 10) || (t >= 16 && t <= 18) ? InputButtons.Fire : InputButtons.None;
+                    // Draw past START_PISTOL (4t) then fire shots on release until BARREL_EXPLOSIVE detonates
+                    InputButtons btns = (t >= 2 && t <= 7) || (t >= 11 && t <= 12) || (t >= 18 && t <= 19) ? InputButtons.Fire : InputButtons.None;
                     sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
                     rs.IngestSimEvents(sim.LastTickEvents);
                     rs.UpdateParticles(1.0 / 24.0);
@@ -335,10 +363,10 @@ public static class SmokeTestRunner
                 });
                 var p0 = sim.GetPlayer(0)!;
                 p0.GiveWeapon("SNIPER");
-                for (int t = 0; t < 12; t++)
+                for (int t = 0; t < 16; t++)
                 {
                     var btns = InputButtons.Fire;
-                    if (t >= 4 && t <= 7) btns |= InputButtons.Up;
+                    if (t >= 6 && t <= 9) btns |= InputButtons.Up;
                     sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
                 }
                 Console.WriteLine($"[VISUAL-AUDIT] Scene 5 Sniper: pitch={p0.State.CurrentAimPitch:F1}, laser={p0.LaserVisible} ({p0.LaserPoints.Count} pts), aimSq={p0.AimSquareVisible}@({p0.AimSquareX:F1},{p0.AimSquareY:F1})");
@@ -389,6 +417,92 @@ public static class SmokeTestRunner
                 var rs = new RenderWorldState();
                 rs.SyncFromSimulation(sim, 1.0);
                 CaptureScene(rs, lpNow.X + 10, lpNow.Y - 8, 5.5f, 0.5, "audit_v016_elevator_and_slowmo.png");
+            }
+
+            // Scene 8 (v0.1.7): Live thrown GRENADE_THROWN in flight with animated Flash grenade_marker crosshair
+            {
+                var sim = new GameSimulation(content, "storage", seed: 108UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 165, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                p0.GiveWeapon("GRENADE");
+                for (int t = 0; t < 7; t++)
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Throw) });
+                for (int t = 0; t < 8; t++)
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                var gren = rs.Bodies.FirstOrDefault(b => b.IsThrowable || b.PremadeType == "GRENADE_THROWN");
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 8 Grenade: found={gren != null}, type={gren?.PremadeType}, pos=({gren?.PosX:F1},{gren?.PosY:F1}), isThrowable={gren?.IsThrowable}");
+                double fx = gren != null ? (p0.PosX + gren.PosX) * 0.5 : p0.PosX + 25;
+                CaptureScene(rs, fx, 260, 5.0f, 0.25, "audit_v017_thrown_grenade_marker.png");
+            }
+
+            // Scene 9 (v0.1.7): Rank 2 FIRE_BIG burning fighter + player_burnt charred sprite + player_blood overlay at 20 HP
+            {
+                var sim = new GameSimulation(content, "storage", seed: 109UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 165, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 200, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 2, Name = "Agent", CharacterIndex = 3, Team = 3, SpawnX = 235, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                var p1 = sim.GetPlayer(1)!;
+                var p2 = sim.GetPlayer(2)!;
+                // Trigger Rank 2 FIRE_BIG on p0 (AS3 FireRank2Minimum == 100)
+                p0.State.BurnState = 100;
+                sim.Fires.EnsurePlayerFireNodes(p0);
+                // Char p1 with real player_burnt sprite
+                p1.State.Burned = true;
+                // Wound p2 below 25 HP to display real player_blood overlay
+                p2.State.SetForceHp(20);
+                for (int t = 0; t < 3; t++)
+                    sim.Step(new[]
+                    {
+                        new InputFrame(sim.Tick, 0, InputButtons.None),
+                        new InputFrame(sim.Tick, 1, InputButtons.None),
+                        new InputFrame(sim.Tick, 2, InputButtons.None)
+                    });
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 9 Burn/Blood: p0Rank2Fires={rs.Fires.Count(f => f.PlayerBurnRank >= 2)}, p1Burned={p1.State.Burned}, p2Blood={p2.State.BloodVisible}");
+                CaptureScene(rs, 200, 262, 5.0f, 0.35, "audit_v017_fire_big_burnt_blood.png");
+            }
+
+            // Scene 10 (v0.1.7): Corpse gibbed into 5 real CHAR_GIB_01..05 bodies + BLOOD_GIB_TRACE + standing-kicked CRATE
+            {
+                var sim = new GameSimulation(content, "storage", seed: 110UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 165, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 228, SpawnY = 272 }
+                });
+                sim.MapRuntime.SpawnPremadeObject("CRATE", 177.0 / 30.0, 265.0 / 30.0);
+                var rs = new RenderWorldState();
+                for (int t = 0; t < 8; t++)
+                {
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                }
+                // Kick the crate once and gib P1
+                sim.GetPlayer(1)!.GibPlayer();
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Melee), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                rs.IngestSimEvents(sim.LastTickEvents);
+                rs.UpdateParticles(1.0 / 24.0);
+                for (int t = 0; t < 4; t++)
+                {
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                }
+                rs.SyncFromSimulation(sim, 1.0);
+                int gibCount = rs.Bodies.Count(b => b.PremadeType.StartsWith("CHAR_GIB_"));
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 10 Gibs+Kick: gibs={gibCount}, particles={rs.Particles.Count}");
+                CaptureScene(rs, 200, 258, 4.5f, 0.35, "audit_v017_gibs_and_kicked_crate.png");
             }
         }
         finally

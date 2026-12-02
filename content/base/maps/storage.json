@@ -353,8 +353,10 @@
         "X": 1,
         "Y": 0
       },
+      "InverseX": true,
+      "InverseY": false,
       "AllowPlayers": true,
-      "AllowObjects": false
+      "AllowObjects": true
     },
     {
       "Rect1": {
@@ -373,8 +375,10 @@
         "X": 1,
         "Y": 0
       },
+      "InverseX": true,
+      "InverseY": false,
       "AllowPlayers": true,
-      "AllowObjects": false
+      "AllowObjects": true
     }
   ],
   "GroundBoxes": [

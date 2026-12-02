@@ -560,5 +560,11 @@
   { "Key": "PICKUP_SLOMO10", "VariantFolders": ["sprites/DefineSprite_1193_Code.Particles.pickup_sign"], "FrameCount": 15, "StartFrame": 12, "FixedFrame": 12, "Fps": 24, "Scale": 0.75, "Alpha": 1.0, "FadeOut": true },
   { "Key": "PICKUP_SNIPER", "VariantFolders": ["sprites/DefineSprite_1193_Code.Particles.pickup_sign"], "FrameCount": 15, "StartFrame": 13, "FixedFrame": 13, "Fps": 24, "Scale": 0.75, "Alpha": 1.0, "FadeOut": true },
   { "Key": "PICKUP_SWORD", "VariantFolders": ["sprites/DefineSprite_1193_Code.Particles.pickup_sign"], "FrameCount": 15, "StartFrame": 14, "FixedFrame": 14, "Fps": 24, "Scale": 0.75, "Alpha": 1.0, "FadeOut": true },
-  { "Key": "PICKUP_UZI", "VariantFolders": ["sprites/DefineSprite_1193_Code.Particles.pickup_sign"], "FrameCount": 15, "StartFrame": 15, "FixedFrame": 15, "Fps": 24, "Scale": 0.75, "Alpha": 1.0, "FadeOut": true }
+  { "Key": "PICKUP_UZI", "VariantFolders": ["sprites/DefineSprite_1193_Code.Particles.pickup_sign"], "FrameCount": 15, "StartFrame": 15, "FixedFrame": 15, "Fps": 24, "Scale": 0.75, "Alpha": 1.0, "FadeOut": true },
+  { "Key": "GRENADE_MARKER", "VariantFolders": ["sprites/DefineSprite_417_grenade_marker"], "FrameCount": 5, "StartFrame": 1, "Fps": 12, "Scale": 1.0, "Alpha": 1.0, "Loop": true, "FadeOut": false },
+  { "Key": "BLOOD_GIB_TRACE", "VariantFolders": ["sprites/DefineSprite_694_Code.Particles.blood_gib_trace"], "FrameCount": 1, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.9, "Loop": false, "FadeOut": true },
+  { "Key": "BULLET_TRACE_SLOMO", "VariantFolders": ["sprites/DefineSprite_191_bullet_trace_slomo"], "FrameCount": 11, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.85, "Loop": false, "FadeOut": true },
+  { "Key": "WOOD", "VariantFolders": ["sprites/DefineSprite_97_Code.Particles.particle_impact_wood"], "FrameCount": 1, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.95, "Loop": false, "FadeOut": true },
+  { "Key": "METAL", "VariantFolders": ["sprites/DefineSprite_118_Code.Particles.particle_impact_metal"], "FrameCount": 1, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.95, "Loop": false, "FadeOut": true },
+  { "Key": "SMOKE_FIRE", "VariantFolders": ["sprites/DefineSprite_94_smoke_trace_01"], "FrameCount": 1, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.75, "Loop": false, "FadeOut": true }
 ]

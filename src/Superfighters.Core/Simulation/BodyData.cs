@@ -80,6 +80,7 @@ public class BodyData
 
     public int ObjectSmokeGrade { get; set; }
     public int VisualFrame { get; set; } = 1;
+    public double VisualAlpha { get; set; } = 1.0;
     public string PremadeType { get; set; } = string.Empty;
     public string MaterialType { get; set; } = "WOOD";
     public string SpriteFolder { get; set; } = string.Empty;
@@ -164,7 +165,7 @@ public class BodyData
 
     protected virtual void ApplyDamage(double dmg)
     {
-        if (Indestructible || Destroyed) return;
+        if (Indestructible || Destroyed || dmg <= 0) return;
         Hp -= dmg;
         if (Hp <= 0)
         {

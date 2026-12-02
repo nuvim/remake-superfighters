@@ -269,7 +269,7 @@ public sealed class MapRuntime
             Ropes.Add(new RopeVisual { Body1 = pin, Body2 = crate, LocalAnchor1 = dj.LocalAnchor1, LocalAnchor2 = dj.LocalAnchor2, Joint = joint });
         }
 
-        // 6. Glass Walls (Maps.as: AddGlass)
+        // 6. Glass Walls (Maps.as / MapPremadeItems.as:579-685 — SOLID_GLASS_01: h=3, HP=5, Res=(10,0.05,10,10), 2 revolute joints, IsThrowableFragile=true)
         foreach (var gw in Map.GlassWalls)
         {
             double midX = (gw.X1 + gw.X2) * 0.5;
@@ -282,10 +282,10 @@ public sealed class MapRuntime
             var glass = SpawnCustomBox(
                 "GLASS_WALL",
                 midX, midY,
-                lenPx, 4.0,
+                lenPx, 3.0,
                 angle,
                 "GLASS",
-                hp: 10,
+                hp: 5,
                 isStatic: false,
                 isGlass: true,
                 drawHitBox: true,
@@ -294,12 +294,33 @@ public sealed class MapRuntime
 
             if (glass != null)
             {
-                glass.FixedRotation = true;
-                // Pin top and bottom to ground so glass stays upright until shattered
-                var pinTop = World.CreateBody(new B2BodyDef { Position = new B2Vec2(gw.X1, gw.Y1) });
-                var rj = new B2RevoluteJointDef();
-                rj.Initialize(pinTop, glass, new B2Vec2(gw.X1, gw.Y1));
-                World.CreateJoint(rj);
+                if (glass.UserData?.Payload is BodyData gbd)
+                {
+                    gbd.SetResistance(10.0, 0.05, 10.0, 10.0);
+                    gbd.Strength = 0;
+                    gbd.Kickable = true;
+                    gbd.KickPower = 1.4;
+                    gbd.LaserTransparent = true;
+                    gbd.LaserVisibleOnObject = true;
+                    gbd.DestroySound = "GLASS_BREAK";
+                }
+                if (glass.UserData != null)
+                {
+                    glass.UserData.IsThrowableFragile = true;
+                    glass.UserData.LaserTransparent = true;
+                    glass.UserData.LaserVisibleOnObject = true;
+                    glass.UserData.AllowCover = true;
+                }
+                // Pin both endpoints to ground (AS3 MapPremadeItems.as:650-685)
+                var pin1 = World.CreateBody(new B2BodyDef { Position = new B2Vec2(gw.X1, gw.Y1) });
+                var rj1 = new B2RevoluteJointDef();
+                rj1.Initialize(pin1, glass, new B2Vec2(gw.X1, gw.Y1));
+                World.CreateJoint(rj1);
+
+                var pin2 = World.CreateBody(new B2BodyDef { Position = new B2Vec2(gw.X2, gw.Y2) });
+                var rj2 = new B2RevoluteJointDef();
+                rj2.Initialize(pin2, glass, new B2Vec2(gw.X2, gw.Y2));
+                World.CreateJoint(rj2);
             }
         }
 
@@ -403,13 +424,16 @@ public sealed class MapRuntime
         bool isTable = upper is "TABLE" or "TABLE_SMALL";
         bool isLamp = upper.StartsWith("LAMP", StringComparison.Ordinal) || upper.StartsWith("HANGING_LAMP", StringComparison.Ordinal);
         bool isDebris = upper.Contains("DEBRIS", StringComparison.Ordinal) || upper.StartsWith("GLASS_SHARD", StringComparison.Ordinal);
-        bool isPaper = upper.StartsWith("PAPER", StringComparison.Ordinal) || isDebris;
+        bool isPaper = upper.StartsWith("PAPER", StringComparison.Ordinal);
         bool isGlass = upper.Contains("GLASS", StringComparison.Ordinal) || string.Equals(matName, "GLASS", StringComparison.OrdinalIgnoreCase);
         bool isLift = upper.Contains("LIFT", StringComparison.Ordinal) || upper.Contains("ELEVATOR", StringComparison.Ordinal);
         bool drawHitBox = def != null
             ? (def.DrawHitBox && !isLift && !def.PlayerTransparent)
-            : (!isLamp && !isPaper && !isLift);
+            : (!isLamp && !isPaper && !isDebris && !isLift);
         bool drawCloudBox = isLift || (def?.IsCloud ?? false);
+        ushort catBits = def != null ? def.CategoryBits : (ushort)(isDebris ? 4 : 2);
+        ushort maskBits = def != null ? def.MaskBits : (ushort)(isDebris ? 1 : 0xFFFF);
+        bool isGhost = def?.IsGhost ?? false;
 
         var bodyDef = new B2BodyDef
         {
@@ -424,15 +448,17 @@ public sealed class MapRuntime
         double density = isFixedLamp ? 0.0 : mat.Density;
         if (def != null && string.Equals(def.ShapeKind, "Circle", StringComparison.OrdinalIgnoreCase))
         {
+            // AS3 MapPremadeItems.as:1990 expands circle radius by +0.5 px
             var cDef = new B2CircleDef
             {
-                Radius = Math.Max(2.0, def.Radius) / B2Settings.PixelsPerMeter,
+                Radius = (Math.Max(2.0, def.Radius) + 0.5) / B2Settings.PixelsPerMeter,
                 Density = density,
                 Friction = mat.Friction,
                 Restitution = mat.Restitution
             };
-            cDef.Filter.CategoryBits = 2;
-            cDef.Filter.MaskBits = 0xFFFF;
+            cDef.Filter.CategoryBits = catBits;
+            cDef.Filter.MaskBits = maskBits;
+            cDef.Filter.IsGhost = isGhost;
             body.CreateShape(cDef);
         }
         else if (def != null && string.Equals(def.ShapeKind, "Polygon", StringComparison.OrdinalIgnoreCase) &&
@@ -444,17 +470,13 @@ public sealed class MapRuntime
                 Friction = mat.Friction,
                 Restitution = mat.Restitution
             };
-            var verts = new B2Vec2[def.PolygonVerticesPx.Count];
-            for (int v = 0; v < verts.Length; v++)
-            {
-                verts[v] = new B2Vec2(
-                    def.PolygonVerticesPx[v][0] / B2Settings.PixelsPerMeter,
-                    def.PolygonVerticesPx[v][1] / B2Settings.PixelsPerMeter);
-            }
+            // AS3 MapPremadeItems.as:2743, 2807-2832 IncreaseCorners expands polygon vertices +-0.5 px outward
+            var verts = ExpandPolygonVerticesMeters(def.PolygonVerticesPx, 0.5);
             pDef.SetVertices(verts);
-            pDef.Filter.CategoryBits = (ushort)(isPaper ? 4 : 2);
-            pDef.Filter.MaskBits = (ushort)(isPaper || upper is "CHAIR" or "CHAIR_R" ? 1 : 0xFFFF);
+            pDef.Filter.CategoryBits = catBits;
+            pDef.Filter.MaskBits = maskBits;
             pDef.Filter.IsCloud = drawCloudBox;
+            pDef.Filter.IsGhost = isGhost;
             body.CreateShape(pDef);
         }
         else
@@ -466,9 +488,10 @@ public sealed class MapRuntime
                 Restitution = mat.Restitution
             };
             pDef.SetAsBox(widthPx / 60.0, heightPx / 60.0);
-            pDef.Filter.CategoryBits = (ushort)(isPaper ? 4 : 2);
-            pDef.Filter.MaskBits = (ushort)(isPaper ? 1 : 0xFFFF);
+            pDef.Filter.CategoryBits = catBits;
+            pDef.Filter.MaskBits = maskBits;
             pDef.Filter.IsCloud = drawCloudBox;
+            pDef.Filter.IsGhost = isGhost;
             body.CreateShape(pDef);
         }
 
@@ -570,6 +593,8 @@ public sealed class MapRuntime
             AimTransparent = data.AimTransparent,
             LaserTransparent = data.LaserTransparent,
             LaserVisibleOnObject = data.LaserVisibleOnObject,
+            IsThrowableFragile = def?.IsThrowableFragile ?? false,
+            IsThrowableObject = def?.IsThrowableObject ?? false,
             MaterialType = mat.Type,
             WidthPx = widthPx,
             HeightPx = heightPx,
@@ -581,6 +606,25 @@ public sealed class MapRuntime
 
         World.AddObjectToLists(body);
         return body;
+    }
+
+    private static B2Vec2[] ExpandPolygonVerticesMeters(IReadOnlyList<double[]> rawVertsPx, double expandPx)
+    {
+        // AS3 MapPremadeItems.as:2807-2832 IncreaseCorners: expand each vertex outward by +-0.5 px around origin
+        var deduped = new List<B2Vec2>(rawVertsPx.Count);
+        for (int i = 0; i < rawVertsPx.Count; i++)
+        {
+            double x = rawVertsPx[i][0];
+            double y = rawVertsPx[i][1];
+            double ex = x > 0 ? x + expandPx : x < 0 ? x - expandPx : x;
+            double ey = y > 0 ? y + expandPx : y < 0 ? y - expandPx : y;
+            var v = new B2Vec2(ex / B2Settings.PixelsPerMeter, ey / B2Settings.PixelsPerMeter);
+            if (deduped.Count == 0 || (deduped[^1] - v).LengthSquared() > 1e-8)
+                deduped.Add(v);
+        }
+        if (deduped.Count >= 2 && (deduped[0] - deduped[^1]).LengthSquared() <= 1e-8)
+            deduped.RemoveAt(deduped.Count - 1);
+        return deduped.ToArray();
     }
 
     public B2Body? SpawnCustomBox(
@@ -659,7 +703,7 @@ public sealed class MapRuntime
         return body;
     }
 
-    public B2Body SpawnWeaponPickup(WeaponInstance weapon, double xPx, double yPx, double velX = 0, double velY = -1.0)
+    public B2Body SpawnWeaponPickup(WeaponInstance weapon, double xPx, double yPx, double velX = 0, double velY = -1.0, double angularVelocity = 0.0)
     {
         var bodyDef = new B2BodyDef
         {
@@ -667,20 +711,35 @@ public sealed class MapRuntime
         };
         var body = World.CreateBody(bodyDef);
 
+        // AS3 MapPremadeItems.as:2100-2260 — dropped weapons use Metal material (D=10, F=0.4, R=0.1), cat=2, mask=1,
+        // per-weapon convex polygon when available, snap upright on sleep, and fade out if Ammo <= 0.
+        string wpnPremadeKey = "WPN_" + weapon.Id.ToUpperInvariant();
+        _content.PremadeObjects.TryGetValue(wpnPremadeKey, out var wpnDef);
+        var mat = _content.GetMaterialOrDefault("METAL");
+
         var pDef = new B2PolygonDef
         {
-            Density = 0.8,
-            Friction = 0.6,
-            Restitution = 0.25
+            Density = mat.Density,
+            Friction = mat.Friction,
+            Restitution = mat.Restitution
         };
-        pDef.SetAsBox(8.0 / 60.0, 5.0 / 60.0);
-        pDef.Filter.CategoryBits = 8;
-        pDef.Filter.MaskBits = 1; // Collides with static world & clouds only (like Flash WeaponSpawn)
+        if (wpnDef != null && wpnDef.PolygonVerticesPx.Count >= 3 && wpnDef.PolygonVerticesPx.Count <= 8)
+        {
+            pDef.SetVertices(ExpandPolygonVerticesMeters(wpnDef.PolygonVerticesPx, 0.5));
+        }
+        else
+        {
+            pDef.SetAsBox(8.0 / 60.0, 5.0 / 60.0);
+        }
+        pDef.Filter.CategoryBits = 2;
+        pDef.Filter.MaskBits = 1; // Collides with static world & clouds only (MapPremadeItems.as:2105)
         body.CreateShape(pDef);
         body.SetMassFromShapes();
         body.SetLinearVelocity(new B2Vec2(velX, velY));
+        if (Math.Abs(angularVelocity) > 1e-9)
+            body.SetAngularVelocity(angularVelocity);
 
-        var data = new BodyData(999, indestructible: true)
+        var data = new BodyData(10, 0, 0, 0, 0, indestructible: true)
         {
             Body = body,
             QueueDestroyCallback = _queueDestroy,
@@ -696,6 +755,60 @@ public sealed class MapRuntime
             CanKnockDownPlayer = false
         };
 
+        // AS3 MapPremadeItems.as:2210-2259 — sleep-snap upright & empty-weapon (Ammo <= 0) fade/cleanup
+        int state = 0; // 0 = flying, 1 = landed/snapped, 2 = empty fading
+        double emptySettle = 0;
+        double initialVx = velX;
+        bool vxChanged = false;
+        double fadeTimer = 0;
+        data.UpdateFunction = (b, gameSpeed) =>
+        {
+            if (state == 0)
+            {
+                if (b.IsSleeping())
+                {
+                    state = 1;
+                }
+                else if (weapon.Ammo <= 0)
+                {
+                    if (!vxChanged)
+                    {
+                        if (Math.Abs(b.GetLinearVelocity().X - initialVx) > 1e-4)
+                            vxChanged = true;
+                    }
+                    else
+                    {
+                        emptySettle += gameSpeed;
+                        if (emptySettle > 12.0)
+                        {
+                            state = 2;
+                            fadeTimer = 0;
+                        }
+                    }
+                }
+            }
+            else if (state == 1)
+            {
+                if (weapon.Ammo <= 0)
+                {
+                    data.ForceDestruction();
+                    return;
+                }
+                b.SetXForm(new B2Vec2(b.GetPosition().X, b.GetPosition().Y - 4.0 / B2Settings.PixelsPerMeter), 0);
+                b.PutToSleep();
+                data.UpdateFunction = null;
+            }
+            else if (state == 2)
+            {
+                fadeTimer += gameSpeed;
+                data.VisualAlpha = Math.Clamp(1.0 - fadeTimer / 50.0, 0.0, 1.0);
+                if (fadeTimer >= 50.0)
+                {
+                    data.ForceDestruction();
+                }
+            }
+        };
+
         body.UserData = new PhysicsBodyTag
         {
             IdNumber = AllocateBodyId(),
@@ -706,8 +819,8 @@ public sealed class MapRuntime
             AimTransparent = true,
             LaserTransparent = true,
             MaterialType = "METAL",
-            WidthPx = 12,
-            HeightPx = 8,
+            WidthPx = wpnDef?.Width ?? 12,
+            HeightPx = wpnDef?.Height ?? 8,
             OnForceDestruction = data.ForceDestruction,
             Payload = new WeaponDropPayload(weapon, data)
         };
@@ -723,10 +836,16 @@ public sealed class MapRuntime
         double velX,
         double velY,
         int ownerPlayerId,
-        double fuseTicks)
+        double fuseTicks,
+        int ignoreCoverId = -1,
+        double angularVelocity = 10.0,
+        Action<string, double, double>? onEmitParticle = null)
     {
         bool isMolotov = string.Equals(throwType, "MOLOTOV", StringComparison.OrdinalIgnoreCase);
         bool isGrenade = string.Equals(throwType, "GRENADE", StringComparison.OrdinalIgnoreCase);
+        string premadeKey = isMolotov ? "MOLOTOV_THROWN" : "GRENADE_THROWN";
+        _content.PremadeObjects.TryGetValue(premadeKey, out var def);
+        var mat = _content.GetMaterialOrDefault("METAL");
 
         var bodyDef = new B2BodyDef
         {
@@ -735,65 +854,64 @@ public sealed class MapRuntime
         };
         var body = World.CreateBody(bodyDef);
 
-        if (isGrenade)
+        // AS3 MapPremadeItems.as:2262-2336 — BOTH GRENADE_THROWN and MOLOTOV_THROWN are 8-vertex Metal octagons
+        // (Density=10, Friction=0.4, Restitution=0.1) expanded +-0.5px via IncreaseCorners.
+        var pDef = new B2PolygonDef
         {
-            var cDef = new B2CircleDef
+            Density = mat.Density,
+            Friction = mat.Friction,
+            Restitution = mat.Restitution
+        };
+        var rawVerts = (def != null && def.PolygonVerticesPx.Count >= 3)
+            ? def.PolygonVerticesPx
+            : new List<double[]>
             {
-                Radius = 3.0 / B2Settings.PixelsPerMeter,
-                Density = 2.0,
-                Friction = 0.5,
-                Restitution = 0.45
+                new[] { -2.0, -1.0 }, new[] { -1.0, -2.0 }, new[] { 1.0, -2.0 }, new[] { 2.0, -1.0 },
+                new[] { 2.0, 1.0 }, new[] { 1.0, 2.0 }, new[] { -1.0, 2.0 }, new[] { -2.0, 1.0 }
             };
-            cDef.Filter.CategoryBits = 2;
-            cDef.Filter.MaskBits = 0xFFFF;
-            body.CreateShape(cDef);
-        }
-        else
-        {
-            var pDef = new B2PolygonDef
-            {
-                Density = 1.5,
-                Friction = 0.4,
-                Restitution = 0.1
-            };
-            pDef.SetAsBox(3.5 / B2Settings.PixelsPerMeter, 5.0 / B2Settings.PixelsPerMeter);
-            pDef.Filter.CategoryBits = 2;
-            pDef.Filter.MaskBits = 0xFFFF;
-            body.CreateShape(pDef);
-        }
+        pDef.SetVertices(ExpandPolygonVerticesMeters(rawVerts, 0.5));
+        pDef.Filter.CategoryBits = 2;
+        pDef.Filter.MaskBits = 0xFFFF;
+        body.CreateShape(pDef);
 
         body.SetMassFromShapes();
         body.SetLinearVelocity(new B2Vec2(velX, velY));
-        body.SetAngularVelocity(velX >= 0 ? 10.0 : -10.0);
+        body.SetAngularVelocity(angularVelocity);
 
-        // AS3 MapPremadeItems.as:2262 — GRENADE_THROWN: HP=10, Res=(0, 0, 10, 10)
+        // AS3 MapPremadeItems.as:2269 & 2301:
+        // GRENADE_THROWN: HP=10, Res=(0, 0, 10, 10), KickPower=3.5
+        // MOLOTOV_THROWN: HP=0,  Res=(10, 0, 10, 10), KickPower=0 (uses player KickPower=1.6), IsGlass=false
         var data = isMolotov
-            ? new BodyData(1, 1.0, 1.0, 1.0, 1.0)
+            ? new BodyData(0, 10.0, 0.0, 10.0, 10.0)
             : new BodyData(10, 0.0, 0.0, 10.0, 10.0);
         data.Body = body;
         data.QueueDestroyCallback = _queueDestroy;
-        data.PremadeType = isMolotov ? "MOLOTOV" : "GRENADE";
-        data.MaterialType = isMolotov ? "GLASS" : "METAL";
-        data.SpriteFolder = isMolotov ? "sprites/DefineSprite_208_wpn_molotovs" : "sprites/DefineSprite_200_wpn_grenades";
-        data.DestroySound = isMolotov ? "GLASS_SHATTER" : "EXPLOSION";
+        data.PremadeType = premadeKey;
+        data.MaterialType = "METAL";
+        data.SpriteFolder = def != null && !string.IsNullOrEmpty(def.SpriteFolder)
+            ? def.SpriteFolder
+            : (isMolotov ? "sprites/DefineSprite_203_wpn_molotov_thrown" : "sprites/DefineSprite_195_wpn_grenade_thrown");
+        data.DestroySound = isMolotov ? "BUSTMOLOTOV" : "BARREL_EXPLOSION";
         data.DrawHitBox = false;
         data.DrawShapeMC = true;
         data.IsThrowable = true;
         data.IsMolotov = isMolotov;
         data.IsGrenade = isGrenade;
-        data.IsGlass = isMolotov;
+        data.IsGlass = false;
+        data.Kickable = true;
+        data.KickPower = isGrenade ? 3.5 : 0.0;
+        data.KickWeightCalculation = true;
         data.AffectedByExplosions = true;
+        data.LaserVisibleOnObject = true;
         data.CanKnockDownPlayer = false;
         data.BulletTransparent = false;
         data.ObjectTimer = fuseTicks;
         data.UserValues[0] = ownerPlayerId;
-        data.UserValues[1] = velX;
-        data.UserValues[2] = velY;
-        data.UserValues[3] = 0; // flight ticks
+        data.UserValues[1] = 0; // molotov flame trail cooldown
 
         if (isGrenade)
         {
-            double timer = fuseTicks > 0 ? fuseTicks : 72.0;
+            double timer = fuseTicks;
             data.UpdateFunction = (b, gameSpeed) =>
             {
                 timer -= gameSpeed;
@@ -808,25 +926,14 @@ public sealed class MapRuntime
         {
             data.UpdateFunction = (b, gameSpeed) =>
             {
-                data.UserValues[3] += gameSpeed;
-                var v = b.GetLinearVelocity();
-                double dvx = v.X - data.UserValues[1];
-                double dvy = v.Y - data.UserValues[2];
-                double impulseDelta = Math.Sqrt(dvx * dvx + dvy * dvy);
-                var pPx = b.GetPosition() * B2Settings.PixelsPerMeter;
-
-                // Shatter on hard contact / bounce / floor hit after launching
-                bool hitWorld = HitMask.HitTestWorld(pPx.X, pPx.Y + 4, World) ||
-                                HitMask.HitTestWorld(pPx.X + Math.Sign(v.X) * 4, pPx.Y, World) ||
-                                HitMask.HitTestCloud(pPx.X, pPx.Y + 4, World);
-
-                if (data.UserValues[3] >= 2.0 && (impulseDelta > 2.2 || (hitWorld && v.Length() < 4.0)))
+                // AS3 MapPremadeItems.as:2310-2328 — emit FIRE particle every 1 tick at bottle neck (0, -5/30)
+                data.UserValues[1] -= gameSpeed;
+                if (data.UserValues[1] <= 0)
                 {
-                    data.ForceDestruction();
-                    return;
+                    var wp = b.GetWorldPoint(new B2Vec2(0, -5.0 / B2Settings.PixelsPerMeter));
+                    onEmitParticle?.Invoke("FIRE", wp.X * B2Settings.PixelsPerMeter, wp.Y * B2Settings.PixelsPerMeter);
+                    data.UserValues[1] = 1.0;
                 }
-                data.UserValues[1] = v.X;
-                data.UserValues[2] = v.Y;
             };
         }
 
@@ -835,12 +942,16 @@ public sealed class MapRuntime
             IdNumber = AllocateBodyId(),
             DrawHitBox = false,
             DrawShapeMC = true,
-            IsGlass = isMolotov,
+            IsGlass = false,
             IsMolotov = isMolotov,
-            BulletTransparent = !isMolotov,
-            MaterialType = data.MaterialType,
-            WidthPx = 7,
-            HeightPx = isMolotov ? 10 : 6,
+            IsThrowableObject = true,
+            IgnoreCoverId = ignoreCoverId,
+            CanBeHazard = true,
+            BulletTransparent = false, // Both GRENADE_THROWN and MOLOTOV_THROWN are shootable (BulletSolidList)
+            LaserVisibleOnObject = true,
+            MaterialType = "METAL",
+            WidthPx = 5,
+            HeightPx = 5,
             OnForceDestruction = data.ForceDestruction,
             Payload = data
         };

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T13:39:59.344Z",
+  "generatedAt": "2026-12-02T17:40:41.048Z",
   "characters": {
     "player_hitarea": {
       "spriteId": 409,
@@ -4957,6 +4957,1658 @@
         }
       }
     },
+    "player_blood": {
+      "spriteId": 958,
+      "frameCount": 56,
+      "labels": {
+        "IDLE": {
+          "frameNumber": 1,
+          "childId": 822,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 822,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "JUMP": {
+          "frameNumber": 2,
+          "childId": 825,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -1,
+            "y": 0,
+            "scaleX": 0.996,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 825,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -1,
+                "y": 0,
+                "scaleX": 0.996,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "RUN": {
+          "frameNumber": 3,
+          "childId": 828,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -0.9,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 828,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -0.9,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "FALL_F": {
+          "frameNumber": 4,
+          "childId": 832,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1.003,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 832,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.003,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "FALL_B": {
+          "frameNumber": 5,
+          "childId": 835,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0.5,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 835,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0.5,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "KNOCKDOWN": {
+          "frameNumber": 6,
+          "childId": 839,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.998,
+            "scaleY": 1.001,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 839,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.998,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "KNEEL": {
+          "frameNumber": 7,
+          "childId": 841,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 841,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "COVER": {
+          "frameNumber": 8,
+          "childId": 842,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 842,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SPRINT": {
+          "frameNumber": 9,
+          "childId": 845,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 845,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "ROLL": {
+          "frameNumber": 10,
+          "childId": 848,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 848,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "KICK": {
+          "frameNumber": 11,
+          "childId": 850,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 850,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "DIVE": {
+          "frameNumber": 12,
+          "childId": 853,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": -1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 853,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": -1,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "PUNCH_01": {
+          "frameNumber": 13,
+          "childId": 856,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 856,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "PUNCH_02": {
+          "frameNumber": 14,
+          "childId": 859,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 859,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "PUNCH_03": {
+          "frameNumber": 15,
+          "childId": 862,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 862,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "MACHETE_01": {
+          "frameNumber": 16,
+          "childId": 865,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 865,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "MACHETE_02": {
+          "frameNumber": 17,
+          "childId": 867,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 867,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "MACHETE_03": {
+          "frameNumber": 18,
+          "childId": 870,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 870,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AXE_01": {
+          "frameNumber": 19,
+          "childId": 873,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 873,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AXE_02": {
+          "frameNumber": 20,
+          "childId": 876,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 876,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AXE_03": {
+          "frameNumber": 21,
+          "childId": 879,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 879,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SWORD_01": {
+          "frameNumber": 22,
+          "childId": 882,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 882,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SWORD_02": {
+          "frameNumber": 23,
+          "childId": 885,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 885,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SWORD_03": {
+          "frameNumber": 24,
+          "childId": 888,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 888,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_PISTOL": {
+          "frameNumber": 25,
+          "childId": 892,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -2,
+            "y": -11.5,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": null,
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 892,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -2,
+                "y": -11.5,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_PISTOL": {
+          "frameNumber": 26,
+          "childId": 894,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 894,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_MAGNUM": {
+          "frameNumber": 27,
+          "childId": 896,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -2,
+            "y": -11.5,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 896,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -2,
+                "y": -11.5,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_MAGNUM": {
+          "frameNumber": 28,
+          "childId": 898,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 898,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_RIFLE": {
+          "frameNumber": 29,
+          "childId": 900,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -5.5,
+            "y": -29,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 900,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -5.5,
+                "y": -29,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_RIFLE": {
+          "frameNumber": 30,
+          "childId": 902,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -4,
+            "y": -12,
+            "scaleX": 0.999,
+            "scaleY": 1.001,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 902,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -4,
+                "y": -12,
+                "scaleX": 0.999,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_UZI": {
+          "frameNumber": 31,
+          "childId": 904,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -24,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 904,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -24,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_UZI": {
+          "frameNumber": 32,
+          "childId": 906,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 0.999,
+            "scaleY": 1.001,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 906,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 0.999,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_SHOTGUN": {
+          "frameNumber": 33,
+          "childId": 908,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -28,
+            "scaleX": 0.999,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 908,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -28,
+                "scaleX": 0.999,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_SHOTGUN": {
+          "frameNumber": 34,
+          "childId": 911,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -4,
+            "y": -12,
+            "scaleX": 0.999,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 911,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -4,
+                "y": -12,
+                "scaleX": 0.999,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_SNIPER": {
+          "frameNumber": 35,
+          "childId": 913,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -37,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 913,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -37,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_SNIPER": {
+          "frameNumber": 36,
+          "childId": 915,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -4,
+            "y": -12,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 915,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -4,
+                "y": -12,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_BAZOOKA": {
+          "frameNumber": 37,
+          "childId": 917,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -26,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 917,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -26,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_BAZOOKA": {
+          "frameNumber": 38,
+          "childId": 919,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 890,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 919,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_FLAMETHROWER": {
+          "frameNumber": 39,
+          "childId": 923,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -29,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 921,
+              "childName": null,
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 923,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -29,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_FLAMETHROWER": {
+          "frameNumber": 40,
+          "childId": 925,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 921,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 925,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_GRENADE": {
+          "frameNumber": 41,
+          "childId": 929,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -2,
+            "y": -12,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 927,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 929,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -2,
+                "y": -12,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_MOLOTOV": {
+          "frameNumber": 42,
+          "childId": 929,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -2,
+            "y": -12,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 931,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 929,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -2,
+                "y": -12,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "THROW": {
+          "frameNumber": 43,
+          "childId": 933,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 933,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "ROCKET_RIDE_R": {
+          "frameNumber": 44,
+          "childId": 935,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 935,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "ROCKET_RIDE_L": {
+          "frameNumber": 46,
+          "childId": 935,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": -1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 935,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": -1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "CLIMB": {
+          "frameNumber": 47,
+          "childId": 939,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 939,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SLIDE": {
+          "frameNumber": 48,
+          "childId": 941,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 941,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_TURN": {
+          "frameNumber": 49,
+          "childId": 943,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1.004,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 943,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1.004,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "GRABBED": {
+          "frameNumber": 50,
+          "childId": 944,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 944,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "STUN_01": {
+          "frameNumber": 51,
+          "childId": 946,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 946,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "STUN_02": {
+          "frameNumber": 52,
+          "childId": 948,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 948,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "JUMPKICK": {
+          "frameNumber": 53,
+          "childId": 950,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 950,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "STAGGER": {
+          "frameNumber": 54,
+          "childId": 954,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 954,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "DEATH_KNEEL": {
+          "frameNumber": 55,
+          "childId": 957,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 957,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "EMPTY": {
+          "frameNumber": 56,
+          "childId": 408,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 408,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        }
+      }
+    },
     "player_agent": {
       "spriteId": 1162,
       "frameCount": 56,
@@ -6570,6 +8222,1658 @@
             {
               "depth": 1,
               "childId": 1161,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "EMPTY": {
+          "frameNumber": 56,
+          "childId": 408,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 408,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "player_burnt": {
+      "spriteId": 1209,
+      "frameCount": 56,
+      "labels": {
+        "IDLE": {
+          "frameNumber": 1,
+          "childId": 710,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 710,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "JUMP": {
+          "frameNumber": 2,
+          "childId": 712,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -1,
+            "y": 0,
+            "scaleX": 0.996,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 712,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -1,
+                "y": 0,
+                "scaleX": 0.996,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "RUN": {
+          "frameNumber": 3,
+          "childId": 713,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -0.9,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 713,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -0.9,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "FALL_F": {
+          "frameNumber": 4,
+          "childId": 1198,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1.003,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 1198,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.003,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "FALL_B": {
+          "frameNumber": 5,
+          "childId": 1201,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0.5,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 1201,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0.5,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "KNOCKDOWN": {
+          "frameNumber": 6,
+          "childId": 1204,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.998,
+            "scaleY": 1.001,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 1204,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.998,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "KNEEL": {
+          "frameNumber": 7,
+          "childId": 723,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 723,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "COVER": {
+          "frameNumber": 8,
+          "childId": 724,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 724,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SPRINT": {
+          "frameNumber": 9,
+          "childId": 725,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 725,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "ROLL": {
+          "frameNumber": 10,
+          "childId": 728,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 0.997,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 728,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 0.997,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "KICK": {
+          "frameNumber": 11,
+          "childId": 729,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 729,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "DIVE": {
+          "frameNumber": 12,
+          "childId": 732,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": -1,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 732,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": -1,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "PUNCH_01": {
+          "frameNumber": 13,
+          "childId": 733,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 733,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "PUNCH_02": {
+          "frameNumber": 14,
+          "childId": 734,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 734,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "PUNCH_03": {
+          "frameNumber": 15,
+          "childId": 735,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 735,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "MACHETE_01": {
+          "frameNumber": 16,
+          "childId": 736,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 736,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "MACHETE_02": {
+          "frameNumber": 17,
+          "childId": 737,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 737,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "MACHETE_03": {
+          "frameNumber": 18,
+          "childId": 738,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 738,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AXE_01": {
+          "frameNumber": 19,
+          "childId": 739,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 739,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AXE_02": {
+          "frameNumber": 20,
+          "childId": 740,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 740,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AXE_03": {
+          "frameNumber": 21,
+          "childId": 741,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 741,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SWORD_01": {
+          "frameNumber": 22,
+          "childId": 742,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 742,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SWORD_02": {
+          "frameNumber": 23,
+          "childId": 743,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 743,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SWORD_03": {
+          "frameNumber": 24,
+          "childId": 744,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 744,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_PISTOL": {
+          "frameNumber": 25,
+          "childId": 747,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -2,
+            "y": -11.5,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": null,
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 747,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -2,
+                "y": -11.5,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_PISTOL": {
+          "frameNumber": 26,
+          "childId": 748,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 748,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_MAGNUM": {
+          "frameNumber": 27,
+          "childId": 750,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -2,
+            "y": -11.5,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 750,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -2,
+                "y": -11.5,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_MAGNUM": {
+          "frameNumber": 28,
+          "childId": 752,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 752,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_RIFLE": {
+          "frameNumber": 29,
+          "childId": 754,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -5.5,
+            "y": -29,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 754,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -5.5,
+                "y": -29,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_RIFLE": {
+          "frameNumber": 30,
+          "childId": 756,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -4,
+            "y": -12,
+            "scaleX": 0.999,
+            "scaleY": 1.001,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 756,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -4,
+                "y": -12,
+                "scaleX": 0.999,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_UZI": {
+          "frameNumber": 31,
+          "childId": 758,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -24,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 758,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -24,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_UZI": {
+          "frameNumber": 32,
+          "childId": 760,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 0.999,
+            "scaleY": 1.001,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 760,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 0.999,
+                "scaleY": 1.001,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_SHOTGUN": {
+          "frameNumber": 33,
+          "childId": 762,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -28,
+            "scaleX": 0.999,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 762,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -28,
+                "scaleX": 0.999,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_SHOTGUN": {
+          "frameNumber": 34,
+          "childId": 765,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -4,
+            "y": -12,
+            "scaleX": 0.999,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 765,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -4,
+                "y": -12,
+                "scaleX": 0.999,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_SNIPER": {
+          "frameNumber": 35,
+          "childId": 767,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -37,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 767,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -37,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_SNIPER": {
+          "frameNumber": 36,
+          "childId": 769,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -4,
+            "y": -12,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 769,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -4,
+                "y": -12,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_BAZOOKA": {
+          "frameNumber": 37,
+          "childId": 771,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -26,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 771,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -26,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_BAZOOKA": {
+          "frameNumber": 38,
+          "childId": 772,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 745,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 772,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "START_FLAMETHROWER": {
+          "frameNumber": 39,
+          "childId": 776,
+          "childName": "ANIM",
+          "matrix": {
+            "x": -6.5,
+            "y": -29,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 774,
+              "childName": null,
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 776,
+              "childName": "ANIM",
+              "matrix": {
+                "x": -6.5,
+                "y": -29,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_FLAMETHROWER": {
+          "frameNumber": 40,
+          "childId": 778,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -3,
+            "y": -12,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 774,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 778,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -3,
+                "y": -12,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_GRENADE": {
+          "frameNumber": 41,
+          "childId": 781,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -2,
+            "y": -12,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 779,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 781,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -2,
+                "y": -12,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_MOLOTOV": {
+          "frameNumber": 42,
+          "childId": 781,
+          "childName": "ANIM_WPN",
+          "matrix": {
+            "x": -2,
+            "y": -12,
+            "scaleX": 1.001,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 783,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            },
+            {
+              "depth": 3,
+              "childId": 781,
+              "childName": "ANIM_WPN",
+              "matrix": {
+                "x": -2,
+                "y": -12,
+                "scaleX": 1.001,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "THROW": {
+          "frameNumber": 43,
+          "childId": 784,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 784,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "ROCKET_RIDE_R": {
+          "frameNumber": 44,
+          "childId": 785,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 785,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "ROCKET_RIDE_L": {
+          "frameNumber": 46,
+          "childId": 785,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": -1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 785,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": -1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "CLIMB": {
+          "frameNumber": 47,
+          "childId": 789,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 789,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "SLIDE": {
+          "frameNumber": 48,
+          "childId": 791,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 791,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "AIM_TURN": {
+          "frameNumber": 49,
+          "childId": 792,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1.004,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 792,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1.004,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "GRABBED": {
+          "frameNumber": 50,
+          "childId": 1205,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 1205,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "STUN_01": {
+          "frameNumber": 51,
+          "childId": 794,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 794,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "STUN_02": {
+          "frameNumber": 52,
+          "childId": 795,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 795,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "JUMPKICK": {
+          "frameNumber": 53,
+          "childId": 796,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 796,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "STAGGER": {
+          "frameNumber": 54,
+          "childId": 797,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 797,
+              "childName": "ANIM",
+              "matrix": {
+                "x": 0,
+                "y": 0,
+                "scaleX": 1,
+                "scaleY": 1,
+                "rotation": 0
+              }
+            }
+          ]
+        },
+        "DEATH_KNEEL": {
+          "frameNumber": 55,
+          "childId": 1208,
+          "childName": "ANIM",
+          "matrix": {
+            "x": 0,
+            "y": 0,
+            "scaleX": 1,
+            "scaleY": 1,
+            "rotation": 0
+          },
+          "layers": [
+            {
+              "depth": 1,
+              "childId": 1208,
               "childName": "ANIM",
               "matrix": {
                 "x": 0,
@@ -21873,6 +25177,2304 @@
         }
       ]
     },
+    "822": {
+      "spriteId": 822,
+      "dirName": "DefineSprite_822",
+      "frameCount": 61,
+      "basePath": "/assets/sprites/DefineSprite_822/",
+      "offsetX": -10,
+      "offsetY": -20,
+      "boundsWidth": 17,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        }
+      ]
+    },
+    "825": {
+      "spriteId": 825,
+      "dirName": "DefineSprite_825",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_825/",
+      "offsetX": -9,
+      "offsetY": -22,
+      "boundsWidth": 18,
+      "boundsHeight": 23,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -9,
+          "y": -22
+        },
+        {
+          "x": -9,
+          "y": -22
+        }
+      ]
+    },
+    "828": {
+      "spriteId": 828,
+      "dirName": "DefineSprite_828",
+      "frameCount": 12,
+      "basePath": "/assets/sprites/DefineSprite_828/",
+      "offsetX": -11,
+      "offsetY": -21,
+      "boundsWidth": 19,
+      "boundsHeight": 22,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        },
+        {
+          "x": -11,
+          "y": -21
+        }
+      ]
+    },
+    "831": {
+      "spriteId": 831,
+      "dirName": "DefineSprite_831",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_831/",
+      "offsetX": -10,
+      "offsetY": -10,
+      "boundsWidth": 19,
+      "boundsHeight": 19,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -10
+        },
+        {
+          "x": -10,
+          "y": -10
+        }
+      ]
+    },
+    "832": {
+      "spriteId": 832,
+      "dirName": "DefineSprite_832",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_832/",
+      "offsetX": -10,
+      "offsetY": -15.998,
+      "boundsWidth": 19,
+      "boundsHeight": 18.997,
+      "helpMcChildId": 831,
+      "helpMcX": 0,
+      "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -15.998
+        }
+      ]
+    },
+    "834": {
+      "spriteId": 834,
+      "dirName": "DefineSprite_834",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_834/",
+      "offsetX": -8.5,
+      "offsetY": -10,
+      "boundsWidth": 16,
+      "boundsHeight": 19,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -8.5,
+          "y": -10
+        }
+      ]
+    },
+    "835": {
+      "spriteId": 835,
+      "dirName": "DefineSprite_835",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_835/",
+      "offsetX": -11.322,
+      "offsetY": -18.503,
+      "boundsWidth": 22.116,
+      "boundsHeight": 23.698,
+      "helpMcChildId": 834,
+      "helpMcX": 0,
+      "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -11.322,
+          "y": -18.503
+        }
+      ]
+    },
+    "839": {
+      "spriteId": 839,
+      "dirName": "DefineSprite_839",
+      "frameCount": 13,
+      "basePath": "/assets/sprites/DefineSprite_839/",
+      "offsetX": -11,
+      "offsetY": -16,
+      "boundsWidth": 21,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        }
+      ]
+    },
+    "841": {
+      "spriteId": 841,
+      "dirName": "DefineSprite_841",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_841/",
+      "offsetX": -8,
+      "offsetY": -16,
+      "boundsWidth": 15,
+      "boundsHeight": 17,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -8,
+          "y": -16
+        }
+      ]
+    },
+    "842": {
+      "spriteId": 842,
+      "dirName": "DefineSprite_842",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_842/",
+      "offsetX": -6.5,
+      "offsetY": -16,
+      "boundsWidth": 15,
+      "boundsHeight": 17,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -6.5,
+          "y": -16
+        }
+      ]
+    },
+    "845": {
+      "spriteId": 845,
+      "dirName": "DefineSprite_845",
+      "frameCount": 8,
+      "basePath": "/assets/sprites/DefineSprite_845/",
+      "offsetX": -12,
+      "offsetY": -21,
+      "boundsWidth": 22,
+      "boundsHeight": 22,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -12,
+          "y": -21
+        },
+        {
+          "x": -12,
+          "y": -21
+        },
+        {
+          "x": -12,
+          "y": -21
+        },
+        {
+          "x": -12,
+          "y": -21
+        },
+        {
+          "x": -12,
+          "y": -21
+        },
+        {
+          "x": -12,
+          "y": -21
+        },
+        {
+          "x": -12,
+          "y": -21
+        },
+        {
+          "x": -12,
+          "y": -21
+        }
+      ]
+    },
+    "848": {
+      "spriteId": 848,
+      "dirName": "DefineSprite_848",
+      "frameCount": 6,
+      "basePath": "/assets/sprites/DefineSprite_848/",
+      "offsetX": -8,
+      "offsetY": -15,
+      "boundsWidth": 17,
+      "boundsHeight": 16,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -8,
+          "y": -15
+        },
+        {
+          "x": -8,
+          "y": -15
+        },
+        {
+          "x": -8,
+          "y": -15
+        },
+        {
+          "x": -8,
+          "y": -15
+        },
+        {
+          "x": -8,
+          "y": -15
+        },
+        {
+          "x": -8,
+          "y": -15
+        }
+      ]
+    },
+    "850": {
+      "spriteId": 850,
+      "dirName": "DefineSprite_850",
+      "frameCount": 3,
+      "basePath": "/assets/sprites/DefineSprite_850/",
+      "offsetX": -12,
+      "offsetY": -20,
+      "boundsWidth": 20,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -12,
+          "y": -20
+        },
+        {
+          "x": -12,
+          "y": -20
+        },
+        {
+          "x": -12,
+          "y": -20
+        }
+      ]
+    },
+    "852": {
+      "spriteId": 852,
+      "dirName": "DefineSprite_852",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_852/",
+      "offsetX": -12,
+      "offsetY": -6,
+      "boundsWidth": 23,
+      "boundsHeight": 12,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -12,
+          "y": -6
+        }
+      ]
+    },
+    "853": {
+      "spriteId": 853,
+      "dirName": "DefineSprite_853",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_853/",
+      "offsetX": -13.022,
+      "offsetY": -8.283,
+      "boundsWidth": 25.07,
+      "boundsHeight": 16.788,
+      "helpMcChildId": 852,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -13.022,
+          "y": -8.283
+        }
+      ]
+    },
+    "856": {
+      "spriteId": 856,
+      "dirName": "DefineSprite_856",
+      "frameCount": 9,
+      "basePath": "/assets/sprites/DefineSprite_856/",
+      "offsetX": -10,
+      "offsetY": -20,
+      "boundsWidth": 21,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        }
+      ]
+    },
+    "859": {
+      "spriteId": 859,
+      "dirName": "DefineSprite_859",
+      "frameCount": 10,
+      "basePath": "/assets/sprites/DefineSprite_859/",
+      "offsetX": -8,
+      "offsetY": -20,
+      "boundsWidth": 18,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        },
+        {
+          "x": -8,
+          "y": -20
+        }
+      ]
+    },
+    "862": {
+      "spriteId": 862,
+      "dirName": "DefineSprite_862",
+      "frameCount": 11,
+      "basePath": "/assets/sprites/DefineSprite_862/",
+      "offsetX": -10,
+      "offsetY": -20,
+      "boundsWidth": 21,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        }
+      ]
+    },
+    "865": {
+      "spriteId": 865,
+      "dirName": "DefineSprite_865",
+      "frameCount": 9,
+      "basePath": "/assets/sprites/DefineSprite_865/",
+      "offsetX": -16,
+      "offsetY": -22,
+      "boundsWidth": 23,
+      "boundsHeight": 23,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -16,
+          "y": -22
+        },
+        {
+          "x": -16,
+          "y": -22
+        },
+        {
+          "x": -16,
+          "y": -22
+        },
+        {
+          "x": -16,
+          "y": -22
+        },
+        {
+          "x": -16,
+          "y": -22
+        },
+        {
+          "x": -16,
+          "y": -22
+        },
+        {
+          "x": -16,
+          "y": -22
+        },
+        {
+          "x": -16,
+          "y": -22
+        },
+        {
+          "x": -16,
+          "y": -22
+        }
+      ]
+    },
+    "867": {
+      "spriteId": 867,
+      "dirName": "DefineSprite_867",
+      "frameCount": 10,
+      "basePath": "/assets/sprites/DefineSprite_867/",
+      "offsetX": -18,
+      "offsetY": -23,
+      "boundsWidth": 25,
+      "boundsHeight": 24,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        },
+        {
+          "x": -18,
+          "y": -23
+        }
+      ]
+    },
+    "870": {
+      "spriteId": 870,
+      "dirName": "DefineSprite_870",
+      "frameCount": 11,
+      "basePath": "/assets/sprites/DefineSprite_870/",
+      "offsetX": -19,
+      "offsetY": -23,
+      "boundsWidth": 39,
+      "boundsHeight": 24,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        },
+        {
+          "x": -19,
+          "y": -23
+        }
+      ]
+    },
+    "873": {
+      "spriteId": 873,
+      "dirName": "DefineSprite_873",
+      "frameCount": 9,
+      "basePath": "/assets/sprites/DefineSprite_873/",
+      "offsetX": -15,
+      "offsetY": -28,
+      "boundsWidth": 24,
+      "boundsHeight": 29,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -15,
+          "y": -28
+        },
+        {
+          "x": -15,
+          "y": -28
+        },
+        {
+          "x": -15,
+          "y": -28
+        },
+        {
+          "x": -15,
+          "y": -28
+        },
+        {
+          "x": -15,
+          "y": -28
+        },
+        {
+          "x": -15,
+          "y": -28
+        },
+        {
+          "x": -15,
+          "y": -28
+        },
+        {
+          "x": -15,
+          "y": -28
+        },
+        {
+          "x": -15,
+          "y": -28
+        }
+      ]
+    },
+    "876": {
+      "spriteId": 876,
+      "dirName": "DefineSprite_876",
+      "frameCount": 10,
+      "basePath": "/assets/sprites/DefineSprite_876/",
+      "offsetX": -18.5,
+      "offsetY": -27,
+      "boundsWidth": 27,
+      "boundsHeight": 28,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        },
+        {
+          "x": -18.5,
+          "y": -27
+        }
+      ]
+    },
+    "879": {
+      "spriteId": 879,
+      "dirName": "DefineSprite_879",
+      "frameCount": 11,
+      "basePath": "/assets/sprites/DefineSprite_879/",
+      "offsetX": -17,
+      "offsetY": -21,
+      "boundsWidth": 34,
+      "boundsHeight": 23,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        },
+        {
+          "x": -17,
+          "y": -21
+        }
+      ]
+    },
+    "882": {
+      "spriteId": 882,
+      "dirName": "DefineSprite_882",
+      "frameCount": 9,
+      "basePath": "/assets/sprites/DefineSprite_882/",
+      "offsetX": -23.5,
+      "offsetY": -28,
+      "boundsWidth": 32,
+      "boundsHeight": 29,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -23.5,
+          "y": -28
+        },
+        {
+          "x": -23.5,
+          "y": -28
+        },
+        {
+          "x": -23.5,
+          "y": -28
+        },
+        {
+          "x": -23.5,
+          "y": -28
+        },
+        {
+          "x": -23.5,
+          "y": -28
+        },
+        {
+          "x": -23.5,
+          "y": -28
+        },
+        {
+          "x": -23.5,
+          "y": -28
+        },
+        {
+          "x": -23.5,
+          "y": -28
+        },
+        {
+          "x": -23.5,
+          "y": -28
+        }
+      ]
+    },
+    "885": {
+      "spriteId": 885,
+      "dirName": "DefineSprite_885",
+      "frameCount": 10,
+      "basePath": "/assets/sprites/DefineSprite_885/",
+      "offsetX": -19.5,
+      "offsetY": -28,
+      "boundsWidth": 27,
+      "boundsHeight": 29,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        },
+        {
+          "x": -19.5,
+          "y": -28
+        }
+      ]
+    },
+    "888": {
+      "spriteId": 888,
+      "dirName": "DefineSprite_888",
+      "frameCount": 11,
+      "basePath": "/assets/sprites/DefineSprite_888/",
+      "offsetX": -14.5,
+      "offsetY": -24,
+      "boundsWidth": 38,
+      "boundsHeight": 25,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        },
+        {
+          "x": -14.5,
+          "y": -24
+        }
+      ]
+    },
+    "890": {
+      "spriteId": 890,
+      "dirName": "DefineSprite_890",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_890/",
+      "offsetX": -6,
+      "offsetY": -15,
+      "boundsWidth": 12,
+      "boundsHeight": 16,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -6,
+          "y": -15
+        }
+      ]
+    },
+    "892": {
+      "spriteId": 892,
+      "dirName": "DefineSprite_892",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_892/",
+      "offsetX": -4.5,
+      "offsetY": -10.5,
+      "boundsWidth": 12,
+      "boundsHeight": 14,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -4.5,
+          "y": -10.5
+        },
+        {
+          "x": -4.5,
+          "y": -10.5
+        }
+      ]
+    },
+    "894": {
+      "spriteId": 894,
+      "dirName": "DefineSprite_894",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_894/",
+      "offsetX": -5.5,
+      "offsetY": -8,
+      "boundsWidth": 19,
+      "boundsHeight": 12,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -5.5,
+          "y": -8
+        },
+        {
+          "x": -5.5,
+          "y": -8
+        }
+      ]
+    },
+    "896": {
+      "spriteId": 896,
+      "dirName": "DefineSprite_896",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_896/",
+      "offsetX": -4.5,
+      "offsetY": -11.5,
+      "boundsWidth": 12,
+      "boundsHeight": 15,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -4.5,
+          "y": -11.5
+        },
+        {
+          "x": -4.5,
+          "y": -11.5
+        }
+      ]
+    },
+    "898": {
+      "spriteId": 898,
+      "dirName": "DefineSprite_898",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_898/",
+      "offsetX": -5.5,
+      "offsetY": -8,
+      "boundsWidth": 21,
+      "boundsHeight": 12,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -5.5,
+          "y": -8
+        },
+        {
+          "x": -5.5,
+          "y": -8
+        }
+      ]
+    },
+    "900": {
+      "spriteId": 900,
+      "dirName": "DefineSprite_900",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_900/",
+      "offsetX": 0,
+      "offsetY": 0,
+      "boundsWidth": 13,
+      "boundsHeight": 20,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "902": {
+      "spriteId": 902,
+      "dirName": "DefineSprite_902",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_902/",
+      "offsetX": -5,
+      "offsetY": -8,
+      "boundsWidth": 24.5,
+      "boundsHeight": 13,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -5,
+          "y": -8
+        },
+        {
+          "x": -5,
+          "y": -8
+        }
+      ]
+    },
+    "904": {
+      "spriteId": 904,
+      "dirName": "DefineSprite_904",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_904/",
+      "offsetX": 0,
+      "offsetY": 0,
+      "boundsWidth": 12,
+      "boundsHeight": 16,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "906": {
+      "spriteId": 906,
+      "dirName": "DefineSprite_906",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_906/",
+      "offsetX": -5.5,
+      "offsetY": -8,
+      "boundsWidth": 20,
+      "boundsHeight": 12,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -5.5,
+          "y": -8
+        },
+        {
+          "x": -5.5,
+          "y": -8
+        }
+      ]
+    },
+    "908": {
+      "spriteId": 908,
+      "dirName": "DefineSprite_908",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_908/",
+      "offsetX": 0,
+      "offsetY": 0,
+      "boundsWidth": 12,
+      "boundsHeight": 20,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "911": {
+      "spriteId": 911,
+      "dirName": "DefineSprite_911",
+      "frameCount": 3,
+      "basePath": "/assets/sprites/DefineSprite_911/",
+      "offsetX": -6,
+      "offsetY": -8.3,
+      "boundsWidth": 22.998,
+      "boundsHeight": 14.433,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -6,
+          "y": -8.3
+        },
+        {
+          "x": -6,
+          "y": -8.3
+        },
+        {
+          "x": -6,
+          "y": -8.3
+        }
+      ]
+    },
+    "913": {
+      "spriteId": 913,
+      "dirName": "DefineSprite_913",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_913/",
+      "offsetX": 0,
+      "offsetY": 0,
+      "boundsWidth": 12,
+      "boundsHeight": 29,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "915": {
+      "spriteId": 915,
+      "dirName": "DefineSprite_915",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_915/",
+      "offsetX": -5.5,
+      "offsetY": -8,
+      "boundsWidth": 33,
+      "boundsHeight": 13,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -5.5,
+          "y": -8
+        },
+        {
+          "x": -5.5,
+          "y": -8
+        }
+      ]
+    },
+    "917": {
+      "spriteId": 917,
+      "dirName": "DefineSprite_917",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_917/",
+      "offsetX": 0,
+      "offsetY": 0,
+      "boundsWidth": 12,
+      "boundsHeight": 18,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "919": {
+      "spriteId": 919,
+      "dirName": "DefineSprite_919",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_919/",
+      "offsetX": -11.5,
+      "offsetY": -8,
+      "boundsWidth": 26,
+      "boundsHeight": 12,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -11.5,
+          "y": -8
+        },
+        {
+          "x": -11.5,
+          "y": -8
+        }
+      ]
+    },
+    "921": {
+      "spriteId": 921,
+      "dirName": "DefineSprite_921",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_921/",
+      "offsetX": -8,
+      "offsetY": -15,
+      "boundsWidth": 14,
+      "boundsHeight": 16,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -8,
+          "y": -15
+        }
+      ]
+    },
+    "923": {
+      "spriteId": 923,
+      "dirName": "DefineSprite_923",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_923/",
+      "offsetX": 0,
+      "offsetY": 0,
+      "boundsWidth": 13,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": 0,
+          "y": 0
+        },
+        {
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "925": {
+      "spriteId": 925,
+      "dirName": "DefineSprite_925",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_925/",
+      "offsetX": -5.5,
+      "offsetY": -8,
+      "boundsWidth": 23,
+      "boundsHeight": 13,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -5.5,
+          "y": -8
+        }
+      ]
+    },
+    "927": {
+      "spriteId": 927,
+      "dirName": "DefineSprite_927",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_927/",
+      "offsetX": -10,
+      "offsetY": -15,
+      "boundsWidth": 16,
+      "boundsHeight": 16,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -15
+        }
+      ]
+    },
+    "929": {
+      "spriteId": 929,
+      "dirName": "DefineSprite_929",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_929/",
+      "offsetX": -4.5,
+      "offsetY": -8,
+      "boundsWidth": 14,
+      "boundsHeight": 12,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -4.5,
+          "y": -8
+        }
+      ]
+    },
+    "931": {
+      "spriteId": 931,
+      "dirName": "DefineSprite_931",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_931/",
+      "offsetX": -10,
+      "offsetY": -15,
+      "boundsWidth": 16,
+      "boundsHeight": 16,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -15
+        }
+      ]
+    },
+    "933": {
+      "spriteId": 933,
+      "dirName": "DefineSprite_933",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_933/",
+      "offsetX": -9,
+      "offsetY": -20,
+      "boundsWidth": 20,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -9,
+          "y": -20
+        },
+        {
+          "x": -9,
+          "y": -20
+        }
+      ]
+    },
+    "935": {
+      "spriteId": 935,
+      "dirName": "DefineSprite_935",
+      "frameCount": 4,
+      "basePath": "/assets/sprites/DefineSprite_935/",
+      "offsetX": -6.5,
+      "offsetY": -10.5,
+      "boundsWidth": 15,
+      "boundsHeight": 17,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -6.5,
+          "y": -10.5
+        },
+        {
+          "x": -6.5,
+          "y": -10.5
+        },
+        {
+          "x": -6.5,
+          "y": -10.5
+        },
+        {
+          "x": -6.5,
+          "y": -10.5
+        }
+      ]
+    },
+    "939": {
+      "spriteId": 939,
+      "dirName": "DefineSprite_939",
+      "frameCount": 8,
+      "basePath": "/assets/sprites/DefineSprite_939/",
+      "offsetX": -8.5,
+      "offsetY": -20,
+      "boundsWidth": 17,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -8.5,
+          "y": -20
+        },
+        {
+          "x": -8.5,
+          "y": -20
+        },
+        {
+          "x": -8.5,
+          "y": -20
+        },
+        {
+          "x": -8.5,
+          "y": -20
+        },
+        {
+          "x": -8.5,
+          "y": -20
+        },
+        {
+          "x": -8.5,
+          "y": -20
+        },
+        {
+          "x": -8.5,
+          "y": -20
+        },
+        {
+          "x": -8.5,
+          "y": -20
+        }
+      ]
+    },
+    "941": {
+      "spriteId": 941,
+      "dirName": "DefineSprite_941",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_941/",
+      "offsetX": -7.5,
+      "offsetY": -20,
+      "boundsWidth": 15,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -7.5,
+          "y": -20
+        }
+      ]
+    },
+    "943": {
+      "spriteId": 943,
+      "dirName": "DefineSprite_943",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_943/",
+      "offsetX": -2.5,
+      "offsetY": -18,
+      "boundsWidth": 4,
+      "boundsHeight": 4,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -2.5,
+          "y": -18
+        }
+      ]
+    },
+    "944": {
+      "spriteId": 944,
+      "dirName": "DefineSprite_944",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_944/",
+      "offsetX": -10,
+      "offsetY": -10,
+      "boundsWidth": 19,
+      "boundsHeight": 19,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": 831,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -10
+        }
+      ]
+    },
+    "946": {
+      "spriteId": 946,
+      "dirName": "DefineSprite_946",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_946/",
+      "offsetX": -10,
+      "offsetY": -19,
+      "boundsWidth": 17,
+      "boundsHeight": 20,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -19
+        }
+      ]
+    },
+    "948": {
+      "spriteId": 948,
+      "dirName": "DefineSprite_948",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_948/",
+      "offsetX": -7,
+      "offsetY": -20,
+      "boundsWidth": 14,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -7,
+          "y": -20
+        }
+      ]
+    },
+    "950": {
+      "spriteId": 950,
+      "dirName": "DefineSprite_950",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_950/",
+      "offsetX": -8,
+      "offsetY": -20,
+      "boundsWidth": 19,
+      "boundsHeight": 20,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -8,
+          "y": -20
+        }
+      ]
+    },
+    "954": {
+      "spriteId": 954,
+      "dirName": "DefineSprite_954",
+      "frameCount": 12,
+      "basePath": "/assets/sprites/DefineSprite_954/",
+      "offsetX": -7,
+      "offsetY": -19,
+      "boundsWidth": 15,
+      "boundsHeight": 20,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        },
+        {
+          "x": -7,
+          "y": -19
+        }
+      ]
+    },
+    "957": {
+      "spriteId": 957,
+      "dirName": "DefineSprite_957",
+      "frameCount": 6,
+      "basePath": "/assets/sprites/DefineSprite_957/",
+      "offsetX": -10,
+      "offsetY": -20,
+      "boundsWidth": 17,
+      "boundsHeight": 22,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        }
+      ]
+    },
     "1026": {
       "spriteId": 1026,
       "dirName": "DefineSprite_1026",
@@ -24288,6 +29890,232 @@
       "dirName": "DefineSprite_1161",
       "frameCount": 6,
       "basePath": "/assets/sprites/DefineSprite_1161/",
+      "offsetX": -10,
+      "offsetY": -20,
+      "boundsWidth": 17,
+      "boundsHeight": 22,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        },
+        {
+          "x": -10,
+          "y": -20
+        }
+      ]
+    },
+    "1197": {
+      "spriteId": 1197,
+      "dirName": "DefineSprite_1197",
+      "frameCount": 2,
+      "basePath": "/assets/sprites/DefineSprite_1197/",
+      "offsetX": -10,
+      "offsetY": -10,
+      "boundsWidth": 19,
+      "boundsHeight": 19,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -10
+        },
+        {
+          "x": -10,
+          "y": -10
+        }
+      ]
+    },
+    "1198": {
+      "spriteId": 1198,
+      "dirName": "DefineSprite_1198",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_1198/",
+      "offsetX": -10,
+      "offsetY": -15.998,
+      "boundsWidth": 19,
+      "boundsHeight": 18.997,
+      "helpMcChildId": 1197,
+      "helpMcX": 0,
+      "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -15.998
+        }
+      ]
+    },
+    "1200": {
+      "spriteId": 1200,
+      "dirName": "DefineSprite_1200",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_1200/",
+      "offsetX": -8.5,
+      "offsetY": -10,
+      "boundsWidth": 16,
+      "boundsHeight": 19,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -8.5,
+          "y": -10
+        }
+      ]
+    },
+    "1201": {
+      "spriteId": 1201,
+      "dirName": "DefineSprite_1201",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_1201/",
+      "offsetX": -11.322,
+      "offsetY": -18.503,
+      "boundsWidth": 22.116,
+      "boundsHeight": 23.698,
+      "helpMcChildId": 1200,
+      "helpMcX": 0,
+      "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -11.322,
+          "y": -18.503
+        }
+      ]
+    },
+    "1204": {
+      "spriteId": 1204,
+      "dirName": "DefineSprite_1204",
+      "frameCount": 13,
+      "basePath": "/assets/sprites/DefineSprite_1204/",
+      "offsetX": -11,
+      "offsetY": -16,
+      "boundsWidth": 21,
+      "boundsHeight": 21,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        },
+        {
+          "x": -11,
+          "y": -16
+        }
+      ]
+    },
+    "1205": {
+      "spriteId": 1205,
+      "dirName": "DefineSprite_1205",
+      "frameCount": 1,
+      "basePath": "/assets/sprites/DefineSprite_1205/",
+      "offsetX": -10,
+      "offsetY": -10,
+      "boundsWidth": 19,
+      "boundsHeight": 19,
+      "helpMcChildId": null,
+      "helpMcX": 0,
+      "helpMcY": 0,
+      "dollChildId": 1197,
+      "dollX": 0,
+      "dollY": 0,
+      "frames": [
+        {
+          "x": -10,
+          "y": -10
+        }
+      ]
+    },
+    "1208": {
+      "spriteId": 1208,
+      "dirName": "DefineSprite_1208",
+      "frameCount": 6,
+      "basePath": "/assets/sprites/DefineSprite_1208/",
       "offsetX": -10,
       "offsetY": -20,
       "boundsWidth": 17,

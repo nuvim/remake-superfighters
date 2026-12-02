@@ -6,7 +6,7 @@ const SPRITES_DIR = path.resolve('decompiled/assets/sprites');
 const OUTPUT_DIR = path.resolve('content/base/characters');
 const OUTPUT_FILE = path.join(OUTPUT_DIR, 'sprite_database.json');
 
-// Known fighters + hitarea mapped by SWF DefineSpriteTag spriteId
+// Known fighters + hitarea + burnt/blood overlays mapped by SWF DefineSpriteTag spriteId
 const CHARACTER_SPRITES = {
   1372: 'player_billy',
   799: 'player_boris',
@@ -16,7 +16,9 @@ const CHARACTER_SPRITES = {
   1827: 'player_mac',
   1968: 'player_jeff',
   1162: 'player_agent',
-  409: 'player_hitarea'
+  409: 'player_hitarea',
+  1209: 'player_burnt',
+  958: 'player_blood'
 };
 
 function getAttr(attrStr, name) {

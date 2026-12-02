@@ -78,8 +78,10 @@ public sealed class PlayerState
     private bool _showFlashEffect;
     private int _flashEffectTimer;
     public int SlowmotionDelay { get; set; }
+    public bool ImmunityDisabled { get; set; }
     public double ImmunityTimer { get; set; }
-    public bool IsImmune => ImmunityTimer > 0;
+    public bool IsImmune => !ImmunityDisabled && ImmunityTimer > 0;
+    public bool PunchReady { get; set; }
     public double CritSmokeTimer { get; set; }
     public bool FireRank1Attached { get; set; }
     public bool Burned { get; set; }

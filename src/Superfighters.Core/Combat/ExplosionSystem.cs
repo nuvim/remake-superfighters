@@ -81,7 +81,9 @@ public sealed class ExplosionSystem
         }
 
         _sim.Shake.Add(5, 4);
-        _sim.EmitSound("EXPLOSION", x, y);
+        // Only emit default sound when caller did not already emit a specific destroy/rocket explosion SFX
+        if (string.IsNullOrWhiteSpace(sourceType))
+            _sim.EmitSound("BARREL_EXPLOSION", x, y);
         _sim.EmitEvent(SimEventKind.Explosion, sourceType, x, y, param1: BaseRadius);
         _sim.EmitParticle("explosion_centrum", x, y);
         _sim.Telemetry?.Log(_sim.Tick, "combat", "explosion_triggered", TelemetrySeverity.Info,
@@ -97,6 +99,7 @@ public sealed class ExplosionSystem
         int unblockedCount = RayCount;
 
         // First wave of 36 rays up to BaseRadius (Explosions.as:203-260)
+        // Tests both static world AND static clouds (_static_world_cloud_hitbox_mc) plus dynamic CanBlockExplosions.
         for (int r = 0; r < RayCount; r++)
         {
             double px = x, py = y;
@@ -105,7 +108,7 @@ public sealed class ExplosionSystem
                 px += _dirX[r] * RayStep;
                 py += _dirY[r] * RayStep;
 
-                if (_sim.HitMask.HitTestWorldOnly(px, py))
+                if (_sim.HitMask.HitTestWorldOnly(px, py) || _sim.HitMask.HitTestCloud(px, py))
                 {
                     rayBlocked[r] = true;
                     rayDist[r] = dist;
@@ -152,10 +155,24 @@ public sealed class ExplosionSystem
                 {
                     px += _dirX[r] * RayStep;
                     py += _dirY[r] * RayStep;
-                    if (_sim.HitMask.HitTestWorldOnly(px, py))
+                    if (_sim.HitMask.HitTestWorldOnly(px, py) || _sim.HitMask.HitTestCloud(px, py))
                     {
                         rayBlocked[r] = true;
                         rayDist[r] += d;
+                        break;
+                    }
+                    var dyn = _sim.HitMask.GetDynamicHitBodyAt(px, py, _sim.World, includeCloud: true);
+                    if (dyn?.UserData?.Payload is BodyData bd && bd.CanBlockExplosions)
+                    {
+                        rayBlocked[r] = true;
+                        rayDist[r] += d;
+                        if (bd.AffectedByExplosions)
+                        {
+                            double factor = Math.Min(1.0, (1.0 - (BaseRadius + d) / maxRadius) * 4.0) * 0.01 * dyn.GetMass();
+                            dyn.ApplyImpulse(new B2Vec2((px - x) * factor, (py - y - 10) * factor),
+                                new B2Vec2(px / B2Settings.PixelsPerMeter, py / B2Settings.PixelsPerMeter));
+                            bd.ApplyExplosionDamage(ExplosionDamageObjects * 0.1);
+                        }
                         break;
                     }
                 }
@@ -165,7 +182,7 @@ public sealed class ExplosionSystem
             }
         }
 
-        // Damage & launch players inside shockwave polygon (Explosions.as:331-374)
+        // Damage & launch players inside exact 36-vertex shockwave polygon (Explosions.as:310-374)
         int playersHit = 0;
         for (int i = 0; i < _sim.Players.Count; i++)
         {
@@ -176,7 +193,7 @@ public sealed class ExplosionSystem
             double dist = Math.Sqrt(dx * dx + dy * dy);
             if (dist > maxRadius + 8.0) continue;
 
-            if (!IsBlockedByRayMap(dx, dy, dist, rayDist))
+            if (IsInsideExplosionPolygon(p.MidPosX, p.MidPosY, x, y, dist, rayEndX, rayEndY))
             {
                 double falloff = dist <= maxRadius * 0.5 ? 1.0 : Math.Max(0.0, 1.0 - (dist - maxRadius * 0.5) / (maxRadius * 0.5));
                 if (falloff > 0)
@@ -204,7 +221,7 @@ public sealed class ExplosionSystem
             double dist = Math.Sqrt(dx * dx + dy * dy);
             if (dist > maxRadius + 8.0) continue;
 
-            if (!IsBlockedByRayMap(dx, dy, dist, rayDist))
+            if (IsInsideExplosionPolygon(bx, by - 4, x, y, dist, rayEndX, rayEndY))
             {
                 double falloff = dist <= maxRadius * 0.5 ? 1.0 : Math.Max(0.0, 1.0 - (dist * 2 - maxRadius) / maxRadius);
                 if (falloff > 0)
@@ -224,12 +241,18 @@ public sealed class ExplosionSystem
         return true;
     }
 
-    private static bool IsBlockedByRayMap(double dx, double dy, double dist, double[] rayDist)
+    private static bool IsInsideExplosionPolygon(double px, double py, double cx, double cy, double dist, double[] polyX, double[] polyY)
     {
-        if (dist < 4.0) return false;
-        double deg = Math.Atan2(dy, dx) * (180.0 / Math.PI);
-        if (deg < 0) deg += 360.0;
-        int rayIdx = ((int)Math.Round(deg / (360.0 / RayCount))) % RayCount;
-        return dist > rayDist[rayIdx] + 6.0;
+        // Exact ray-casting point-in-polygon matching Flash _explosion_mc.hitTestPoint (Explosions.as:310-337)
+        if (dist < 3.0) return true;
+        bool inside = false;
+        for (int i = 0, j = RayCount - 1; i < RayCount; j = i++)
+        {
+            double xi = polyX[i], yi = polyY[i];
+            double xj = polyX[j], yj = polyY[j];
+            if (((yi > py) != (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi))
+                inside = !inside;
+        }
+        return inside;
     }
 }

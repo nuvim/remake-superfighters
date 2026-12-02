@@ -439,8 +439,8 @@ public sealed class FlashParityCaptureTests
         var p0 = sim.GetPlayer(0)!;
         p0.GiveWeapon("SNIPER");
 
-        // Aim straight right (CurrentAimPitch = 0)
-        for (int t = 0; t < 4; t++)
+        // Aim straight right (CurrentAimPitch = 0) past START_SNIPER draw (2f + 2t AimTurningAroundDelay)
+        for (int t = 0; t < 6; t++)
             sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Fire) });
 
         // Live SWF values for Johnny AIM_SNIPER: ANIM_WPN=(-4,-12), LAZER_CENTER=(10,-3.5), FIRE_CENTER=(18.5,-1)

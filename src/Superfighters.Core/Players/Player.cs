@@ -41,6 +41,23 @@ public sealed partial class Player
     public double PrevPosY => _oldThisY;
     public int Facing => _scaleX;
     public double MidPosX => _thisX;
+
+    // AS3: Player.as:8435-8461
+    public bool CanBeCatched =>
+        !State.IsImmune &&
+        !State.StuckToRocket &&
+        !(State.Knockdowned && Animation.CurrentFrame < 10) &&
+        !State.GrabbedPlayer &&
+        !State.Gone &&
+        !State.GrabbedByPlayer;
+
+    // AS3: Player.as:8463-8485
+    public bool CanBePunched =>
+        !State.IsImmune &&
+        !State.Gone &&
+        !(State.KnockdownGrade >= 3 && State.Falling) &&
+        !(State.Knockdowned && State.OnGround && Animation.CurrentFrame < 10) &&
+        !State.GrabbedByPlayer;
     public double MidPosY
     {
         get
@@ -70,6 +87,8 @@ public sealed partial class Player
     // Internal AS3 movement / action fields
     private double _gameSpeed = 1.0;
     private double _bulletGameSpeed = 1.0;
+    public double BulletGameSpeed => _bulletGameSpeed;
+    public double GameSpeed => _gameSpeed;
     private int _slowmotionTimer;
     private double _slowmotionModifier = 1.0;
     private int _despawnTimer = 24 * 6;
@@ -152,21 +171,62 @@ public sealed partial class Player
     }
 
     /// <summary>
-    /// Exact teleport/reset matching AS3 oracle resets and Portal teleports.
+    /// Exact teleport/reset matching AS3 Player.as:8371-8418 (oracle resets and Portal teleports).
     /// </summary>
-    public void SetCoordinates(double x, double y, bool resetPrev = false, bool keepGrab = true)
+    public void SetCoordinates(double x, double y, bool resetPrev = false, bool keepGrab = true, bool inverseX = false)
     {
+        if (!keepGrab && State.GrabbedPlayer)
+        {
+            var victim = _sim.GetPlayer(State.GrabbedPlayerNr);
+            if (victim == null || !victim.IsBot)
+                DropGrabbedPlayer();
+        }
+
         _thisX = x;
         _thisY = y;
+        State.PortalDirectionX = 0;
+
+        if (inverseX)
+        {
+            State.AirVelocityX *= -1;
+            State.MovingDirectionInversed = State.MovingDirectionX != 0 ? State.MovingDirectionX : State.LastDirX;
+            State.MovingDirectionX *= -1;
+            State.LastDirX *= -1;
+            if (!State.StuckToRocket)
+            {
+                _scaleX *= -1;
+                if (State.GrabbedPlayer)
+                {
+                    _sim.GetPlayer(State.GrabbedPlayerNr)?.SetCoordinates(_thisX, _thisY, resetPrev: resetPrev, keepGrab: true, inverseX: true);
+                }
+            }
+            else
+            {
+                var rocket = _sim.Projectiles.GetRocketById(State.RocketRideProjectileId);
+                if (rocket != null)
+                {
+                    rocket.Angle = 180.0 - rocket.Angle;
+                    State.RocketRideAngle = rocket.Angle;
+                    State.RocketRideDirX = rocket.DirectionX;
+                }
+            }
+        }
+
+        if (State.StuckToRocket)
+        {
+            var rocket = _sim.Projectiles.GetRocketById(State.RocketRideProjectileId);
+            if (rocket != null)
+            {
+                rocket.PosX = _thisX;
+                rocket.PosY = _thisY;
+            }
+        }
+
         if (resetPrev)
         {
             _oldThisX = x;
             _oldThisY = y;
             TeleportedThisTick = true;
-        }
-        if (!keepGrab && State.GrabbedPlayer)
-        {
-            DropGrabbedPlayer();
         }
     }
 
@@ -306,8 +366,23 @@ public sealed partial class Player
         {
             AddSmokeTrace(1);
             State.RocketRideTimer += _gameSpeed;
-            if (IsKeyDown(InputButtons.Right)) State.RocketRideAngle += 20 * _gameSpeed;
-            if (IsKeyDown(InputButtons.Left)) State.RocketRideAngle -= 20 * _gameSpeed;
+            var rocket = _sim.Projectiles.GetRocketById(State.RocketRideProjectileId);
+            if (State.RocketRideTimer > 150)
+            {
+                if (rocket != null) rocket.DoExplode = true;
+                return;
+            }
+            // AS3 Player.as:3142-3149 — steering adds directly to rocket.Angle (preserving random wobble!)
+            if (IsKeyDown(InputButtons.Right))
+            {
+                State.RocketRideAngle += 20 * _gameSpeed;
+                if (rocket != null) rocket.Angle += 20 * _gameSpeed;
+            }
+            if (IsKeyDown(InputButtons.Left))
+            {
+                State.RocketRideAngle -= 20 * _gameSpeed;
+                if (rocket != null) rocket.Angle -= 20 * _gameSpeed;
+            }
             return;
         }
 
@@ -551,8 +626,34 @@ public sealed partial class Player
         if (State.AddSmokeEffect) AddSmokeTrace(2);
     }
 
+    // Pose-aware hitbox approximating Flash player_hitarea (SWF symbol 409) across KNOCKDOWN/DIVE/FALL/GRABBED/ROCKET_RIDE
     public bool ContainsPoint(double xPx, double yPx)
     {
+        if (State.Knockdowned && Animation.CurrentFrame <= 8)
+        {
+            // Flat prone body lying on the ground during KNOCKDOWN frames 1-8
+            return Math.Abs(xPx - _thisX) <= 9.0 &&
+                   yPx <= _thisY + 1.0 &&
+                   yPx >= _thisY - 6.0;
+        }
+
+        if (State.Diving || State.Falling || State.GrabbedByPlayer || State.StuckToRocket)
+        {
+            double rotDeg = State.GrabbedByPlayer ? Animation.GrabRotation : Animation.HelpRotation;
+            double rad = -rotDeg * (Math.PI / 180.0);
+            double cos = Math.Cos(rad);
+            double sin = Math.Sin(rad);
+            double cx = MidPosX;
+            double cy = MidPosY;
+            double dx = xPx - cx;
+            double dy = yPx - cy;
+            double lx = dx * cos - dy * sin;
+            double ly = dx * sin + dy * cos;
+            if (State.Diving || State.StuckToRocket)
+                return Math.Abs(lx) <= 8.5 && Math.Abs(ly) <= 4.5;
+            return Math.Abs(lx) <= 6.5 && Math.Abs(ly) <= 7.5;
+        }
+
         return Math.Abs(xPx - _thisX) <= State.PlayerEdgeDistance + 2.0 &&
                yPx <= _thisY + 1.0 &&
                yPx >= _thisY - State.PlayerHeight - 1.0;
@@ -590,14 +691,82 @@ public sealed partial class Player
         DropGrabbedPlayer();
     }
 
+    // AS3: Player.as:7807-7833 + MapPremadeItems.as:1166-1261 — spawns 5 Box2D CHAR_GIB_01..05 bodies with blood trails
     public void GibPlayer()
     {
-        if (State.IgnoreMe) return;
-        _sim.EmitSound("GIB", MidPosX, MidPosY);
-        for (int i = 0; i < 12; i++)
+        if (State.Gone) return;
+        if (_sim.CanActivateDeathSlowmo(PlayerNr))
         {
-            _sim.EmitParticle("BLOOD", MidPosX, MidPosY, Rng.Range(-3, 3), Rng.Range(-4, 0));
+            _sim.Slowmo.AddSlowmotion(new SlowmoData(0, 48, 24, 0.2));
         }
+        _sim.EmitSound("GIB", MidPosX, MidPosY);
+        _sim.EmitEffect("GIB", MidPosX, MidPosY);
+
+        for (int g = 1; g <= 5; g++)
+        {
+            string gibType = $"CHAR_GIB_0{g}";
+            double vx = State.AirVelocityX + Rng.Range(-3.0, 3.0);
+            double vy = State.AirVelocityY - 1.0 + Rng.Range(-2.5, 1.0);
+            double angVel = Rng.Range(-15.0, 15.0);
+            var gib = _sim.MapRuntime.SpawnPremadeObject(
+                gibType,
+                MidPosX / B2Settings.PixelsPerMeter,
+                MidPosY / B2Settings.PixelsPerMeter,
+                angle: Rng.Range(0, Math.PI * 2),
+                angularVelocity: angVel,
+                isFixedLamp: false,
+                initialVelocity: new B2Vec2(vx, vy));
+            if (gib?.UserData?.Payload is BodyData gbd)
+            {
+                gbd.IsDebris = true;
+                gbd.UserValues[0] = 40.0; // blood trail ticks
+                gbd.UserValues[1] = gib.GetPosition().X;
+                gbd.UserValues[2] = gib.GetPosition().Y;
+                double fadeElapsed = 0;
+                gbd.UpdateFunction = (b, gs) =>
+                {
+                    if (gbd.UserValues[0] > 0)
+                    {
+                        gbd.UserValues[0] -= gs;
+                        if (!b.IsSleeping())
+                        {
+                            if (!gbd.ThroughPortal)
+                            {
+                                double ddx = b.GetPosition().X - gbd.UserValues[1];
+                                double ddy = b.GetPosition().Y - gbd.UserValues[2];
+                                double d = Math.Sqrt(ddx * ddx + ddy * ddy);
+                                if (d >= 0.2)
+                                {
+                                    _sim.EmitParticle("BLOOD_GIB_TRACE",
+                                        b.GetPosition().X * B2Settings.PixelsPerMeter,
+                                        b.GetPosition().Y * B2Settings.PixelsPerMeter);
+                                    gbd.UserValues[1] = b.GetPosition().X;
+                                    gbd.UserValues[2] = b.GetPosition().Y;
+                                }
+                            }
+                            else
+                            {
+                                gbd.UserValues[1] = b.GetPosition().X;
+                                gbd.UserValues[2] = b.GetPosition().Y;
+                                gbd.ThroughPortal = false;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        fadeElapsed += gs;
+                        if (fadeElapsed >= 240.0)
+                        {
+                            gbd.VisualAlpha = Math.Clamp(1.0 - (fadeElapsed - 240.0) / 50.0, 0.0, 1.0);
+                            if (fadeElapsed >= 290.0) _sim.QueueBodyDestruction(b);
+                        }
+                    }
+                };
+            }
+        }
+
+        State.Gone = true;
+        State.BurnState = 0;
         IgnorePlayer();
     }
 

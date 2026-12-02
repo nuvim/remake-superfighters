@@ -50,7 +50,7 @@ public sealed class PremadeObjectDef
     public bool PlayerFragile { get; set; }
     public bool PlayerBounce { get; set; }
     public bool Kickable { get; set; }
-    public double KickPower { get; set; } = 1.0;
+    public double KickPower { get; set; }
     public bool KickWeightCalculation { get; set; }
     public bool BulletTransparent { get; set; }
     public bool AimTransparent { get; set; }
@@ -58,6 +58,11 @@ public sealed class PremadeObjectDef
     public bool LaserVisibleOnObject { get; set; }
     public bool PlayerTransparent { get; set; }
     public bool FixedRotation { get; set; }
+    public bool IsThrowableFragile { get; set; }
+    public bool IsThrowableObject { get; set; }
+    public bool IsGhost { get; set; }
+    public ushort CategoryBits { get; set; } = 2;
+    public ushort MaskBits { get; set; } = 0xFFFF;
     public double LinearDamping { get; set; }
     public double AngularDamping { get; set; }
 

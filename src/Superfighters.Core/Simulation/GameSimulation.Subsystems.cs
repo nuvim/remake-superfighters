@@ -33,6 +33,7 @@ public sealed partial class GameSimulation
         Explosions.Reset();
         Deconstructer.Reset();
         WeaponSpawns.Reset();
+        Portals.Reset();
     }
 
     partial void UpdateWeaponSpawns(double gameSpeed) => WeaponSpawns.Update(gameSpeed);

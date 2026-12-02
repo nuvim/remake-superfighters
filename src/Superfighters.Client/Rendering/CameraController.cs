@@ -16,11 +16,16 @@ public sealed class CameraController
     private double _curCenterX = 260;
     private double _curCenterY = 180;
     private double _curZoom = 2.0;
+    private double _fastSnapTimer;
     private bool _initialized;
 
     public bool ShowAll { get; set; }
 
-    public void Reset() => _initialized = false;
+    public void Reset()
+    {
+        _initialized = false;
+        _fastSnapTimer = 0;
+    }
 
     public Camera2D ComputeCamera(RenderWorldState world, int screenWidth, int screenHeight, double dtSeconds)
     {
@@ -90,6 +95,12 @@ public sealed class CameraController
         double zoomY = screenHeight / Math.Max(1.0, targetH);
         double desiredZoom = Math.Min(zoomX, zoomY);
 
+        if (world.PortalFastSnapRequested)
+        {
+            world.PortalFastSnapRequested = false;
+            _fastSnapTimer = 0.25; // AS3 Cam.as 3-tick fast-follow after portal teleport
+        }
+
         if (!_initialized)
         {
             _curCenterX = desiredCenterX;
@@ -99,8 +110,11 @@ public sealed class CameraController
         }
         else
         {
-            // Smooth exponential damping matching Cam.as 8-tick interpolation feel at any refresh rate
-            double blend = 1.0 - Math.Exp(-7.5 * Math.Clamp(dtSeconds, 0.001, 0.1));
+            double clampedDt = Math.Clamp(dtSeconds, 0.001, 0.1);
+            double rate = _fastSnapTimer > 0 ? 20.0 : 7.5;
+            if (_fastSnapTimer > 0) _fastSnapTimer = Math.Max(0, _fastSnapTimer - clampedDt);
+            // Smooth exponential damping matching Cam.as 8-tick (normal) / 3-tick (portal fast snap)
+            double blend = 1.0 - Math.Exp(-rate * clampedDt);
             _curCenterX += (desiredCenterX - _curCenterX) * blend;
             _curCenterY += (desiredCenterY - _curCenterY) * blend;
             _curZoom += (desiredZoom - _curZoom) * blend;

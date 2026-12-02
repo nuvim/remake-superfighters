@@ -136,17 +136,45 @@ public sealed class FlashContentExtractor
 
         void ParseCases(string methodBody, string shapeKind)
         {
-            var caseMatches = Regex.Matches(methodBody, @"case\s+""([A-Z0-9_]+)""\s*:");
-            for (int i = 0; i < caseMatches.Count; i++)
+            static int FindMatchingBrace(string text, int openBraceIdx)
             {
-                string type = caseMatches[i].Groups[1].Value;
-                int start = caseMatches[i].Index + caseMatches[i].Length;
-                int end = (i + 1 < caseMatches.Count) ? caseMatches[i + 1].Index : methodBody.Length;
-                string block = methodBody.Substring(start, end - start);
+                int depth = 0;
+                for (int k = openBraceIdx; k < text.Length; k++)
+                {
+                    if (text[k] == '{') depth++;
+                    else if (text[k] == '}')
+                    {
+                        depth--;
+                        if (depth == 0) return k;
+                    }
+                }
+                return text.Length - 1;
+            }
 
-                // Handle fall-through multi-case labels
-                if (string.IsNullOrWhiteSpace(block)) continue;
+            static List<(string Type, int LabelStart, int AfterColon)> FindTopLevelCases(string switchBody)
+            {
+                var found = new List<(string, int, int)>();
+                int depth = 0;
+                for (int k = 0; k < switchBody.Length; k++)
+                {
+                    char ch = switchBody[k];
+                    if (ch == '{') { depth++; continue; }
+                    if (ch == '}') { depth--; continue; }
+                    if (depth == 0 && ch == 'c' && switchBody.AsSpan(k).StartsWith("case ", StringComparison.Ordinal))
+                    {
+                        var m = Regex.Match(switchBody.Substring(k, Math.Min(80, switchBody.Length - k)), @"^case\s+""([A-Z0-9_]+)""\s*:");
+                        if (m.Success)
+                        {
+                            found.Add((m.Groups[1].Value, k, k + m.Length));
+                            k += m.Length - 1;
+                        }
+                    }
+                }
+                return found;
+            }
 
+            void ParseSingleTypeBlock(string type, string block)
+            {
                 var def = new PremadeObjectDef
                 {
                     Type = type,
@@ -227,6 +255,14 @@ public sealed class FlashContentExtractor
                 def.LaserTransparent = block.Contains("LaserTransparent = true", StringComparison.Ordinal);
                 def.LaserVisibleOnObject = block.Contains("LaserVisibleOnObject = true", StringComparison.Ordinal);
                 def.FixedRotation = block.Contains("fixedRotation = true", StringComparison.Ordinal);
+                def.IsThrowableFragile = block.Contains("IsThrowableFragile = true", StringComparison.Ordinal);
+                def.IsThrowableObject = block.Contains("IsThrowableObject = true", StringComparison.Ordinal);
+                def.IsGhost = block.Contains("filter.isGhost = true", StringComparison.Ordinal);
+
+                var catMatch = Regex.Match(block, @"filter\.categoryBits\s*=\s*(\d+)");
+                if (catMatch.Success) def.CategoryBits = ushort.Parse(catMatch.Groups[1].Value, CultureInfo.InvariantCulture);
+                var maskMatch = Regex.Match(block, @"filter\.maskBits\s*=\s*(\d+)");
+                if (maskMatch.Success) def.MaskBits = ushort.Parse(maskMatch.Groups[1].Value, CultureInfo.InvariantCulture);
 
                 var strMatch = Regex.Match(block, @"Strength\s*=\s*([0-9]+)");
                 if (strMatch.Success) def.Strength = int.Parse(strMatch.Groups[1].Value, CultureInfo.InvariantCulture);
@@ -269,6 +305,72 @@ public sealed class FlashContentExtractor
                 }
 
                 specs[type] = def;
+            }
+
+            var outerSwitchMatch = Regex.Match(methodBody, @"switch\s*\(\s*type\.toUpperCase\(\)\s*\)\s*\{");
+            if (!outerSwitchMatch.Success) return;
+            int outerOpen = outerSwitchMatch.Index + outerSwitchMatch.Length - 1;
+            int outerClose = FindMatchingBrace(methodBody, outerOpen);
+            string outerSwitchBody = methodBody.Substring(outerOpen + 1, outerClose - outerOpen - 1);
+
+            var topCases = FindTopLevelCases(outerSwitchBody);
+            int idx = 0;
+            while (idx < topCases.Count)
+            {
+                var groupTypes = new List<string> { topCases[idx].Type };
+                while (idx + 1 < topCases.Count &&
+                       string.IsNullOrWhiteSpace(outerSwitchBody.Substring(topCases[idx].AfterColon, topCases[idx + 1].LabelStart - topCases[idx].AfterColon)))
+                {
+                    idx++;
+                    groupTypes.Add(topCases[idx].Type);
+                }
+
+                int bodyStart = topCases[idx].AfterColon;
+                int bodyEnd = (idx + 1 < topCases.Count) ? topCases[idx + 1].LabelStart : outerSwitchBody.Length;
+                string groupBody = outerSwitchBody.Substring(bodyStart, bodyEnd - bodyStart);
+
+                var nestedMatch = Regex.Match(groupBody, @"switch\s*\(\s*type\.toUpperCase\(\)\s*\)\s*\{");
+                if (nestedMatch.Success)
+                {
+                    int nestedOpen = nestedMatch.Index + nestedMatch.Length - 1;
+                    int nestedClose = FindMatchingBrace(groupBody, nestedOpen);
+                    string outerPrefix = groupBody.Substring(0, nestedMatch.Index);
+                    string nestedBody = groupBody.Substring(nestedOpen + 1, nestedClose - nestedOpen - 1);
+                    string outerSuffix = groupBody.Substring(nestedClose + 1);
+
+                    var innerCases = FindTopLevelCases(nestedBody);
+                    var innerMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                    int j = 0;
+                    while (j < innerCases.Count)
+                    {
+                        var innerGroup = new List<string> { innerCases[j].Type };
+                        while (j + 1 < innerCases.Count &&
+                               string.IsNullOrWhiteSpace(nestedBody.Substring(innerCases[j].AfterColon, innerCases[j + 1].LabelStart - innerCases[j].AfterColon)))
+                        {
+                            j++;
+                            innerGroup.Add(innerCases[j].Type);
+                        }
+                        int iStart = innerCases[j].AfterColon;
+                        int iEnd = (j + 1 < innerCases.Count) ? innerCases[j + 1].LabelStart : nestedBody.Length;
+                        string iSlice = nestedBody.Substring(iStart, iEnd - iStart);
+                        foreach (string it in innerGroup) innerMap[it] = iSlice;
+                        j++;
+                    }
+
+                    foreach (string gt in groupTypes)
+                    {
+                        string perType = innerMap.TryGetValue(gt, out var inner) ? inner : string.Empty;
+                        ParseSingleTypeBlock(gt, perType + "\n" + outerPrefix + "\n" + outerSuffix);
+                    }
+                }
+                else
+                {
+                    foreach (string gt in groupTypes)
+                    {
+                        ParseSingleTypeBlock(gt, groupBody);
+                    }
+                }
+                idx++;
             }
         }
 
@@ -733,7 +835,7 @@ public sealed class FlashContentExtractor
             });
         }
 
-        // 4. Portals
+        // 4. Portals (AS3 PortalData(portal, targetPortal, triggerVelocity, inverseX, inverseY))
         foreach (Match pm in Regex.Matches(body, @"new\s+PortalData\(\s*new\s+Rectangle\(([^)]+)\)\s*,\s*new\s+Rectangle\(([^)]+)\)\s*,\s*new\s+Point\(([^)]+)\)\s*,\s*(true|false)\s*,\s*(true|false)\s*\)"))
         {
             var r1 = pm.Groups[1].Value.Split(',').Select(EvalSimpleExpr).ToArray();
@@ -744,8 +846,10 @@ public sealed class FlashContentExtractor
                 Rect1 = new RectDef { X = r1[0], Y = r1[1], Width = r1[2], Height = r1[3] },
                 Rect2 = new RectDef { X = r2[0], Y = r2[1], Width = r2[2], Height = r2[3] },
                 Dir = new Vec2Def { X = dir[0], Y = dir[1] },
-                AllowPlayers = pm.Groups[4].Value == "true",
-                AllowObjects = pm.Groups[5].Value == "true"
+                InverseX = pm.Groups[4].Value == "true",
+                InverseY = pm.Groups[5].Value == "true",
+                AllowPlayers = true,
+                AllowObjects = true
             });
         }
 

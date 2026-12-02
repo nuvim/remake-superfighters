@@ -25,8 +25,23 @@ public sealed class FireNode
     public B2Body? BurningBody { get; set; }
     public B2Body? FollowBody { get; set; }
     public B2Vec2 FollowLocalPos { get; set; }
+    public double StillTicks { get; set; }
     public bool Completed { get; set; }
-    public double Radius => 6.0;
+
+    // AS3 FireNodeData.as:443-454 — burning dynamic objects scale their fire radius to max(5, hypot(w, h)/2)
+    public double Radius
+    {
+        get
+        {
+            if (BurningBody?.UserData != null)
+            {
+                double w = BurningBody.UserData.WidthPx;
+                double h = BurningBody.UserData.HeightPx;
+                return Math.Max(5.0, Math.Sqrt(w * w + h * h) * 0.5);
+            }
+            return 6.0;
+        }
+    }
 
     public double TotalVel => Math.Sqrt(VelX * VelX + VelY * VelY);
     public bool CanBeMerged => !InAir && BurnPlayerTarget == null && BurningBody == null && FollowBody == null && !Completed;
@@ -141,7 +156,7 @@ public sealed class FireSystem
             {
                 double sx = x + dx * s / steps;
                 double sy = y + dy * s / steps;
-                if (_sim.HitMask.HitTestWorldOnly(sx, sy))
+                if (IsFireBlockedAt(sx, sy))
                 {
                     blocked = true;
                     break;
@@ -247,6 +262,7 @@ public sealed class FireSystem
                     bd.ApplyFireDamage(gameSpeed);
                     if (bd.OnlyBurnWhileWake)
                     {
+                        // AS3 FireNodeData.as:184-199 — extinguish after 10 ticks of vel² < 0.1 (resetting if moved)
                         if (n.BurningBody.IsSleeping())
                         {
                             bd.ObjectOnFire = false;
@@ -254,12 +270,16 @@ public sealed class FireSystem
                         }
                         else if (n.BurningBody.GetLinearVelocity().LengthSquared() < 0.1)
                         {
-                            n.BurnTimer -= gameSpeed * 10.0;
-                            if (n.BurnTimer <= 0)
+                            n.StillTicks += gameSpeed;
+                            if (n.StillTicks >= 10.0)
                             {
                                 bd.ObjectOnFire = false;
                                 n.Completed = true;
                             }
+                        }
+                        else
+                        {
+                            n.StillTicks = 0;
                         }
                     }
                     else if (bd.FireLifeSpan > 0 && n.LifeSpan > bd.FireLifeSpan)
@@ -344,13 +364,14 @@ public sealed class FireSystem
                 break;
             }
 
-            var carrier = _sim.HitMask.GetDynamicHitBodyAt(n.PosX, n.PosY, _sim.World, includeCloud: false);
-            if (carrier?.UserData?.CanCarryFire == true)
+            // AS3 Fires.as:332-375 — query FireCarrierList (includes non-hitbox carriers like BEACHBALL & HANGING_LAMP)
+            // and stick via FollowBody (without forcing AddFireToObject here; CheckObjectOverlap ignites burnables).
+            var carrier = _sim.HitMask.GetFireCarrierAt(n.PosX, n.PosY, _sim.World);
+            if (carrier != null)
             {
                 n.InAir = false;
                 n.FollowBody = carrier;
                 n.FollowLocalPos = carrier.GetLocalPoint(new B2Vec2(n.PosX / B2Settings.PixelsPerMeter, n.PosY / B2Settings.PixelsPerMeter));
-                AddFireToObject(carrier);
                 break;
             }
         }
@@ -374,6 +395,14 @@ public sealed class FireSystem
         }
     }
 
+    private bool IsFireBlockedAt(double x, double y)
+    {
+        if (_sim.HitMask.HitTestWorldOnly(x, y) || _sim.HitMask.HitTestCloud(x, y))
+            return true;
+        var dyn = _sim.HitMask.GetDynamicHitBodyAt(x, y, _sim.World, includeCloud: true);
+        return dyn?.UserData?.Payload is BodyData bd && bd.CanBlockFire;
+    }
+
     private void CheckObjectOverlap(double gameSpeed)
     {
         var burnList = _sim.World.BurnObjectList;
@@ -382,13 +411,16 @@ public sealed class FireSystem
             var body = burnList[i];
             if (body.IsDestroyed || body.UserData?.Payload is not BodyData bd || bd.ObjectOnFire) continue;
             var pos = body.GetPosition() * B2Settings.PixelsPerMeter;
-            double hw = (body.UserData.WidthPx * 0.5) + 6.0;
-            double hh = (body.UserData.HeightPx * 0.5) + 6.0;
+            double baseHw = body.UserData.WidthPx * 0.5;
+            double baseHh = body.UserData.HeightPx * 0.5;
 
             for (int n = _nodes.Count - 1; n >= 0; n--)
             {
                 var fn = _nodes[n];
-                if (Math.Abs(fn.PosX - pos.X) <= hw && Math.Abs(fn.PosY - pos.Y) <= hh)
+                // AS3 FireNodeData.as:584-591 — burning dynamic objects wait LifeSpan > 6 ticks before spreading fire
+                if (fn.BurningBody != null && fn.LifeSpan <= 6.0) continue;
+                double rad = fn.Radius;
+                if (Math.Abs(fn.PosX - pos.X) <= baseHw + rad && Math.Abs(fn.PosY - pos.Y) <= baseHh + rad)
                 {
                     AddFireToObject(body);
                     break;
@@ -402,12 +434,14 @@ public sealed class FireSystem
             var body = fireDmgList[i];
             if (body.IsDestroyed || body.UserData?.Payload is not BodyData bd) continue;
             var pos = body.GetPosition() * B2Settings.PixelsPerMeter;
-            double hw = (body.UserData.WidthPx * 0.5) + 6.0;
-            double hh = (body.UserData.HeightPx * 0.5) + 6.0;
+            double baseHw = body.UserData.WidthPx * 0.5;
+            double baseHh = body.UserData.HeightPx * 0.5;
             for (int n = _nodes.Count - 1; n >= 0; n--)
             {
                 var fn = _nodes[n];
-                if (Math.Abs(fn.PosX - pos.X) <= hw && Math.Abs(fn.PosY - pos.Y) <= hh)
+                if (fn.BurningBody != null && fn.LifeSpan <= 6.0) continue;
+                double rad = fn.Radius;
+                if (Math.Abs(fn.PosX - pos.X) <= baseHw + rad && Math.Abs(fn.PosY - pos.Y) <= baseHh + rad)
                 {
                     bd.ApplyFireDamage(gameSpeed * (fn.IsFlamethrower ? 6.0 : 2.0));
                     break;
@@ -427,7 +461,11 @@ public sealed class FireSystem
             {
                 var fn = _nodes[n];
                 if (fn.OwnerId == p.PlayerNr || fn.BurnPlayerTarget == p) continue;
-                if (Math.Abs(fn.PosX - p.MidPosX) <= 10.0 && fn.PosY <= p.PosY + 4 && fn.PosY >= p.PosY - p.State.PlayerHeight - 4)
+                if (fn.BurningBody != null && fn.LifeSpan <= 6.0) continue;
+                double rad = fn.Radius;
+                if (Math.Abs(fn.PosX - p.MidPosX) <= 4.0 + rad &&
+                    fn.PosY <= p.PosY + 4.0 &&
+                    fn.PosY >= p.PosY - p.State.PlayerHeight - rad)
                 {
                     if (fn.IsFlamethrower) p.State.BurnState += 20;
                     p.FireContact(true, 3.0);

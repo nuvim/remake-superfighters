@@ -308,6 +308,34 @@ public sealed class HitMask2D
         return null;
     }
 
+    public B2Body? GetLaserSolidAt(double xPx, double yPx, B2World world)
+    {
+        double pad = StrokeHalfWidthPx;
+        var list = world.LaserSolidList;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b.IsDestroyed) continue;
+            if (PointInDynamicBody(b, xPx, yPx, pad))
+                return b;
+        }
+        return null;
+    }
+
+    public B2Body? GetFireCarrierAt(double xPx, double yPx, B2World world)
+    {
+        double pad = StrokeHalfWidthPx;
+        var list = world.FireCarrierList;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var b = list[i];
+            if (b.IsDestroyed) continue;
+            if (PointInDynamicBody(b, xPx, yPx, pad))
+                return b;
+        }
+        return null;
+    }
+
     public bool PointInDynamicBody(B2Body body, double xPx, double yPx, double pad = 0.25)
     {
         var tag = body.UserData;
@@ -336,7 +364,7 @@ public sealed class HitMask2D
             var body = list[i];
             if (body.IsDestroyed) continue;
             var tag = body.UserData;
-            if (tag == null) continue;
+            if (tag == null || tag.InPortal) continue;
             if (cloudOnly && !tag.DrawCloudBox) continue;
             if (!cloudOnly && !tag.DrawHitBox) continue;
 

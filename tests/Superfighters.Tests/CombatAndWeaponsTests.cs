@@ -66,8 +66,8 @@ public sealed class CombatAndWeaponsTests
         int startAmmo = p1.State.CurrentRangeWeapon!.Ammo;
         double startHp = p2.State.Hp;
 
-        // Aim (Fire down), hold briefly, then fire (Fire up)
-        StepWith(sim, InputButtons.Fire, InputButtons.None, ticks: 4);
+        // Aim (Fire down) long enough for START_<WPN> draw (2f + 2t AimTurningAroundDelay), then fire (Fire up)
+        StepWith(sim, InputButtons.Fire, InputButtons.None, ticks: 6);
         if (weaponId == "SNIPER")
         {
             Assert.True(p1.LaserVisible, "SNIPER must project visible laser sight while aiming");
