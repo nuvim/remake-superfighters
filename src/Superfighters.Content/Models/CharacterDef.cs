@@ -50,6 +50,15 @@ public sealed class FrameOffsetDef
     public double Y { get; set; }
 }
 
+public sealed class WeaponSocketsDef
+{
+    public FrameOffsetDef? FireCenter { get; set; }
+    public FrameOffsetDef? LazerCenter { get; set; }
+    public FrameOffsetDef? AimPosition { get; set; }
+    public FrameOffsetDef? MuzzleCenter { get; set; }
+    public FrameOffsetDef? ShellCenter { get; set; }
+}
+
 public sealed class SubSpriteDef
 {
     public int SpriteId { get; set; }
@@ -63,6 +72,10 @@ public sealed class SubSpriteDef
     public int? HelpMcChildId { get; set; }
     public double HelpMcX { get; set; }
     public double HelpMcY { get; set; }
+    public int? DollChildId { get; set; }
+    public double DollX { get; set; }
+    public double DollY { get; set; }
+    public WeaponSocketsDef? Sockets { get; set; }
     public List<FrameOffsetDef> Frames { get; set; } = new();
 }
 

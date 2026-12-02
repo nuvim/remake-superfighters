@@ -43,6 +43,7 @@ public sealed class HostServer : IDisposable
     public string RoomName { get; set; } = "Superfighters Room";
     public string MapId { get; set; } = "storage";
     public int RoundsToWin { get; set; } = 5;
+    public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public int Port { get; private set; }
     public bool IsRunning => _server.IsRunning;
     public bool MatchRunning { get; private set; }
@@ -176,6 +177,7 @@ public sealed class HostServer : IDisposable
         {
             AutoManageRounds = true,
             RoundsToWin = RoundsToWin,
+            JumpKickMode = JumpKickMode,
             Replay = new ReplayRecorder()
         };
 

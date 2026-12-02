@@ -251,17 +251,49 @@ function main() {
     const bh = bounds ? round3(bounds.maxY - bounds.minY) : 0;
 
     // Detect inner HELPMC sprite (used by DIVE, FALL_F, FALL_B, ROCKET_RIDE for unrotated runtime HelpRotation)
+    // and inner DOLL sprite (used by GRABBED for victim GrabRotation = -diver.HelpRotation)
+    // plus named weapon sockets (FIRE_CENTER, LAZER_CENTER, AIM_POSITION, MUZZLE_CENTER, SHELL_CENTER) on ANIM_WPN.
     let helpMcChildId = null;
     let helpMcX = 0;
     let helpMcY = 0;
+    let dollChildId = null;
+    let dollX = 0;
+    let dollY = 0;
+    let sockets = null;
     if (subSpriteObj && subSpriteObj.frames.length > 0) {
-      const helpLayer = subSpriteObj.frames[0].layers.find(
+      const f0Layers = subSpriteObj.frames[0].layers;
+      const helpLayer = f0Layers.find(
         l => l.name && l.name.toUpperCase() === 'HELPMC' && spriteFrameCounts[l.characterId]
       );
       if (helpLayer) {
         helpMcChildId = helpLayer.characterId;
         helpMcX = round3(helpLayer.matrix.x);
         helpMcY = round3(helpLayer.matrix.y);
+      }
+
+      const dollLayer = f0Layers.find(
+        l => l.name && l.name.toUpperCase() === 'DOLL' && spriteFrameCounts[l.characterId]
+      );
+      if (dollLayer) {
+        dollChildId = dollLayer.characterId;
+        dollX = round3(dollLayer.matrix.x);
+        dollY = round3(dollLayer.matrix.y);
+      }
+
+      const sockMap = {
+        FIRE_CENTER: 'fireCenter',
+        LAZER_CENTER: 'lazerCenter',
+        AIM_POSITION: 'aimPosition',
+        MUZZLE_CENTER: 'muzzleCenter',
+        SHELL_CENTER: 'shellCenter'
+      };
+      for (const l of f0Layers) {
+        if (!l.name) continue;
+        const key = sockMap[l.name.toUpperCase()];
+        if (key) {
+          if (!sockets) sockets = {};
+          sockets[key] = { x: round3(l.matrix.x), y: round3(l.matrix.y) };
+        }
       }
     }
 
@@ -271,7 +303,7 @@ function main() {
       frames.push({ x: offX, y: offY });
     }
 
-    database.subSprites[childId] = {
+    const entry = {
       spriteId: childId,
       dirName: spriteFrameCounts[childId].dirName,
       frameCount,
@@ -283,11 +315,19 @@ function main() {
       helpMcChildId,
       helpMcX,
       helpMcY,
+      dollChildId,
+      dollX,
+      dollY,
       frames
     };
+    if (sockets) entry.sockets = sockets;
+    database.subSprites[childId] = entry;
 
     if (helpMcChildId) {
       registerSubSprite(helpMcChildId);
+    }
+    if (dollChildId) {
+      registerSubSprite(dollChildId);
     }
   }
 

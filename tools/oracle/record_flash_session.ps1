@@ -4,7 +4,7 @@ param(
     [switch]$BotArena,
     [string]$RufflePath = "C:\Program Files\ruffle\bin\ruffle.exe",
     [string]$GraphicsBackend = "dx12",
-    [int]$VideoFps = 24,
+    [int]$VideoFps = 15,
     [int]$TimeoutSeconds = 0
 )
 

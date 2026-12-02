@@ -304,9 +304,9 @@ public sealed partial class Player
             if (!inFront || dy > 16) continue;
 
             target.BeingKicked(dir, dmg, isJumpKick, PlayerNr);
-            if (isJumpKick)
+            if (isJumpKick && _sim.JumpKickMode == JumpKickMode.RemakeEnhanced)
             {
-                // Bounce back slightly off target on air kick
+                // Remake enhanced recoil off target on air kick (toggleable to ClassicFlash in Options)
                 State.AirVelocityX = -dir * 1.5;
                 State.AirVelocityY = -2.2;
             }
@@ -377,12 +377,63 @@ public sealed partial class Player
         State.StaggerTimer = ticks;
     }
 
-    // AS3: Player.as:6720-6900 (Aiming & Fire Sequence - AFS)
+    // AS3: Player.as:6518-6542, 6716-6744 — exact SWF ANIM_WPN local-to-world socket transform
+    public (double X, double Y) GetWeaponSocketWorld(string animType, string socketName, double fallbackDist = 10.0, double fallbackPerp = -2.0)
+    {
+        double animWpnX = -3.0;
+        double animWpnY = -12.0;
+        double sockX = fallbackDist;
+        double sockY = fallbackPerp;
+
+        if (_sim.Content.SpriteDatabase.Characters.TryGetValue(CharacterKey, out var charSprite) &&
+            charSprite.Labels.TryGetValue("AIM_" + animType, out var label))
+        {
+            var wpnLayer = label.Layers.FirstOrDefault(l =>
+                string.Equals(l.ChildName, "ANIM_WPN", StringComparison.OrdinalIgnoreCase));
+            if (wpnLayer != null)
+            {
+                if (wpnLayer.Matrix != null)
+                {
+                    animWpnX = wpnLayer.Matrix.X;
+                    animWpnY = wpnLayer.Matrix.Y;
+                }
+                if (_sim.Content.SpriteDatabase.SubSprites.TryGetValue(wpnLayer.ChildId.ToString(), out var sub) &&
+                    sub.Sockets != null)
+                {
+                    var sock = socketName.ToUpperInvariant() switch
+                    {
+                        "FIRE_CENTER" => sub.Sockets.FireCenter,
+                        "LAZER_CENTER" => sub.Sockets.LazerCenter,
+                        "AIM_POSITION" => sub.Sockets.AimPosition,
+                        "MUZZLE_CENTER" => sub.Sockets.MuzzleCenter,
+                        "SHELL_CENTER" => sub.Sockets.ShellCenter,
+                        _ => null
+                    };
+                    if (sock != null)
+                    {
+                        sockX = sock.X;
+                        sockY = sock.Y;
+                    }
+                }
+            }
+        }
+
+        double baseX = animWpnX * State.LastDirX + PosX;
+        double baseY = animWpnY + PosY;
+        double rad = State.CurrentAimAngle * (Math.PI / 180.0);
+        double perpRad = (State.CurrentAimAngle + 90.0) * (Math.PI / 180.0);
+        double worldX = baseX + Math.Cos(rad) * sockX + Math.Cos(perpRad) * sockY * State.LastDirX;
+        double worldY = baseY + Math.Sin(rad) * sockX + Math.Sin(perpRad) * sockY * State.LastDirX;
+        return (worldX, worldY);
+    }
+
+    // AS3: Player.as:6236-6279, 6465-6808 (Aiming & Fire Sequence - AFS)
     partial void RangedDown()
     {
-        if (!State.ControllAble || State.Climbing || State.CurrentRangeWeapon == null) return;
+        if (_cancelAimingAsap || _gameSpeed == 0 || State.StuckToRocket || State.Staggering) return;
+        if (State.Climbing || State.CurrentRangeWeapon == null) return;
 
-        if (!State.OnGround)
+        if (!State.ControllAble || State.Jumping)
         {
             _startAimAsap = true;
             return;
@@ -390,41 +441,47 @@ public sealed partial class Player
 
         if (State.Aiming && State.AimMode == 1)
         {
-            AbortAiming(true);
+            AbortAiming(false);
         }
 
-        if (!State.Aiming)
+        if (!State.Throwing && !State.Aiming)
         {
+            State.FastTrigger = true;
             State.AimMode = 0;
             State.Aiming = true;
-            State.DrawDelay = 3;
-            State.BackToIdleTimer = 18;
+            State.DrawDelay = 1;
+            State.BackToIdleTimer = 6;
             _cancelAimingAsap = false;
             if (!string.IsNullOrWhiteSpace(State.CurrentRangeWeapon.Properties.AimSound))
                 _sim.EmitSound(State.CurrentRangeWeapon.Properties.AimSound, PosX, PosY);
-
-            _sim.Telemetry?.Log(_sim.Tick, "combat", "ranged_down", TelemetrySeverity.Info, PlayerNr, PosX, PosY,
-                new Dictionary<string, object?>
-                {
-                    ["weapon"] = State.CurrentRangeWeapon.Id,
-                    ["aimAngle"] = Math.Round(State.CurrentAimAngle, 2),
-                    ["ammo"] = State.CurrentRangeWeapon.Ammo,
-                    ["backToIdle"] = State.BackToIdleTimer,
-                    ["cooldown"] = Math.Round(State.CurrentWeaponCooldown, 2)
-                });
         }
-        else if (!State.AFSInProgress && State.CurrentWeaponCooldown <= 0 && !State.AimTurningAroundDelay)
+        else if (State.Aiming && State.AimMode == 0)
         {
-            BeginAFS();
+            // Re-holding Fire during post-shot BackToIdleTimer keeps the exact CurrentAimPitch without resetting!
+            _cancelAimingAsap = false;
+            if (State.BackToIdleTimer < 6)
+                State.BackToIdleTimer = 6;
         }
+
+        _sim.Telemetry?.Log(_sim.Tick, "combat", "ranged_down", TelemetrySeverity.Info, PlayerNr, PosX, PosY,
+            new Dictionary<string, object?>
+            {
+                ["weapon"] = State.CurrentRangeWeapon.Id,
+                ["aimAngle"] = Math.Round(State.CurrentAimAngle, 2),
+                ["ammo"] = State.CurrentRangeWeapon.Ammo,
+                ["backToIdle"] = State.BackToIdleTimer,
+                ["cooldown"] = Math.Round(State.CurrentWeaponCooldown, 2)
+            });
     }
 
     partial void RangedUp()
     {
+        if (State.StuckToRocket || State.Staggering) return;
         _startAimAsap = false;
-        if (!State.Aiming || State.AimMode != 0 || State.CurrentRangeWeapon == null) return;
+        if (State.Throwing || !State.Aiming || State.AimMode != 0 || State.CurrentRangeWeapon == null) return;
 
-        bool willFire = !State.AFSInProgress && State.CurrentWeaponCooldown <= 0 && !State.AimTurningAroundDelay;
+        bool willFire = !State.AimTurningAroundDelay && !State.AFSInProgress &&
+                        State.CurrentWeaponCooldown <= 0 && State.DrawDelay <= 0;
         _sim.Telemetry?.Log(_sim.Tick, "combat", "ranged_up", TelemetrySeverity.Info, PlayerNr, PosX, PosY,
             new Dictionary<string, object?>
             {
@@ -437,211 +494,259 @@ public sealed partial class Player
                 ["willFire"] = willFire
             });
 
-        if (willFire)
+        if (!State.AimTurningAroundDelay)
         {
-            BeginAFS();
-            _cancelAimingAsap = true;
-        }
-        else if (State.AFSInProgress)
-        {
-            _cancelAimingAsap = true;
-        }
-        else
-        {
-            State.BackToIdleTimer = 8;
+            // Exact Flash Player.as:6275-6276: set BackToIdleTimer=6 and FireWeapon() WITHOUT cancelling aim!
+            State.BackToIdleTimer = 6;
+            if (willFire)
+            {
+                State.FastTrigger = false;
+                FireWeapon();
+            }
         }
     }
 
-    private void BeginAFS()
+    // AS3: Player.as:6465-6481
+    private void FireWeapon()
     {
         var wpn = State.CurrentRangeWeapon;
-        if (wpn == null) return;
+        if (wpn == null || State.CurrentWeaponCooldown > 0 || State.DrawDelay > 0 || State.AFSInProgress)
+            return;
 
-        if (wpn.Ammo <= 0)
+        if (wpn.Ammo > 0)
+        {
+            State.CurrentWeaponCooldown = wpn.Properties.WeaponCooldown;
+            State.CurrentFireFrame = 1;
+            State.LastFireFrame = 0;
+            ExecuteAFS(firstUpdate: true);
+        }
+        else
         {
             if (!string.IsNullOrWhiteSpace(wpn.Properties.EmptySound))
                 _sim.EmitSound(wpn.Properties.EmptySound, PosX, PosY);
-            State.EmptyWeaponRecoilBack = 4;
-            State.BackToIdleTimer = 8;
-            return;
+            State.EmptyWeaponRecoilBack = 2;
+            State.BackToIdleTimer = 6;
         }
-
-        State.CurrentFireFrame = 1;
-        State.LastFireFrame = 1;
-        State.BackToIdleTimer = 14;
     }
 
     partial void ProgressAFS()
     {
-        if (_afsUpdated) return;
-        _afsUpdated = true;
+        ExecuteAFS(firstUpdate: false);
+    }
 
-        if (State.CurrentWeaponCooldown > 0)
+    private void ExecuteAFS(bool firstUpdate)
+    {
+        if (!firstUpdate)
         {
-            State.CurrentWeaponCooldown = Math.Max(0, State.CurrentWeaponCooldown - _gameSpeed);
-        }
-
-        // Chain melee combo 1 -> 2 -> 3 at MinPunchComboFrame
-        if (State.Punching && !State.IsStunned && State.DoPunchCombo && State.PunchComboNr < 3 &&
-            Animation.CurrentFrame >= State.MinPunchComboFrame)
-        {
-            State.DoPunchCombo = false;
-            State.PunchComboNr++;
-            State.PunchHitPerformed = false;
-            Animation.ShowAnimation(State.MeleeAnimation + "_0" + State.PunchComboNr, forceRestart: true);
-
-            var mw = State.GetMeleeWeapon();
-            int cIdx = Math.Clamp(State.PunchComboNr - 1, 0, 2);
-            string snd = mw != null && cIdx < mw.Properties.SwingComboSounds.Count ? mw.Properties.SwingComboSounds[cIdx] : "MELEE_SWING";
-            _sim.EmitSound(snd, PosX, PosY);
-        }
-
-        // Track throw hold power
-        if (State.Aiming && State.AimMode == 1 && IsKeyDown(InputButtons.Throw))
-        {
-            State.ThrowHoldTicks = Math.Min(36, State.ThrowHoldTicks + 1);
-            State.BackToIdleTimer = 12;
-        }
-
-        // Continuous fire while holding Fire after DrawDelay completes (especially Flamethrower / Rifle / Uzi)
-        if (State.Aiming && State.AimMode == 0 && State.CurrentRangeWeapon != null &&
-            IsKeyDown(InputButtons.Fire) && !State.AFSInProgress &&
-            State.DrawDelay <= 0 && State.CurrentWeaponCooldown <= 0 && !State.AimTurningAroundDelay)
-        {
-            string id = State.CurrentRangeWeapon.Id;
-            if (id is "FLAMETHROWER" or "RIFLE" or "UZI")
+            // Chain melee combo 1 -> 2 -> 3 at MinPunchComboFrame
+            if (State.Punching && !State.IsStunned && State.DoPunchCombo && State.PunchComboNr < 3 &&
+                Animation.CurrentFrame >= State.MinPunchComboFrame)
             {
-                BeginAFS();
+                State.DoPunchCombo = false;
+                State.PunchComboNr++;
+                State.PunchHitPerformed = false;
+                Animation.ShowAnimation(State.MeleeAnimation + "_0" + State.PunchComboNr, forceRestart: true);
+
+                var mw = State.GetMeleeWeapon();
+                int cIdx = Math.Clamp(State.PunchComboNr - 1, 0, 2);
+                string snd = mw != null && cIdx < mw.Properties.SwingComboSounds.Count ? mw.Properties.SwingComboSounds[cIdx] : "MELEE_SWING";
+                _sim.EmitSound(snd, PosX, PosY);
+            }
+
+            // Track throw hold power
+            if (State.Aiming && State.AimMode == 1 && IsKeyDown(InputButtons.Throw))
+            {
+                State.ThrowHoldTicks = Math.Min(36, State.ThrowHoldTicks + 1);
+                State.BackToIdleTimer = 12;
+            }
+
+            // Continuous flame streaming while holding Fire on FLAMETHROWER
+            if (State.Aiming && State.AimMode == 0 && State.CurrentRangeWeapon != null &&
+                State.CurrentRangeWeapon.Id == "FLAMETHROWER" &&
+                IsKeyDown(InputButtons.Fire) && !State.AFSInProgress &&
+                State.DrawDelay <= 0 && State.CurrentWeaponCooldown <= 0 && !State.AimTurningAroundDelay)
+            {
+                State.FastTrigger = false;
+                FireWeapon();
+                return;
             }
         }
 
-        // Execute current AFS sequence step
-        if (State.AFSInProgress && State.CurrentRangeWeapon != null)
+        if (_afsUpdated) return;
+        _afsUpdated = true;
+
+        // Execute current AFS sequence step (AS3: Player.as:6687-6781)
+        if (State.CurrentFireFrame > 0 && State.CurrentRangeWeapon != null)
         {
+            if (!firstUpdate)
+            {
+                State.CurrentFireFrame += _gameSpeed;
+            }
+
             var wpn = State.CurrentRangeWeapon;
             var seq = wpn.Properties.FireSequence;
             if (seq.Count == 0)
             {
                 State.CurrentFireFrame = 0;
+                State.LastFireFrame = 0;
                 return;
             }
 
-            int idx = Math.Clamp(State.CurrentFireFrame - 1, 0, seq.Count - 1);
-            var part = seq[idx];
-            State.LastFireFrame = State.CurrentFireFrame;
-
-            double aimDeg = State.CurrentAimAngle;
-            double aimRad = aimDeg * (Math.PI / 180.0);
-            double muzzleX = MidPosX + Math.Cos(aimRad) * 10.0;
-            double muzzleY = MidPosY - 2.0 + Math.Sin(aimRad) * 10.0;
-
-            if (part.Bullets > 0)
+            int realFrame = Math.Clamp((int)Math.Floor(State.CurrentFireFrame), 1, seq.Count);
+            if (State.LastFireFrame != realFrame)
             {
-                if (wpn.Ammo > 0 && wpn.Properties.Projectile != null)
+                State.LastFireFrame = realFrame;
+                var part = seq[realFrame - 1];
+
+                if (part.End || realFrame >= seq.Count)
                 {
-                    int toFire = Math.Min(part.Bullets, wpn.Ammo);
-                    wpn.Ammo -= toFire;
-
-                    if (!string.IsNullOrWhiteSpace(part.FrameSound) && part.FrameSound != "NONE")
-                        _sim.EmitSound(part.FrameSound, muzzleX, muzzleY);
-                    if (part.UseMuzzleEffect && !string.IsNullOrWhiteSpace(wpn.Properties.MuzzleFlashEffect))
-                        _sim.EmitEffect(wpn.Properties.MuzzleFlashEffect, muzzleX, muzzleY);
-                    if (part.UseShellEffect && !string.IsNullOrWhiteSpace(wpn.Properties.ShellEffect))
-                        _sim.EmitParticle(wpn.Properties.ShellEffect, MidPosX, MidPosY - 2, -State.LastDirX * 1.4, -2.4);
-
-                    var projDef = wpn.Properties.Projectile;
-                    for (int b = 0; b < toFire; b++)
-                    {
-                        double spread;
-                        if (toFire > 1)
-                        {
-                            double t = toFire == 1 ? 0 : ((double)b / (toFire - 1) * 2.0 - 1.0);
-                            spread = t * wpn.Properties.AccuracyDeflection + (Rng.NextDouble() * 2.0 - 1.0) * 1.0;
-                        }
-                        else
-                        {
-                            spread = (Rng.NextDouble() * 2.0 - 1.0) * wpn.Properties.AccuracyDeflection;
-                        }
-
-                        double shotAngle = aimDeg + spread;
-                        if (projDef.IsFlame)
-                        {
-                            _sim.Fires.AddFlame(muzzleX, muzzleY, shotAngle, PlayerNr);
-                        }
-                        else if (projDef.IsRocket)
-                        {
-                            _sim.Projectiles.SpawnRocket(projDef, muzzleX, muzzleY, shotAngle, this);
-                            _sim.Shake.Add(2, 2);
-                        }
-                        else
-                        {
-                            _sim.Projectiles.SpawnBullet(projDef, muzzleX, muzzleY, shotAngle, this);
-                        }
-                    }
-
-                    _sim.Telemetry?.Log(_sim.Tick, "projectile", "shot_fired", TelemetrySeverity.Info, PlayerNr, muzzleX, muzzleY,
-                        new Dictionary<string, object?>
-                        {
-                            ["weapon"] = wpn.Id,
-                            ["angle"] = Math.Round(aimDeg, 1),
-                            ["bullets"] = toFire,
-                            ["ammoAfter"] = wpn.Ammo,
-                            ["playerX"] = Math.Round(PosX, 2),
-                            ["playerY"] = Math.Round(PosY, 2),
-                            ["dir"] = State.LastDirX,
-                            ["backToIdle"] = State.BackToIdleTimer,
-                            ["cancelAimQueued"] = _cancelAimingAsap
-                        });
+                    State.CurrentFireFrame = 0;
+                    State.LastFireFrame = 0;
                 }
-                else
+                else if (State.BackToIdleTimer < 6)
                 {
-                    if (!string.IsNullOrWhiteSpace(wpn.Properties.EmptySound))
-                        _sim.EmitSound(wpn.Properties.EmptySound, PosX, PosY);
-                    State.EmptyWeaponRecoilBack = 4;
-                    CancelAFS();
-                    return;
+                    State.BackToIdleTimer = 6;
                 }
-            }
-            else
-            {
+
+                string animType = wpn.Properties.AnimType;
+                double aimDeg = State.CurrentAimAngle;
+                var (fireX, fireY) = GetWeaponSocketWorld(animType, "FIRE_CENTER", fallbackDist: 10.0, fallbackPerp: -2.0);
+                var (muzzleX, muzzleY) = GetWeaponSocketWorld(animType, "MUZZLE_CENTER", fallbackDist: 12.0, fallbackPerp: -2.0);
+                var (shellX, shellY) = GetWeaponSocketWorld(animType, "SHELL_CENTER", fallbackDist: 6.5, fallbackPerp: -2.0);
+
                 if (!string.IsNullOrWhiteSpace(part.FrameSound) && part.FrameSound != "NONE")
-                    _sim.EmitSound(part.FrameSound, muzzleX, muzzleY);
+                    _sim.EmitSound(part.FrameSound, fireX, fireY);
                 if (part.UseShellEffect && !string.IsNullOrWhiteSpace(wpn.Properties.ShellEffect))
-                    _sim.EmitParticle(wpn.Properties.ShellEffect, MidPosX, MidPosY - 2, -State.LastDirX * 1.4, -2.4);
-            }
+                    _sim.EmitParticle(wpn.Properties.ShellEffect, shellX, shellY, -State.LastDirX * (1.0 + Rng.NextDouble()), -1.0 - Rng.NextDouble());
+                if (part.UseMuzzleEffect && !string.IsNullOrWhiteSpace(wpn.Properties.MuzzleFlashEffect))
+                    _sim.EmitEffect(wpn.Properties.MuzzleFlashEffect, muzzleX, muzzleY);
 
-            if (part.End || State.CurrentFireFrame >= seq.Count)
-            {
-                State.CurrentWeaponCooldown = wpn.Properties.WeaponCooldown;
-                State.CurrentFireFrame = 0;
-                State.BackToIdleTimer = 8;
-                if (_cancelAimingAsap)
+                if (part.Bullets > 0)
                 {
-                    _cancelAimingAsap = false;
-                    State.Aiming = false;
+                    if (wpn.Ammo > 0 && wpn.Properties.Projectile != null)
+                    {
+                        int toFire = Math.Min(part.Bullets, wpn.Ammo);
+                        wpn.Ammo -= toFire;
+
+                        var projDef = wpn.Properties.Projectile;
+                        for (int b = 0; b < toFire; b++)
+                        {
+                            double spread;
+                            if (toFire > 1)
+                            {
+                                double t = (double)b / (toFire - 1) * 2.0 - 1.0;
+                                spread = t * wpn.Properties.AccuracyDeflection + (Rng.NextDouble() * 2.0 - 1.0) * 1.0;
+                            }
+                            else
+                            {
+                                spread = (Rng.NextDouble() * 2.0 - 1.0) * wpn.Properties.AccuracyDeflection;
+                            }
+
+                            double shotAngle = aimDeg + spread;
+                            if (projDef.IsFlame)
+                            {
+                                _sim.Fires.AddFlame(fireX, fireY, shotAngle, PlayerNr);
+                            }
+                            else if (projDef.IsRocket)
+                            {
+                                _sim.Projectiles.SpawnRocket(projDef, fireX, fireY, shotAngle, this);
+                                _sim.Shake.Add(2, 2);
+                            }
+                            else
+                            {
+                                _sim.Projectiles.SpawnBullet(projDef, fireX, fireY, shotAngle, this);
+                            }
+                        }
+
+                        _sim.Telemetry?.Log(_sim.Tick, "projectile", "shot_fired", TelemetrySeverity.Info, PlayerNr, fireX, fireY,
+                            new Dictionary<string, object?>
+                            {
+                                ["weapon"] = wpn.Id,
+                                ["angle"] = Math.Round(aimDeg, 1),
+                                ["bullets"] = toFire,
+                                ["ammoAfter"] = wpn.Ammo,
+                                ["playerX"] = Math.Round(PosX, 2),
+                                ["playerY"] = Math.Round(PosY, 2),
+                                ["dir"] = State.LastDirX,
+                                ["backToIdle"] = State.BackToIdleTimer,
+                                ["cancelAimQueued"] = _cancelAimingAsap
+                            });
+                    }
+                    else
+                    {
+                        if (!string.IsNullOrWhiteSpace(wpn.Properties.EmptySound))
+                            _sim.EmitSound(wpn.Properties.EmptySound, PosX, PosY);
+                        State.EmptyWeaponRecoilBack = 2;
+                        State.CurrentFireFrame = 0;
+                        State.LastFireFrame = 0;
+                    }
                 }
-            }
-            else
-            {
-                State.CurrentFireFrame++;
             }
         }
-        else if (State.Aiming && State.AimMode == 0 && !IsKeyDown(InputButtons.Fire) && State.BackToIdleTimer <= 0)
+
+        // AS3: Player.as:6782-6808 — cooldown & post-shot aim persistence
+        if (!State.AFSInProgress)
         {
-            State.Aiming = false;
+            if (State.CurrentWeaponCooldown > 0)
+            {
+                State.CurrentWeaponCooldown = Math.Max(0, State.CurrentWeaponCooldown - (1.0 - (1.0 - _gameSpeed) * 0.5));
+            }
+            if (State.Aiming && State.AimMode == 0)
+            {
+                if (!IsKeyDown(InputButtons.Fire) || _cancelAimingAsap)
+                {
+                    if (State.FastTrigger && !_cancelAimingAsap)
+                    {
+                        if (!State.AimTurningAroundDelay && State.DrawDelay <= 0)
+                        {
+                            State.FastTrigger = false;
+                            State.BackToIdleTimer = 6;
+                            _afsUpdated = false;
+                            FireWeapon();
+                        }
+                    }
+                    else if (State.BackToIdleTimer <= 0 || _cancelAimingAsap)
+                    {
+                        _cancelAimingAsap = false;
+                        AbortAiming(false);
+                    }
+                }
+            }
         }
     }
 
+    // AS3: Player.as:6502-6550 — white aim square (_aim_mc) + exact LAZER_CENTER sniper sight
     partial void AimLaser()
     {
-        if (State.Aiming && State.AimMode == 0 && State.CurrentRangeWeapon?.Properties.LaserSight == true)
-        {
-            double aimDeg = State.CurrentAimAngle;
-            double aimRad = aimDeg * (Math.PI / 180.0);
-            double startX = MidPosX + Math.Cos(aimRad) * 10.0;
-            double startY = MidPosY - 2.0 + Math.Sin(aimRad) * 10.0;
+        string? animType = State.AimMode == 0
+            ? State.CurrentRangeWeapon?.Properties.AnimType
+            : State.CurrentThrowableWeapon?.Properties.AnimType;
 
-            var pts = _sim.Projectiles.CalculateLaser(startX, startY, aimDeg, State.CoverObjectId, this);
+        if (!State.Aiming || string.IsNullOrEmpty(animType))
+        {
+            AimSquareVisible = false;
+            LaserVisible = false;
+            LaserPoints.Clear();
+            return;
+        }
+
+        if (!IsBot)
+        {
+            var (aimStartX, aimStartY) = GetWeaponSocketWorld(animType, "AIM_POSITION", fallbackDist: 12.0, fallbackPerp: -2.0);
+            var (sqX, sqY) = _sim.Projectiles.CalculateAimSquare(aimStartX, aimStartY, State.CurrentAimAngle, State.CoverObjectId, 8, this);
+            AimSquareX = sqX;
+            AimSquareY = sqY;
+            AimSquareVisible = true;
+        }
+        else
+        {
+            AimSquareVisible = false;
+        }
+
+        if (State.AimMode == 0 && State.CurrentRangeWeapon?.Properties.LaserSight == true)
+        {
+            var (startX, startY) = GetWeaponSocketWorld(animType, "LAZER_CENTER", fallbackDist: 10.0, fallbackPerp: -3.5);
+            var pts = _sim.Projectiles.CalculateLaser(startX, startY, State.CurrentAimAngle, State.CoverObjectId, this);
             LaserPoints.Clear();
             LaserPoints.Add((startX, startY));
             LaserPoints.AddRange(pts);
@@ -815,7 +920,9 @@ public sealed partial class Player
         {
             CancelAFS();
             State.Aiming = false;
+            State.FastTrigger = false;
             LaserVisible = false;
+            AimSquareVisible = false;
         }
         else
         {

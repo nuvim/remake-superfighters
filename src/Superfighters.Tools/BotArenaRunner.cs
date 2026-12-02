@@ -37,6 +37,7 @@ public sealed class BotArenaMatchResult
     public int WatchdogErrors { get; init; }
     public int WatchdogWarnings { get; init; }
     public Dictionary<string, int> Anomalies { get; init; } = new();
+    public List<string> AnomalyDetails { get; init; } = new();
     public string? SavedReproPath { get; set; }
     public string? ExceptionMessage { get; set; }
 }
@@ -147,6 +148,14 @@ public static class BotArenaRunner
         {
             foreach (var kv in anomalyAgg.OrderByDescending(k => k.Value))
                 sb.AppendLine($"- `{kv.Key}`: **{kv.Value}**");
+            var details = results.Where(r => r != null).SelectMany(r => r.AnomalyDetails).Take(15).ToList();
+            if (details.Count > 0)
+            {
+                sb.AppendLine();
+                sb.AppendLine("### Sample Anomaly Details");
+                foreach (var d in details)
+                    sb.AppendLine($"- {d}");
+            }
         }
         if (!savedRepros.IsEmpty)
         {
@@ -264,8 +273,13 @@ public static class BotArenaRunner
             }
 
             var anomalyMap = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var anomalyDetails = new List<string>();
             foreach (var rec in sim.Watchdog.Records)
+            {
                 anomalyMap[rec.Code] = anomalyMap.GetValueOrDefault(rec.Code) + 1;
+                if (anomalyDetails.Count < 5)
+                    anomalyDetails.Add($"match={matchIndex} seed={seed} t={rec.Tick} p={rec.PlayerId} [{rec.Code}] {rec.Message}");
+            }
 
             string? reproPath = null;
             if ((sim.Watchdog.ErrorCount > 0 || sim.Watchdog.WarnCount > 0) && onAnomalySaveRepro != null)
@@ -290,6 +304,7 @@ public static class BotArenaRunner
                 WatchdogErrors = sim.Watchdog.ErrorCount,
                 WatchdogWarnings = sim.Watchdog.WarnCount,
                 Anomalies = anomalyMap,
+                AnomalyDetails = anomalyDetails,
                 SavedReproPath = reproPath
             };
         }

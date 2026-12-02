@@ -114,6 +114,7 @@ public sealed class InputConfigFile
 {
     public int SchemaVersion { get; set; } = 2;
     public ControlPreset Preset { get; set; } = ControlPreset.ClassicFlash;
+    public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public PlayerKeyBindings Player1 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings Player2 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer2();
 }
@@ -129,6 +130,7 @@ public sealed class InputManager
     private string? _configPath;
 
     public ControlPreset ActivePreset { get; private set; } = ControlPreset.ClassicFlash;
+    public JumpKickMode JumpKickMode { get; private set; } = JumpKickMode.RemakeEnhanced;
     public PlayerKeyBindings P1 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings P2 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer2();
 
@@ -143,6 +145,7 @@ public sealed class InputManager
                 if (loaded != null && loaded.SchemaVersion >= 2)
                 {
                     ActivePreset = loaded.Preset;
+                    JumpKickMode = loaded.JumpKickMode;
                     P1 = loaded.Player1;
                     P2 = loaded.Player2;
                     return;
@@ -154,6 +157,13 @@ public sealed class InputManager
         {
             ApplyPreset(ControlPreset.ClassicFlash, save: false);
         }
+    }
+
+    public void SetJumpKickMode(JumpKickMode mode, bool save = true)
+    {
+        JumpKickMode = mode;
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
     }
 
     public void ApplyPreset(ControlPreset preset, bool save = true)
@@ -183,6 +193,7 @@ public sealed class InputManager
             {
                 SchemaVersion = 2,
                 Preset = ActivePreset,
+                JumpKickMode = JumpKickMode,
                 Player1 = P1,
                 Player2 = P2
             };

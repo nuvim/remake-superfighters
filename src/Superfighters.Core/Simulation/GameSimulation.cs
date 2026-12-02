@@ -58,6 +58,7 @@ public sealed partial class GameSimulation
     public int LastWinnerPlayerId { get; private set; } = -1;
     public int LastWinnerTeam { get; private set; } = -1;
     public bool AutoManageRounds { get; set; } = true;
+    public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public ulong InitialSeed { get; private set; }
 
     private readonly List<Player> _players = new();
@@ -226,6 +227,9 @@ public sealed partial class GameSimulation
         if (Slowmo.HeartbeatTriggeredThisTick)
             EmitSound("HEARTBEAT", 0, 0);
 
+        // 1b. Update kinematic elevators right before Box2D Step & Players.Update so feet sit flush with 0 lag/gap
+        MapRuntime.UpdateElevators(gameSpeed);
+
         // 2. Box2D World.Step(1 / (30 / slowmo), 20)
         double timeStep = 1.0 / (30.0 / Math.Max(0.01, gameSpeed));
         World.Step(timeStep, Box2DIterations);
@@ -279,8 +283,8 @@ public sealed partial class GameSimulation
         UpdatePortals();
 
         // 11. Cam (client-side in Superfighters.Client)
-        // 12. Maps.Update(slowmo) — elevators & ropes
-        MapRuntime.UpdateElevators(gameSpeed);
+        // 12. Maps.Update(slowmo) — clean up ropes whose body broke
+        MapRuntime.CleanupBrokenRopes();
 
         // 13 & 14. Match round rules & overlays
         if (AutoManageRounds) UpdateMatchRules();

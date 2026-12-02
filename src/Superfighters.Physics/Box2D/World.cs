@@ -152,7 +152,7 @@ public sealed class B2World
         for (int i = 0; i < _bodies.Count; i++)
         {
             var b = _bodies[i];
-            if (b.IsStatic() || b.IsSleepingFlag) continue;
+            if (b.IsStatic() || b.IsKinematic || b.IsSleepingFlag) continue;
 
             b.LinearVelocity.X += dt * (Gravity.X + b.InvMass * b.Force.X);
             b.LinearVelocity.Y += dt * (Gravity.Y + b.InvMass * b.Force.Y);
@@ -192,7 +192,7 @@ public sealed class B2World
         for (int i = 0; i < _bodies.Count; i++)
         {
             var b = _bodies[i];
-            if (b.IsStatic() || b.IsSleepingFlag) continue;
+            if (b.IsStatic() || b.IsKinematic || b.IsSleepingFlag) continue;
 
             b.Sweep.C0 = b.Sweep.C;
             b.Sweep.A0 = b.Sweep.A;
@@ -247,7 +247,7 @@ public sealed class B2World
             for (int i = 0; i < _bodies.Count; i++)
             {
                 var b = _bodies[i];
-                if (b.IsStatic() || !b.AllowSleep) continue;
+                if (b.IsStatic() || b.IsKinematic || !b.AllowSleep) continue;
                 if (b.AngularVelocity * b.AngularVelocity > angTolSqr || b.LinearVelocity.LengthSquared() > linTolSqr)
                 {
                     b.SleepTime = 0.0;

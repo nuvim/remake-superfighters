@@ -381,4 +381,192 @@ public sealed class FlashParityCaptureTests
             }
         }
     }
+
+    [Fact]
+    public void AimPersistence_ConsecutiveShotsPreserveAimAngleWithoutReset()
+    {
+        var reg = LoadBase();
+        var sim = CreateStorageSim(reg);
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 180, SpawnY = 272 }
+        });
+        var p0 = sim.GetPlayer(0)!;
+        p0.GiveWeapon("PISTOL");
+        int startAmmo = p0.State.CurrentRangeWeapon!.Ammo;
+
+        // Draw pistol and tilt aim upward
+        for (int t = 0; t < 8; t++)
+        {
+            var btns = InputButtons.Fire | (t >= 3 && t <= 6 ? InputButtons.Up : InputButtons.None);
+            sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+        }
+        double aimedPitch = p0.State.CurrentAimPitch;
+        Assert.True(aimedPitch < -10.0, $"Expected upward aim pitch < -10 deg, got {aimedPitch:F2}");
+
+        // Release Fire -> fires Shot 1 while KEEPING Aiming=true & exact CurrentAimPitch (Flash BackToIdleTimer=6)
+        sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+        Assert.Equal(startAmmo - 1, p0.State.CurrentRangeWeapon.Ammo);
+        Assert.True(p0.State.Aiming, "Must stay aiming after releasing Fire (Flash BackToIdleTimer=6)");
+        Assert.Equal(aimedPitch, p0.State.CurrentAimPitch, precision: 2);
+
+        // Press Fire again within BackToIdleTimer window and hold through cooldown -> must NOT reset CurrentAimPitch!
+        for (int t = 0; t < 7; t++)
+            sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Fire) });
+        Assert.True(p0.State.Aiming);
+        Assert.Equal(aimedPitch, p0.State.CurrentAimPitch, precision: 2);
+
+        // Release Fire -> fires Shot 2 at the EXACT same angle
+        sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+        Assert.Equal(startAmmo - 2, p0.State.CurrentRangeWeapon.Ammo);
+        Assert.Equal(aimedPitch, p0.State.CurrentAimPitch, precision: 2);
+
+        // Release and wait past BackToIdleTimer -> returns cleanly to IDLE
+        for (int t = 0; t < 12; t++)
+            sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+        Assert.False(p0.State.Aiming, "Should exit aiming cleanly after BackToIdleTimer expires");
+    }
+
+    [Fact]
+    public void WeaponSockets_MatchLiveFlashSniperPistolShotgunRifleAndAimSquare()
+    {
+        var reg = LoadBase();
+        var sim = CreateStorageSim(reg);
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 200, SpawnY = 272 }
+        });
+        var p0 = sim.GetPlayer(0)!;
+        p0.GiveWeapon("SNIPER");
+
+        // Aim straight right (CurrentAimPitch = 0)
+        for (int t = 0; t < 4; t++)
+            sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Fire) });
+
+        // Live SWF values for Johnny AIM_SNIPER: ANIM_WPN=(-4,-12), LAZER_CENTER=(10,-3.5), FIRE_CENTER=(18.5,-1)
+        var (lazerX, lazerY) = p0.GetWeaponSocketWorld("SNIPER", "LAZER_CENTER");
+        Assert.Equal(p0.PosX - 4.0 + 10.0, lazerX, precision: 2);
+        Assert.Equal(p0.PosY - 12.0 - 3.5, lazerY, precision: 2);
+        Assert.True(p0.LaserVisible && p0.LaserPoints.Count >= 2);
+        Assert.Equal(lazerX, p0.LaserPoints[0].X, precision: 2);
+        Assert.Equal(lazerY, p0.LaserPoints[0].Y, precision: 2);
+        Assert.True(p0.AimSquareVisible, "Human player must display Flash white aim square (_aim_mc)");
+
+        // Live Flash capture values for PISTOL, SHOTGUN, RIFLE FIRE_CENTER
+        var (pistolX, pistolY) = p0.GetWeaponSocketWorld("PISTOL", "FIRE_CENTER");
+        Assert.Equal(p0.PosX - 3.0 + 8.05, pistolX, precision: 2);
+        Assert.Equal(p0.PosY - 12.0 - 3.5, pistolY, precision: 2);
+
+        var (shotgunX, shotgunY) = p0.GetWeaponSocketWorld("SHOTGUN", "FIRE_CENTER");
+        Assert.Equal(p0.PosX - 4.0 + 13.5, shotgunX, precision: 2);
+        Assert.Equal(p0.PosY - 12.0 - 1.0, shotgunY, precision: 2);
+
+        var (rifleX, rifleY) = p0.GetWeaponSocketWorld("RIFLE", "FIRE_CENTER");
+        Assert.Equal(p0.PosX - 4.0 + 16.0, rifleX, precision: 2);
+        Assert.Equal(p0.PosY - 12.0 - 1.0, rifleY, precision: 2);
+    }
+
+    [Fact]
+    public void DiveGrab_FreezesDiveFrame_RotatesVictimDoll_AndTracksSmoothly()
+    {
+        var reg = LoadBase();
+        var sim = CreateStorageSim(reg);
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 155, SpawnY = 272 },
+            new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 212, SpawnY = 272 }
+        });
+        var p0 = sim.GetPlayer(0)!;
+        var p1 = sim.GetPlayer(1)!;
+
+        for (int t = 0; t < 13; t++)
+            sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint), new InputFrame(sim.Tick, 1, InputButtons.None) });
+        sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint | InputButtons.Down | InputButtons.Kneel), new InputFrame(sim.Tick, 1, InputButtons.None) });
+
+        bool sawGrab = false;
+        for (int t = 0; t < 10; t++)
+        {
+            sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right), new InputFrame(sim.Tick, 1, InputButtons.None) });
+            if (p0.State.GrabbedPlayer)
+            {
+                sawGrab = true;
+                Assert.True(p1.State.GrabbedByPlayer);
+                Assert.Equal("DIVE", p0.Animation.CurrentAnimation);
+                Assert.Equal(1, p0.Animation.CurrentFrame);
+                Assert.Equal("GRABBED", p1.Animation.CurrentAnimation);
+                Assert.True(Math.Abs(p1.Animation.GrabRotation + p0.Animation.HelpRotation) <= 2.0,
+                    $"Victim GrabRotation ({p1.Animation.GrabRotation:F2}) should mirror -HelpRotation ({-p0.Animation.HelpRotation:F2})");
+                Assert.True(Math.Abs(p1.PosX - p1.PrevPosX) < 10.0,
+                    $"Grabbed victim PrevPosX must track smoothly (delta={Math.Abs(p1.PosX - p1.PrevPosX):F2})");
+            }
+        }
+        Assert.True(sawGrab, "Diver should catch Boris mid-dive");
+    }
+
+    [Fact]
+    public void JumpKickMode_RemakeEnhancedRecoils_ClassicFlashDoesNotRecoil()
+    {
+        var reg = LoadBase();
+
+        (double vx, double vy, double victimHp) RunJumpKick(JumpKickMode mode)
+        {
+            var sim = CreateStorageSim(reg);
+            sim.JumpKickMode = mode;
+            sim.ConfigurePlayers(new[]
+            {
+                new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 190, SpawnY = 272 },
+                new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 208, SpawnY = 272 }
+            });
+            var p0 = sim.GetPlayer(0)!;
+            var p1 = sim.GetPlayer(1)!;
+            for (int t = 0; t < 3; t++) sim.Step();
+            // Jump right toward Boris, then trigger JumpKick once airborne >= 2.5 ticks
+            sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Jump), new InputFrame(sim.Tick, 1, InputButtons.None) });
+            for (int t = 0; t < 4; t++)
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Melee), new InputFrame(sim.Tick, 1, InputButtons.None) });
+            return (p0.State.AirVelocityX, p0.State.AirVelocityY, p1.State.Hp);
+        }
+
+        var remake = RunJumpKick(JumpKickMode.RemakeEnhanced);
+        var classic = RunJumpKick(JumpKickMode.ClassicFlash);
+
+        Assert.True(remake.victimHp < 100.0, "RemakeEnhanced JumpKick must damage opponent");
+        Assert.True(classic.victimHp < 100.0, "ClassicFlash JumpKick must damage opponent");
+        Assert.True(remake.vx < -0.5, $"RemakeEnhanced must apply backward recoil (got vx={remake.vx:F2})");
+        Assert.True(classic.vx >= 0.0, $"ClassicFlash must NOT apply artificial backward recoil (got vx={classic.vx:F2})");
+    }
+
+    [Fact]
+    public void ElevatorStance_KinematicLiftMatchesFlashFeetOffsetWithoutGap()
+    {
+        var reg = LoadBase();
+        var sim = CreateStorageSim(reg, spawnDynamic: true);
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 86.5, SpawnY = 250.0 }
+        });
+        // Grab active elevator AFTER ConfigurePlayers (which rebuilds MapRuntime via ResetRound)
+        Assert.NotEmpty(sim.MapRuntime.Elevators);
+        var lift = sim.MapRuntime.Elevators[0].Body;
+        var p0 = sim.GetPlayer(0)!;
+
+        // Let lift rise out of the floor pit into the shaft, then place Johnny cleanly on the deck
+        for (int t = 0; t < 35; t++) sim.Step();
+        var lpStart = lift.GetPosition() * B2Settings.PixelsPerMeter;
+        p0.SetCoordinates(lpStart.X, lpStart.Y - 3.5, resetPrev: true);
+        for (int t = 0; t < 4; t++) sim.Step();
+
+        var diffs = new List<double>();
+        for (int t = 0; t < 40; t++)
+        {
+            sim.Step();
+            var lp = lift.GetPosition() * B2Settings.PixelsPerMeter;
+            if (p0.State.OnGround)
+                diffs.Add(lp.Y - p0.PosY);
+        }
+
+        Assert.True(diffs.Count >= 30, $"Player must stay grounded on kinematic elevator (grounded {diffs.Count}/40 ticks)");
+        double avg = diffs.Average();
+        Assert.InRange(avg, 2.5, 4.4);
+    }
 }

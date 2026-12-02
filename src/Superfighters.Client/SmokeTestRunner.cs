@@ -325,6 +325,71 @@ public static class SmokeTestRunner
                 Console.WriteLine($"[VISUAL-AUDIT] Scene 4 Explosion: particles={rs.Particles.Count}, fires={rs.Fires.Count}, bodies={string.Join(",", rs.Bodies.Select(b => b.PremadeType))}");
                 CaptureScene(rs, 200, 262, 4.5f, 0.35, "audit_v015_explosion.png");
             }
+
+            // Scene 5 (v0.1.6): SNIPER aiming upward with exact SWF LAZER_CENTER red laser + white aim square (_aim_mc)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 105UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 180, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                p0.GiveWeapon("SNIPER");
+                for (int t = 0; t < 12; t++)
+                {
+                    var btns = InputButtons.Fire;
+                    if (t >= 4 && t <= 7) btns |= InputButtons.Up;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+                }
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 5 Sniper: pitch={p0.State.CurrentAimPitch:F1}, laser={p0.LaserVisible} ({p0.LaserPoints.Count} pts), aimSq={p0.AimSquareVisible}@({p0.AimSquareX:F1},{p0.AimSquareY:F1})");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, p0.PosX + 18, p0.PosY - 14, 5.5f, 0.25, "audit_v016_sniper_aim_square.png");
+            }
+
+            // Scene 6 (v0.1.6): Mid-air DIVE-GRAB with frozen DIVE frame on top + rotated GRABBED DOLL victim behind
+            {
+                var sim = new GameSimulation(content, "storage", seed: 106UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 155, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 212, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                var p1 = sim.GetPlayer(1)!;
+                for (int t = 0; t < 13; t++)
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint | InputButtons.Down | InputButtons.Kneel), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                for (int t = 0; t < 6; t++)
+                {
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                    if (p0.State.GrabbedPlayer && t >= 2) break;
+                }
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 6 DiveGrab: p0={p0.Animation.CurrentAnimation} f={p0.Animation.CurrentFrame} helpRot={p0.Animation.HelpRotation:F2} grab={p0.State.GrabbedPlayer} | p1={p1.Animation.CurrentAnimation} grabRot={p1.Animation.GrabRotation:F2} grabbedBy={p1.State.GrabbedByPlayer}");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, p0.PosX + 4, p0.PosY - 8, 5.5f, 0.4, "audit_v016_dive_grab.png");
+            }
+
+            // Scene 7 (v0.1.6): Standing flush on kinematic Storage lift_01 + crisp SLOMO05 pickup (zero blue tint)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 107UL, spawnDynamicObjects: true) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 86.5, SpawnY = 250.0 }
+                });
+                var lift = sim.MapRuntime.Elevators[0].Body;
+                var lpInit = lift.GetPosition() * Superfighters.Physics.Box2D.B2Settings.PixelsPerMeter;
+                sim.MapRuntime.SpawnWeaponPickup(new Superfighters.Core.Combat.WeaponInstance(content.Weapons["SLOMO05"]), lpInit.X + 28, lpInit.Y - 12, 0, 0);
+                for (int t = 0; t < 24; t++)
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+                var p0 = sim.GetPlayer(0)!;
+                var lpNow = lift.GetPosition() * Superfighters.Physics.Box2D.B2Settings.PixelsPerMeter;
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 7 Elevator: py={p0.PosY:F2}, elevY={lpNow.Y:F2}, diff={lpNow.Y - p0.PosY:F2}px, onGround={p0.State.OnGround}");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, lpNow.X + 10, lpNow.Y - 8, 5.5f, 0.5, "audit_v016_elevator_and_slowmo.png");
+            }
         }
         finally
         {

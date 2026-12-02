@@ -267,6 +267,10 @@ public sealed class FlashSpriteRenderer : IDisposable
         {
             count += PreloadSubSprite(sub.HelpMcChildId.Value, allFrames);
         }
+        if (sub.DollChildId.HasValue)
+        {
+            count += PreloadSubSprite(sub.DollChildId.Value, allFrames);
+        }
         return count;
     }
 
@@ -342,10 +346,34 @@ public sealed class FlashSpriteRenderer : IDisposable
             Raylib.DrawCircleV(new Vector2((float)end.X, (float)end.Y), 1.8f, new Color(255, 60, 60, 235));
         }
 
-        // 5. Fighters (exact Flash affine matrices from sprite_database.json)
+        // 5. Fighters in exact Flash Z-order (Player.as:5935-5938):
+        // grabbed victims behind -> regular fighters -> divers carrying a grabbed victim on top
         for (int i = 0; i < world.Players.Count; i++)
         {
-            DrawPlayer(world.Players[i], timeSeconds);
+            if (world.Players[i].GrabbedByPlayer)
+                DrawPlayer(world.Players[i], timeSeconds);
+        }
+        for (int i = 0; i < world.Players.Count; i++)
+        {
+            var p = world.Players[i];
+            if (!p.GrabbedByPlayer && !p.GrabbedPlayer)
+                DrawPlayer(p, timeSeconds);
+        }
+        for (int i = 0; i < world.Players.Count; i++)
+        {
+            if (world.Players[i].GrabbedPlayer)
+                DrawPlayer(world.Players[i], timeSeconds);
+        }
+
+        // 5b. Iconic Flash white aim square (_aim_mc, Player.as:6516-6528)
+        for (int i = 0; i < world.Players.Count; i++)
+        {
+            var p = world.Players[i];
+            if (!p.AimSquareVisible || p.IgnoreMe || p.Gone) continue;
+            float ax = (float)p.AimSquareX;
+            float ay = (float)p.AimSquareY;
+            Raylib.DrawRectangleRec(new Rectangle(ax - 1.75f, ay - 1.75f, 3.5f, 3.5f), new Color(10, 12, 16, 220));
+            Raylib.DrawRectangleRec(new Rectangle(ax - 1.15f, ay - 1.15f, 2.3f, 2.3f), Color.White);
         }
 
         // 6. Projectiles & Rockets (original Flash bazooka_rocket 4-frame sprite)
@@ -426,12 +454,6 @@ public sealed class FlashSpriteRenderer : IDisposable
             if (b.OnFire)
             {
                 tint = new Color(255, 175, 120, 255);
-            }
-            else if (b.IsWeaponDrop)
-            {
-                float glow = (float)(0.90 + 0.10 * Math.Sin(timeSeconds * 6.0 + b.Id));
-                byte c = (byte)Math.Clamp((int)(255 * glow), 215, 255);
-                tint = new Color(c, c, (byte)255, (byte)255);
             }
 
             Raylib.DrawTexturePro(t, src, dst, origin, deg, tint);
@@ -623,6 +645,37 @@ public sealed class FlashSpriteRenderer : IDisposable
                 : new Rectangle(0, 0, -ht.Width, ht.Height);
             var hDst = new Rectangle(pivotX, pivotY, hDrawW, hDrawH);
             Raylib.DrawTexturePro(ht, hSrc, hDst, new Vector2(hOrigX, hOrigY), rot, tint);
+            return;
+        }
+
+        // If this animation wraps an inner DOLL (GRABBED during Dive-Grab), render the DOLL child
+        // rotated by PlayerAnimation.GrabRotation (-diver.HelpRotation) around its Flash origin!
+        if (sub.DollChildId.HasValue &&
+            _content.SpriteDatabase.SubSprites.TryGetValue(sub.DollChildId.Value.ToString(), out var dollSub))
+        {
+            int dFrame = Math.Clamp(frameNumber, 1, Math.Max(1, dollSub.FrameCount));
+            string dBase = dollSub.BasePath.TrimStart('/');
+            Texture2D? dTex = GetOrLoadTexture($"{dBase}/{dFrame}.png", reportMissing: false)
+                              ?? GetOrLoadTexture($"{dBase}/1.png", reportMissing: true);
+            if (!dTex.HasValue) return;
+
+            var dtTex = dTex.Value;
+            float dDrawW = (float)(dtTex.Width * absSx);
+            float dDrawH = (float)(dtTex.Height * absSy);
+            float pivotX = (float)(p.PosX + p.Facing * (mx + sub.DollX));
+            float pivotY = (float)(p.PosY + my + sub.DollY);
+            float dollRot = (float)(p.Facing >= 0 ? p.GrabRotation : -p.GrabRotation);
+
+            float dOrigX = !flipX
+                ? (float)(-dollSub.OffsetX * absSx)
+                : (float)(dDrawW + dollSub.OffsetX * absSx);
+            float dOrigY = (float)(-dollSub.OffsetY * absSy);
+
+            Rectangle dSrc = !flipX
+                ? new Rectangle(0, 0, dtTex.Width, dtTex.Height)
+                : new Rectangle(0, 0, -dtTex.Width, dtTex.Height);
+            var dDst = new Rectangle(pivotX, pivotY, dDrawW, dDrawH);
+            Raylib.DrawTexturePro(dtTex, dSrc, dDst, new Vector2(dOrigX, dOrigY), dollRot, tint);
             return;
         }
 

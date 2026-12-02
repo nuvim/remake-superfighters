@@ -26,13 +26,15 @@ public sealed class PlayerAnimation
     private double _rotateIncrease;
     private double _helpRotation;
     private double _grabRotation;
+    private bool _grabbedPlayerUpdated;
+    private int _frozenGrabFrame = 1;
     private int _delayFrame = -1;
     private double _delayTimer;
     private double _nextBlinkTimer;
     private double _blinkDurationTimer = 1;
 
     public string CurrentAnimation => _currentAnimation;
-    public int CurrentFrame => Math.Max(1, (int)Math.Floor(_currentFrame));
+    public int CurrentFrame => _grabbedPlayerUpdated ? _frozenGrabFrame : Math.Max(1, (int)Math.Floor(_currentFrame));
     public int LastFrame => GetTotalFrames(_currentAnimation);
     public double Progress => LastFrame > 0 ? (double)CurrentFrame / LastFrame : 1.0;
     public double HelpRotation => _helpAnimation ? _helpRotation : 0.0;
@@ -71,6 +73,8 @@ public sealed class PlayerAnimation
         _disableSlowmotionModifier = false;
         _isRocketRide = false;
         _helpRotation = 0;
+        _grabbedPlayerUpdated = false;
+        _frozenGrabFrame = 1;
 
         switch (upper)
         {
@@ -215,6 +219,12 @@ public sealed class PlayerAnimation
             if (Math.Abs(_rotateSpeed) < 36)
             {
                 _rotateSpeed += _rotateIncrease * gameSpeed;
+            }
+            // AS3 PlayerAnimation.as:509-555: freeze DIVE limb frame when holding a grabbed player
+            if (_currentAnimation == "DIVE" && _state.GrabbedPlayer && !_grabbedPlayerUpdated)
+            {
+                _frozenGrabFrame = 1;
+                _grabbedPlayerUpdated = true;
             }
         }
 

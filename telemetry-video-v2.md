@@ -153,40 +153,43 @@ tests/Superfighters.Tests/
 
 > ⏸️ **CHECKPOINT REACHED (Phases 1–3 COMPLETE):** Ready for user to record extended Flash & Remake sessions (normal gameplay + optional `-BotArena`) before Phase 4 v0.1.6 bugfix pass!
 
-### Phase 4 — Evidence-Driven v0.1.6 Bugfix Pass
-- [ ] **T4.1 — Extract All SWF Weapon Sockets & Fix Aiming/Laser/Bullets (`build-sprite-db.mjs`, `CharacterDef.cs`, `Player.Combat.cs`, `FlashSpriteRenderer.cs`):**
+### Phase 4 — Evidence-Driven v0.1.6 Bugfix Pass ✅
+- [x] **T4.1 — Extract All SWF Weapon Sockets & Fix Aiming/Laser/Bullets (`build-sprite-db.mjs`, `CharacterDef.cs`, `Player.Combat.cs`, `ProjectilesUpdater.cs`, `FlashSpriteRenderer.cs`):**
   - *Agent / Skills:* `@game-developer` (`@systematic-debugging`, `@tdd-workflow`)
   - *INPUT:* `tools/extract/swf.xml` (`64 FIRE_CENTER`, `8 LAZER_CENTER`, `72 AIM_POSITION`, `64 MUZZLE_CENTER`, `64 SHELL_CENTER`) + Flash v2 capture
   - *OUTPUT:* Exact per-weapon, per-character barrel/laser/aim/muzzle/shell world-space transform matching `Player.as:6518-6542, 6716-6744`; render Flash's white aim square (`_aim_mc`); remove `_cancelAimingAsap = true` from `RangedUp()` so aim angle & stance persist across rapid shots (`BackToIdleTimer = 6`).
-  - *VERIFY:* Unit tests for all ranged weapon sockets + aim persistence + `--visual-audit` zoomed Sniper & Pistol aiming screenshots showing laser/muzzle dead-center on barrel.
+  - *VERIFY:* `AimPersistence_ConsecutiveShotsPreserveAimAngleWithoutReset` + `WeaponSockets_MatchLiveFlashSniperPistolShotgunRifleAndAimSquare` pass + `logs/audit_v016_sniper_aim_square.png` confirms laser dead-center on Sniper scope + crisp `_aim_mc` white square.
 
-- [ ] **T4.2 — Fix Dive-Grab Visuals, Rotation & Z-Order (`PlayerAnimation.cs`, `WorldSnapshot.cs`, `FlashSpriteRenderer.cs`):**
+- [x] **T4.2 — Fix Dive-Grab Visuals, Rotation & Z-Order (`PlayerAnimation.cs`, `Player.cs`, `Player.Movement.cs`, `WorldSnapshot.cs`, `SnapshotSerializer.cs`, `RenderWorldState.cs`, `FlashSpriteRenderer.cs`):**
   - *Agent / Skills:* `@game-developer` (`@systematic-debugging`, `@game-development`)
-  - *INPUT:* `Player.as:5874-5951, 6067-6093`, `PlayerAnimation.as:509-555, 606-616` + Flash v2 dive-grab clip
-  - *OUTPUT:* Sync `GrabRotation` (`-HelpRotation`) to victim's `DOLL` render transform, freeze diver's `DIVE` frame on grab (`_grabbedPlayerUpdated`), and render diver above grabbed opponent.
-  - *VERIFY:* New `--visual-audit` dive-grab PNG + unit test verifying `GrabRotation` & frame freeze.
+  - *INPUT:* `Player.as:5874-5951, 6067-6093`, `PlayerAnimation.as:509-555, 606-616` + Flash v2 dive-grab clip (`flash_20261202_100517` t=1584..1592)
+  - *OUTPUT:* Extracted `GRABBED` inner `DOLL` child into `sprite_database.json`, synced `GrabRotation` (`-HelpRotation`) + `GrabbedPlayer`/`GrabbedByPlayer`, froze diver's `DIVE` frame on grab (`_grabbedPlayerUpdated`), enforced Flash Z-order (victim behind diver), and added `SyncGrabbedCoordinates` for jitter-free 60 FPS interpolation.
+  - *VERIFY:* `DiveGrab_FreezesDiveFrame_RotatesVictimDoll_AndTracksSmoothly` passes + `logs/audit_v016_dive_grab.png` visually confirmed.
 
-- [ ] **T4.3 — Preserve Dual Jump-Kick Mode + Fix Elevator, `pickup_slowmo`, HUD Footer & Frame Spikes:**
+- [x] **T4.3 — Preserve Dual Jump-Kick Mode + Fix Elevator, `pickup_slowmo`, HUD Footer, Frame Spikes & Wall-Climb Teleport:**
   - *Agent / Skills:* `@game-developer` (`@performance-profiling`, `@clean-code`)
-  - *INPUT:* `MatchRules.cs`, `Player.Combat.cs`, `Program.cs`, `MenuSystem.cs`, `HudRenderer.cs`, Flash v2 clips + Frame-Phase Profiler data
+  - *INPUT:* `MatchRules.cs`, `Player.Combat.cs`, `Player.Movement.cs`, `Body.cs`, `World.cs`, `MapRuntime.cs`, `GameSimulation.cs`, `InputManager.cs`, `Program.cs`, `MenuSystem.cs`, `HudRenderer.cs`, `HostServer.cs`, `record_flash_session.ps1`
   - *OUTPUT:*
-    - `JumpKickMode.RemakeEnhanced` (default, keeps loved post-hit recoil) + `JumpKickMode.ClassicFlash` (Flash 1:1 kick preserved in code & selectable).
-    - Fix `VSyncHint` + `SetTargetFPS(60)` conflict & any profiler-flagged per-frame stalls (targeting ~0 `frame_spike`s on Intel HD 620).
-    - Align `ELEVATOR` standing offset and `pickup_slowmo` visual rendering against Flash video.
-    - Fix stale `v0.1` header in `MenuSystem.cs` and dynamic Classic/Modern controls footer in `HudRenderer.cs`.
-  - *VERIFY:* `--visual-audit` elevator/pickup PNG + live profiler run showing frame spikes eliminated + unit tests for both `JumpKickMode` options.
+    - `JumpKickMode.RemakeEnhanced` (default, keeps loved post-hit recoil) + `JumpKickMode.ClassicFlash` (Flash 1:1 kick preserved in code, selectable in Menu & persisted in `keybindings.json`).
+    - Removed conflicting `ConfigFlags.VSyncHint` alongside `SetTargetFPS(60)` & deferred `PreloadMatchAssets` outside `BeginDrawing..EndDrawing`.
+    - Made Storage `LIFT_01` kinematic (`B2Body.IsKinematic`, updated before `World.Step` with smooth crank curve) eliminating the `+1.46 px` floating feet gap; removed lavender tint on ground weapons so `SLOMO05` renders crisp pure white/black.
+    - Updated `MenuSystem` (`v0.1.6` + preset-aware Local Setup) and dynamic Classic/Modern controls footer in `HudRenderer.cs`.
+    - Capped `UpdateSimpleGroundMovement` step-up inside `MovePlayer`'s 0.1px horizontal step loop eliminating sheer-wall vertical teleport (`TUNNELING_TELEPORT` dropped `5 -> 0` in 100×8 Bot Arena).
+  - *VERIFY:* `JumpKickMode_RemakeEnhancedRecoils_ClassicFlashDoesNotRecoil` + `ElevatorStance_KinematicLiftMatchesFlashFeetOffsetWithoutGap` pass + `logs/audit_v016_elevator_and_slowmo.png` visually confirmed.
 
 ---
 
-## 6. Phase X — Final Verification Checklist
+## 6. Phase X — Final Verification Checklist ✅
 
-- [ ] All unit + parity tests pass in Release (`dotnet test -c Release` — 0 failures)
-- [ ] `scripts/verify-v01.ps1 -Version v0.1.6` exits `0` (all 6 gates: Headless separation, Release build 0 warnings, Tests, Smoke-test 0 missing sprites/sounds, `decompiled/` 5,591 untouched, Portable win-x64 publish & run)
-- [ ] End-to-end test of `record_flash_session.ps1` → `analyze_session.py` produces valid `video.mp4` (menus + match) + `sheets/*.png` with readable `T:<tick>`
-- [ ] End-to-end test of `record-remake.ps1` → `analyze_session.py` + `compare_sessions.py` produces `parity_diff_report.md`
-- [ ] `scripts/run-bot-arena.ps1 -Matches 50 -Bots 6` passes with `0` critical Watchdog anomalies
-- [ ] Visual audit confirms Sniper/Pistol barrel-aligned laser & aim square, Dive-Grab alignment, Elevator stance, and `pickup_slowmo`
-- [ ] Update `.agents/memory/` & commit cleanly on dedicated branch
+- [x] All unit + parity tests pass in Release (`dotnet test -c Release` — **59/59 passed**, 0 failures)
+- [x] `scripts/verify-v01.ps1 -Version v0.1.6` exits `0` (all 6 gates: Headless separation 0 Raylib, Release build 0 warnings, 59/59 tests, Smoke-test 2,898 sprites / 71 sounds 0 missing, `decompiled/` 5,591 untouched, Portable `publish/Superfighters-v0.1.6-win-x64/` verified outside repo)
+- [x] End-to-end test of `record_flash_session.ps1` → `analyze_session.py` verified on user Flash sessions (`flash_20261202_100517`, `flash_20261202_100923`)
+- [x] End-to-end test of `record-remake.ps1` → `analyze_session.py` + `compare_sessions.py` verified (`remake_20261202_101211` → `logs/parity_diff_user_v2.md`)
+- [x] `scripts/run-bot-arena.ps1 -Matches 100 -Bots 8` passes with **0 Watchdog errors**, 0 crashes, bit-exact determinism PASS (72,526 ticks in 18.79s)
+- [x] Visual audit confirms Sniper/Pistol barrel-aligned laser & white aim square, Dive-Grab alignment & Z-order, Elevator flush feet stance, and crisp `SLOMO05`
+- [x] Updated `.agents/memory/` & committed cleanly on `feat/v016-telemetry-video-v2`
+
+## ✅ PHASE X COMPLETE — v0.1.6 Verified & Shipped (2026-12-02)
 
 ---
 

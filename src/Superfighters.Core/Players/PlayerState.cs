@@ -66,7 +66,7 @@ public sealed class PlayerState
     public int AimMode { get; set; } // 0 = ranged, 1 = throwable
     public double CurrentAimPitch { get; set; }
     public double CurrentChangePitchSpeed { get; set; }
-    public int CurrentFireFrame { get; set; }
+    public double CurrentFireFrame { get; set; }
     public int LastFireFrame { get; set; }
     public bool FastTrigger { get; set; }
     public int EmptyWeaponRecoilBack { get; set; }

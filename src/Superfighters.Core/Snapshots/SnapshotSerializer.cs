@@ -186,6 +186,9 @@ public static class SnapshotSerializer
             bw.Write(p.BurnState);
             bw.Write(p.CurrentAimPitch);
             bw.Write(p.HelpRotation);
+            bw.Write(p.GrabRotation);
+            bw.Write(p.AimSquareX);
+            bw.Write(p.AimSquareY);
             bw.Write(p.Alpha);
             bw.Write((ushort)p.Flags);
             bw.Write(p.Animation);
@@ -288,6 +291,9 @@ public static class SnapshotSerializer
                 BurnState = br.ReadSingle(),
                 CurrentAimPitch = br.ReadSingle(),
                 HelpRotation = br.ReadSingle(),
+                GrabRotation = br.ReadSingle(),
+                AimSquareX = br.ReadSingle(),
+                AimSquareY = br.ReadSingle(),
                 Alpha = br.ReadSingle(),
                 Flags = (SnapshotPlayerFlags)br.ReadUInt16(),
                 Animation = br.ReadString(),

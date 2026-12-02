@@ -49,7 +49,10 @@ public enum SnapshotPlayerFlags : ushort
     Burned = 1 << 5,
     Aiming = 1 << 6,
     LaserVisible = 1 << 7,
-    Teleported = 1 << 8
+    Teleported = 1 << 8,
+    GrabbedPlayer = 1 << 9,
+    GrabbedByPlayer = 1 << 10,
+    AimSquareVisible = 1 << 11
 }
 
 public sealed class SnapshotPlayer
@@ -68,6 +71,9 @@ public sealed class SnapshotPlayer
     public float BurnState { get; set; }
     public float CurrentAimPitch { get; set; }
     public float HelpRotation { get; set; }
+    public float GrabRotation { get; set; }
+    public float AimSquareX { get; set; }
+    public float AimSquareY { get; set; }
     public float Alpha { get; set; } = 1f;
     public SnapshotPlayerFlags Flags { get; set; }
     public string Animation { get; set; } = "IDLE";
@@ -190,6 +196,9 @@ public sealed class WorldSnapshot
             if (p.State.Aiming) flags |= SnapshotPlayerFlags.Aiming;
             if (p.LaserVisible) flags |= SnapshotPlayerFlags.LaserVisible;
             if (p.TeleportedThisTick) flags |= SnapshotPlayerFlags.Teleported;
+            if (p.State.GrabbedPlayer) flags |= SnapshotPlayerFlags.GrabbedPlayer;
+            if (p.State.GrabbedByPlayer) flags |= SnapshotPlayerFlags.GrabbedByPlayer;
+            if (p.AimSquareVisible) flags |= SnapshotPlayerFlags.AimSquareVisible;
 
             var sp = new SnapshotPlayer
             {
@@ -207,6 +216,9 @@ public sealed class WorldSnapshot
                 BurnState = (float)p.State.BurnState,
                 CurrentAimPitch = (float)p.State.CurrentAimPitch,
                 HelpRotation = (float)p.Animation.HelpRotation,
+                GrabRotation = (float)p.Animation.GrabRotation,
+                AimSquareX = (float)p.AimSquareX,
+                AimSquareY = (float)p.AimSquareY,
                 Alpha = (float)p.Animation.Alpha,
                 Flags = flags,
                 Animation = p.Animation.CurrentAnimation,

@@ -37,6 +37,12 @@ public sealed class RenderPlayerState
     public int AnimFrame { get; set; } = 1;
     public int WeaponFrameNr { get; set; } = 1;
     public double HelpRotation { get; set; }
+    public double GrabRotation { get; set; }
+    public bool GrabbedPlayer { get; set; }
+    public bool GrabbedByPlayer { get; set; }
+    public bool AimSquareVisible { get; set; }
+    public double AimSquareX { get; set; }
+    public double AimSquareY { get; set; }
     public double Alpha { get; set; } = 1.0;
     public string? RangeWeaponId { get; set; }
     public int RangeAmmo { get; set; }
@@ -210,6 +216,12 @@ public sealed class RenderWorldState
                 AnimFrame = p.Animation.CurrentFrame,
                 WeaponFrameNr = p.Animation.WeaponFrameNr,
                 HelpRotation = p.Animation.HelpRotation,
+                GrabRotation = p.Animation.GrabRotation,
+                GrabbedPlayer = p.State.GrabbedPlayer,
+                GrabbedByPlayer = p.State.GrabbedByPlayer,
+                AimSquareVisible = p.AimSquareVisible,
+                AimSquareX = p.AimSquareX,
+                AimSquareY = p.AimSquareY,
                 Alpha = p.Animation.Alpha,
                 RangeWeaponId = p.State.CurrentRangeWeapon?.Id,
                 RangeAmmo = p.State.CurrentRangeWeapon?.Ammo ?? 0,
@@ -382,6 +394,12 @@ public sealed class RenderWorldState
                 AnimFrame = cp.AnimFrame,
                 WeaponFrameNr = cp.WeaponFrameNr,
                 HelpRotation = cp.HelpRotation,
+                GrabRotation = cp.GrabRotation,
+                GrabbedPlayer = (cp.Flags & SnapshotPlayerFlags.GrabbedPlayer) != 0,
+                GrabbedByPlayer = (cp.Flags & SnapshotPlayerFlags.GrabbedByPlayer) != 0,
+                AimSquareVisible = (cp.Flags & SnapshotPlayerFlags.AimSquareVisible) != 0,
+                AimSquareX = cp.AimSquareX,
+                AimSquareY = cp.AimSquareY,
                 Alpha = cp.Alpha,
                 RangeWeaponId = string.IsNullOrEmpty(cp.RangeWeaponId) ? null : cp.RangeWeaponId,
                 RangeAmmo = cp.RangeAmmo,

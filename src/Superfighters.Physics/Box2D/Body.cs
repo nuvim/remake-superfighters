@@ -42,6 +42,7 @@ public sealed class B2Body
     public bool IsSleepingFlag;
     public bool FixedRotation;
     public bool IsBullet;
+    public bool IsKinematic;
     public bool IsDestroyed { get; internal set; }
 
     internal B2Body(B2BodyDef def, B2World world, int index)
@@ -68,8 +69,8 @@ public sealed class B2Body
         };
     }
 
-    public bool IsStatic() => Mass == 0.0;
-    public bool IsDynamic() => Mass > 0.0;
+    public bool IsStatic() => Mass == 0.0 && !IsKinematic;
+    public bool IsDynamic() => Mass > 0.0 && !IsKinematic;
     public bool IsSleeping() => IsSleepingFlag;
     public B2Vec2 GetPosition() => XForm.Position;
     public B2Vec2 GetWorldCenter() => Sweep.C;

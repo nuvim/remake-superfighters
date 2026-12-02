@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T21:21:37.075Z",
+  "generatedAt": "2026-12-02T13:39:59.344Z",
   "characters": {
     "player_hitarea": {
       "spriteId": 409,
@@ -14883,6 +14883,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -15142,6 +15145,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -15165,6 +15171,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -15228,6 +15237,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -15251,6 +15263,9 @@
       "helpMcChildId": 251,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -15270,6 +15285,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -15289,6 +15307,9 @@
       "helpMcChildId": 254,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10.013,
@@ -15308,6 +15329,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -15375,6 +15399,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -15394,6 +15421,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -15413,6 +15443,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -15460,6 +15493,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -15499,6 +15535,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -15526,6 +15565,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -15545,6 +15587,9 @@
       "helpMcChildId": 277,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.826,
@@ -15564,6 +15609,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -15615,6 +15663,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -15670,6 +15721,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -15729,6 +15783,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -15780,6 +15837,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -15835,6 +15895,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -15894,6 +15957,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -15945,6 +16011,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -16000,6 +16069,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -16059,6 +16131,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -16110,6 +16185,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -16165,6 +16243,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -16224,6 +16305,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -16243,6 +16327,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 1,
@@ -16266,6 +16353,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -16289,6 +16379,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 1,
@@ -16312,6 +16405,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4,
@@ -16335,6 +16431,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -16358,6 +16457,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -16385,6 +16487,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 1,
@@ -16408,6 +16513,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -16431,6 +16539,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -16454,6 +16565,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -16473,6 +16587,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -3.5,
@@ -16492,6 +16609,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -16515,6 +16635,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -16546,6 +16669,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -16593,6 +16719,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -16612,6 +16741,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -16631,6 +16763,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 251,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -16650,6 +16785,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -16669,6 +16807,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -16688,6 +16829,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -16707,6 +16851,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -16770,6 +16917,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -16809,6 +16959,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -16828,6 +16981,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -17087,6 +17243,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -17110,6 +17269,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -17173,6 +17335,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -17196,6 +17361,9 @@
       "helpMcChildId": 522,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -17215,6 +17383,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -17234,6 +17405,9 @@
       "helpMcChildId": 525,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.322,
@@ -17253,6 +17427,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -17320,6 +17497,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -17339,6 +17519,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -17358,6 +17541,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -17405,6 +17591,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -17444,6 +17633,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -17471,6 +17663,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -17490,6 +17685,9 @@
       "helpMcChildId": 543,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -13.022,
@@ -17509,6 +17707,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -17560,6 +17761,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -17615,6 +17819,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -17674,6 +17881,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -17725,6 +17935,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -17780,6 +17993,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -17839,6 +18055,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -17890,6 +18109,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -17945,6 +18167,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -18004,6 +18229,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -18055,6 +18283,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -18110,6 +18341,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -18169,6 +18403,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -18188,6 +18425,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -18211,6 +18451,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -18220,7 +18463,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "587": {
       "spriteId": 587,
@@ -18234,6 +18495,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -18257,6 +18521,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -18266,7 +18533,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "591": {
       "spriteId": 591,
@@ -18280,6 +18565,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -18303,6 +18591,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -18312,7 +18603,25 @@
           "x": -5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 16,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -1.45
+        }
+      }
     },
     "595": {
       "spriteId": 595,
@@ -18326,6 +18635,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -18349,6 +18661,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -18358,7 +18673,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -4
+        },
+        "fireCenter": {
+          "x": 12.5,
+          "y": -4
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -4
+        },
+        "shellCenter": {
+          "x": 7.5,
+          "y": -4.45
+        }
+      }
     },
     "599": {
       "spriteId": 599,
@@ -18372,6 +18705,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -18395,6 +18731,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -18408,7 +18747,25 @@
           "x": -6,
           "y": -8.3
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 13.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 15.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 5.5,
+          "y": -0.5
+        }
+      }
     },
     "604": {
       "spriteId": 604,
@@ -18422,6 +18779,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -18445,6 +18805,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -18454,7 +18817,29 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "lazerCenter": {
+          "x": 10,
+          "y": -3.5
+        },
+        "aimPosition": {
+          "x": 18.5,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 21.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -2
+        }
+      }
     },
     "608": {
       "spriteId": 608,
@@ -18468,6 +18853,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -18491,6 +18879,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -18500,7 +18891,25 @@
           "x": -11.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "fireCenter": {
+          "x": 11.5,
+          "y": -3
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -3
+        },
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -3
+        }
+      }
     },
     "612": {
       "spriteId": 612,
@@ -18514,6 +18923,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -18533,6 +18945,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -18556,12 +18971,33 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -0.5
+        },
+        "fireCenter": {
+          "x": 17,
+          "y": -0.5
+        },
+        "muzzleCenter": {
+          "x": 16,
+          "y": -0.5
+        },
+        "shellCenter": {
+          "x": 6.5,
+          "y": -0.5
+        }
+      }
     },
     "618": {
       "spriteId": 618,
@@ -18575,6 +19011,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -18594,12 +19033,21 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 11,
+          "y": -1
+        }
+      }
     },
     "622": {
       "spriteId": 622,
@@ -18613,6 +19061,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -18632,6 +19083,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -18655,6 +19109,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -18686,6 +19143,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -18733,6 +19193,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -18752,6 +19215,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -18771,6 +19237,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 522,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -18790,6 +19259,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -18809,6 +19281,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -18828,6 +19303,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -18847,6 +19325,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -18910,6 +19391,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -18949,6 +19433,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -19208,6 +19695,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -19231,6 +19721,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -19294,6 +19787,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -19317,6 +19813,9 @@
       "helpMcChildId": 714,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -19336,6 +19835,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -19355,6 +19857,9 @@
       "helpMcChildId": 717,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.322,
@@ -19374,6 +19879,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -19441,6 +19949,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -19460,6 +19971,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -19479,6 +19993,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -19526,6 +20043,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -19565,6 +20085,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -19592,6 +20115,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -19611,6 +20137,9 @@
       "helpMcChildId": 731,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -13.022,
@@ -19630,6 +20159,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -19681,6 +20213,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -19736,6 +20271,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -19795,6 +20333,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -19846,6 +20387,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -19901,6 +20445,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -19960,6 +20507,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -20011,6 +20561,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -20066,6 +20619,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -20125,6 +20681,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -20176,6 +20735,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -20231,6 +20793,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -20290,6 +20855,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -20309,6 +20877,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -20332,6 +20903,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -20341,7 +20915,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "750": {
       "spriteId": 750,
@@ -20355,6 +20947,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -20378,6 +20973,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -20387,7 +20985,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "754": {
       "spriteId": 754,
@@ -20401,6 +21017,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -20424,6 +21043,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -20433,7 +21055,25 @@
           "x": -5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 16,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -1.45
+        }
+      }
     },
     "758": {
       "spriteId": 758,
@@ -20447,6 +21087,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -20470,6 +21113,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -20479,7 +21125,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -4
+        },
+        "fireCenter": {
+          "x": 12.5,
+          "y": -4
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -4
+        },
+        "shellCenter": {
+          "x": 7.5,
+          "y": -4.45
+        }
+      }
     },
     "762": {
       "spriteId": 762,
@@ -20493,6 +21157,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -20516,6 +21183,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -20529,7 +21199,25 @@
           "x": -6,
           "y": -8.3
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 13.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 15.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 5.5,
+          "y": -0.5
+        }
+      }
     },
     "767": {
       "spriteId": 767,
@@ -20543,6 +21231,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -20566,6 +21257,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -20575,7 +21269,29 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "lazerCenter": {
+          "x": 10,
+          "y": -3.5
+        },
+        "aimPosition": {
+          "x": 18.5,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 21.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -2
+        }
+      }
     },
     "771": {
       "spriteId": 771,
@@ -20589,6 +21305,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -20612,6 +21331,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -20621,7 +21343,25 @@
           "x": -11.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "fireCenter": {
+          "x": 11.5,
+          "y": -3
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -3
+        },
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -3
+        }
+      }
     },
     "774": {
       "spriteId": 774,
@@ -20635,6 +21375,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -20654,6 +21397,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -20677,12 +21423,33 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -0.5
+        },
+        "fireCenter": {
+          "x": 17,
+          "y": -0.5
+        },
+        "muzzleCenter": {
+          "x": 16,
+          "y": -0.5
+        },
+        "shellCenter": {
+          "x": 6.5,
+          "y": -0.5
+        }
+      }
     },
     "779": {
       "spriteId": 779,
@@ -20696,6 +21463,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -20715,12 +21485,21 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 11,
+          "y": -1
+        }
+      }
     },
     "783": {
       "spriteId": 783,
@@ -20734,6 +21513,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -20753,6 +21535,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -20776,6 +21561,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -20807,6 +21595,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -20854,6 +21645,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -20873,6 +21667,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -20892,6 +21689,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 714,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -20911,6 +21711,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -20930,6 +21733,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -20949,6 +21755,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -20968,6 +21777,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -21031,6 +21843,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -21070,6 +21885,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -21329,6 +22147,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -21352,6 +22173,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -21415,6 +22239,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -21438,6 +22265,9 @@
       "helpMcChildId": 1035,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -21457,6 +22287,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -21476,6 +22309,9 @@
       "helpMcChildId": 1038,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.322,
@@ -21495,6 +22331,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -21562,6 +22401,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -21581,6 +22423,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -21600,6 +22445,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -21647,6 +22495,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -21686,6 +22537,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -21713,6 +22567,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -21732,6 +22589,9 @@
       "helpMcChildId": 1056,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -13.022,
@@ -21751,6 +22611,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -21802,6 +22665,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -21857,6 +22723,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -21916,6 +22785,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -21967,6 +22839,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -22022,6 +22897,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -22081,6 +22959,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -22132,6 +23013,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -22187,6 +23071,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -22246,6 +23133,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -22297,6 +23187,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -22352,6 +23245,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -22411,6 +23307,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -22430,6 +23329,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -22453,6 +23355,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -22462,7 +23367,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1100": {
       "spriteId": 1100,
@@ -22476,6 +23399,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -22499,6 +23425,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -22508,7 +23437,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1104": {
       "spriteId": 1104,
@@ -22522,6 +23469,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -22545,6 +23495,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -22554,7 +23507,25 @@
           "x": -5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 16,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -1.45
+        }
+      }
     },
     "1108": {
       "spriteId": 1108,
@@ -22568,6 +23539,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -22591,6 +23565,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -22600,7 +23577,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -4
+        },
+        "fireCenter": {
+          "x": 12.5,
+          "y": -4
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -4
+        },
+        "shellCenter": {
+          "x": 7.5,
+          "y": -4.45
+        }
+      }
     },
     "1112": {
       "spriteId": 1112,
@@ -22614,6 +23609,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -22637,6 +23635,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -22650,7 +23651,25 @@
           "x": -6,
           "y": -8.3
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 13.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 15.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 5.5,
+          "y": -0.5
+        }
+      }
     },
     "1117": {
       "spriteId": 1117,
@@ -22664,6 +23683,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -22687,6 +23709,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -22696,7 +23721,29 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "lazerCenter": {
+          "x": 10,
+          "y": -3.5
+        },
+        "aimPosition": {
+          "x": 18.5,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 21.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -2
+        }
+      }
     },
     "1121": {
       "spriteId": 1121,
@@ -22710,6 +23757,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -22733,6 +23783,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -22742,7 +23795,25 @@
           "x": -11.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "fireCenter": {
+          "x": 11.5,
+          "y": -3
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -3
+        },
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -3
+        }
+      }
     },
     "1125": {
       "spriteId": 1125,
@@ -22756,6 +23827,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -22775,6 +23849,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -22798,12 +23875,33 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -0.5
+        },
+        "fireCenter": {
+          "x": 17,
+          "y": -0.5
+        },
+        "muzzleCenter": {
+          "x": 16,
+          "y": -0.5
+        },
+        "shellCenter": {
+          "x": 6.5,
+          "y": -0.5
+        }
+      }
     },
     "1131": {
       "spriteId": 1131,
@@ -22817,6 +23915,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -22836,12 +23937,21 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 11,
+          "y": -1
+        }
+      }
     },
     "1135": {
       "spriteId": 1135,
@@ -22855,6 +23965,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -22874,6 +23987,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -22897,6 +24013,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -22928,6 +24047,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -22975,6 +24097,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -22994,6 +24119,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -23013,6 +24141,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 1035,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -23032,6 +24163,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -23051,6 +24185,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -23070,6 +24207,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -23089,6 +24229,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -23152,6 +24295,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -23191,6 +24337,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -23450,6 +24599,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -23473,6 +24625,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -23536,6 +24691,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -23559,6 +24717,9 @@
       "helpMcChildId": 1245,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -23578,6 +24739,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -23597,6 +24761,9 @@
       "helpMcChildId": 1248,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.322,
@@ -23616,6 +24783,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -23683,6 +24853,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -23702,6 +24875,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -23721,6 +24897,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -23768,6 +24947,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -23807,6 +24989,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -23834,6 +25019,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -23853,6 +25041,9 @@
       "helpMcChildId": 1266,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -13.022,
@@ -23872,6 +25063,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -23923,6 +25117,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -23978,6 +25175,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -24037,6 +25237,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -24088,6 +25291,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -24143,6 +25349,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -24202,6 +25411,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -24253,6 +25465,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -24308,6 +25523,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -24367,6 +25585,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -24418,6 +25639,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -24473,6 +25697,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -24532,6 +25759,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -24551,6 +25781,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -24574,6 +25807,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -24583,7 +25819,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1310": {
       "spriteId": 1310,
@@ -24597,6 +25851,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -24620,6 +25877,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -24629,7 +25889,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1314": {
       "spriteId": 1314,
@@ -24643,6 +25921,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -24666,6 +25947,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -24675,7 +25959,25 @@
           "x": -5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 16,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -1.45
+        }
+      }
     },
     "1318": {
       "spriteId": 1318,
@@ -24689,6 +25991,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -24712,6 +26017,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -24721,7 +26029,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -4
+        },
+        "fireCenter": {
+          "x": 12.5,
+          "y": -4
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -4
+        },
+        "shellCenter": {
+          "x": 7.5,
+          "y": -4.45
+        }
+      }
     },
     "1322": {
       "spriteId": 1322,
@@ -24735,6 +26061,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -24758,6 +26087,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -24771,7 +26103,25 @@
           "x": -6,
           "y": -8.3
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 13.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 15.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 5.5,
+          "y": -0.5
+        }
+      }
     },
     "1327": {
       "spriteId": 1327,
@@ -24785,6 +26135,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -24808,6 +26161,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -24817,7 +26173,29 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "lazerCenter": {
+          "x": 10,
+          "y": -3.5
+        },
+        "aimPosition": {
+          "x": 18.5,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 21.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -2
+        }
+      }
     },
     "1331": {
       "spriteId": 1331,
@@ -24831,6 +26209,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -24854,6 +26235,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -24863,7 +26247,25 @@
           "x": -11.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "fireCenter": {
+          "x": 11.5,
+          "y": -3
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -3
+        },
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -3
+        }
+      }
     },
     "1335": {
       "spriteId": 1335,
@@ -24877,6 +26279,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -24896,6 +26301,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -24919,12 +26327,33 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -0.5
+        },
+        "fireCenter": {
+          "x": 17,
+          "y": -0.5
+        },
+        "muzzleCenter": {
+          "x": 16,
+          "y": -0.5
+        },
+        "shellCenter": {
+          "x": 6.5,
+          "y": -0.5
+        }
+      }
     },
     "1341": {
       "spriteId": 1341,
@@ -24938,6 +26367,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -24957,12 +26389,21 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 11,
+          "y": -1
+        }
+      }
     },
     "1345": {
       "spriteId": 1345,
@@ -24976,6 +26417,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -24995,6 +26439,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -25018,6 +26465,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -25049,6 +26499,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -25096,6 +26549,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -25115,6 +26571,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -25134,6 +26593,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 1245,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -25153,6 +26615,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -25172,6 +26637,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -25191,6 +26659,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -25210,6 +26681,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -25273,6 +26747,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -25312,6 +26789,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -25571,6 +27051,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -25594,6 +27077,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -25657,6 +27143,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -25680,6 +27169,9 @@
       "helpMcChildId": 1386,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -25699,6 +27191,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -25718,6 +27213,9 @@
       "helpMcChildId": 1389,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.322,
@@ -25737,6 +27235,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -25804,6 +27305,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -25823,6 +27327,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -25842,6 +27349,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -25889,6 +27399,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -25928,6 +27441,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -25955,6 +27471,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -25974,6 +27493,9 @@
       "helpMcChildId": 1407,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -13.022,
@@ -25993,6 +27515,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -26044,6 +27569,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -26099,6 +27627,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -26158,6 +27689,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -26209,6 +27743,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -26264,6 +27801,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -26323,6 +27863,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -26374,6 +27917,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -26429,6 +27975,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -26488,6 +28037,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -26539,6 +28091,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -26594,6 +28149,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -26653,6 +28211,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -26672,6 +28233,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -26695,6 +28259,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -26704,7 +28271,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1451": {
       "spriteId": 1451,
@@ -26718,6 +28303,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -26741,6 +28329,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -26750,7 +28341,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1455": {
       "spriteId": 1455,
@@ -26764,6 +28373,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -26787,6 +28399,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -26796,7 +28411,25 @@
           "x": -5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 16,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -1.45
+        }
+      }
     },
     "1459": {
       "spriteId": 1459,
@@ -26810,6 +28443,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -26833,6 +28469,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -26842,7 +28481,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -4
+        },
+        "fireCenter": {
+          "x": 12.5,
+          "y": -4
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -4
+        },
+        "shellCenter": {
+          "x": 7.5,
+          "y": -4.45
+        }
+      }
     },
     "1463": {
       "spriteId": 1463,
@@ -26856,6 +28513,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -26879,6 +28539,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -26892,7 +28555,25 @@
           "x": -6,
           "y": -8.3
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 13.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 15.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 5.5,
+          "y": -0.5
+        }
+      }
     },
     "1468": {
       "spriteId": 1468,
@@ -26906,6 +28587,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -26929,6 +28613,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -26938,7 +28625,29 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "lazerCenter": {
+          "x": 10,
+          "y": -3.5
+        },
+        "aimPosition": {
+          "x": 18.5,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 21.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -2
+        }
+      }
     },
     "1472": {
       "spriteId": 1472,
@@ -26952,6 +28661,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -26975,6 +28687,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -26984,7 +28699,25 @@
           "x": -11.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "fireCenter": {
+          "x": 11.5,
+          "y": -3
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -3
+        },
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -3
+        }
+      }
     },
     "1476": {
       "spriteId": 1476,
@@ -26998,6 +28731,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -27017,6 +28753,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -27040,12 +28779,33 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -0.5
+        },
+        "fireCenter": {
+          "x": 17,
+          "y": -0.5
+        },
+        "muzzleCenter": {
+          "x": 16,
+          "y": -0.5
+        },
+        "shellCenter": {
+          "x": 6.5,
+          "y": -0.5
+        }
+      }
     },
     "1482": {
       "spriteId": 1482,
@@ -27059,6 +28819,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -27078,12 +28841,21 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 11,
+          "y": -1
+        }
+      }
     },
     "1486": {
       "spriteId": 1486,
@@ -27097,6 +28869,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -27116,6 +28891,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -27139,6 +28917,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -27170,6 +28951,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -27217,6 +29001,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -27236,6 +29023,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -27255,6 +29045,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 1386,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -27274,6 +29067,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -27293,6 +29089,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -27312,6 +29111,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -27331,6 +29133,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -27394,6 +29199,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -27433,6 +29241,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -27692,6 +29503,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -27715,6 +29529,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -27778,6 +29595,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -27801,6 +29621,9 @@
       "helpMcChildId": 1559,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -27820,6 +29643,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -27839,6 +29665,9 @@
       "helpMcChildId": 1562,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.322,
@@ -27858,6 +29687,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -27925,6 +29757,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -27944,6 +29779,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -27963,6 +29801,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -28010,6 +29851,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -28049,6 +29893,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -28076,6 +29923,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -28095,6 +29945,9 @@
       "helpMcChildId": 1580,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -13.022,
@@ -28114,6 +29967,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -28165,6 +30021,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -28220,6 +30079,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -28279,6 +30141,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -28330,6 +30195,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -28385,6 +30253,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -28444,6 +30315,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -28495,6 +30369,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -28550,6 +30427,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -28609,6 +30489,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -28660,6 +30543,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -28715,6 +30601,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -28774,6 +30663,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -28793,6 +30685,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -28816,6 +30711,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -28825,7 +30723,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1624": {
       "spriteId": 1624,
@@ -28839,6 +30755,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -28862,6 +30781,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -28871,7 +30793,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1628": {
       "spriteId": 1628,
@@ -28885,6 +30825,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -28908,6 +30851,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -28917,7 +30863,25 @@
           "x": -5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 16,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -1.45
+        }
+      }
     },
     "1632": {
       "spriteId": 1632,
@@ -28931,6 +30895,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -28954,6 +30921,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -28963,7 +30933,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -4
+        },
+        "fireCenter": {
+          "x": 12.5,
+          "y": -4
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -4
+        },
+        "shellCenter": {
+          "x": 7.5,
+          "y": -4.45
+        }
+      }
     },
     "1636": {
       "spriteId": 1636,
@@ -28977,6 +30965,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -29000,6 +30991,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -29013,7 +31007,25 @@
           "x": -6,
           "y": -8.3
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 13.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 15.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 5.5,
+          "y": -0.5
+        }
+      }
     },
     "1641": {
       "spriteId": 1641,
@@ -29027,6 +31039,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -29050,6 +31065,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -29059,7 +31077,29 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "lazerCenter": {
+          "x": 10,
+          "y": -3.5
+        },
+        "aimPosition": {
+          "x": 18.5,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 21.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -2
+        }
+      }
     },
     "1645": {
       "spriteId": 1645,
@@ -29073,6 +31113,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -29096,6 +31139,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -29105,7 +31151,25 @@
           "x": -11.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "fireCenter": {
+          "x": 11.5,
+          "y": -3
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -3
+        },
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -3
+        }
+      }
     },
     "1649": {
       "spriteId": 1649,
@@ -29119,6 +31183,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -29138,6 +31205,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -29161,12 +31231,33 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -0.5
+        },
+        "fireCenter": {
+          "x": 17,
+          "y": -0.5
+        },
+        "muzzleCenter": {
+          "x": 16,
+          "y": -0.5
+        },
+        "shellCenter": {
+          "x": 6.5,
+          "y": -0.5
+        }
+      }
     },
     "1655": {
       "spriteId": 1655,
@@ -29180,6 +31271,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -29199,12 +31293,21 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 11,
+          "y": -1
+        }
+      }
     },
     "1659": {
       "spriteId": 1659,
@@ -29218,6 +31321,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -29237,6 +31343,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -29260,6 +31369,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -29291,6 +31403,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -29338,6 +31453,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -29357,6 +31475,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -29376,6 +31497,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 1559,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -29395,6 +31519,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -29414,6 +31541,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -29433,6 +31563,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -29452,6 +31585,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -29515,6 +31651,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -29554,6 +31693,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -29813,6 +31955,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -29836,6 +31981,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -29899,6 +32047,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -29922,6 +32073,9 @@
       "helpMcChildId": 1700,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -29941,6 +32095,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -29960,6 +32117,9 @@
       "helpMcChildId": 1703,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.322,
@@ -29979,6 +32139,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -30046,6 +32209,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -30065,6 +32231,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -30084,6 +32253,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -30131,6 +32303,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -30170,6 +32345,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -30197,6 +32375,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -30216,6 +32397,9 @@
       "helpMcChildId": 1721,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -13.022,
@@ -30235,6 +32419,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -30286,6 +32473,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -30341,6 +32531,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -30400,6 +32593,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -30451,6 +32647,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -30506,6 +32705,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -30565,6 +32767,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -30616,6 +32821,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -30671,6 +32879,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -30730,6 +32941,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -30781,6 +32995,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -30836,6 +33053,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -30895,6 +33115,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -30914,6 +33137,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -30937,6 +33163,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -30946,7 +33175,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1765": {
       "spriteId": 1765,
@@ -30960,6 +33207,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -30983,6 +33233,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -30992,7 +33245,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1769": {
       "spriteId": 1769,
@@ -31006,6 +33277,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -31029,6 +33303,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -31038,7 +33315,25 @@
           "x": -5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 16,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -1.45
+        }
+      }
     },
     "1773": {
       "spriteId": 1773,
@@ -31052,6 +33347,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -31075,6 +33373,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -31084,7 +33385,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -4
+        },
+        "fireCenter": {
+          "x": 12.5,
+          "y": -4
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -4
+        },
+        "shellCenter": {
+          "x": 7.5,
+          "y": -4.45
+        }
+      }
     },
     "1777": {
       "spriteId": 1777,
@@ -31098,6 +33417,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -31121,6 +33443,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -31134,7 +33459,25 @@
           "x": -6,
           "y": -8.3
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 13.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 15.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 5.5,
+          "y": -0.5
+        }
+      }
     },
     "1782": {
       "spriteId": 1782,
@@ -31148,6 +33491,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -31171,6 +33517,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -31180,7 +33529,29 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "lazerCenter": {
+          "x": 10,
+          "y": -3.5
+        },
+        "aimPosition": {
+          "x": 18.5,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 21.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -2
+        }
+      }
     },
     "1786": {
       "spriteId": 1786,
@@ -31194,6 +33565,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -31217,6 +33591,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -31226,7 +33603,25 @@
           "x": -11.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "fireCenter": {
+          "x": 11.5,
+          "y": -3
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -3
+        },
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -3
+        }
+      }
     },
     "1790": {
       "spriteId": 1790,
@@ -31240,6 +33635,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -31259,6 +33657,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -31282,12 +33683,33 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -0.5
+        },
+        "fireCenter": {
+          "x": 17,
+          "y": -0.5
+        },
+        "muzzleCenter": {
+          "x": 16,
+          "y": -0.5
+        },
+        "shellCenter": {
+          "x": 6.5,
+          "y": -0.5
+        }
+      }
     },
     "1796": {
       "spriteId": 1796,
@@ -31301,6 +33723,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -31320,12 +33745,21 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 11,
+          "y": -1
+        }
+      }
     },
     "1800": {
       "spriteId": 1800,
@@ -31339,6 +33773,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -31358,6 +33795,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -31381,6 +33821,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -31412,6 +33855,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -31459,6 +33905,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -31478,6 +33927,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -31497,6 +33949,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 1700,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -31516,6 +33971,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -31535,6 +33993,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -31554,6 +34015,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -31573,6 +34037,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -31636,6 +34103,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -31675,6 +34145,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -31934,6 +34407,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -31957,6 +34433,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -32020,6 +34499,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -32043,6 +34525,9 @@
       "helpMcChildId": 1841,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -32062,6 +34547,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -32081,6 +34569,9 @@
       "helpMcChildId": 1844,
       "helpMcX": 0,
       "helpMcY": -6,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.322,
@@ -32100,6 +34591,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11,
@@ -32167,6 +34661,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -32186,6 +34683,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -32205,6 +34705,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -32252,6 +34755,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -32291,6 +34797,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -32318,6 +34827,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -12,
@@ -32337,6 +34849,9 @@
       "helpMcChildId": 1862,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -13.022,
@@ -32356,6 +34871,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -32407,6 +34925,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -32462,6 +34983,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -32521,6 +35045,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -16,
@@ -32572,6 +35099,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18,
@@ -32627,6 +35157,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19,
@@ -32686,6 +35219,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -15,
@@ -32737,6 +35273,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -18.5,
@@ -32792,6 +35331,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -17,
@@ -32851,6 +35393,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -23.5,
@@ -32902,6 +35447,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -19.5,
@@ -32957,6 +35505,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -14.5,
@@ -33016,6 +35567,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -33035,6 +35589,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -33058,6 +35615,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -33067,7 +35627,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1906": {
       "spriteId": 1906,
@@ -33081,6 +35659,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
@@ -33104,6 +35685,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -33113,7 +35697,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3.5
+        },
+        "fireCenter": {
+          "x": 8.05,
+          "y": -3.5
+        },
+        "muzzleCenter": {
+          "x": 12.5,
+          "y": -3.5
+        },
+        "shellCenter": {
+          "x": 6.55,
+          "y": -3.5
+        }
+      }
     },
     "1910": {
       "spriteId": 1910,
@@ -33127,6 +35729,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -33150,6 +35755,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5,
@@ -33159,7 +35767,25 @@
           "x": -5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 16,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -1.45
+        }
+      }
     },
     "1914": {
       "spriteId": 1914,
@@ -33173,6 +35799,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -33196,6 +35825,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -33205,7 +35837,25 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 13.5,
+          "y": -4
+        },
+        "fireCenter": {
+          "x": 12.5,
+          "y": -4
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -4
+        },
+        "shellCenter": {
+          "x": 7.5,
+          "y": -4.45
+        }
+      }
     },
     "1918": {
       "spriteId": 1918,
@@ -33219,6 +35869,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -33242,6 +35895,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6,
@@ -33255,7 +35911,25 @@
           "x": -6,
           "y": -8.3
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 13.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 15.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 5.5,
+          "y": -0.5
+        }
+      }
     },
     "1923": {
       "spriteId": 1923,
@@ -33269,6 +35943,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -33292,6 +35969,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
@@ -33301,7 +35981,29 @@
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "lazerCenter": {
+          "x": 10,
+          "y": -3.5
+        },
+        "aimPosition": {
+          "x": 18.5,
+          "y": -1
+        },
+        "fireCenter": {
+          "x": 18.5,
+          "y": -1
+        },
+        "muzzleCenter": {
+          "x": 21.5,
+          "y": -1
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -2
+        }
+      }
     },
     "1927": {
       "spriteId": 1927,
@@ -33315,6 +36017,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -33338,6 +36043,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -11.5,
@@ -33347,7 +36055,25 @@
           "x": -11.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "fireCenter": {
+          "x": 11.5,
+          "y": -3
+        },
+        "muzzleCenter": {
+          "x": 13.5,
+          "y": -3
+        },
+        "aimPosition": {
+          "x": 13.5,
+          "y": -3
+        },
+        "shellCenter": {
+          "x": 7,
+          "y": -3
+        }
+      }
     },
     "1931": {
       "spriteId": 1931,
@@ -33361,6 +36087,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -33380,6 +36109,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": 0,
@@ -33403,12 +36135,33 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -5.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 16,
+          "y": -0.5
+        },
+        "fireCenter": {
+          "x": 17,
+          "y": -0.5
+        },
+        "muzzleCenter": {
+          "x": 16,
+          "y": -0.5
+        },
+        "shellCenter": {
+          "x": 6.5,
+          "y": -0.5
+        }
+      }
     },
     "1937": {
       "spriteId": 1937,
@@ -33422,6 +36175,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -33441,12 +36197,21 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -4.5,
           "y": -8
         }
-      ]
+      ],
+      "sockets": {
+        "aimPosition": {
+          "x": 11,
+          "y": -1
+        }
+      }
     },
     "1941": {
       "spriteId": 1941,
@@ -33460,6 +36225,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -33479,6 +36247,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -9,
@@ -33502,6 +36273,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -33533,6 +36307,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8.5,
@@ -33580,6 +36357,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7.5,
@@ -33599,6 +36379,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -6.5,
@@ -33618,6 +36401,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": 1841,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -33637,6 +36423,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,
@@ -33656,6 +36445,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -33675,6 +36467,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -8,
@@ -33694,6 +36489,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -7,
@@ -33757,6 +36555,9 @@
       "helpMcChildId": null,
       "helpMcX": 0,
       "helpMcY": 0,
+      "dollChildId": null,
+      "dollX": 0,
+      "dollY": 0,
       "frames": [
         {
           "x": -10,

@@ -76,8 +76,9 @@ AppDomain.CurrentDomain.ProcessExit += (_, _) =>
     telemetry.Dispose();
 };
 
-Raylib.SetConfigFlags(ConfigFlags.ResizableWindow | ConfigFlags.VSyncHint);
-Raylib.InitWindow(1280, 720, "Superfighters Remake v0.1.5 — C# (.NET 8)");
+// Avoid combining VSyncHint + SetTargetFPS(60) which causes double-pacing 30Hz stalls on Intel integrated GPUs
+Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
+Raylib.InitWindow(1280, 720, "Superfighters Remake v0.1.6 — C# (.NET 8)");
 Raylib.SetTargetFPS(60);
 Raylib.SetExitKey(KeyboardKey.Null); // ESC navigates back in menus instead of killing the window
 
@@ -140,7 +141,8 @@ void StartLocalMatch(bool sandbox)
     {
         Replay = new ReplayRecorder(),
         AutoManageRounds = !sandbox,
-        RoundsToWin = menuState.RoundsToWin
+        RoundsToWin = menuState.RoundsToWin,
+        JumpKickMode = inputMgr.JumpKickMode
     };
 
     if (sandbox)
@@ -178,7 +180,8 @@ void StartHostRoom()
     {
         RoomName = $"{menuState.PlayerName}'s Room",
         MapId = "storage",
-        RoundsToWin = menuState.RoundsToWin
+        RoundsToWin = menuState.RoundsToWin,
+        JumpKickMode = inputMgr.JumpKickMode
     };
     if (!hostServer.Start(NetConfig.DefaultGamePort, enableLanBeacon: true))
     {
@@ -421,6 +424,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     }
 
     // === RENDER ===
+    Action? pendingPostFrameAction = null;
     double tRenderStart = clock.Elapsed.TotalMilliseconds;
     Raylib.BeginDrawing();
 
@@ -429,7 +433,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
         case AppScreen.MainMenu:
             menuUi.DrawMainMenu(menuState, sw, sh,
                 onLocal: () => menuState.Screen = AppScreen.LocalSetup,
-                onSandbox: () => StartLocalMatch(sandbox: true),
+                onSandbox: () => pendingPostFrameAction = () => StartLocalMatch(sandbox: true),
                 onHost: StartHostRoom,
                 onJoin: OpenJoinBrowser,
                 onControls: () => menuState.Screen = AppScreen.ControlsAndMods,
@@ -438,7 +442,8 @@ while (!shouldExit && !Raylib.WindowShouldClose())
 
         case AppScreen.LocalSetup:
             menuUi.DrawLocalSetup(menuState, sw, sh,
-                onStartLocal: () => StartLocalMatch(sandbox: false),
+                classicFlashControls: inputMgr.ActivePreset == ControlPreset.ClassicFlash,
+                onStartLocal: () => pendingPostFrameAction = () => StartLocalMatch(sandbox: false),
                 onBack: () => menuState.Screen = AppScreen.MainMenu);
             break;
 
@@ -469,8 +474,9 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                         hostServer.RoundsToWin = r;
                         hostServer.BroadcastLobby();
                     },
-                    onStartMatch: () =>
+                    onStartMatch: () => pendingPostFrameAction = () =>
                     {
+                        hostServer.JumpKickMode = inputMgr.JumpKickMode;
                         hostServer.StartMatch(startWithCountdown: true);
                         if (hostServer.Simulation != null)
                             renderer.PreloadMatchAssets(hostServer.Simulation.MapRuntime.Map, allCharacterFrames: true);
@@ -514,6 +520,14 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                         ? "Controles: CLASSICO FLASH (Setas + N/M/,/.)"
                         : "Controles: MODERNO WASD (WASD + F/G/H)");
                 },
+                inputMgr.JumpKickMode,
+                mode =>
+                {
+                    inputMgr.SetJumpKickMode(mode, save: true);
+                    SetBanner(mode == JumpKickMode.RemakeEnhanced
+                        ? "Voadora: REMAKE (com recuo apos acerto)"
+                        : "Voadora: FLASH CLASSICO (sem recuo)");
+                },
                 () => menuState.Screen = AppScreen.MainMenu);
             break;
 
@@ -541,7 +555,8 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 _ => "LOCAL 1v1"
             };
             double ping = menuState.Screen == AppScreen.ClientMatch ? (netClient?.PingMs ?? 0) : 0;
-            hud.DrawScreenHud(renderState, sw, sh, bugMarker, netTag, ping);
+            hud.DrawScreenHud(renderState, sw, sh, bugMarker, netTag, ping,
+                classicFlashControls: inputMgr.ActivePreset == ControlPreset.ClassicFlash);
 
             if (debug.Enabled || bugMarker.ForceDebugOverlayForCapture)
             {
@@ -582,6 +597,13 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     int gcDelta = gcNow - prevGcGen0;
     prevGcGen0 = gcNow;
     telemetry.RecordFrameProfile(renderState.Tick, frameMs, simMs, renderMs, uiMs, presentMs, audioMs, gcDelta);
+
+    // Run heavy asset preloading / match transitions outside BeginDrawing..EndDrawing so frame profiling stays clean
+    if (pendingPostFrameAction != null)
+    {
+        pendingPostFrameAction();
+        lastTime = clock.Elapsed.TotalSeconds;
+    }
 }
 
 CleanupSessions();

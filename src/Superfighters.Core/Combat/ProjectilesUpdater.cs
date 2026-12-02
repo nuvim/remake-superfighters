@@ -221,6 +221,69 @@ public sealed class ProjectilesUpdater
         return pts;
     }
 
+    // AS3: ProjectilesUpdater.as:182-286 — computes white aim square (_aim_mc) up to AIM_SQUARE_DISTANCE (8 steps × 2px = 16px)
+    public (double X, double Y) CalculateAimSquare(double startX, double startY, double angleDeg, int coverObjectId, int maxSteps, Player owner)
+    {
+        double x = startX;
+        double y = startY;
+        double rad = angleDeg * (Math.PI / 180.0);
+        double stepX = Math.Cos(rad) * 2.0;
+        double stepY = Math.Sin(rad) * 2.0;
+
+        bool IsBlockedAt(double px, double py)
+        {
+            var dyn = GetAimSolidAt(px, py);
+            if (dyn != null && dyn.UserData?.IdNumber != coverObjectId)
+                return true;
+            if (HitAnyPlayer(px, py, owner.PlayerNr) != null || OutsideWorld(px, py))
+                return true;
+            if (_sim.HitMask.HitTestWorldOnly(px, py))
+            {
+                var stCover = _sim.HitMask.GetStaticCoverAt(px, py);
+                if (stCover?.UserData?.IdNumber != coverObjectId)
+                    return true;
+            }
+            return false;
+        }
+
+        if (IsBlockedAt(x, y))
+            return (x, y);
+
+        for (int step = 1; step <= maxSteps; step++)
+        {
+            x += stepX;
+            y += stepY;
+            if (IsBlockedAt(x, y))
+            {
+                double fineX = stepX * 0.1;
+                double fineY = stepY * 0.1;
+                for (int k = 0; k < 10; k++)
+                {
+                    x -= fineX;
+                    y -= fineY;
+                    if (!IsBlockedAt(x, y))
+                        break;
+                }
+                return (x, y);
+            }
+        }
+
+        return (x, y);
+    }
+
+    private B2Body? GetAimSolidAt(double x, double y)
+    {
+        var list = _sim.World.AimSolidList;
+        for (int i = 0; i < list.Count; i++)
+        {
+            var body = list[i];
+            if (body.IsDestroyed) continue;
+            if (_sim.HitMask.PointInDynamicBody(body, x, y, pad: 0.25))
+                return body;
+        }
+        return null;
+    }
+
     public void Update(double gameSpeed)
     {
         UpdateBullets(gameSpeed);

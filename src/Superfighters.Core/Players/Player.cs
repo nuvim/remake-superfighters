@@ -58,9 +58,12 @@ public sealed partial class Player
     public InputFrame CurrentInput { get; private set; }
     public InputButtons PrevButtons { get; private set; }
 
-    // Laser sight points (SNIPER)
+    // Laser sight points (SNIPER) and white aim square (_aim_mc, Player.as:6516-6528)
     public List<(double X, double Y)> LaserPoints { get; } = new();
     public bool LaserVisible { get; private set; }
+    public bool AimSquareVisible { get; private set; }
+    public double AimSquareX { get; private set; }
+    public double AimSquareY { get; private set; }
     // Ground weapon body ID currently highlighted with Flash [ ] pickup reticle (Player.as:3530-3544)
     public int IndicationWeaponBodyId { get; private set; } = -1;
 
@@ -165,6 +168,27 @@ public sealed partial class Player
         {
             DropGrabbedPlayer();
         }
+    }
+
+    /// <summary>
+    /// Smoothly updates a grabbed victim's coordinates while preserving previous-tick position
+    /// for 60 FPS interpolation (since MainUpdate returns early while GrabbedByPlayer is true).
+    /// </summary>
+    internal void SyncGrabbedCoordinates(double x, double y, bool snapPrev = false)
+    {
+        if (snapPrev)
+        {
+            _oldThisX = x;
+            _oldThisY = y;
+            TeleportedThisTick = true;
+        }
+        else
+        {
+            _oldThisX = _thisX;
+            _oldThisY = _thisY;
+        }
+        _thisX = x;
+        _thisY = y;
     }
 
     public void SetFacing(int dir)
@@ -321,6 +345,7 @@ public sealed partial class Player
                 else
                 {
                     LaserVisible = false;
+                    AimSquareVisible = false;
                     if (IsKeyDown(InputButtons.Down)) AimDown();
                     else if (IsKeyDown(InputButtons.Up)) AimUp();
                     else AimIdle();
@@ -329,6 +354,7 @@ public sealed partial class Player
             else
             {
                 LaserVisible = false;
+                AimSquareVisible = false;
 
                 if (!State.Sprinting && IsKeyDown(InputButtons.Sprint) && State.SprintEnergy > 10)
                 {
@@ -431,6 +457,7 @@ public sealed partial class Player
         else
         {
             LaserVisible = false;
+            AimSquareVisible = false;
             if (State.Staggering)
             {
                 if (CanStagger())

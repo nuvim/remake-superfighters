@@ -303,11 +303,19 @@ public sealed class MapRuntime
             }
         }
 
-        // 7. Elevators (Storage lift: smooth kinematic oscillation with DrawCloudBox + IsElevator)
+        // 7. Elevators (Storage lift: smooth kinematic oscillation with DrawCloudBox + IsElevator,
+        //    zero gravity sag and zero post-player teleport gap so feet match Flash 2.75..3.80 px)
         foreach (var el in Map.Elevators)
         {
             if (!NamedBodies.TryGetValue(el.ObjectVarName, out var liftBody)) continue;
             liftBody.FixedRotation = true;
+            liftBody.IsKinematic = true;
+            liftBody.Mass = 0.0;
+            liftBody.InvMass = 0.0;
+            liftBody.I = 0.0;
+            liftBody.InvI = 0.0;
+            liftBody.LinearVelocity = B2Vec2.Zero;
+            liftBody.AngularVelocity = 0.0;
             if (liftBody.UserData?.Payload is BodyData bd)
             {
                 bd.IsElevator = true;
@@ -340,20 +348,24 @@ public sealed class MapRuntime
 
     public void UpdateElevators(double gameSpeed)
     {
+        double dt = 1.0 / (30.0 / Math.Max(0.01, gameSpeed));
         for (int i = 0; i < Elevators.Count; i++)
         {
             var el = Elevators[i];
             if (el.Body.IsDestroyed) continue;
             el.Phase += 0.025 * el.Speed * gameSpeed;
-            double targetY = el.OriginY - Math.Sin(el.Phase) * (el.TravelMeters * 0.5) - (el.TravelMeters * 0.5);
+            // Smooth crank curve starting flush at OriginY (0 tick-1 jump) and rising TravelMeters upward
+            double targetY = el.OriginY - (1.0 - Math.Cos(el.Phase)) * (el.TravelMeters * 0.5);
             double dy = targetY - el.Body.GetPosition().Y;
-            double dt = 1.0 / (30.0 / Math.Max(0.01, gameSpeed));
             el.Body.WakeUp();
             el.Body.SetLinearVelocity(new B2Vec2(0, dy / Math.Max(0.001, dt)));
             el.Body.SetAngularVelocity(0);
             el.Body.SetXForm(new B2Vec2(el.Body.GetPosition().X, targetY), 0);
         }
+    }
 
+    public void CleanupBrokenRopes()
+    {
         // Remove ropes whose attached body was destroyed
         for (int i = Ropes.Count - 1; i >= 0; i--)
         {

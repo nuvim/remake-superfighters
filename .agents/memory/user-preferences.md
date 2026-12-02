@@ -19,3 +19,4 @@ updated: 2026-12-01
   - Loves the remake's jump-kick ("voadora") post-hit recoil feel → keep `RemakeEnhanced` as default, AND preserve `ClassicFlash` kick implemented in code behind a toggle for future use.
   - Shooting/aiming: strictly 1:1 with original Flash (hold `M` aim, release `M` fire while keeping aim angle alive via `BackToIdleTimer = 6`, exact barrel sockets + white aim square).
   - Telemetry & video capture: auto-record video from launch (including menus!) for both Flash and Remake, plus large-scale Bot-vs-Bot automated arena testing via scripts.
+  - Far-future vision (deferred until much later versions): let an AI agent directly play both original Flash Superfighters and the Remake to compare gameplay feel side-by-side.

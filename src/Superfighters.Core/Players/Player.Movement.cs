@@ -64,6 +64,7 @@ public sealed partial class Player
         {
             State.FastTrigger = false;
             LaserVisible = false;
+            AimSquareVisible = false;
             CancelAFS();
             State.AimTurningAround = true;
             _scaleX = -1;
@@ -79,6 +80,7 @@ public sealed partial class Player
         {
             State.FastTrigger = false;
             LaserVisible = false;
+            AimSquareVisible = false;
             CancelAFS();
             State.AimTurningAround = true;
             _scaleX = 1;
@@ -336,13 +338,23 @@ public sealed partial class Player
         {
             if (CollisionFeetMid(-1, 1))
             {
+                double startY = _thisY;
+                int maxStepUp = updateDynamic ? 100 : 12;
                 int count = 0;
-                while (CollisionFeetMid(-1, 1) && !WorldCollisionHead() && count < 100)
+                while (CollisionFeetMid(-1, 1) && !WorldCollisionHead() && count < maxStepUp)
                 {
                     _thisY -= 0.1;
                     count++;
                 }
-                if (count > 0) _thisY += 0.1;
+                if (!updateDynamic && count >= maxStepUp)
+                {
+                    // Guard against Spider-Man vertical wall climb when feet-side clips a sheer wall during a 0.1px step
+                    _thisY = startY;
+                }
+                else if (count > 0)
+                {
+                    _thisY += 0.1;
+                }
             }
             if (updateDynamic) UpdateDynamicMovement();
         }
@@ -1264,6 +1276,7 @@ public sealed partial class Player
                     State.GrabbedPlayerNr = other.PlayerNr;
                     State.GrabbedPlayerCharNr = other.State.CharNr;
                     other.GrabbedByOtherPlayer(true, State.LastDirX);
+                    UpdateGrabbedPlayer(dropPos: false, snapPrev: true);
                     _sim.Telemetry?.Log(_sim.Tick, "movement", "dive_grab", TelemetrySeverity.Info, PlayerNr, _thisX, _thisY,
                         new Dictionary<string, object?>
                         {
@@ -1284,13 +1297,13 @@ public sealed partial class Player
         Fall(false);
     }
 
-    private void UpdateGrabbedPlayer(bool dropPos = false)
+    private void UpdateGrabbedPlayer(bool dropPos = false, bool snapPrev = false)
     {
         if (!State.GrabbedPlayer) return;
         var grabbed = _sim.GetPlayer(State.GrabbedPlayerNr);
         if (grabbed == null) { State.GrabbedPlayer = false; return; }
-        if (dropPos) grabbed.SetCoordinates(_thisX, _thisY);
-        else grabbed.SetCoordinates(_thisX + State.LastDirX * 6, _thisY - 2);
+        if (dropPos) grabbed.SyncGrabbedCoordinates(_thisX, _thisY, snapPrev: true);
+        else grabbed.SyncGrabbedCoordinates(_thisX + State.LastDirX * 6, _thisY - 2, snapPrev);
         grabbed.Animation.GrabRotation = -Animation.HelpRotation;
     }
 

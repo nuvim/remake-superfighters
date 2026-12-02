@@ -55,7 +55,8 @@ public sealed class HudRenderer
         int screenHeight,
         ClientBugMarker bugMarker,
         string? networkLabel = null,
-        double pingMs = 0)
+        double pingMs = 0,
+        bool classicFlashControls = true)
     {
         // Top translucent bar
         Raylib.DrawRectangle(0, 0, screenWidth, 64, new Color(14, 16, 22, 210));
@@ -149,8 +150,10 @@ public sealed class HudRenderer
             Raylib.DrawText(hint, (screenWidth - hintW) / 2, screenHeight / 2 + 14, 14, Color.LightGray);
         }
 
-        // Bottom controls hint
-        string footer = "P1: WASD + Space(Jump) + Shift(Sprint) + F(Melee) G(Shoot) H(Throw) E(Grab) R(Powerup)  |  F1: Hitboxes  F9: Bug Marker  ESC: Menu";
+        // Bottom controls hint (dynamically reflects active Classic Flash vs Modern WASD preset)
+        string footer = classicFlashControls
+            ? "P1 [FLASH]: Setas (Cima:Pular, Baixo:Agachar/Rolar/Dive) + N(Melee) M(Mirar/Atirar) ,(Granada) .(Powerup)  |  F1: Hitboxes  F9: Bug Marker  ESC: Menu"
+            : "P1 [WASD]: WASD + Space(Jump) + Shift(Sprint) + F(Melee) G(Shoot) H(Throw) E(Grab) R(Powerup)  |  F1: Hitboxes  F9: Bug Marker  ESC: Menu";
         Raylib.DrawRectangle(0, screenHeight - 22, screenWidth, 22, new Color(12, 14, 18, 195));
         Raylib.DrawText(footer, 10, screenHeight - 17, 11, new Color(185, 192, 204, 255));
 

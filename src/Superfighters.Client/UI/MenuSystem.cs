@@ -115,7 +115,7 @@ public sealed class MenuSystem
         Raylib.DrawText(title, (sw - tw) / 2 + 2, 18, 36, Color.Black);
         Raylib.DrawText(title, (sw - tw) / 2, 16, 36, AccentGold);
 
-        string sub = $"v0.1 C# (.NET 8)  |  {subtitle}  |  Mods: {_content.LoadedMods.Count}  |  Hash: {_content.ContentHash[..Math.Min(10, _content.ContentHash.Length)]}";
+        string sub = $"v0.1.6 C# (.NET 8)  |  {subtitle}  |  Mods: {_content.LoadedMods.Count}  |  Hash: {_content.ContentHash[..Math.Min(10, _content.ContentHash.Length)]}";
         int swText = Raylib.MeasureText(sub, 14);
         Raylib.DrawText(sub, (sw - swText) / 2, 60, 14, Color.LightGray);
     }
@@ -173,7 +173,7 @@ public sealed class MenuSystem
         DrawStatusBanner(st, sw, sh);
     }
 
-    public void DrawLocalSetup(MenuState st, int sw, int sh, Action onStartLocal, Action onBack)
+    public void DrawLocalSetup(MenuState st, int sw, int sh, bool classicFlashControls, Action onStartLocal, Action onBack)
     {
         Raylib.ClearBackground(BgDark);
         DrawHeader(sw, "CONFIGURAR PARTIDA LOCAL 1v1");
@@ -188,13 +188,15 @@ public sealed class MenuSystem
         y += 46;
 
         // Player 1 char
-        Raylib.DrawText($"Player 1 (WASD + F/G/H):  {GetCharName(st.Player1Char)}", px + 24, y + 8, 17, Color.White);
+        string p1Label = classicFlashControls ? "Player 1 (Setas + N/M)" : "Player 1 (WASD + F/G/H)";
+        Raylib.DrawText($"{p1Label}:  {GetCharName(st.Player1Char)}", px + 24, y + 8, 17, Color.White);
         if (DrawButton(new Rectangle(px + 370, y, 42, 34), "<")) st.Player1Char = st.Player1Char <= 1 ? 8 : st.Player1Char - 1;
         if (DrawButton(new Rectangle(px + 420, y, 42, 34), ">")) st.Player1Char = st.Player1Char >= 8 ? 1 : st.Player1Char + 1;
         y += 52;
 
         // Player 2 char
-        Raylib.DrawText($"Player 2 (Setas + Num1-3): {GetCharName(st.Player2Char)}", px + 24, y + 8, 17, Color.White);
+        string p2Label = classicFlashControls ? "Player 2 (WASD + 1/2/3)" : "Player 2 (Setas + Num1-3)";
+        Raylib.DrawText($"{p2Label}: {GetCharName(st.Player2Char)}", px + 24, y + 8, 17, Color.White);
         if (DrawButton(new Rectangle(px + 370, y, 42, 34), "<")) st.Player2Char = st.Player2Char <= 1 ? 8 : st.Player2Char - 1;
         if (DrawButton(new Rectangle(px + 420, y, 42, 34), ">")) st.Player2Char = st.Player2Char >= 8 ? 1 : st.Player2Char + 1;
         y += 52;
@@ -392,24 +394,34 @@ public sealed class MenuSystem
         int sh,
         Superfighters.Client.Input.ControlPreset activePreset,
         Action<Superfighters.Client.Input.ControlPreset> onSelectPreset,
+        Superfighters.Core.Simulation.JumpKickMode jumpKickMode,
+        Action<Superfighters.Core.Simulation.JumpKickMode> onSelectJumpKickMode,
         Action onBack)
     {
         Raylib.ClearBackground(BgDark);
-        DrawHeader(sw, "CONTROLES, TELEMETRIA & MODS");
+        DrawHeader(sw, "CONTROLES, OPCOES, TELEMETRIA & MODS");
 
-        int pw = 880, ph = 500;
-        int px = (sw - pw) / 2, py = 104;
+        int pw = 880, ph = 540;
+        int px = (sw - pw) / 2, py = 100;
         Raylib.DrawRectangle(px, py, pw, ph, PanelBg);
         Raylib.DrawRectangleLines(px, py, pw, ph, PanelBorder);
 
-        int y = py + 16;
+        int y = py + 14;
         Raylib.DrawText("PRESET DE CONTROLES (salvo em keybindings.json):", px + 22, y + 6, 15, AccentCyan);
         bool isClassic = activePreset == Superfighters.Client.Input.ControlPreset.ClassicFlash;
         if (DrawButton(new Rectangle(px + 420, y, 215, 32), isClassic ? "[ATIVO] CLASSICO FLASH" : "CLASSICO FLASH", primary: isClassic))
             onSelectPreset(Superfighters.Client.Input.ControlPreset.ClassicFlash);
         if (DrawButton(new Rectangle(px + 645, y, 210, 32), !isClassic ? "[ATIVO] MODERNO WASD" : "MODERNO WASD", primary: !isClassic))
             onSelectPreset(Superfighters.Client.Input.ControlPreset.ModernWasd);
-        y += 46;
+        y += 40;
+
+        Raylib.DrawText("MECANICA DA VOADORA (Jump-Kick):", px + 22, y + 6, 15, AccentCyan);
+        bool isRemakeKick = jumpKickMode == Superfighters.Core.Simulation.JumpKickMode.RemakeEnhanced;
+        if (DrawButton(new Rectangle(px + 420, y, 215, 32), isRemakeKick ? "[ATIVO] REMAKE (Recuo)" : "REMAKE (Recuo)", primary: isRemakeKick))
+            onSelectJumpKickMode(Superfighters.Core.Simulation.JumpKickMode.RemakeEnhanced);
+        if (DrawButton(new Rectangle(px + 645, y, 210, 32), !isRemakeKick ? "[ATIVO] FLASH CLASSICO" : "FLASH CLASSICO", primary: !isRemakeKick))
+            onSelectJumpKickMode(Superfighters.Core.Simulation.JumpKickMode.ClassicFlash);
+        y += 44;
 
         if (isClassic)
         {
