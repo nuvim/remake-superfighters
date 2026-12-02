@@ -15,4 +15,7 @@ updated: 2026-12-01
 - Primary goals: play with friends (local + online via LAN / Radmin VPN) and easily mod/extend (add maps, weapons, characters)
 - Default control scheme: **Classic Flash** (`P1` Arrows + `N/M/,/.`, `UP=Jump`, `DOWN=Kneel/Roll/Dive`, double-tap Sprint, auto-pickup + `DOWN+N` swap; `P2` `WASD` + `1/2/3/4`), with an optional Modern WASD preset toggle in menu
 - Quality expectations: automated tests + live telemetry logging + visual verification before delivery; faithful 1:1 recreation of original Flash feel (no arbitrary inventions)
-- Gameplay feedback (v0.1.5): user loves the remake's jump-kick ("voadora") post-hit recoil feel (considers it better than Flash original) and wants synced video + rich telemetry capture for extended Flash & Remake sessions to nail remaining parity bugs
+- Gameplay feedback (v0.1.5):
+  - Loves the remake's jump-kick ("voadora") post-hit recoil feel → keep `RemakeEnhanced` as default, AND preserve `ClassicFlash` kick implemented in code behind a toggle for future use.
+  - Shooting/aiming: strictly 1:1 with original Flash (hold `M` aim, release `M` fire while keeping aim angle alive via `BackToIdleTimer = 6`, exact barrel sockets + white aim square).
+  - Telemetry & video capture: auto-record video from launch (including menus!) for both Flash and Remake, plus large-scale Bot-vs-Bot automated arena testing via scripts.

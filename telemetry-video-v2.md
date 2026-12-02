@@ -1,4 +1,4 @@
-# Telemetry & Video Lab v2 + v0.1.6 Parity Fixes
+# Telemetry & Video Lab v2 + Bot Arena + v0.1.6 Parity Fixes & Roadmap to 10/10
 
 > **Project Type:** Desktop Game (C# / .NET 8 + Raylib-cs + LiteNetLib + Box2DFlash 2.0 + Flash SWF Oracle)
 > **Base Branch:** `feat/v015-flash-parity` → next implementation branch: `feat/v016-telemetry-video-v2`
@@ -6,26 +6,38 @@
 
 ---
 
+## 0. Locked User Decisions
+
+1. **Automatic Video Recording:** Starts automatically on launch for both Flash (`record_flash_session.ps1`) and Remake (`record-remake.ps1`), capturing **menus + gameplay** from frame 1 (lightweight ~1–2 MB/min MP4; `-NoVideo` available as optional override).
+2. **Shooting & Aiming:** **100% faithful to original Flash** (hold `M` to aim, release `M` to fire semi-auto while preserving `CurrentAimAngle` during `BackToIdleTimer = 6`, full-auto/burst following SWF `FireSequence`, plus exact barrel sockets & white aim square `_aim_mc`).
+3. **Jump-Kick ("Voadora"):** Keep the **Remake enhanced post-hit recoil as default** (`JumpKickMode.RemakeEnhanced`), while keeping the **original Flash kick implemented in code** (`JumpKickMode.ClassicFlash`) behind a clean rule/config option so it can be revived anytime.
+4. **Execution Order:** Strictly follow **Phases 1 → 2 → 3** first (build Telemetry + Video Lab v2 + Large-Scale Bot-vs-Bot Arena + Diff Engine) → **User records extended Flash & Remake sessions** → **Phase 4** (data-driven v0.1.6 bugfix pass) → **Phase X** (full verification).
+
+---
+
 ## 1. Overview & Motivation
 
-During live v0.1.5 playtesting (`publish/Superfighters-v0.1.5-win-x64/logs/session_20261201_215746_649.jsonl`, 1,102 events + 2 screenshots), four concrete issues were surfaced:
+Live v0.1.5 playtesting (`publish/Superfighters-v0.1.5-win-x64/logs/session_20261201_215746_649.jsonl`, 1,102 events + 3 screenshots) surfaced five concrete bugs:
 
-1. **Aim resets after every shot (`Player.Combat.cs:411`):** `RangedUp()` erroneously sets `_cancelAimingAsap = true`, forcing `State.Aiming = false` right after firing. In Flash (`Player.as:6264-6279`), `RangedUp()` sets `BackToIdleTimer = 6` and calls `FireWeapon()` **without** dropping aim, keeping `CurrentAimAngle` stable across consecutive shots.
-2. **Dive-Grab misalignment (Screenshot 1):** Grabbed victim stays upright instead of rotating via `DOLL.rotation = -HelpRotation` (`PlayerAnimation.as:611-616`), diver does not freeze its `DIVE` frame on grab (`_grabbed_player_updated` in `PlayerAnimation.as:509-555`), and Z-order swap (`Player.as:5935-5938`) is missing.
-3. **Elevator stance & Slow-Mo pickup visuals (Screenshot 2):** Player feet gap on `ELEVATOR` platform + light halo/box around `pickup_slowmo`.
-4. **573 `client/frame_spike` warnings (34–63 ms):** Observed on Intel HD 620 during live play; current telemetry lacks per-phase frame timing (`simMs` / `renderMs` / `presentMs` / `gcGen0`) to isolate the bottleneck.
+1. **Aim resets after every shot (`Player.Combat.cs:411`):** `RangedUp()` sets `_cancelAimingAsap = true`, forcing `State.Aiming = false` right after firing. In Flash (`Player.as:6264-6279`), `RangedUp()` sets `BackToIdleTimer = 6` and calls `FireWeapon()` without dropping aim, keeping `CurrentAimAngle` stable across rapid shots.
+2. **Aim, Laser & Bullets misaligned across ALL weapons (Screenshot 3 — Sniper laser detached from barrel):** `Player.Combat.cs:503-504, 604-605` hardcodes muzzle/laser spawn at `(MidPosX + cos*10, MidPosY - 2 + sin*10)` instead of Flash's exact per-weapon child sockets inside `ANIM_WPN` (`Player.as:6518-6542, 6716-6744`). All exact sockets are already present in `tools/extract/swf.xml` (`FIRE_CENTER`: 64, `LAZER_CENTER`: 8, `AIM_POSITION`: 72, `MUZZLE_CENTER`: 64, `SHELL_CENTER`: 64), and Flash's white aim square (`_aim_mc` / `CalculateAimSquare`) is not yet wired.
+3. **Dive-Grab misalignment (Screenshot 1):** Grabbed victim stays upright instead of rotating via `DOLL.rotation = -HelpRotation` (`PlayerAnimation.as:611-616`), diver does not freeze its `DIVE` frame on grab (`_grabbed_player_updated` in `PlayerAnimation.as:509-555`), and Z-order swap (`Player.as:5935-5938`) is missing.
+4. **Elevator stance & Slow-Mo pickup visuals (Screenshot 2):** Feet gap on `ELEVATOR` platform + `wpn_slowmo_05` (`DefineSprite_803_wpn_slowmo_05`) presentation to audit directly against Flash video.
+5. **573 `client/frame_spike` warnings (34–63 ms):** Observed on Intel HD 620; `Program.cs` sets BOTH `ConfigFlags.VSyncHint` and `Raylib.SetTargetFPS(60)` simultaneously (double-pacing conflict), and telemetry lacks per-phase timing (`simMs`/`renderMs`/`presentMs`/`audioMs`/`gcGen0`).
 
-Additionally, **both Flash and Remake telemetry need synchronized video + richer event/physics capture** so extended Flash play sessions (Stage, Versus, Survival) can be inspected both numerically (tick-accurate JSONL) and visually (24/30fps MP4 clips + auto-extracted frame strips anchored to exact tick numbers).
+Additionally, to accelerate bug discovery without relying solely on manual playtesting, we will add **synchronized Video + Telemetry v2** AND **large-scale Bot-vs-Bot automated testing** (both passive native-AI Bot Arena in Flash and high-speed parallel headless Bot Arena in C#).
 
 ---
 
 ## 2. Success Criteria
 
-- [ ] **Flash Recorder v2:** Single command (`tools/oracle/record_flash_session.ps1`) launches instrumented Flash SWF in Ruffle + records synced 24 fps MP4 via `ffmpeg 8.1` with on-screen `T:<tick>` watermark, capturing all players (human + bots), full aiming/firing state, dive-grab, kicks, Box2D impacts, elevators, pickups, and `F9` bookmarks.
-- [ ] **Remake Recorder v2:** Unified session directory (`logs/sessions/remake_<timestamp>/`) with parity-matched JSONL events, per-phase frame profiler (`simMs`, `renderMs`, `presentMs`, `audioMs`, `gcGen0`), `F9` instant bug bundle (marker + PNG + `.sfrep` + video timestamp), and optional synced MP4 capture (`scripts/record-remake.ps1` / `F10`).
-- [ ] **Automated Video + Telemetry Analyzer (`tools/oracle/analyze_session.py`):** Generates `summary.md`, slices ±2s MP4 clips and 6-frame PNG contact sheets around every `F9` bookmark, `DIVE_GRAB`, `FIRE_WEAPON`, `KICK`, `EXPLOSION`, and `ANOMALY`, directly readable by Antigravity.
-- [ ] **Side-by-Side Parity Diff (`tools/oracle/compare_sessions.py`):** Compares Flash vs Remake kinematics, shooting cadence, dive-grab, collisions, and item durability into a ranked discrepancy report.
-- [ ] **v0.1.6 Bugfixes Verified:** Aim persistence, Dive-Grab rotation/freeze/Z-order, Elevator/Slow-Mo visuals, and frame-spike root cause all fixed, covered by new unit/parity tests, visually audited, and verified by `scripts/verify-v01.ps1`.
+- [ ] **Flash Recorder v2 (Auto-Video + Menus):** `tools/oracle/record_flash_session.ps1` auto-records 24 fps MP4 from launch (including menus!) with on-screen `T:<tick>` HUD watermark, capturing all players (human + bots), full aiming/firing/socket coordinates, dive-grab, kicks, Box2D impacts, elevators, pickups, and `F9` bookmarks.
+- [ ] **Large-Scale Bot-vs-Bot Arena (Flash & C#):**
+  - **Flash `-BotArena` script mode:** Zero changes to Flash physics/AI — runs native Flash multi-bot Versus matches hands-off to harvest thousands of authentic combat/collision/weapon/dive/explosion events.
+  - **Remake Headless Bot Arena (`Superfighters.Tools --bot-arena`):** Runs 100+ parallel Bot-vs-Bot matches at >5,000 ticks/sec headless, reporting Watchdog anomalies, weapon/combat stats, determinism hashes, and auto-saving `.sfrep` repros for any stuck/clip/crash edge case.
+- [ ] **Remake Recorder v2 + Frame Profiler:** Unified session folder (`logs/sessions/remake_<ts>/`), parity-matched JSONL schema, per-phase frame profiler (`simMs`, `renderMs`, `presentMs`, `audioMs`, `gcGen0`), `F8` tick watermark, `F9` bug bundle (marker + PNG + `.sfrep` + video timestamp), and `scripts/record-remake.ps1` auto-recording MP4 from launch (menus + match).
+- [ ] **Automated Clip & Contact-Sheet Analyzer (`analyze_session.py`) + Diff Engine (`compare_sessions.py`):** Slices ±2s `.mp4` clips & 6-frame `.png` strips around every `F9`, `DIVE_GRAB`, `FIRE_WEAPON`, `KICK`, `EXPLOSION`, and `ANOMALY`, and outputs `parity_diff_report.md`.
+- [ ] **v0.1.6 Bugfix Pass:** Exact SWF weapon sockets (`FIRE_CENTER`/`LAZER_CENTER`/`AIM_POSITION`/`MUZZLE_CENTER`/`SHELL_CENTER`) + white aim square, aim persistence on `RangedUp`, Dive-Grab `DOLL.rotation`/freeze/Z-order, Elevator/Slow-Mo fixes, Jump-Kick mode (`RemakeEnhanced` default + `ClassicFlash` preserved), and frame-spike elimination — all passing `scripts/verify-v01.ps1`.
 
 ---
 
@@ -33,103 +45,136 @@ Additionally, **both Flash and Remake telemetry need synchronized video + richer
 
 | Component | Choice | Rationale |
 | :--- | :--- | :--- |
-| **Flash Instrumentation** | `tools/oracle/make_telemetry_swf.py` (`ffdec-cli` + AS3 patches) | Already proven in v0.1.5; leaves `reference/superfighters.swf` & `decompiled/` 100% untouched. |
-| **Synced Video Capture** | Local **`ffmpeg 8.1`** (`gdigrab` HWND/title capture, H.264 `libx264 -preset veryfast -crf 23 -pix_fmt yuv420p`) | Already installed on machine; 24 fps matches Flash tick rate 1:1 (~1–2 MB/min); native `.mp4` readable directly by Antigravity `read_file`. |
-| **Zero-Drift Sync** | On-screen SWF/Raylib `T:<tick>` HUD watermark + `session_manifest.json` UTC offset | Eliminates audio/video start-latency ambiguity — any video frame unambiguously identifies its exact JSONL tick. |
-| **Clip & Sheet Extractor** | Python (`tools/oracle/analyze_session.py` invoking `ffmpeg`/`ffprobe`) | Automatically turns long play sessions (10–30 min) into bite-sized 4-second clips & PNG grids for fast root-cause analysis. |
-| **Remake Profiler** | `System.Diagnostics.Stopwatch` + `GC.CollectionCount(0)` in `Superfighters.Client` | Zero-allocation phase breakdown keeping `Superfighters.Core` 100% headless. |
+| **Flash Instrumentation** | `tools/oracle/make_telemetry_swf.py` (`ffdec-cli` + AS3 patches) | Proven in v0.1.5; leaves `reference/superfighters.swf` & `decompiled/` 100% read-only. |
+| **Synced Auto-Video** | Local **`ffmpeg 8.1`** (`gdigrab`, H.264 `libx264 -preset veryfast -crf 23 -pix_fmt yuv420p`) | Already installed; 24 fps matches Flash tick rate (~1–2 MB/min); `.mp4` and `.png` strips readable directly by Antigravity. |
+| **Zero-Drift Sync** | On-screen `T:<tick>` watermark + `session_manifest.json` UTC offset | Every video frame shows its exact JSONL tick — zero drift even across menus, pauses, and slow-mo. |
+| **Large-Scale Bot Stress** | Native Flash multi-bot Versus (`-BotArena`) + C# Headless `Superfighters.Tools --bot-arena` (`Parallel.For`) | Flash gives authentic ground-truth combat telemetry without touching Flash physics; C# headless executes 100+ matches in seconds to hunt rare physics/combat edge cases. |
+| **Weapon Socket Data** | Extracted directly from `tools/extract/swf.xml` via `tools/extract/build-sprite-db.mjs` | Zero guesswork: exact Flash coordinates for all 8 characters × all ranged weapons (`FIRE_CENTER`, `LAZER_CENTER`, `AIM_POSITION`, `MUZZLE_CENTER`, `SHELL_CENTER`, `ANIM_WPN`). |
 
 ---
 
 ## 4. File Structure (Planned Additions & Modifications)
 
 ```text
-tools/oracle/
-├── make_telemetry_swf.py        # [MODIFY] v2 hooks: all players, HUD tick watermark, shooting/grab/contact/elevator/kick/F9
-├── record_flash_session.ps1     # [MODIFY] Launches Ruffle + synced ffmpeg MP4 capture into logs/sessions/flash_<ts>/
-├── parse_flash_capture.py       # [MODIFY] Parses v2 schema + writes session_manifest.json & telemetry.jsonl
-├── analyze_session.py           # [NEW]    Unified Flash/Remake analyzer -> summary.md + auto clips/*.mp4 + sheets/*.png
-└── compare_sessions.py          # [NEW]    Flash vs Remake parity diff generator -> parity_diff_report.md
+tools/
+├── extract/
+│   └── build-sprite-db.mjs          # [MODIFY] Export weapon sockets (FIRE/LAZER/AIM/MUZZLE/SHELL) & DOLL bounds from swf.xml
+└── oracle/
+    ├── make_telemetry_swf.py        # [MODIFY] v2 hooks: all players, HUD T:<tick>, shooting/sockets/grab/kick/contact/elevator/F9 + passive BotArena loop
+    ├── record_flash_session.ps1     # [MODIFY] Auto-records MP4 from launch (menus + match) into logs/sessions/flash_<ts>/ (-BotArena, -NoVideo)
+    ├── parse_flash_capture.py       # [MODIFY] Parses v2 schema + writes session_manifest.json & telemetry.jsonl
+    ├── analyze_session.py           # [NEW]    Unified Flash/Remake analyzer -> summary.md + auto clips/*.mp4 + sheets/*.png
+    └── compare_sessions.py          # [NEW]    Flash vs Remake parity diff engine -> logs/parity_diff_report.md
 
 scripts/
-└── record-remake.ps1            # [NEW]    Launches Superfighters.exe + synced ffmpeg MP4 capture into logs/sessions/remake_<ts>/
+├── record-remake.ps1                # [NEW]    Auto-records Superfighters.exe (menus + match) MP4 + synced telemetry into logs/sessions/remake_<ts>/
+└── run-bot-arena.ps1                # [NEW]    Runs large-scale headless C# Bot-vs-Bot stress suites & aggregates anomaly reports
+
+src/Superfighters.Content/Models/
+└── CharacterDef.cs                  # [MODIFY] Add WeaponSocketDef (AnimWpnX/Y, FireCenter, LazerCenter, AimPosition, MuzzleCenter, ShellCenter)
 
 src/Superfighters.Core/
-├── Telemetry/TelemetryLogger.cs # [MODIFY] Session folder layout, frame-phase stats, unified v2 event helpers
-├── Players/Player.Combat.cs     # [MODIFY] v2 shoot/aim/kick telemetry + Aim persistence fix (remove _cancelAimingAsap on RangedUp)
-├── Players/Player.Movement.cs   # [MODIFY] v2 dive/grab/elevator/roll telemetry + GrabRotation & Z-order data
-├── Players/PlayerAnimation.cs   # [MODIFY] Freeze DIVE frame when GrabbedPlayer == true; expose GrabRotation
-└── Snapshots/WorldSnapshot.cs   # [MODIFY] Sync GrabRotation, GrabbedPlayerNr, GrabbedByPlayer
+├── AI/
+│   └── CombatBotDriver.cs           # [NEW]    Deterministic bot input driver for large-scale Bot Arena stress tests (foundation for v0.2 PathGrid/BotAI)
+├── Simulation/
+│   └── MatchRules.cs                # [NEW]    JumpKickMode enum (RemakeEnhanced default, ClassicFlash preserved) & match config
+├── Telemetry/TelemetryLogger.cs     # [MODIFY] Session folder layout, unified v2 events, frame-phase profiler stats
+├── Players/Player.Combat.cs         # [MODIFY] Exact SWF weapon sockets, _aim_mc aim square, Aim persistence fix, JumpKickMode switch, v2 events
+├── Players/Player.Movement.cs       # [MODIFY] v2 dive/grab/elevator/roll telemetry + GrabRotation & diver Z-order flag
+├── Players/PlayerAnimation.cs       # [MODIFY] Freeze DIVE frame on grab (_grabbedPlayerUpdated), expose GrabRotation
+└── Snapshots/WorldSnapshot.cs       # [MODIFY] Sync GrabRotation, GrabbedPlayerNr, GrabbedByPlayer, AimSquareX/Y
 
 src/Superfighters.Client/
-├── Program.cs                   # [MODIFY] Frame-phase Stopwatch profiler, F8 tick watermark, F9 bundle w/ timestamp, F10 video toggle
-└── Rendering/FlashSpriteRenderer.cs # [MODIFY] GRABBED DOLL rotation, diver-on-top Z-order, elevator/pickup_slowmo visual fixes
+├── Program.cs                       # [MODIFY] Fix VSync/SetTargetFPS pacing, Frame-Phase Stopwatch profiler, F8 watermark, F9 bundle w/ video timestamp
+├── UI/MenuSystem.cs                 # [MODIFY] Fix stale v0.1 version string + add JumpKickMode toggle in Controls/Options
+├── UI/HudRenderer.cs                # [MODIFY] Dynamic controls footer matching active preset (Classic vs Modern)
+└── Rendering/FlashSpriteRenderer.cs # [MODIFY] Render _aim_mc white square, GRABBED DOLL rotation, diver-on-top Z-order, elevator & pickup_slowmo fixes
+
+src/Superfighters.Tools/
+└── Program.cs                       # [MODIFY] Add --bot-arena CLI mode (parallel headless matches + Watchdog + auto .sfrep anomaly dumps)
 
 tests/Superfighters.Tests/
-└── FlashParityCaptureTests.cs   # [MODIFY] Add aim-persistence, dive-grab rotation/freeze, elevator & telemetry v2 tests
+└── FlashParityCaptureTests.cs       # [MODIFY] Aim persistence, exact weapon socket alignment, dive-grab rotation/freeze, JumpKickMode, BotArena soak tests
 ```
 
 ---
 
-## 5. Task Breakdown
+## 5. Task Breakdown (Strict Phase Order: 1 → 2 → 3 → Capture → 4 → X)
 
-### Phase 1 — Flash Telemetry v2 + Synced Video Lab
+### Phase 1 — Flash Telemetry v2 + Auto-Video Lab + Flash Bot Arena
 - [ ] **T1.1 — Upgrade SWF Instrumentation (`make_telemetry_swf.py`):**
   - *Agent / Skills:* `@game-developer` (`@clean-code`, `@python-patterns`)
-  - *INPUT:* `decompiled/scripts/scripts/Code/` AS3 sources (read-only) + `tools/oracle/make_telemetry_swf.py`
-  - *OUTPUT:* Playable `telemetry_superfighters.swf` emitting: (a) tiny top-left `T:<tick> LVL:<id>` HUD watermark, (b) per-tick telemetry for human + bots (`P`), (c) full combat/physics events (`RANGED_DOWN/UP`, `FIRE_WEAPON`, `AIM_ABORT`, `DIVE_GRAB`, `GRAB_DROP`, `KICK`, `CONTACT_IMPACT`, `ELEVATOR_STAND`, `WEAPON_PICKUP/SWAP/DROP`, `POWERUP`, `FALL`, `KNOCKDOWN`, `F9` bookmark), and (d) adaptive dynamic body snapshots (moving/burning/elevators at 6 Hz).
-  - *VERIFY:* `python tools/oracle/make_telemetry_swf.py` exits `0`; 5s Ruffle smoke run emits `REC|P|`, `REC|EVT|`, and visible `T:` HUD without errors; `git diff decompiled/ reference/` is empty.
+  - *INPUT:* Read-only `decompiled/scripts/scripts/Code/` AS3 sources + `tools/oracle/make_telemetry_swf.py`
+  - *OUTPUT:* Playable `telemetry_superfighters.swf` emitting:
+    - Corner HUD watermark `T:<tick> | LVL:<id>` visible from menu & match.
+    - All-player per-tick stream `P` (human + bots: pos, vel, anim, frame, wpnFrame, aimAngle, aiming, afs, backToIdle, drawDelay, helpRot, grabRot, grabbedPlayerNr, grabbedBy, coverObjId, standingOnId, hp, energy, keyMask, flags).
+    - Full `EVT` hooks: `MENU_STATE`, `RANGED_DOWN/UP`, `FIRE_WEAPON`, `SHOT_SPAWN` (with exact Flash `posX/posY` vs `ANIM_WPN` origin!), `AIM_ABORT`, `DIVE_GRAB`, `GRAB_DROP`, `KICK`, `CONTACT_IMPACT`, `ELEVATOR_STAND`, `WEAPON_PICKUP/SWAP/DROP`, `POWERUP`, `FALL`, `KNOCKDOWN`, and `F9` bookmark.
+    - Adaptive moving/active `BODIES` stream at 6 Hz + full map baseline at tick 1.
+    - Optional passive `-BotArena` auto-rematch hook (only triggers StartNewGame rematch on match end when enabled; zero changes to Flash physics/AI).
+  - *VERIFY:* `python tools/oracle/make_telemetry_swf.py` exits `0`; 8s Ruffle smoke run emits `REC|P|`, `REC|EVT|`, and visible `T:` HUD; `git diff decompiled/ reference/` is empty.
 
-- [ ] **T1.2 — Synced FFmpeg Video Wrapper (`record_flash_session.ps1` + `parse_flash_capture.py`):**
+- [ ] **T1.2 — Auto-Video Flash Recorder (`record_flash_session.ps1` + `parse_flash_capture.py`):**
   - *Agent / Skills:* `@game-developer` (`@powershell-windows`, `@python-patterns`)
-  - *INPUT:* Ruffle process + `ffmpeg 8.1` (`gdigrab`)
-  - *OUTPUT:* Creates `logs/sessions/flash_<timestamp>/` containing `video.mp4` (24 fps, cropped to Ruffle window), `raw.log`, `telemetry.jsonl`, `session_manifest.json` (UTC sync timestamps + map/mode metadata), and `summary.md`. Includes `-NoVideo` fallback switch.
-  - *VERIFY:* Run `record_flash_session.ps1 -TimeoutSeconds 8`; verify `video.mp4` (`ffprobe` > 0 frames, 24 fps) + non-empty `telemetry.jsonl` + valid `session_manifest.json`.
+  - *INPUT:* Ruffle process + local `ffmpeg 8.1` (`gdigrab`)
+  - *OUTPUT:* Automatically starts 24 fps MP4 capture on launch (capturing menus + gameplay) into `logs/sessions/flash_<timestamp>/` (`video.mp4`, `raw.log`, `telemetry.jsonl`, `session_manifest.json`, `summary.md`). Supports `-NoVideo` and `-BotArena`.
+  - *VERIFY:* Run `record_flash_session.ps1 -TimeoutSeconds 8`; verify `video.mp4` (`ffprobe` > 0 frames, 24 fps) + `telemetry.jsonl` + `session_manifest.json`.
 
-- [ ] **T1.3 — Auto Clip Slicer & Keyframe Sheet Extractor (`analyze_session.py`):**
+- [ ] **T1.3 — Auto Clip Slicer & Keyframe Contact-Sheet Extractor (`analyze_session.py`):**
   - *Agent / Skills:* `@game-developer` (`@python-patterns`, `@clean-code`)
   - *INPUT:* Any `logs/sessions/<session_id>/` (Flash or Remake)
-  - *OUTPUT:* Generates `clips/<idx>_<event>_t<tick>.mp4` (±2s) and `sheets/<idx>_<event>_t<tick>.png` (6-frame strip at 0.15s spacing) for every `BOOKMARK` (`F9`), `DIVE_GRAB`, `FIRE_WEAPON` burst, `KICK`, `EXPLOSION`, and `ANOMALY`, plus markdown index linking events to clips.
-  - *VERIFY:* Run `python tools/oracle/analyze_session.py <session_dir>` on a test capture; open generated `.png` sheet and `.mp4` clip with `read_file` to confirm readable `T:<tick>` watermark and crisp frames.
+  - *OUTPUT:* Generates `summary.md`, `clips/<idx>_<event>_t<tick>.mp4` (±2s), and `sheets/<idx>_<event>_t<tick>.png` (6-frame strip) around every `F9` bookmark, `DIVE_GRAB`, `FIRE_WEAPON` burst, `KICK`, `EXPLOSION`, and `ANOMALY`.
+  - *VERIFY:* Run on test session and open generated `.png` sheet + `.mp4` clip with `read_file` confirming crisp frames and readable `T:<tick>`.
 
-### Phase 2 — C# Remake Telemetry v2 + Frame Profiler + Video Capture
+### Phase 2 — C# Remake Telemetry v2 + Frame-Phase Profiler + Auto-Video Recorder
 - [ ] **T2.1 — Unified Telemetry v2 & Frame-Phase Profiler (`TelemetryLogger.cs`, `Program.cs`, `Player.*.cs`):**
   - *Agent / Skills:* `@game-developer` (`@clean-code`, `@performance-profiling`)
   - *INPUT:* `TelemetryLogger.cs`, `GameSimulation.cs`, `Program.cs`
-  - *OUTPUT:* Session folder `logs/sessions/remake_<timestamp>/`; unified v2 events matching Flash (`ranged_down/up`, `aim_state`, `dive_grab`, `grab_drop`, `kick`, `contact_impact`, `elevator_stand`, periodic/ring-buffered `player_tick`); per-phase timing (`simMs`, `renderMs`, `presentMs`, `audioMs`, `gcGen0`) logged on spikes & summarized in `latest_summary.md`; `F8` tick watermark HUD; `F9` instant bug bundle with video timestamp.
+  - *OUTPUT:* Session folder `logs/sessions/remake_<timestamp>/`; unified v2 events matching Flash (`menu_state`, `ranged_down/up`, `shot_fired` with aim/socket info, `dive_grab`, `grab_drop`, `kick`, `contact_impact`, `elevator_stand`, ring-buffered/sampled `player_tick`); per-phase `Stopwatch` profiler (`simMs`, `renderMs`, `presentMs`, `audioMs`, `gcGen0`) logged on spikes & summarized in `latest_summary.md`; `F8` tick watermark (ON by default when `--record` is passed); `F9` instant bug bundle with video timestamp.
   - *VERIFY:* `dotnet test -c Release` passes; `--smoke-test` produces unified `telemetry.jsonl` + `latest_summary.md` with frame-phase breakdown and `0` Watchdog errors.
 
-- [ ] **T2.2 — Remake Synced Video Recorder (`scripts/record-remake.ps1` + optional `F10` toggle):**
+- [ ] **T2.2 — Remake Auto-Video Recorder (`scripts/record-remake.ps1`):**
   - *Agent / Skills:* `@game-developer` (`@powershell-windows`)
-  - *INPUT:* `Superfighters.exe` window + `ffmpeg 8.1`
-  - *OUTPUT:* Launches Remake with `F8` watermark enabled and records `logs/sessions/remake_<timestamp>/video.mp4` (30 fps) synchronized with `session_manifest.json` + `telemetry.jsonl`.
-  - *VERIFY:* 8-second test run generates readable `video.mp4` + `telemetry.jsonl` consumable by `analyze_session.py`.
+  - *INPUT:* `Superfighters.exe` + `ffmpeg 8.1`
+  - *OUTPUT:* Auto-records 30 fps MP4 from launch (menus + gameplay) into `logs/sessions/remake_<timestamp>/video.mp4` synced via `session_manifest.json` + `T:<tick>` HUD watermark.
+  - *VERIFY:* 8s test capture produces readable `video.mp4` + `telemetry.jsonl` cleanly parsed by `analyze_session.py`.
 
-### Phase 3 — Side-by-Side Parity Diff Engine
-- [ ] **T3.1 — Flash vs Remake Comparison Tool (`tools/oracle/compare_sessions.py`):**
+### Phase 3 — Large-Scale Bot-vs-Bot Arena + Side-by-Side Parity Diff Engine
+- [ ] **T3.1 — Headless Large-Scale Bot Arena (`CombatBotDriver.cs`, `Superfighters.Tools --bot-arena`, `scripts/run-bot-arena.ps1`):**
+  - *Agent / Skills:* `@game-developer` (`@game-development`, `@testing-patterns`)
+  - *INPUT:* `Superfighters.Core` headless simulation
+  - *OUTPUT:* Deterministic scriptable bot controller (patrol, jump, climb, aim/shoot, dive-grab, roll, kick, throw, weapon pickup) + parallel runner executing **100+ Bot-vs-Bot matches (4–8 bots each)** in seconds, producing `logs/bot_arena_report.md` (anomaly counts, stuck ticks, wall clips, weapon/kill/explosion distributions, determinism check) and auto-saving `.sfrep` repros on any Watchdog warning.
+  - *VERIFY:* `powershell -File scripts/run-bot-arena.ps1 -Matches 50 -Bots 6` completes in < 30s with structured report and deterministic replay verification.
+
+- [ ] **T3.2 — Side-by-Side Flash vs Remake Diff Engine (`tools/oracle/compare_sessions.py`):**
   - *Agent / Skills:* `@game-developer` (`@python-patterns`, `@testing-patterns`)
-  - *INPUT:* One Flash session folder + one Remake session folder (or deterministic headless replay)
-  - *OUTPUT:* `logs/parity_diff_report.md` ranking deltas across: shooting/aiming cadence & angle retention, dive-grab rotation & offsets, jump-kick velocity/recoil, elevator stance Y-offset, item durability, and collision clearances, linked to clip paths.
-  - *VERIFY:* Run against a captured Flash session + Remake session and inspect generated markdown diff table.
+  - *INPUT:* One Flash session folder + one Remake session folder
+  - *OUTPUT:* `logs/parity_diff_report.md` ranking discrepancies across shooting cadence, aim retention, barrel/laser offsets, dive-grab rotation, elevator Y-offset, item durability, and collision clearances, with links to extracted clips.
+  - *VERIFY:* Run against test Flash & Remake sessions and verify report output.
 
-### Phase 4 — v0.1.6 Bugfix Pass (Evidence-Driven from Live Telemetry + Video)
-- [ ] **T4.1 — Fix Aim Persistence & Firing Parity (`Player.Combat.cs`, `PlayerState.cs`):**
+> ⏸️ **CHECKPOINT:** After Phases 1–3 are built & verified, user runs extended Flash & Remake sessions (plus optional Flash `-BotArena` run) so Phase 4 fixes are validated against real, rich video + numeric telemetry.
+
+### Phase 4 — Evidence-Driven v0.1.6 Bugfix Pass
+- [ ] **T4.1 — Extract All SWF Weapon Sockets & Fix Aiming/Laser/Bullets (`build-sprite-db.mjs`, `CharacterDef.cs`, `Player.Combat.cs`, `FlashSpriteRenderer.cs`):**
   - *Agent / Skills:* `@game-developer` (`@systematic-debugging`, `@tdd-workflow`)
-  - *INPUT:* `Player.as:6236-6279, 6465-6785` + Flash v2 capture
-  - *OUTPUT:* Remove `_cancelAimingAsap = true` from `RangedUp()`, preserve `CurrentAimAngle` while `BackToIdleTimer > 0` across rapid shots, align full-auto/burst weapon behavior with SWF `FireSequence`.
-  - *VERIFY:* Unit tests verifying aim angle retention across consecutive shots + manual/video verification.
+  - *INPUT:* `tools/extract/swf.xml` (`64 FIRE_CENTER`, `8 LAZER_CENTER`, `72 AIM_POSITION`, `64 MUZZLE_CENTER`, `64 SHELL_CENTER`) + Flash v2 capture
+  - *OUTPUT:* Exact per-weapon, per-character barrel/laser/aim/muzzle/shell world-space transform matching `Player.as:6518-6542, 6716-6744`; render Flash's white aim square (`_aim_mc`); remove `_cancelAimingAsap = true` from `RangedUp()` so aim angle & stance persist across rapid shots (`BackToIdleTimer = 6`).
+  - *VERIFY:* Unit tests for all ranged weapon sockets + aim persistence + `--visual-audit` zoomed Sniper & Pistol aiming screenshots showing laser/muzzle dead-center on barrel.
 
-- [ ] **T4.2 — Fix Dive-Grab Visuals & Sync (`PlayerAnimation.cs`, `WorldSnapshot.cs`, `FlashSpriteRenderer.cs`):**
+- [ ] **T4.2 — Fix Dive-Grab Visuals, Rotation & Z-Order (`PlayerAnimation.cs`, `WorldSnapshot.cs`, `FlashSpriteRenderer.cs`):**
   - *Agent / Skills:* `@game-developer` (`@systematic-debugging`, `@game-development`)
   - *INPUT:* `Player.as:5874-5951, 6067-6093`, `PlayerAnimation.as:509-555, 606-616` + Flash v2 dive-grab clip
-  - *OUTPUT:* Sync `GrabRotation` (`-HelpRotation`) to grabbed player's `DOLL` render transform, freeze diver `DIVE` animation frame on grab (`_grabbedPlayerUpdated`), and render diver on top of grabbed opponent.
-  - *VERIFY:* New `--visual-audit` dive-grab scene + unit test verifying `GrabRotation` & frame freeze.
+  - *OUTPUT:* Sync `GrabRotation` (`-HelpRotation`) to victim's `DOLL` render transform, freeze diver's `DIVE` frame on grab (`_grabbedPlayerUpdated`), and render diver above grabbed opponent.
+  - *VERIFY:* New `--visual-audit` dive-grab PNG + unit test verifying `GrabRotation` & frame freeze.
 
-- [ ] **T4.3 — Fix Elevator Stance, `pickup_slowmo` Halo & Frame Spikes:**
-  - *Agent / Skills:* `@game-developer` (`@performance-profiling`, `@systematic-debugging`)
-  - *INPUT:* Screenshot 2 + Flash v2 elevator/pickup capture + Remake Frame-Phase Profiler output
-  - *OUTPUT:* Exact elevator standing surface alignment, clean `pickup_slowmo` sprite rendering, and elimination/reduction of the 34–63 ms client frame spikes.
-  - *VERIFY:* `--visual-audit` elevator/pickup PNG inspection + live session showing frame spikes near 0.
+- [ ] **T4.3 — Preserve Dual Jump-Kick Mode + Fix Elevator, `pickup_slowmo`, HUD Footer & Frame Spikes:**
+  - *Agent / Skills:* `@game-developer` (`@performance-profiling`, `@clean-code`)
+  - *INPUT:* `MatchRules.cs`, `Player.Combat.cs`, `Program.cs`, `MenuSystem.cs`, `HudRenderer.cs`, Flash v2 clips + Frame-Phase Profiler data
+  - *OUTPUT:*
+    - `JumpKickMode.RemakeEnhanced` (default, keeps loved post-hit recoil) + `JumpKickMode.ClassicFlash` (Flash 1:1 kick preserved in code & selectable).
+    - Fix `VSyncHint` + `SetTargetFPS(60)` conflict & any profiler-flagged per-frame stalls (targeting ~0 `frame_spike`s on Intel HD 620).
+    - Align `ELEVATOR` standing offset and `pickup_slowmo` visual rendering against Flash video.
+    - Fix stale `v0.1` header in `MenuSystem.cs` and dynamic Classic/Modern controls footer in `HudRenderer.cs`.
+  - *VERIFY:* `--visual-audit` elevator/pickup PNG + live profiler run showing frame spikes eliminated + unit tests for both `JumpKickMode` options.
 
 ---
 
@@ -137,7 +182,34 @@ tests/Superfighters.Tests/
 
 - [ ] All unit + parity tests pass in Release (`dotnet test -c Release` — 0 failures)
 - [ ] `scripts/verify-v01.ps1 -Version v0.1.6` exits `0` (all 6 gates: Headless separation, Release build 0 warnings, Tests, Smoke-test 0 missing sprites/sounds, `decompiled/` 5,591 untouched, Portable win-x64 publish & run)
-- [ ] End-to-end test of `record_flash_session.ps1` → `analyze_session.py` produces valid `video.mp4` + `sheets/*.png` with readable `T:<tick>` watermark
+- [ ] End-to-end test of `record_flash_session.ps1` → `analyze_session.py` produces valid `video.mp4` (menus + match) + `sheets/*.png` with readable `T:<tick>`
 - [ ] End-to-end test of `record-remake.ps1` → `analyze_session.py` + `compare_sessions.py` produces `parity_diff_report.md`
-- [ ] Visual audit screenshots confirm Aim persistence, Dive-Grab alignment, Elevator stance, and `pickup_slowmo`
+- [ ] `scripts/run-bot-arena.ps1 -Matches 50 -Bots 6` passes with `0` critical Watchdog anomalies
+- [ ] Visual audit confirms Sniper/Pistol barrel-aligned laser & aim square, Dive-Grab alignment, Elevator stance, and `pickup_slowmo`
 - [ ] Update `.agents/memory/` & commit cleanly on dedicated branch
+
+---
+
+## 7. Full-Project Audit, Scorecard & Concrete Path to 10/10
+
+> Audited at `feat/v015-flash-parity` (`7a7fd90`): **19,823 LOC** across 7 `src/` projects + **1,936 LOC** across 10 test suites (52 passing tests).
+
+### Current Scorecard — **6.25 / 10 Overall**
+
+| # | Pillar | Score | What's Strong Today | What's Weak / Missing | Concrete Requirements for **10/10** |
+| :--- | :--- | :---: | :--- | :--- | :--- |
+| 1 | **Architecture & Clean Code** | **8.5 / 10** | Strict headless separation (0 `Raylib-cs` refs outside Client), deterministic 24Hz tick, 0 compiler warnings, clean `Content` / `Physics` / `Core` / `Net` split. | Large monolith files (`Player.Movement.cs` ~1.3k LOC, `Player.Combat.cs` ~1k LOC, `FlashSpriteRenderer.cs`); stale UI strings (`v0.1` in `MenuSystem.cs:118`, hardcoded `WASD` in `HudRenderer.cs:153`). | Extract `WeaponSocketTable`, `DiveGrabController`, `MatchRules`, `FrameProfiler`; keep all UI strings data/version-driven. |
+| 2 | **Physics & Collision** | **7.5 / 10** | Box2DFlash 2.0 1:1 + `HitMask2D`, `OnContactAdded` impact damage, 80 premade items exact, 2-stage explosive barrel chain. | Minor elevator feet offset (Screenshot 2); untested hazards from the other maps (conveyors, smashers, cranes, acid/lava); no high-volume automated stress testing yet. | Fix elevator surface alignment; validate via 100+ headless Bot-vs-Bot matches (0 Watchdog anomalies); port all map hazards in v0.2. |
+| 3 | **Combat, Aiming & Feel** | **6.5 / 10** | All 18 weapons, dive kinematics, roll, cover, bullet deflection, throwables, loved jump-kick recoil. | Aim resets after every shot (`_cancelAimingAsap = true`); hardcoded barrel/laser offsets misaligned on Sniper & all guns; missing `_aim_mc` aim square; Dive-Grab broken; player burn & weapon kickback incomplete. | Extract all 64+72 SWF weapon sockets + `_aim_mc`; fix aim persistence & Dive-Grab; implement player fire-burn & weapon kickback; keep dual `JumpKickMode`. |
+| 4 | **Sprites, Animation & VFX** | **7.5 / 10** | Multi-layer `AIM_*` (no double arms), exact `COVER` bounds, unrotated `HELPMC`, original Flash PNG explosions/fire/muzzle/shells/traces, clean ground weapons + `[ ]`. | `GRABBED` misses `DOLL.rotation`; `DIVE` doesn't freeze frame on grab; `pickup_slowmo` halo needs audit; missing persistent blood decals (`_blood` layer) & Flash dynamic multi-player camera zoom (`Cam.as`). | Fix `GRABBED` + `DIVE` freeze + Z-order + `pickup_slowmo`; add `_blood` layer & 1:1 `Cam.as` smooth multi-player framing. |
+| 5 | **Client Performance** | **5.5 / 10** | Upfront `PreloadMatchAssets` loads 2,882 sprites & 71 sounds (0 missing). | **573 `client/frame_spike` (34–63 ms)** during live session on Intel HD 620; `Program.cs` combines `VSyncHint` + `SetTargetFPS(60)` causing frame pacing stutter; no phase profiler. | Add Frame-Phase Profiler, fix VSync/FPS pacing conflict, eliminate per-frame render allocations, verify < 1% spikes (> 20 ms) on integrated GPU. |
+| 6 | **UI, Menus & HUD** | **4.5 / 10** | Functional Local 1v1, Sandbox, Host/Join LAN/Radmin/Direct IP, Controls preset toggle. | Generic programmer rectangles + Raylib default bitmap font; stale `v0.1` label; footer stuck on `WASD`; no animated bot-demo background; no map/mode/bot selector; no volume/video/key-remap screens. | Crisp pixel font, live animated bot battle behind menu, Map/Mode/Bot selector, dynamic preset-aware HUD, full Settings screen (audio/video/remapping), Flash-style Scoreboard. |
+| 7 | **Audio & Music** | **5.5 / 10** | All 71 original Flash SFX loaded, slow-motion pitch shift, sound alias pooling. | `MenuMusic` & `AmbientMusic` loaded into memory but **never played**; `PlaySoundAt(x, y)` ignores position (no stereo pan / attenuation); 3-alias cap clips during chain explosions; no SFX/Music volume sliders. | Play Menu & Arena music with slowmo/crossfade, add X-axis stereo pan & distance falloff, raise alias pool to 6–8, wire SFX/Music sliders. |
+| 8 | **Content, Maps & Bot AI** | **3.0 / 10** | All 8 characters, 18 weapons, highly faithful `Storage` map. | **Biggest project gap:** only **1 map** (`storage.json`) extracted out of all original maps/stages; **0% Bot AI / `PathGrid`** in C# (`IsBot` is unimplemented); no Stage, Survival, Challenge, or 1P vs Bots modes. | Port `PathGrid.as` + full `BotAI` (unlocks 1P vs Bots, Stage, Survival & Bot Arena); extract all remaining maps via `gen-map.mjs`; implement Stage & Survival wave rules. |
+| 9 | **Multiplayer & Netcode** | **6.5 / 10** | Authoritative LiteNetLib UDP, headless `Superfighters.Server`, LAN broadcast discovery, Radmin VPN / Direct IP, `ContentHash` check, latency/loss simulation tests. | No client-side prediction/reconciliation (feels sluggish above ~60 ms RTT); no lobby chat/ready-kick/spectator; no automatic mod transfer from host. | Add lightweight client prediction + reconciliation, adaptive jitter buffer, lobby chat & kick, spectator/reconnect support, and automatic mod pack sync. |
+| 10 | **Testing, Telemetry & Mods** | **7.5 / 10** | 52/52 Release tests, 6-gate `verify-v01.ps1`, `AutoFlush` JSONL telemetry, `.sfrep` replays, F9 Bug Marker, JSON mod loader. | No synced video capture or clip slicer; Flash v1 logs only 1 human player; no large-scale Bot-vs-Bot soak harness; `mods/` lacks sample mod, hot-reload, and visual map editor. | Ship **Telemetry & Video Lab v2 + Bot Arena** (this plan) → **9.5/10**; add sample mod + Mod Manager UI + Visual Map Editor in v0.3 → **10/10**. |
+
+### Milestone Path from **6.25 → 10.0 / 10**
+- **v0.1.6 (`telemetry-video-v2.md` — Next):** Telemetry + Auto-Video Lab v2 + Flash/C# Bot Arena + Weapon Sockets/Aim/Dive-Grab/Elevator/Frame-Spike fixes + Dual Jump-Kick → **~7.7 / 10**
+- **v0.2 (Full Content & AI):** Complete `PathGrid` + `BotAI`, all original maps & hazards extracted via `gen-map.mjs`, Versus Bots / Stage / Survival modes, Menu & Arena Music + Stereo Pan → **~8.9 / 10**
+- **v0.3 (10/10 Polish & Modding Ecosystem):** Stylized Pixel-Art UI + Animated Menu Demo + Full Settings/Remap, Client Prediction/Reconciliation + Lobby Chat + Auto Mod Sync, Sample Mod + Mod Manager + Visual Map Editor → **10.0 / 10**
