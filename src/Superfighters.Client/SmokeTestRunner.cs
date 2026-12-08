@@ -1,10 +1,12 @@
 using System.Diagnostics;
 using Raylib_cs;
 using Superfighters.Client.Audio;
+using Superfighters.Client.Input;
 using Superfighters.Client.Rendering;
 using Superfighters.Client.Telemetry;
 using Superfighters.Client.UI;
 using Superfighters.Core.Simulation;
+using Superfighters.Core.Snapshots;
 using Superfighters.Core.Telemetry;
 
 namespace Superfighters.Client;
@@ -214,6 +216,7 @@ public static class SmokeTestRunner
                         mgrV3.P1.Jump == KeyboardKey.Space &&
                         mgrV3.Pad.EnableRumble &&
                         mgrV3.Pad.EnableRightStickAim &&
+                        mgrV3.EnableMenuDemo &&
                         File.ReadAllText(tmpFile).Contains("\"SchemaVersion\": 4");
 
             return legacyOk && v3Ok;
@@ -237,7 +240,7 @@ public static class SmokeTestRunner
 
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
-        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.0");
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.1");
 
         try
         {
@@ -613,6 +616,165 @@ public static class SmokeTestRunner
         }
         finally
         {
+            Raylib.CloseWindow();
+        }
+
+        // Scenes 17-21 (v0.6.1): Modernized 2011 Noir Arcade Menu rendered at crisp 1280x720
+        Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
+        Raylib.InitWindow(1280, 720, "Superfighters Menu Visual Audit v0.6.1");
+        try
+        {
+            UiText.Initialize();
+            using var menuRenderer = new FlashSpriteRenderer(content);
+            var menuUi = new MenuSystem(content);
+            menuUi.AttachRenderer(menuRenderer);
+            menuUi.SnapAnimationsForAudit(0.65);
+
+            var demo = new MenuDemoController(content) { Enabled = true };
+            demo.NextArena(menuRenderer, "rooftops");
+            demo.WarmupTicks(28);
+
+            var auditInput = new InputManager();
+            int sw = Raylib.GetScreenWidth();
+            int sh = Raylib.GetScreenHeight();
+
+            void CaptureMenu(string fileName, Action drawAction)
+            {
+                string outPath = Path.Combine(paths.LogsDir, fileName);
+                Raylib.BeginDrawing();
+                drawAction();
+                Rlgl.DrawRenderBatchActive();
+                Image img = Raylib.LoadImageFromScreen();
+                if (img.Width > 0 && img.Height > 0)
+                {
+                    Raylib.ExportImage(img, outPath);
+                    Raylib.UnloadImage(img);
+                }
+                Raylib.EndDrawing();
+                Console.WriteLine($"[VISUAL-AUDIT] Menu v0.6.1 saved {fileName} ({sw}x{sh}, missing={menuRenderer.MissingSpriteCount})");
+            }
+
+            var stMain = new MenuState { PlayerName = "Luiz", SelectedMenuIndex = 0 };
+            CaptureMenu("audit_v061_main_menu.png", () =>
+            {
+                int railW = menuUi.ComputeMainRailWidth(sw);
+                demo.Draw(menuRenderer, sw, sh, 1.2, MenuSystem.HeaderHeight, railW, heavyDim: false);
+                menuUi.DrawMainMenu(stMain, sw, sh,
+                    onLocal: () => { }, onSandbox: () => { }, onHost: () => { },
+                    onJoin: () => { }, onControls: () => { }, onExit: () => { },
+                    connectedGamepads: 1, activeBrand: GamepadBrand.Xbox,
+                    hasLiveBackdrop: true,
+                    demoMapLabel: demo.CurrentMapDisplayName,
+                    demoModeLabel: demo.CurrentMatchSummary,
+                    onNextDemoArena: () => { },
+                    muted: false, onToggleMute: () => { });
+            });
+
+            var stLocal = new MenuState
+            {
+                PlayerName = "Luiz",
+                LocalHumanCount = 3,
+                LocalExtraBots = 2,
+                Player1Char = 1,
+                Player2Char = 2,
+                Player3Char = 3,
+                SelectedMapId = content.Maps.ContainsKey("policestation") ? "policestation" : "storage",
+                BotDifficulty = BotDifficultyPreset.Hard,
+                RoundsToWin = 5,
+                GiveDefaultStartLoadout = true
+            };
+            menuUi.TriggerPortraitPose(0, 0.45);
+            CaptureMenu("audit_v061_local_setup.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.2, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawLocalSetup(stLocal, sw, sh,
+                    classicFlashControls: true,
+                    onStartLocal: () => { }, onBack: () => { },
+                    getMapPreview: mid => content.Maps.TryGetValue(mid, out var md) ? menuRenderer.GetOrLoadMapPreview(md) : null,
+                    inputMgr: auditInput,
+                    hasLiveBackdrop: true,
+                    muted: false, onToggleMute: () => { });
+            });
+
+            var stLobby = new MenuState
+            {
+                PlayerName = "Luiz",
+                RoomName = "Arena dos Amigos",
+                SelectedMapId = "rooftops",
+                Player1Char = 1,
+                LocalTeam = 1,
+                RoundsToWin = 5,
+                BotDifficulty = BotDifficultyPreset.Hard,
+                GiveDefaultStartLoadout = true
+            };
+            var sampleLobby = new LobbyStateSnapshot
+            {
+                RoomName = "Arena dos Amigos",
+                MapId = "rooftops",
+                RoundsToWin = 5,
+                GiveDefaultStartLoadout = true,
+                BotDifficulty = BotDifficultyPreset.Hard
+            };
+            sampleLobby.Players.Add(new LobbyPlayerInfo { PlayerId = 0, Name = "Luiz", CharacterIndex = 1, Team = 1, Ready = true, IsHost = true, PingMs = 0 });
+            sampleLobby.Players.Add(new LobbyPlayerInfo { PlayerId = 1, Name = "João Kauê", CharacterIndex = 2, Team = 2, Ready = true, PingMs = 24 });
+            sampleLobby.Players.Add(new LobbyPlayerInfo { PlayerId = 2, Name = "Bot Boris", CharacterIndex = 4, Team = 3, Ready = true, IsBot = true });
+            sampleLobby.Players.Add(new LobbyPlayerInfo { PlayerId = 3, Name = "Bot Spike", CharacterIndex = 6, Team = 4, Ready = true, IsBot = true });
+            sampleLobby.Players.Add(new LobbyPlayerInfo { PlayerId = 4, Name = "Bot Solo", CharacterIndex = 8, Team = 0, Ready = true, IsBot = true });
+            CaptureMenu("audit_v061_lobby.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.4, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawLobby(stLobby, sw, sh, sampleLobby,
+                    isHost: true, myPlayerId: 0, hostPort: 7777,
+                    onUpdateMySlot: (_, _, _) => { },
+                    onChangeRounds: _ => { },
+                    onStartMatch: () => { },
+                    onLeave: () => { },
+                    onChangeRoomName: _ => { },
+                    onChangeMap: _ => { },
+                    onAddBot: () => { },
+                    onRemoveBot: () => { },
+                    onCopyIp: _ => { },
+                    onToggleStartLoadout: _ => { },
+                    onChangeBotDifficulty: _ => { },
+                    hasLiveBackdrop: true,
+                    connectedGamepads: 1, activeBrand: GamepadBrand.PlayStation,
+                    muted: false, onToggleMute: () => { });
+            });
+
+            var stCtrl = new MenuState { PlayerName = "Luiz", ControlsTab = 0 };
+            CaptureMenu("audit_v061_controls.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.5, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawControlsAndMods(stCtrl, sw, sh,
+                    ControlPreset.ClassicFlash, _ => { },
+                    JumpKickMode.RemakeEnhanced, _ => { },
+                    () => { },
+                    masterVolume: 0.75f, muted: false,
+                    onChangeAudio: (_, _) => { },
+                    inputMgr: auditInput,
+                    onTestRumble: () => { },
+                    hasLiveBackdrop: true,
+                    enableMenuDemo: true,
+                    onToggleMenuDemo: _ => { });
+            });
+
+            var stPause = new MenuState { IsPaused = true, PauseNavIndex = 0 };
+            menuUi.UpdateAnimations(0.5, AppScreen.LocalMatch, isPaused: true);
+            menuUi.SnapAnimationsForAudit(1.6);
+            CaptureMenu("audit_v061_pause_drawer.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.6, 0, 0, heavyDim: false);
+                menuUi.DrawPauseOverlay(sw, sh, AppScreen.LocalMatch,
+                    0.75f, false, ControlPreset.ClassicFlash, JumpKickMode.RemakeEnhanced,
+                    onResume: () => { }, onChangeAudio: (_, _) => { },
+                    onTogglePreset: () => { }, onToggleJumpKick: () => { },
+                    onRestartOrLobby: () => { }, onExitToMenu: () => { },
+                    navState: stPause, showFocus: true);
+            });
+        }
+        finally
+        {
+            UiText.Unload();
             Raylib.CloseWindow();
         }
 

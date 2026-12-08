@@ -13,7 +13,9 @@ namespace Superfighters.Client.UI;
 public static class UiText
 {
     private static Font _font;
+    private static Font _titleFont;
     private static bool _hasCustomFont;
+    private static bool _hasTitleFont;
 
     public static bool HasCustomFont => _hasCustomFont;
 
@@ -46,7 +48,7 @@ public static class UiText
                     Raylib.SetTextureFilter(loaded.Texture, TextureFilter.Bilinear);
                     _font = loaded;
                     _hasCustomFont = true;
-                    return;
+                    break;
                 }
                 if (loaded.Texture.Id != 0)
                     Raylib.UnloadFont(loaded);
@@ -56,14 +58,89 @@ public static class UiText
                 // Try next system font candidate
             }
         }
+
+        // Bold condensed display font for arcade titles & menu rail items (hybrid typography w/ PT-BR Latin-1)
+        string[] titleCandidates =
+        {
+            !string.IsNullOrEmpty(winFonts) ? Path.Combine(winFonts, "bahnschrift.ttf") : "",
+            !string.IsNullOrEmpty(winFonts) ? Path.Combine(winFonts, "segoeuib.ttf") : "",
+            !string.IsNullOrEmpty(winFonts) ? Path.Combine(winFonts, "arialbd.ttf") : "",
+            !string.IsNullOrEmpty(winFonts) ? Path.Combine(winFonts, "consolab.ttf") : "",
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+            "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+        };
+
+        foreach (string path in titleCandidates)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !File.Exists(path)) continue;
+            try
+            {
+                Font loaded = Raylib.LoadFontEx(path, 38, codepoints, codepoints.Length);
+                if (loaded.Texture.Id != 0 && loaded.GlyphCount >= 180)
+                {
+                    Raylib.SetTextureFilter(loaded.Texture, TextureFilter.Bilinear);
+                    _titleFont = loaded;
+                    _hasTitleFont = true;
+                    break;
+                }
+                if (loaded.Texture.Id != 0)
+                    Raylib.UnloadFont(loaded);
+            }
+            catch
+            {
+                // Fallback to regular font
+            }
+        }
     }
 
     public static void Unload()
     {
-        if (!_hasCustomFont) return;
-        Raylib.UnloadFont(_font);
-        _font = default;
-        _hasCustomFont = false;
+        if (_hasCustomFont)
+        {
+            Raylib.UnloadFont(_font);
+            _font = default;
+            _hasCustomFont = false;
+        }
+        if (_hasTitleFont)
+        {
+            Raylib.UnloadFont(_titleFont);
+            _titleFont = default;
+            _hasTitleFont = false;
+        }
+    }
+
+    public static void DrawTitle(string? text, int x, int y, int fontSize, Color color, bool shadow = true)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        if (shadow)
+            DrawTitleCore(text, x + 2, y + 2, fontSize, new Color((byte)0, (byte)0, (byte)0, (byte)Math.Min((int)color.A, 210)));
+        DrawTitleCore(text, x, y, fontSize, color);
+    }
+
+    private static void DrawTitleCore(string text, int x, int y, int fontSize, Color color)
+    {
+        if (_hasTitleFont)
+        {
+            float scaledSize = fontSize * 1.18f;
+            float spacing = MathF.Max(0.8f, fontSize * 0.055f);
+            Raylib.DrawTextEx(_titleFont, text, new Vector2(x, y - fontSize * 0.08f), scaledSize, spacing, color);
+        }
+        else
+        {
+            Draw(text, x, y, fontSize, color);
+        }
+    }
+
+    public static int MeasureTitle(string? text, int fontSize)
+    {
+        if (string.IsNullOrEmpty(text)) return 0;
+        if (_hasTitleFont)
+        {
+            float scaledSize = fontSize * 1.18f;
+            float spacing = MathF.Max(0.8f, fontSize * 0.055f);
+            return (int)MathF.Ceiling(Raylib.MeasureTextEx(_titleFont, text, scaledSize, spacing).X);
+        }
+        return Measure(text, fontSize);
     }
 
     public static void Draw(string? text, int x, int y, int fontSize, Color color)
@@ -131,6 +208,12 @@ public static class UiText
                 'º' or '°' => 'o',
                 'ª' => 'a',
                 '–' or '—' => '-',
+                '•' or '·' => '|',
+                '…' => '.',
+                '→' or '▸' => '>',
+                '←' => '<',
+                '↑' => '^',
+                '↓' => 'v',
                 _ => '?'
             });
         }
@@ -139,10 +222,19 @@ public static class UiText
 
     private static int[] BuildLatin1Codepoints()
     {
-        // Printable ASCII (32..126) + Latin-1 Supplement (160..255)
-        var list = new List<int>(95 + 96);
+        // Printable ASCII (32..126) + Latin-1 Supplement (160..255) + common UI punctuation/arrows
+        var list = new List<int>(95 + 96 + 10);
         for (int cp = 32; cp <= 126; cp++) list.Add(cp);
         for (int cp = 160; cp <= 255; cp++) list.Add(cp);
+        list.Add(0x2013); // en-dash –
+        list.Add(0x2014); // em-dash —
+        list.Add(0x2022); // bullet •
+        list.Add(0x2026); // ellipsis …
+        list.Add(0x2190); // ←
+        list.Add(0x2191); // ↑
+        list.Add(0x2192); // →
+        list.Add(0x2193); // ↓
+        list.Add(0x25B8); // ▸
         return list.ToArray();
     }
 }

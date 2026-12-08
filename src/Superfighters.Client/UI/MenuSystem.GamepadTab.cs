@@ -50,7 +50,7 @@ public sealed partial class MenuSystem
         }
 
         // Connected controllers banner
-        Raylib.DrawRectangle(px + 20, y, pw - 40, 42, new Color(18, 23, 32, 255));
+        Raylib.DrawRectangle(px + 20, y, pw - 40, 42, new Color(12, 15, 21, 242));
         Raylib.DrawRectangleLines(px + 20, y, pw - 40, 42, pads.Count > 0 ? AccentGreen : PanelBorder);
         if (pads.Count == 0)
         {

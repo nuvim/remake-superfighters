@@ -395,10 +395,129 @@ public sealed class FlashSpriteRenderer : IDisposable
         return tex;
     }
 
+    private readonly RenderPlayerState _portraitScratch = new();
+
+    public Texture2D? GetOrLoadUiTexture(string relativePath)
+    {
+        if (string.IsNullOrWhiteSpace(relativePath)) return null;
+        return GetOrLoadTexture(relativePath, reportMissing: false);
+    }
+
     public Texture2D? GetOrLoadMapPreview(MapDef map)
     {
         string? rel = !string.IsNullOrWhiteSpace(map.ThumbnailImage) ? map.ThumbnailImage : map.BackgroundImage;
         return string.IsNullOrWhiteSpace(rel) ? null : GetOrLoadTexture(rel, reportMissing: false);
+    }
+
+    /// <summary>
+    /// Renders a crisp aspect-fitted map thumbnail preserving authentic Flash SkyColorHex (#000080)
+    /// and far skyline BackdropImage (Rooftops / PoliceStation) behind transparent foreground art.
+    /// </summary>
+    public void DrawMapPreview(MapDef map, Rectangle dst)
+    {
+        int sx = Math.Max(0, (int)MathF.Floor(dst.X));
+        int sy = Math.Max(0, (int)MathF.Floor(dst.Y));
+        int sw = Math.Max(1, (int)MathF.Ceiling(dst.Width));
+        int sh = Math.Max(1, (int)MathF.Ceiling(dst.Height));
+
+        Raylib.BeginScissorMode(sx, sy, sw, sh);
+        Color sky = (!string.IsNullOrWhiteSpace(map.SkyColorHex) && TryParseHexColor(map.SkyColorHex, out var parsed))
+            ? parsed
+            : new Color(6, 8, 12, 255);
+        Raylib.DrawRectangle(sx, sy, sw, sh, sky);
+
+        var bg = GetOrLoadMapPreview(map);
+        if (bg.HasValue && bg.Value.Width > 0 && bg.Value.Height > 0)
+        {
+            float scale = MathF.Min(dst.Width / bg.Value.Width, dst.Height / bg.Value.Height);
+            float drawW = bg.Value.Width * scale;
+            float drawH = bg.Value.Height * scale;
+            float ox = dst.X + (dst.Width - drawW) * 0.5f;
+            float oy = dst.Y + (dst.Height - drawH) * 0.5f;
+
+            if (!string.IsNullOrWhiteSpace(map.BackdropImage))
+            {
+                var bd = GetOrLoadTexture(map.BackdropImage, reportMissing: false);
+                if (bd.HasValue)
+                {
+                    Raylib.DrawTexturePro(
+                        bd.Value,
+                        new Rectangle(0, 0, bd.Value.Width, bd.Value.Height),
+                        new Rectangle(
+                            ox + (float)map.BackdropOffsetX * scale,
+                            oy + (float)map.BackdropOffsetY * scale,
+                            bd.Value.Width * scale,
+                            bd.Value.Height * scale),
+                        Vector2.Zero, 0f, Color.White);
+                }
+            }
+
+            Raylib.DrawTexturePro(
+                bg.Value,
+                new Rectangle(0, 0, bg.Value.Width, bg.Value.Height),
+                new Rectangle(ox, oy, drawW, drawH),
+                Vector2.Zero, 0f, Color.White);
+        }
+        Raylib.EndScissorMode();
+    }
+
+    /// <summary>
+    /// Renders an actual animated fighter sprite centered inside a UI portrait tile (mirroring Flash Sprite_2145).
+    /// Supports both base 600x400 GPU atlases and Tier 1/2 loose folder mod overrides seamlessly!
+    /// </summary>
+    public void DrawCharacterPortrait(
+        int characterIndex,
+        Rectangle box,
+        double timeSeconds,
+        string animation = "IDLE",
+        int animFrame = 1,
+        int facing = 1,
+        float zoom = 2.6f)
+    {
+        if (!_looseAtlasBuilt)
+        {
+            _looseAtlas.Build(_content);
+            _looseAtlasBuilt = true;
+        }
+
+        string spriteKey = _content.Characters.TryGetValue(characterIndex, out var cd)
+            ? cd.SpriteKey
+            : "player_1";
+
+        _portraitScratch.PlayerId = -1;
+        _portraitScratch.CharacterIndex = characterIndex;
+        _portraitScratch.CharacterKey = spriteKey;
+        _portraitScratch.PosX = 0;
+        _portraitScratch.PosY = 0;
+        _portraitScratch.Facing = facing >= 0 ? 1 : -1;
+        _portraitScratch.Animation = string.IsNullOrWhiteSpace(animation) ? "IDLE" : animation;
+        _portraitScratch.AnimFrame = Math.Max(1, animFrame);
+        _portraitScratch.Alpha = 1.0;
+        _portraitScratch.Burned = false;
+        _portraitScratch.BurnState = 0;
+        _portraitScratch.BloodVisible = false;
+        _portraitScratch.IgnoreMe = false;
+        _portraitScratch.Gone = false;
+        _portraitScratch.HelpRotation = 0;
+
+        int sx = Math.Max(0, (int)MathF.Floor(box.X));
+        int sy = Math.Max(0, (int)MathF.Floor(box.Y));
+        int sw = Math.Max(1, (int)MathF.Ceiling(box.Width));
+        int sh = Math.Max(1, (int)MathF.Ceiling(box.Height));
+
+        var cam = new Camera2D
+        {
+            Offset = new Vector2(box.X + box.Width * 0.5f, box.Y + box.Height * 0.86f),
+            Target = Vector2.Zero,
+            Rotation = 0f,
+            Zoom = zoom
+        };
+
+        Raylib.BeginScissorMode(sx, sy, sw, sh);
+        Raylib.BeginMode2D(cam);
+        DrawPlayer(_portraitScratch, timeSeconds);
+        Raylib.EndMode2D();
+        Raylib.EndScissorMode();
     }
 
     /// <summary>

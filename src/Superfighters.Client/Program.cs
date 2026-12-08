@@ -219,6 +219,8 @@ if (!content.Maps.ContainsKey(menuState.SelectedMapId) && content.Maps.Count > 0
     menuState.SelectedMapId = content.Maps.Keys.First();
 
 var menuUi = new MenuSystem(content, groupKey => audio.PlayGroup(groupKey));
+menuUi.AttachRenderer(renderer);
+var menuDemo = new MenuDemoController(content) { Enabled = inputMgr.EnableMenuDemo };
 var renderState = new RenderWorldState();
 var camCtrl = new CameraController();
 var hud = new HudRenderer();
@@ -516,6 +518,16 @@ while (!shouldExit && !Raylib.WindowShouldClose())
 
     bool inMatch = menuState.Screen is AppScreen.LocalMatch or AppScreen.SandboxMatch or AppScreen.HostMatch or AppScreen.ClientMatch;
     audio.UpdateMusic(inMatch, inMatch ? renderState.Slowmo : 1.0);
+    menuUi.UpdateAnimations(dt, menuState.Screen, menuState.IsPaused);
+    if (!inMatch)
+    {
+        menuDemo.Enabled = inputMgr.EnableMenuDemo;
+        menuDemo.Update(dt, renderer);
+    }
+    else if (menuDemo.IsActive)
+    {
+        menuDemo.Stop();
+    }
 
     // Hot-plug detection for Xbox / PlayStation / Switch / USB controllers + XInput rumble fade
     string? padToast = inputMgr.PollHotPlug();
@@ -782,6 +794,14 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     double tRenderStart = clock.Elapsed.TotalMilliseconds;
     Raylib.BeginDrawing();
 
+    Action toggleMuteAction = () => ApplyAudioSettings(inputMgr.MasterVolume, !inputMgr.Muted);
+    if (!inMatch)
+    {
+        bool isMainMenu = menuState.Screen == AppScreen.MainMenu;
+        int railW = isMainMenu ? menuUi.ComputeMainRailWidth(sw) : 0;
+        menuDemo.Draw(renderer, sw, sh, now, MenuSystem.HeaderHeight, railW, heavyDim: !isMainMenu);
+    }
+
     switch (menuState.Screen)
     {
         case AppScreen.MainMenu:
@@ -795,7 +815,13 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 nav: menuNav,
                 connectedGamepads: inputMgr.ConnectedGamepads.Count,
                 activeBrand: inputMgr.LastActiveBrand,
-                showFocus: inputMgr.LastInputWasGamepad || menuNav.Up || menuNav.Down);
+                showFocus: inputMgr.LastInputWasGamepad || menuNav.Up || menuNav.Down,
+                hasLiveBackdrop: true,
+                demoMapLabel: menuDemo.IsActive ? menuDemo.CurrentMapDisplayName : null,
+                demoModeLabel: menuDemo.IsActive ? menuDemo.CurrentMatchSummary : null,
+                onNextDemoArena: menuDemo.Enabled ? () => menuDemo.NextArena(renderer) : null,
+                muted: inputMgr.Muted,
+                onToggleMute: toggleMuteAction);
             break;
 
         case AppScreen.LocalSetup:
@@ -805,7 +831,10 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 onBack: () => menuState.Screen = AppScreen.MainMenu,
                 nav: menuNav,
                 getMapPreview: mid => content.Maps.TryGetValue(mid, out var md) ? renderer.GetOrLoadMapPreview(md) : null,
-                inputMgr: inputMgr);
+                inputMgr: inputMgr,
+                hasLiveBackdrop: true,
+                muted: inputMgr.Muted,
+                onToggleMute: toggleMuteAction);
             break;
 
         case AppScreen.JoinBrowser:
@@ -815,7 +844,12 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 onBack: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; },
                 onError: msg => SetBanner(msg, isInfo: false),
                 nav: menuNav,
-                showFocus: inputMgr.LastInputWasGamepad || menuNav.Up || menuNav.Down);
+                showFocus: inputMgr.LastInputWasGamepad || menuNav.Up || menuNav.Down,
+                hasLiveBackdrop: true,
+                connectedGamepads: inputMgr.ConnectedGamepads.Count,
+                activeBrand: inputMgr.LastActiveBrand,
+                muted: inputMgr.Muted,
+                onToggleMute: toggleMuteAction);
             break;
 
         case AppScreen.HostLobby:
@@ -894,7 +928,12 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                         hostServer.BroadcastLobby();
                         SetBanner($"Dificuldade dos Bots: {diff.ToDisplayLabel()}", isInfo: true, seconds: 2.5);
                     },
-                    nav: menuNav);
+                    nav: menuNav,
+                    hasLiveBackdrop: true,
+                    connectedGamepads: inputMgr.ConnectedGamepads.Count,
+                    activeBrand: inputMgr.LastActiveBrand,
+                    muted: inputMgr.Muted,
+                    onToggleMute: toggleMuteAction);
             }
             break;
 
@@ -920,7 +959,12 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     nav: menuNav,
                     isConnecting: connecting,
                     connectingEndpoint: netClient.ConnectedEndpointLabel,
-                    connectingElapsedSec: netClient.ConnectingElapsedSeconds);
+                    connectingElapsedSec: netClient.ConnectingElapsedSeconds,
+                    hasLiveBackdrop: true,
+                    connectedGamepads: inputMgr.ConnectedGamepads.Count,
+                    activeBrand: inputMgr.LastActiveBrand,
+                    muted: inputMgr.Muted,
+                    onToggleMute: toggleMuteAction);
             }
             break;
 
@@ -959,7 +1003,19 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                         SetBanner("Pulso de vibração enviado ao Controle #1!", isInfo: true, seconds: 2.0);
                     }
                 },
-                nav: menuNav);
+                nav: menuNav,
+                hasLiveBackdrop: true,
+                enableMenuDemo: inputMgr.EnableMenuDemo,
+                onToggleMenuDemo: on =>
+                {
+                    inputMgr.SetEnableMenuDemo(on, save: true);
+                    menuDemo.Enabled = on;
+                    if (on)
+                        menuDemo.NextArena(renderer);
+                    else
+                        menuDemo.Stop();
+                    SetBanner(on ? "Demo ao vivo no menu: ATIVADA" : "Demo ao vivo no menu: DESATIVADA", isInfo: true, seconds: 2.5);
+                });
             break;
 
         case AppScreen.LocalMatch:

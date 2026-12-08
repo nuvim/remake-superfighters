@@ -149,6 +149,7 @@ public sealed class InputConfigFile
     public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public float MasterVolume { get; set; } = 0.7f;
     public bool Muted { get; set; }
+    public bool EnableMenuDemo { get; set; } = true;
     public PlayerKeyBindings? Player1 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings? Player2 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer2();
     public GamepadBindings? Gamepad { get; set; } = GamepadBindings.ModernAction();
@@ -221,6 +222,7 @@ public sealed class InputManager
     public JumpKickMode JumpKickMode { get; private set; } = JumpKickMode.RemakeEnhanced;
     public float MasterVolume { get; private set; } = 0.7f;
     public bool Muted { get; private set; }
+    public bool EnableMenuDemo { get; private set; } = true;
     public PlayerKeyBindings P1 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings P2 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer2();
     public GamepadBindings Pad { get; private set; } = GamepadBindings.ModernAction();
@@ -248,6 +250,7 @@ public sealed class InputManager
                     JumpKickMode = loaded.JumpKickMode;
                     MasterVolume = Math.Clamp(loaded.MasterVolume, 0f, 1f);
                     Muted = loaded.Muted;
+                    EnableMenuDemo = loaded.EnableMenuDemo;
                     bool isModern = ActivePreset == ControlPreset.ModernWasd;
                     P1 = loaded.Player1 ?? (isModern ? PlayerKeyBindings.ModernWasdPlayer1() : PlayerKeyBindings.ClassicFlashPlayer1());
                     P2 = loaded.Player2 ?? (isModern ? PlayerKeyBindings.ModernWasdPlayer2() : PlayerKeyBindings.ClassicFlashPlayer2());
@@ -272,6 +275,13 @@ public sealed class InputManager
     {
         MasterVolume = Math.Clamp(masterVolume, 0f, 1f);
         Muted = muted;
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    public void SetEnableMenuDemo(bool enabled, bool save = true)
+    {
+        EnableMenuDemo = enabled;
         if (save && !string.IsNullOrWhiteSpace(_configPath))
             Save(_configPath);
     }
@@ -337,6 +347,7 @@ public sealed class InputManager
                 JumpKickMode = JumpKickMode,
                 MasterVolume = MasterVolume,
                 Muted = Muted,
+                EnableMenuDemo = EnableMenuDemo,
                 Player1 = P1,
                 Player2 = P2,
                 Gamepad = Pad

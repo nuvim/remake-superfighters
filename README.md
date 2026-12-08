@@ -1,6 +1,6 @@
-# Superfighters Remake (`v0.6.0`)
+# Superfighters Remake (`v0.6.1`)
 
-An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, focused on faithful gameplay parity, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, **console-grade controller/gamepad support**, **Flash 1:1 `PathGrid` bot AI**, a **hybrid loose-folder sprite modding pipeline**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
+An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, featuring a **modernized 2011 Noir Arcade menu** with a live AI demo skirmish backdrop, faithful gameplay parity, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, **console-grade controller/gamepad support**, **Flash 1:1 `PathGrid` bot AI**, a **hybrid loose-folder sprite modding pipeline**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
 
 > **AI Assistance Disclosure:** This project is developed with the assistance of **Artificial Intelligence** (architecture, code authoring/refactoring, automated tests, performance optimization, and telemetry analysis) under human direction, curation, and playtesting. No AI tool configurations, prompts, or internal agent planning files are committed to this repository.
 
@@ -10,7 +10,7 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 
 ## Permanent Versioning Policy
 
-- **`0.x.y` (Current: `v0.6.0`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.5.1`, `0.6.0`, `0.7.0`).
+- **`0.x.y` (Current: `v0.6.1`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.5.1`, `0.6.0`, `0.6.1`, `0.7.0`).
 - **`1.0.0`** — Reserved **exclusively** for the definitive release with **all 8 original maps**, all weapons, menus, game modes (`Stage`, `Survival`, `Tutorial`, `VS`), and classic mechanics **100% functional and optimized**.
 - **`2.0.0+`** — Modern expansions beyond the original game (new weapons, *Superfighters Deluxe*-inspired mechanics such as ledge grab, weapon throwing, and persistent dropped items — foundational schemas already built in and disabled by default under `ClassicFlash`).
 
@@ -67,7 +67,13 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 ```powershell
 .\scripts\verify-v01.ps1
 ```
-Outputs a self-contained folder at `publish\Superfighters-v0.6.0-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
+Outputs a self-contained folder at `publish\Superfighters-v0.6.1-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
+
+### Modernized 2011 Noir Arcade Menu (`v0.6.1`)
+- **Live AI Demo Backdrop (`StartMenuGame` parity):** Automatic `PathGrid` bot skirmishes run directly behind the menu rail and auto-rotate across all playable maps (press **`R`** on the Main Menu to switch arena immediately, or toggle **`DEMO MENU: AO VIVO / OFF`** under **Controls & Mods**). The simulation stops automatically when entering a match for zero runtime overhead.
+- **Classic 2011 Identity:** Original distressed pixel `SUPERFIGHTERS` logo (`images/3.png`, point-filtered), left-docked black rail with sliding `▸` marker and crimson accent edge, chamfered pixel-corner panels, inline player name & mute pills, and hybrid condensed arcade display + Latin-1 body typography.
+- **Live Animated Fighter Portraits:** Character cards in **Local Setup** and player rows in the **Multiplayer Lobby** render real animated sprites (including custom loose-folder sprite mods!) inside team-colored chamfered tiles, throwing a brief punch pose on character swap.
+- **Quick Menu Shortcuts:** `1` **Local VS**, `2` **Create Room (Host)**, `3` **Join Room (LAN/IP)**, `4` **Sandbox / Practice**, `5` **Controls & Mods**, `R` **Next Demo Arena**, `ESC` **Quit / Slide-In Pause Drawer**.
 
 ---
 
@@ -75,15 +81,15 @@ Outputs a self-contained folder at `publish\Superfighters-v0.6.0-win-x64\` (giti
 
 Supports **2 to 8 fighters** (humans + server-driven `PathGrid` AI bots with 4 difficulty tiers: `Easy`, `Normal`, `Hard`, `Insane`), **4 teams + Solo (FFA)**, **automatic late-join spectator mode**, clean disconnects, and an `ESC`/`Start` pause menu that does not freeze the room.
 
-> **Protocol `v4`:** All players in a match must run `v0.6.0` (mismatched versions are cleanly rejected with an informative message).
+> **Protocol `v4`:** Compatible across **`v0.6.0` and `v0.6.1`** (mismatched protocol versions are cleanly rejected with an informative message).
 
 1. **Radmin VPN or LAN:** Connect all players to the same local network or Radmin VPN room.
 2. **Host:**
-   - Launch `Superfighters.exe` → **Create Room** (`3. CRIAR SALA`).
+   - Launch `Superfighters.exe` → **Create Room** (`2` / `CRIAR SALA`).
    - Set room name, map (`STORAGE`, `ROOFTOPS`, `POLICESTATION`, `BACKSTREETS`, or `ALEATÓRIO`), round limit (`FT`), bot difficulty (`IA:`), starter loadout toggle, optionally add/remove bots (`+ BOT` / `- BOT`), and click **Copy IP** (`COPIAR IP` — prioritizes `[RADMIN] 26.x.x.x:7777` or `[LAN]`).
    - Pick character and team (`SOLO` or `TEAM 1..4`) and start the match (`INICIAR PARTIDA`).
 3. **Clients (Friends):**
-   - Launch `Superfighters.exe` → **Join Room** (`4. ENTRAR NA SALA`).
+   - Launch `Superfighters.exe` → **Join Room** (`3` / `ENTRAR NA SALA`).
    - Click (or select with a gamepad) the auto-discovered room (UDP broadcast on port `7778`), or enter `IP:Port` / hostname in **Direct Connect**.
 
 ### Optional Headless Dedicated Server
@@ -153,7 +159,8 @@ On exit (or crash), the client writes a self-contained `.txt` telemetry report t
 |---|---|---|
 | **`v0.5.0`** | Playable core, 2–8P Multiplayer & 600×400 Atlases | `Storage`, 18 weapons/items, 8 characters, VS Local/Bots/Online/Dedicated, Sandbox, auto `.txt` telemetry |
 | **`v0.5.1`** | Post-playtest multiplayer hotfix | Keyframe-relative delta snapshots (`Sequenced`, `< MTU`), async IP lookup, starter loadout (`PISTOL` + `3 GRENADE`), tiled glass, weapon outlines, circular `HitMask2D`, UTF-8 accents |
-| **`v0.6.0` (Current)** | Maps Batch 1, `PathGrid` Bot AI, Gamepads & Modding Foundation | `Rooftops`, `PoliceStation` (`WINDMILL_PROPELLER`), `Backstreets`, `RANDOM` map, horizontal elevator engine, Flash 1:1 `PathGrid` A* Bot AI (`Easy`/`Normal`/`Hard`/`Insane`) + `F3` overlay, console-grade Gamepad support (4P local, XInput rumble, R-stick aim, live tester), hybrid loose-folder sprite pipeline + `--export-sprites`, Protocol `v4`, and `v2.0` Deluxe foundation schemas |
+| **`v0.6.0`** | Maps Batch 1, `PathGrid` Bot AI, Gamepads & Modding Foundation | `Rooftops`, `PoliceStation` (`WINDMILL_PROPELLER`), `Backstreets`, `RANDOM` map, horizontal elevator engine, Flash 1:1 `PathGrid` A* Bot AI (`Easy`/`Normal`/`Hard`/`Insane`) + `F3` overlay, console-grade Gamepad support (4P local, XInput rumble, R-stick aim, live tester), hybrid loose-folder sprite pipeline + `--export-sprites`, Protocol `v4`, and `v2.0` Deluxe foundation schemas |
+| **`v0.6.1` (Current)** | Modernized 2011 Noir Arcade Menu | Authentic `images/3.png` pixel logo, left-docked noir rail w/ sliding selector, live `StartMenuGame()` AI demo skirmish backdrop (`[R]` rotate / toggleable), live animated chamfered fighter portrait tiles (mod-aware) in Local Setup & Lobby, sky+skyline map carousel previews, left-docked Noir Pause Drawer, `1–5` quick hotkeys; 100% net-compatible with `v0.6.0` (`Protocol v4`) |
 | **`v0.7.0`** | New Maps (Batch 2) & Stage Hazards | `Hazardous` (acid pit, horizontal lifts), `TestingFloor` (`BUTTON_01` trapdoors), ambient fans & drifting clouds |
 | **`v0.8.0`** | Solo Modes | `Survival01` (enemy waves), `Tutorial` (15 lessons) |
 | **`v0.9.0`** | `Stage` Campaign & Achievements | 12 stages + boss, `SaveState`, achievements, and final polish |
