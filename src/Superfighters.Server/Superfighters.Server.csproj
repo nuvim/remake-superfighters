@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>12.0</LangVersion>
+    <AssemblyName>Superfighters.Server</AssemblyName>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Superfighters.Core\Superfighters.Core.csproj" />
+    <ProjectReference Include="..\Superfighters.Content\Superfighters.Content.csproj" />
+    <ProjectReference Include="..\Superfighters.Net\Superfighters.Net.csproj" />
+    <ProjectReference Include="..\Superfighters.Physics\Superfighters.Physics.csproj" />
+  </ItemGroup>
+</Project>

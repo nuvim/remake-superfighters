@@ -1,0 +1,1736 @@
+{
+  "Id": "storage",
+  "MapName": "STORAGE",
+  "FlashLevelIndex": 2,
+  "BackgroundImage": "images/28.png",
+  "BackgroundOffsetX": 0,
+  "BackgroundOffsetY": 0,
+  "MapArea": {
+    "X": 23,
+    "Y": -26,
+    "Width": 477,
+    "Height": 365
+  },
+  "PlayerSpawns": [
+    {
+      "X": 130,
+      "Y": 247
+    },
+    {
+      "X": 336,
+      "Y": 248
+    },
+    {
+      "X": 234,
+      "Y": 266
+    },
+    {
+      "X": 244,
+      "Y": 136
+    },
+    {
+      "X": 116,
+      "Y": 175
+    },
+    {
+      "X": 423,
+      "Y": 182
+    },
+    {
+      "X": 368,
+      "Y": 132
+    },
+    {
+      "X": 272,
+      "Y": 137
+    },
+    {
+      "X": 212,
+      "Y": 135
+    },
+    {
+      "X": 84,
+      "Y": 175
+    },
+    {
+      "X": 196,
+      "Y": 198
+    },
+    {
+      "X": 245,
+      "Y": 198
+    },
+    {
+      "X": 271,
+      "Y": 265
+    },
+    {
+      "X": 192,
+      "Y": 264
+    },
+    {
+      "X": 450,
+      "Y": 132
+    },
+    {
+      "X": 394,
+      "Y": 247
+    },
+    {
+      "X": 149,
+      "Y": 175
+    },
+    {
+      "X": 368,
+      "Y": 224
+    },
+    {
+      "X": 417,
+      "Y": 223
+    },
+    {
+      "X": 417,
+      "Y": 201
+    },
+    {
+      "X": 369,
+      "Y": 200
+    },
+    {
+      "X": 197,
+      "Y": 220
+    },
+    {
+      "X": 199,
+      "Y": 241
+    },
+    {
+      "X": 246,
+      "Y": 240
+    },
+    {
+      "X": 77,
+      "Y": 248
+    },
+    {
+      "X": 395,
+      "Y": 133
+    }
+  ],
+  "WeaponSpawns": [
+    {
+      "X": 197,
+      "Y": 161,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 125,
+      "Y": 106,
+      "Chances": [
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 366,
+      "Y": 136,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 120,
+      "Y": 250,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 385,
+      "Y": 184,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 246,
+      "Y": 224,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "Portals": [
+    {
+      "Rect1": {
+        "X": 467,
+        "Y": 117,
+        "Width": 17,
+        "Height": 24
+      },
+      "Rect2": {
+        "X": 467,
+        "Y": 165,
+        "Width": 17,
+        "Height": 24
+      },
+      "Dir": {
+        "X": 1,
+        "Y": 0
+      },
+      "InverseX": true,
+      "InverseY": false,
+      "AllowPlayers": true,
+      "AllowObjects": true
+    },
+    {
+      "Rect1": {
+        "X": 467,
+        "Y": 165,
+        "Width": 17,
+        "Height": 24
+      },
+      "Rect2": {
+        "X": 467,
+        "Y": 117,
+        "Width": 17,
+        "Height": 24
+      },
+      "Dir": {
+        "X": 1,
+        "Y": 0
+      },
+      "InverseX": true,
+      "InverseY": false,
+      "AllowPlayers": true,
+      "AllowObjects": true
+    }
+  ],
+  "GroundBoxes": [
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 5.883333333333334,
+      "Y": 0.8833333333333333,
+      "Angle": 0,
+      "RawWidth": 11.7,
+      "RawHeight": 1.7,
+      "WidthExpanded": 11.716666666666667,
+      "HeightExpanded": 1.7166666666666666,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 14.366666666666667,
+      "Y": 1.3833333333333333,
+      "Angle": 0,
+      "RawWidth": 6.133333333333334,
+      "RawHeight": 2.7,
+      "WidthExpanded": 6.15,
+      "HeightExpanded": 2.716666666666667,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 11.5,
+      "Y": 3.1333333333333333,
+      "Angle": 0,
+      "RawWidth": 0.4,
+      "RawHeight": 0.8,
+      "WidthExpanded": 0.4166666666666667,
+      "HeightExpanded": 0.8166666666666668,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 16.5,
+      "Y": 3.316666666666667,
+      "Angle": 0,
+      "RawWidth": 1.8666666666666667,
+      "RawHeight": 1.1666666666666667,
+      "WidthExpanded": 1.8833333333333333,
+      "HeightExpanded": 1.1833333333333333,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 13.716666666666667,
+      "Y": 4.9,
+      "Angle": 0,
+      "RawWidth": 4.833333333333333,
+      "RawHeight": 0.4,
+      "WidthExpanded": 4.85,
+      "HeightExpanded": 0.4166666666666667,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 16.783333333333335,
+      "Y": 5.1,
+      "Angle": 0,
+      "RawWidth": 1.3,
+      "RawHeight": 2.4,
+      "WidthExpanded": 1.3166666666666667,
+      "HeightExpanded": 2.4166666666666665,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 16.5,
+      "Y": 8.633333333333333,
+      "Angle": 0,
+      "RawWidth": 1.8666666666666667,
+      "RawHeight": 4.666666666666667,
+      "WidthExpanded": 1.8833333333333333,
+      "HeightExpanded": 4.683333333333334,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 15.85,
+      "Y": 5.3,
+      "Angle": 0,
+      "RawWidth": 0.5666666666666667,
+      "RawHeight": 0.4,
+      "WidthExpanded": 0.5833333333333334,
+      "HeightExpanded": 0.4166666666666667,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 0.9166666666666666,
+      "Y": 6.35,
+      "Angle": 0,
+      "RawWidth": 1.7666666666666666,
+      "RawHeight": 9.233333333333333,
+      "WidthExpanded": 1.7833333333333332,
+      "HeightExpanded": 9.25,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 3.4833333333333334,
+      "Y": 4,
+      "Angle": 0,
+      "RawWidth": 2.433333333333333,
+      "RawHeight": 0.6,
+      "WidthExpanded": 2.4499999999999997,
+      "HeightExpanded": 0.6166666666666667,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 3.0166666666666666,
+      "Y": 9.733333333333333,
+      "Angle": 0,
+      "RawWidth": 2.433333333333333,
+      "RawHeight": 2.466666666666667,
+      "WidthExpanded": 2.4499999999999997,
+      "HeightExpanded": 2.4833333333333334,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 7.683333333333334,
+      "Y": 10.033333333333333,
+      "Angle": 0,
+      "RawWidth": 4.9,
+      "RawHeight": 1.8666666666666667,
+      "WidthExpanded": 4.916666666666667,
+      "HeightExpanded": 1.8833333333333333,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 13.35,
+      "Y": 9.733333333333333,
+      "Angle": 0,
+      "RawWidth": 4.433333333333334,
+      "RawHeight": 2.466666666666667,
+      "WidthExpanded": 4.45,
+      "HeightExpanded": 2.4833333333333334,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 8.2,
+      "Y": 4.833333333333333,
+      "Angle": 0,
+      "RawWidth": 3.4,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 3.4166666666666665,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 6.566666666666666,
+      "Y": 5.566666666666666,
+      "Angle": 0,
+      "RawWidth": 1.6666666666666667,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 1.6833333333333333,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 3.5,
+      "Y": 6.133333333333334,
+      "Angle": 0,
+      "RawWidth": 3.4,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 3.4166666666666665,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 7.383333333333334,
+      "Y": 6.933333333333334,
+      "Angle": 0,
+      "RawWidth": 3.1,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 3.1166666666666667,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 7.383333333333334,
+      "Y": 7.666666666666667,
+      "Angle": 0,
+      "RawWidth": 3.1,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 3.1166666666666667,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 7.383333333333334,
+      "Y": 8.4,
+      "Angle": 0,
+      "RawWidth": 3.1,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 3.1166666666666667,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 13.083333333333334,
+      "Y": 7.066666666666666,
+      "Angle": 0,
+      "RawWidth": 3.1,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 3.1166666666666667,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 13.083333333333334,
+      "Y": 7.8,
+      "Angle": 0,
+      "RawWidth": 3.1,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 3.1166666666666667,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 14.1,
+      "Y": 6.333333333333333,
+      "Angle": 0,
+      "RawWidth": 2.933333333333333,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 2.9499999999999997,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": "stair03",
+      "Material": "Metal",
+      "X": 5.566666666666666,
+      "Y": 6.533333333333333,
+      "Angle": 0.7853981633974483,
+      "RawWidth": 1.1333333333333333,
+      "RawHeight": 0.1,
+      "WidthExpanded": 1.15,
+      "HeightExpanded": 0.11666666666666667,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 2
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 2,
+      "Y": 4.633333333333334,
+      "Angle": 0,
+      "RawWidth": 0.4,
+      "RawHeight": 2.7666666666666666,
+      "WidthExpanded": 0.4166666666666667,
+      "HeightExpanded": 2.783333333333333,
+      "Tags": [
+        "LADDER"
+      ],
+      "TiltValue": 0
+    }
+  ],
+  "GroundPolygons": [
+    {
+      "VarName": "stair02",
+      "Material": "Ground",
+      "X": 4.766666666666667,
+      "Y": 9.8,
+      "Angle": 0,
+      "RawVertices": [
+        [
+          -0.5333333333333333,
+          -1.3
+        ],
+        [
+          -0.3333333333333333,
+          -1.3
+        ],
+        [
+          0.4666666666666667,
+          -0.7
+        ],
+        [
+          0.4666666666666667,
+          1.1666666666666667
+        ],
+        [
+          -0.5333333333333333,
+          1.1666666666666667
+        ]
+      ],
+      "ExpandedVertices": [
+        [
+          -0.55,
+          -1.3166666666666667
+        ],
+        [
+          -0.35,
+          -1.3166666666666667
+        ],
+        [
+          0.48333333333333334,
+          -0.7166666666666667
+        ],
+        [
+          0.48333333333333334,
+          1.1833333333333333
+        ],
+        [
+          -0.55,
+          1.1833333333333333
+        ]
+      ],
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 2
+    },
+    {
+      "VarName": "stair01",
+      "Material": "Ground",
+      "X": 10.666666666666666,
+      "Y": 9.733333333333333,
+      "Angle": 0,
+      "RawVertices": [
+        [
+          -0.5333333333333333,
+          -0.6333333333333333
+        ],
+        [
+          0.26666666666666666,
+          -1.2333333333333334
+        ],
+        [
+          0.4666666666666667,
+          -1.2333333333333334
+        ],
+        [
+          0.4666666666666667,
+          1.2333333333333334
+        ],
+        [
+          -0.5333333333333333,
+          1.2333333333333334
+        ]
+      ],
+      "ExpandedVertices": [
+        [
+          -0.55,
+          -0.65
+        ],
+        [
+          0.2833333333333333,
+          -1.25
+        ],
+        [
+          0.48333333333333334,
+          -1.25
+        ],
+        [
+          0.48333333333333334,
+          1.25
+        ],
+        [
+          -0.55,
+          1.25
+        ]
+      ],
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": -2
+    }
+  ],
+  "Objects": [
+    {
+      "VarName": "lift",
+      "TypeString": "LIFT_01",
+      "PrimaryType": "LIFT_01",
+      "TypeOptions": [
+        "LIFT_01"
+      ],
+      "X": 2.8833333333333333,
+      "Y": 8.666666666666666,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "TABLE",
+      "PrimaryType": "TABLE",
+      "TypeOptions": [
+        "TABLE"
+      ],
+      "X": 14,
+      "Y": 4.533333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_table"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CHAIR",
+      "PrimaryType": "CHAIR",
+      "TypeOptions": [
+        "CHAIR"
+      ],
+      "X": 13.466666666666667,
+      "Y": 4.566666666666666,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_table"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CHAIR_R",
+      "PrimaryType": "CHAIR_R",
+      "TypeOptions": [
+        "CHAIR_R"
+      ],
+      "X": 14.533333333333333,
+      "Y": 4.533333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_table"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER,NONE",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER",
+        "NONE"
+      ],
+      "X": 13.866666666666667,
+      "Y": 4.216666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_table"
+    },
+    {
+      "VarName": null,
+      "TypeString": "COMP_SCREEN",
+      "PrimaryType": "COMP_SCREEN",
+      "TypeOptions": [
+        "COMP_SCREEN"
+      ],
+      "X": 14.2,
+      "Y": 4.1,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_desk"
+    },
+    {
+      "VarName": null,
+      "TypeString": "COMP",
+      "PrimaryType": "COMP",
+      "TypeOptions": [
+        "COMP"
+      ],
+      "X": 14.533333333333333,
+      "Y": 4.1,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_desk"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER"
+      ],
+      "X": 14.116666666666667,
+      "Y": 4.15,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_desk"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER"
+      ],
+      "X": 14.45,
+      "Y": 4.15,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_desk"
+    },
+    {
+      "VarName": null,
+      "TypeString": "DESK_1",
+      "PrimaryType": "DESK_1",
+      "TypeOptions": [
+        "DESK_1"
+      ],
+      "X": 14.366666666666667,
+      "Y": 4.5,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_desk"
+    },
+    {
+      "VarName": null,
+      "TypeString": "COMFY_CHAIR",
+      "PrimaryType": "COMFY_CHAIR",
+      "TypeOptions": [
+        "COMFY_CHAIR"
+      ],
+      "X": 13.666666666666666,
+      "Y": 4.433333333333334,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "office_desk"
+    },
+    {
+      "VarName": "crate_hanging_1",
+      "TypeString": "CRATE_HANGING",
+      "PrimaryType": "CRATE_HANGING",
+      "TypeOptions": [
+        "CRATE_HANGING"
+      ],
+      "X": 5.6,
+      "Y": 4.366666666666666,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "crate_hanging_2",
+      "TypeString": "CRATE_HANGING",
+      "PrimaryType": "CRATE_HANGING",
+      "TypeOptions": [
+        "CRATE_HANGING"
+      ],
+      "X": 10.1,
+      "Y": 3.1666666666666665,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp2",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 12.233333333333333,
+      "Y": 5.216666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp3",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 13.166666666666666,
+      "Y": 2.816666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp1",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 14.1,
+      "Y": 5.216666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp4",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 12.233333333333333,
+      "Y": 2.816666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp5",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 14.1,
+      "Y": 2.816666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp6",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 4.133333333333334,
+      "Y": 4.383333333333334,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp7",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 2.8333333333333335,
+      "Y": 4.383333333333334,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,CRATE,BARREL,NONE",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "CRATE",
+        "BARREL",
+        "NONE"
+      ],
+      "X": 9.383333333333333,
+      "Y": 4.533333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL,BARREL_EXPLOSIVE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL",
+        "BARREL_EXPLOSIVE",
+        "NONE"
+      ],
+      "X": 7.666666666666667,
+      "Y": 4.566666666666666,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL,CRATE,NONE",
+      "PrimaryType": "BARREL",
+      "TypeOptions": [
+        "BARREL",
+        "CRATE",
+        "NONE"
+      ],
+      "X": 11.7,
+      "Y": 6.766666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 8.633333333333333,
+      "Y": 4.566666666666666,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,BARREL,CRATE,NONE",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "BARREL",
+        "CRATE",
+        "NONE"
+      ],
+      "X": 8.7,
+      "Y": 8.133333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 7.1,
+      "Y": 6.666666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL,CRATE",
+      "PrimaryType": "BARREL",
+      "TypeOptions": [
+        "BARREL",
+        "CRATE"
+      ],
+      "X": 6.1,
+      "Y": 8.1,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 14.783333333333333,
+      "Y": 8.266666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE",
+        "NONE"
+      ],
+      "X": 14.366666666666667,
+      "Y": 8.233333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL,BARREL_EXPLOSIVE,CRATE",
+      "PrimaryType": "BARREL",
+      "TypeOptions": [
+        "BARREL",
+        "BARREL_EXPLOSIVE",
+        "CRATE"
+      ],
+      "X": 3.2,
+      "Y": 8.233333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 3.6333333333333333,
+      "Y": 3.433333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 3.1333333333333333,
+      "Y": 3.466666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE,GASCAN",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE",
+        "GASCAN"
+      ],
+      "X": 14.3,
+      "Y": 6.766666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,GASCAN,NONE,NONE",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "GASCAN",
+        "NONE",
+        "NONE"
+      ],
+      "X": 13.466666666666667,
+      "Y": 6.066666666666666,
+      "Angle": 1.5707963267948966,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL,NONE,GASCAN,BARREL_EXPLOSIVE",
+      "PrimaryType": "BARREL",
+      "TypeOptions": [
+        "BARREL",
+        "NONE",
+        "GASCAN",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 8.666666666666666,
+      "Y": 6.666666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,CRATE,BARREL",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "CRATE",
+        "BARREL"
+      ],
+      "X": 4.4,
+      "Y": 5.8,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE,NONE,BARREL",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE",
+        "NONE",
+        "BARREL"
+      ],
+      "X": 3.3666666666666667,
+      "Y": 5.8,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "GASCAN,NONE",
+      "PrimaryType": "GASCAN",
+      "TypeOptions": [
+        "GASCAN",
+        "NONE"
+      ],
+      "X": 7.166666666666667,
+      "Y": 5.4,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 7.366666666666666,
+      "Y": 7.366666666666666,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 7.033333333333333,
+      "Y": 8.866666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 11.833333333333334,
+      "Y": 8.233333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,BARREL,NONE,CRATE",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "BARREL",
+        "NONE",
+        "CRATE"
+      ],
+      "X": 12.5,
+      "Y": 8.233333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,GASCAN,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "GASCAN",
+        "NONE"
+      ],
+      "X": 13.066666666666666,
+      "Y": 7.533333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,CRATE",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "CRATE"
+      ],
+      "X": 13,
+      "Y": 6.766666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp8",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 15.033333333333333,
+      "Y": 2.816666666666667,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE",
+        "NONE"
+      ],
+      "X": 7.366666666666666,
+      "Y": 8.1,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "FILECAB",
+      "PrimaryType": "FILECAB",
+      "TypeOptions": [
+        "FILECAB"
+      ],
+      "X": 12.716666666666667,
+      "Y": 4.483333333333333,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER,NONE",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER",
+        "NONE"
+      ],
+      "X": 12.75,
+      "Y": 4.116666666666666,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER,NONE",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER",
+        "NONE"
+      ],
+      "X": 3.216666666666667,
+      "Y": 3.0833333333333335,
+      "Angle": 0,
+      "AngularVelocity": 0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    }
+  ],
+  "HangingLamps": [
+    {
+      "CeilX": 139,
+      "CeilY": 52,
+      "LineLength": 20
+    },
+    {
+      "CeilX": 267,
+      "CeilY": 52,
+      "LineLength": 20
+    },
+    {
+      "CeilX": 203,
+      "CeilY": 52,
+      "LineLength": 20
+    }
+  ],
+  "HangingCrates": [
+    {
+      "CrateVarName": "crate_hanging_1",
+      "CeilY": 1.7
+    },
+    {
+      "CrateVarName": "crate_hanging_2",
+      "CeilY": 1.7
+    }
+  ],
+  "GlassWalls": [
+    {
+      "X1": 11.366666666666667,
+      "Y1": 3.5,
+      "X2": 11.366666666666667,
+      "Y2": 4.733333333333333
+    }
+  ],
+  "Elevators": [
+    {
+      "ObjectVarName": "lift",
+      "TravelPixels": 66,
+      "Speed": 1
+    }
+  ]
+}

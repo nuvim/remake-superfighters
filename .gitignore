@@ -1,0 +1,50 @@
+# .NET / C#
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Original Flash assets, decompiled sources & external extraction/decompiler tools (local-only)
+/assets/
+/decompiled/
+/reference/
+/tools/
+*.swf
+*.swc
+*.jar
+
+# Local AI tooling, prompts & planning artifacts (never committed)
+.agents/
+.agents-disabled/
+.claude/
+.gemini/
+.cursor/
+.windsurf/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+CODEBASE.md
+plan-*.md
+docs/archive/
+
+# Runtime mod cache, config, telemetry exports & archives
+mods/.cache/
+logs/
+keybindings.json
+telemetria_*.txt
+*.sfrep
+*.jsonl
+*.zip

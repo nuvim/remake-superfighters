@@ -1,0 +1,1003 @@
+using System.Diagnostics;
+using Raylib_cs;
+using Superfighters.Client;
+using Superfighters.Client.Audio;
+using Superfighters.Client.Input;
+using Superfighters.Client.Rendering;
+using Superfighters.Client.Telemetry;
+using Superfighters.Client.UI;
+using Superfighters.Core.AI;
+using Superfighters.Core.Simulation;
+using Superfighters.Core.Snapshots;
+using Superfighters.Core.Telemetry;
+using Superfighters.Net;
+
+if (args.Any(a => a.Equals("--smoke-test", StringComparison.OrdinalIgnoreCase)))
+{
+    return SmokeTestRunner.Run();
+}
+if (args.Any(a => a.Equals("--visual-audit", StringComparison.OrdinalIgnoreCase)))
+{
+    return SmokeTestRunner.RunVisualAudit();
+}
+
+var paths = ContentPaths.Discover();
+var content = ContentPaths.LoadRegistry(paths);
+
+string? customSessionDir = null;
+string? recordVideoPath = null;
+int recordVideoFps = 30;
+bool recordWatermark = false;
+double autoExitSeconds = 0;
+for (int i = 0; i < args.Length; i++)
+{
+    if (args[i].Equals("--session-dir", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+    {
+        customSessionDir = Path.GetFullPath(args[++i]);
+        recordWatermark = true;
+    }
+    else if (args[i].Equals("--record", StringComparison.OrdinalIgnoreCase))
+    {
+        recordWatermark = true;
+    }
+    else if (args[i].Equals("--record-video", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+    {
+        recordVideoPath = Path.GetFullPath(args[++i]);
+        recordWatermark = true;
+    }
+    else if (args[i].Equals("--video-fps", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+    {
+        int.TryParse(args[++i], out recordVideoFps);
+        recordVideoFps = Math.Clamp(recordVideoFps, 10, 60);
+    }
+    else if (args[i].Equals("--auto-exit-seconds", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
+    {
+        double.TryParse(args[++i], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out autoExitSeconds);
+    }
+}
+
+string activeLogsDir = customSessionDir ?? paths.LogsDir;
+string sessionId = customSessionDir != null ? Path.GetFileName(customSessionDir) : $"remake_{DateTime.UtcNow:yyyyMMdd_HHmmss}";
+string? videoMetaPath = recordVideoPath != null ? Path.Combine(Path.GetDirectoryName(recordVideoPath)!, "video_meta.json") : null;
+using var videoRecorder = recordVideoPath != null ? new ClientVideoRecorder(recordVideoPath, recordVideoFps, videoMetaPath) : null;
+
+using var telemetry = new TelemetryLogger(
+    activeLogsDir,
+    "session",
+    exactFileName: customSessionDir != null ? "telemetry.jsonl" : null)
+{
+    ModeLabel = "menu",
+    MapId = "storage",
+    EnablePlayerTickStream = true,
+    MirrorSummaryPath = customSessionDir != null ? Path.Combine(paths.LogsDir, "latest_summary.md") : null
+};
+
+bool manifestWritten = false;
+int telemetryFinalized = 0;
+string? lastNetworkSummary = "nenhuma";
+string? lastPlayerName = Environment.UserName;
+string? lastControlsPreset = "ClassicFlash";
+string? lastFatalError = null;
+double netStatsSampleTimer = 0;
+
+string SanitizeFileToken(string raw)
+{
+    var chars = raw.Where(c => char.IsLetterOrDigit(c) || c == '-' || c == '_').Take(18).ToArray();
+    return chars.Length > 0 ? new string(chars) : "player";
+}
+
+string FormatLocalIpsSummary()
+{
+    try
+    {
+        var ips = NetConfig.GetLocalIpv4Addresses();
+        if (ips.Count == 0) return "127.0.0.1";
+        return string.Join(" | ", ips.Select(a => $"{(a.IsRadminVpn ? "[RADMIN]" : "[LAN]")} {a.IpAddress} ({a.AdapterName})"));
+    }
+    catch
+    {
+        return "(indisponivel)";
+    }
+}
+
+void FinalizeSessionTelemetry(bool includeVideoManifest, string? fatalError = null)
+{
+    if (fatalError != null) lastFatalError = fatalError;
+    if (Interlocked.Exchange(ref telemetryFinalized, 1) != 0) return;
+
+    try
+    {
+        if (fatalError != null)
+        {
+            telemetry.Log(0, "client", "unhandled_exception", TelemetrySeverity.Error,
+                data: new Dictionary<string, object?> { ["error"] = fatalError });
+        }
+        telemetry.Log(0, "session", "session_end", TelemetrySeverity.Info,
+            data: new Dictionary<string, object?>
+            {
+                ["mode"] = telemetry.ModeLabel,
+                ["player"] = lastPlayerName,
+                ["netSummary"] = lastNetworkSummary,
+                ["fatal"] = fatalError != null
+            });
+
+        telemetry.Flush();
+        if (customSessionDir != null && !manifestWritten)
+        {
+            manifestWritten = true;
+            if (includeVideoManifest)
+            {
+                telemetry.WriteSessionManifest(
+                    sessionId,
+                    videoFile: recordVideoPath != null && File.Exists(recordVideoPath) ? Path.GetFileName(recordVideoPath) : null,
+                    videoFps: recordVideoPath != null ? recordVideoFps : 0,
+                    videoStartUtc: videoRecorder?.VideoStartUtc);
+            }
+            else
+            {
+                telemetry.WriteSessionManifest(sessionId);
+            }
+        }
+
+        telemetry.Dispose();
+
+        string safeName = SanitizeFileToken(lastPlayerName ?? Environment.MachineName);
+        string stampLocal = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+        string txtPath = customSessionDir != null
+            ? Path.Combine(customSessionDir, $"telemetria_{safeName}_{stampLocal}.txt")
+            : Path.Combine(activeLogsDir, $"telemetria_{safeName}_{stampLocal}.txt");
+        string mirrorTxtPath = Path.Combine(paths.BaseRoot, "telemetria_ultima_sessao.txt");
+
+        var meta = new Dictionary<string, string>
+        {
+            ["Versao"] = MenuSystem.DisplayVersion,
+            ["Jogador"] = lastPlayerName ?? "Fighter",
+            ["Maquina"] = Environment.MachineName,
+            ["Sistema"] = Environment.OSVersion.ToString(),
+            ["CPUs"] = Environment.ProcessorCount.ToString(),
+            ["ContentHash"] = content.ContentHash,
+            ["Mods"] = content.LoadedMods.Count == 0 ? "nenhum (base)" : string.Join(", ", content.LoadedMods.Select(m => $"{m.Id}@{m.Version}")),
+            ["Controles"] = lastControlsPreset ?? "ClassicFlash",
+            ["IPsLocais"] = FormatLocalIpsSummary(),
+            ["ResumoRede"] = lastNetworkSummary ?? "nenhuma",
+            ["CrashFatal"] = lastFatalError ?? "nao"
+        };
+
+        telemetry.WriteFullTextReport(outputPath: txtPath, mirrorPath: mirrorTxtPath, metadata: meta);
+    }
+    catch
+    {
+    }
+}
+
+AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+{
+    FinalizeSessionTelemetry(includeVideoManifest: false, fatalError: e.ExceptionObject?.ToString() ?? "Unknown unhandled exception");
+};
+AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+{
+    FinalizeSessionTelemetry(includeVideoManifest: false);
+};
+
+// Avoid combining VSyncHint + SetTargetFPS(60) which causes double-pacing 30Hz stalls on Intel integrated GPUs
+Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
+Raylib.InitWindow(1280, 720, $"Superfighters Remake {MenuSystem.DisplayVersion} — C# (.NET 8)");
+Raylib.SetTargetFPS(60);
+Raylib.SetExitKey(KeyboardKey.Null); // ESC opens Pause overlay in match or navigates back in menus
+
+using var renderer = new FlashSpriteRenderer(content, telemetry);
+using var audio = new AudioManager(content, telemetry);
+audio.Initialize();
+
+var inputMgr = new InputManager();
+inputMgr.LoadOrCreate(paths.ConfigPath);
+audio.MasterVolume = inputMgr.MasterVolume;
+audio.Muted = inputMgr.Muted;
+
+var menuState = new MenuState();
+if (!content.Maps.ContainsKey(menuState.SelectedMapId) && content.Maps.Count > 0)
+    menuState.SelectedMapId = content.Maps.Keys.First();
+
+var menuUi = new MenuSystem(content, groupKey => audio.PlayGroup(groupKey));
+var renderState = new RenderWorldState();
+var camCtrl = new CameraController();
+var hud = new HudRenderer();
+var debug = new DebugOverlay();
+var bugMarker = new ClientBugMarker();
+
+GameSimulation? localSim = null;
+CombatBotDriver? localBotDriver = null;
+HostServer? hostServer = null;
+GameClient? netClient = null;
+LanRoomBrowser? lanBrowser = null;
+int hostLocalPlayerId = 0;
+int lastRenderRound = -1;
+
+var localInputScratch = new List<InputFrame>(8);
+var eventScratch = new List<SimEvent>(64);
+var emptyRooms = new List<DiscoveredRoom>();
+var fallbackLobby = new LobbyStateSnapshot { RoomName = "Conectando..." };
+
+string[] sandboxWeapons = content.Weapons.Keys.Where(k => !k.Equals("FISTS", StringComparison.OrdinalIgnoreCase)).ToArray();
+
+var clock = Stopwatch.StartNew();
+double lastTime = clock.Elapsed.TotalSeconds;
+double simAccumulator = 0;
+bool shouldExit = false;
+AppScreen? lastLoggedScreen = null;
+int prevGcGen0 = GC.CollectionCount(0);
+double f9FlashTimer = 0;
+
+void SetBanner(string msg, bool isInfo = false, double seconds = 4.0)
+{
+    menuState.StatusBanner = msg;
+    menuState.StatusBannerIsInfo = isInfo;
+    menuState.StatusBannerTimer = seconds;
+}
+
+void ApplyAudioSettings(float volume, bool muted)
+{
+    inputMgr.SetAudioSettings(volume, muted, save: true);
+    audio.MasterVolume = inputMgr.MasterVolume;
+    audio.Muted = inputMgr.Muted;
+}
+
+void CleanupSessions()
+{
+    localSim = null;
+    localBotDriver = null;
+    hostServer?.Dispose();
+    hostServer = null;
+    netClient?.Dispose();
+    netClient = null;
+    lanBrowser?.Dispose();
+    lanBrowser = null;
+    simAccumulator = 0;
+    lastRenderRound = -1;
+    menuState.IsPaused = false;
+    renderState.ClearParticles();
+    inputMgr.ResetLatches();
+    camCtrl.Reset();
+}
+
+void StartLocalMatch(bool sandbox)
+{
+    CleanupSessions();
+    string mapId = content.Maps.ContainsKey(menuState.SelectedMapId) ? menuState.SelectedMapId : content.Maps.Keys.First();
+    ulong seed = (ulong)Environment.TickCount64;
+    telemetry.ModeLabel = sandbox ? "sandbox" : (menuState.LocalVsBot || menuState.LocalExtraBots > 0 ? "local-bots" : "local-1v1");
+    localSim = new GameSimulation(content, mapId, seed: seed, telemetry: telemetry)
+    {
+        Replay = new ReplayRecorder(),
+        AutoManageRounds = !sandbox,
+        RoundsToWin = menuState.RoundsToWin,
+        JumpKickMode = inputMgr.JumpKickMode
+    };
+
+    if (sandbox)
+    {
+        localSim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = menuState.PlayerName, CharacterIndex = menuState.Player1Char, Team = 1, SpawnX = 185, SpawnY = 272 },
+            new PlayerSpawnConfig { PlayerId = 1, Name = "Dummy", CharacterIndex = menuState.Player2Char, Team = 2, SpawnX = 255, SpawnY = 272 }
+        }, startWithCountdown: false);
+        localSim.GetPlayer(0)!.GiveWeapon("PISTOL");
+        localSim.GetPlayer(0)!.GiveWeapon("SWORD");
+        localSim.GetPlayer(0)!.GiveWeapon("GRENADE");
+        menuState.Screen = AppScreen.SandboxMatch;
+    }
+    else
+    {
+        var spawns = new List<PlayerSpawnConfig>(2 + menuState.LocalExtraBots)
+        {
+            new()
+            {
+                PlayerId = 0,
+                Name = menuState.PlayerName,
+                CharacterIndex = menuState.Player1Char,
+                Team = menuState.LocalExtraBots > 0 ? 0 : 1,
+                IsBot = false
+            },
+            new()
+            {
+                PlayerId = 1,
+                Name = menuState.LocalVsBot ? "Bot 1" : "Player 2",
+                CharacterIndex = menuState.Player2Char,
+                Team = menuState.LocalExtraBots > 0 ? 0 : 2,
+                IsBot = menuState.LocalVsBot
+            }
+        };
+
+        for (int b = 0; b < menuState.LocalExtraBots; b++)
+        {
+            int botNum = (menuState.LocalVsBot ? 2 : 1) + b;
+            spawns.Add(new PlayerSpawnConfig
+            {
+                PlayerId = 2 + b,
+                Name = $"Bot {botNum}",
+                CharacterIndex = ((menuState.Player2Char + b) % 8) + 1,
+                Team = 0,
+                IsBot = true
+            });
+        }
+
+        if (menuState.LocalVsBot || menuState.LocalExtraBots > 0)
+            localBotDriver = new CombatBotDriver(seed ^ 0x517CC1B727220A95UL);
+
+        localSim.ConfigurePlayers(spawns, startWithCountdown: true);
+        menuState.Screen = AppScreen.LocalMatch;
+    }
+
+    lastRenderRound = localSim.RoundNumber;
+    // Preload all match textures upfront to eliminate mid-match GPU upload frame spikes
+    renderer.PreloadMatchAssets(localSim.MapRuntime.Map, allCharacterFrames: true);
+    lastTime = clock.Elapsed.TotalSeconds;
+}
+
+void StartHostRoom()
+{
+    CleanupSessions();
+    telemetry.ModeLabel = "multiplayer-host";
+    string defaultRoom = $"{menuState.PlayerName}'s Room";
+    if (string.IsNullOrWhiteSpace(menuState.RoomName) || menuState.RoomName == "Sala Superfighters")
+        menuState.RoomName = defaultRoom;
+
+    string mapId = content.Maps.ContainsKey(menuState.SelectedMapId) ? menuState.SelectedMapId : content.Maps.Keys.First();
+    hostServer = new HostServer(content, telemetry)
+    {
+        RoomName = menuState.RoomName,
+        MapId = mapId,
+        RoundsToWin = menuState.RoundsToWin,
+        JumpKickMode = inputMgr.JumpKickMode,
+        OnBeforeTick = sim => renderState.CapturePreviousBodies(sim),
+        LocalInputProvider = (tick, pid) =>
+            menuState.IsPaused
+                ? InputButtons.None
+                : inputMgr.ConsumePlayer1(tick, pid, allowSinglePlayerFallback: true).Buttons
+    };
+    if (!hostServer.Start(NetConfig.DefaultGamePort, enableLanBeacon: true))
+    {
+        // Fallback to ephemeral port if 7777 is already occupied on this PC
+        if (!hostServer.Start(0, enableLanBeacon: true))
+        {
+            SetBanner("Nao foi possivel abrir porta UDP para hospedar a sala.");
+            CleanupSessions();
+            return;
+        }
+        SetBanner($"Porta {NetConfig.DefaultGamePort} ocupada; sala aberta na porta {hostServer.Port}.", isInfo: true);
+    }
+    hostLocalPlayerId = hostServer.AddLocalHostPlayer(menuState.PlayerName, menuState.Player1Char, menuState.LocalTeam);
+    menuState.Screen = AppScreen.HostLobby;
+}
+
+void OpenJoinBrowser()
+{
+    CleanupSessions();
+    menuState.RoomBrowserPage = 0;
+    lanBrowser = new LanRoomBrowser();
+    lanBrowser.Start(NetConfig.DefaultDiscoveryPort);
+    menuState.Screen = AppScreen.JoinBrowser;
+}
+
+void ConnectToServer(string host, int port)
+{
+    lanBrowser?.Dispose();
+    lanBrowser = null;
+    netClient?.Dispose();
+    telemetry.ModeLabel = "multiplayer-client";
+    lastNetworkSummary = $"CLIENT conectando em {host}:{port}";
+    telemetry.Log(0, "network", "client_connect_attempt", TelemetrySeverity.Info,
+        data: new Dictionary<string, object?> { ["host"] = host, ["port"] = port, ["player"] = menuState.PlayerName, ["hash"] = content.ContentHash });
+    netClient = new GameClient(content, telemetry)
+    {
+        InputProvider = (tick, pid) =>
+            menuState.IsPaused
+                ? InputButtons.None
+                : inputMgr.ConsumePlayer1(tick, pid, allowSinglePlayerFallback: true).Buttons
+    };
+    if (!netClient.Connect(host, port, menuState.PlayerName, menuState.Player1Char))
+    {
+        telemetry.Log(0, "network", "client_connect_failed", TelemetrySeverity.Warn,
+            data: new Dictionary<string, object?> { ["host"] = host, ["port"] = port });
+        SetBanner($"Falha ao iniciar conexao com {host}:{port}.");
+        netClient.Dispose();
+        netClient = null;
+        return;
+    }
+    menuState.Screen = AppScreen.ClientLobby;
+}
+
+while (!shouldExit && !Raylib.WindowShouldClose())
+{
+    if (autoExitSeconds > 0 && clock.Elapsed.TotalSeconds >= autoExitSeconds)
+    {
+        shouldExit = true;
+        break;
+    }
+
+    double now = clock.Elapsed.TotalSeconds;
+    double dt = Math.Clamp(now - lastTime, 0.0, 0.1);
+    lastTime = now;
+    double frameMs = dt * 1000.0;
+    double simMs = 0, audioMs = 0, renderMs = 0, uiMs = 0, presentMs = 0;
+
+    if (menuState.StatusBannerTimer > 0)
+        menuState.StatusBannerTimer = Math.Max(0, menuState.StatusBannerTimer - dt);
+    if (f9FlashTimer > 0)
+        f9FlashTimer = Math.Max(0, f9FlashTimer - dt);
+
+    lastPlayerName = menuState.PlayerName;
+    lastControlsPreset = inputMgr.ActivePreset.ToString();
+    netStatsSampleTimer += dt;
+    if (netStatsSampleTimer >= 5.0)
+    {
+        netStatsSampleTimer = 0;
+        if (hostServer != null)
+        {
+            lastNetworkSummary = $"HOST porta={hostServer.Port} clientes={hostServer.ConnectedClientCount} bots={hostServer.BotCount} snapBytes={hostServer.LastSnapshotByteSize} emJogo={hostServer.MatchRunning}";
+            telemetry.Log(hostServer.Simulation?.Tick ?? 0, "network", "host_stats_sample", TelemetrySeverity.Info,
+                data: new Dictionary<string, object?>
+                {
+                    ["port"] = hostServer.Port,
+                    ["clients"] = hostServer.ConnectedClientCount,
+                    ["bots"] = hostServer.BotCount,
+                    ["snapBytes"] = hostServer.LastSnapshotByteSize,
+                    ["inMatch"] = hostServer.MatchRunning
+                });
+        }
+        else if (netClient != null)
+        {
+            lastNetworkSummary = $"CLIENT destino={netClient.ConnectedEndpointLabel} estado={netClient.ConnectionState} pingMs={netClient.PingMs} snaps={netClient.SnapshotsReceived} oooDrop={netClient.OutOfOrderDropped} desyncs={netClient.DesyncCount} spec={netClient.IsSpectating}";
+            telemetry.Log(netClient.LatestSnapshot?.Tick ?? 0, "network", "client_stats_sample", TelemetrySeverity.Info,
+                playerId: netClient.LocalPlayerId >= 0 ? netClient.LocalPlayerId : null,
+                data: new Dictionary<string, object?>
+                {
+                    ["endpoint"] = netClient.ConnectedEndpointLabel,
+                    ["state"] = netClient.ConnectionState.ToString(),
+                    ["pingMs"] = netClient.PingMs,
+                    ["snaps"] = netClient.SnapshotsReceived,
+                    ["oooDrop"] = netClient.OutOfOrderDropped,
+                    ["desyncs"] = netClient.DesyncCount,
+                    ["spectating"] = netClient.IsSpectating
+                });
+        }
+    }
+
+    if (lastLoggedScreen != menuState.Screen)
+    {
+        lastLoggedScreen = menuState.Screen;
+        telemetry.Log(renderState.Tick, "client", "menu_state", TelemetrySeverity.Info,
+            data: new Dictionary<string, object?> { ["screen"] = menuState.Screen.ToString() });
+    }
+
+    int sw = Raylib.GetScreenWidth();
+    int sh = Raylib.GetScreenHeight();
+
+    bool inMatch = menuState.Screen is AppScreen.LocalMatch or AppScreen.SandboxMatch or AppScreen.HostMatch or AppScreen.ClientMatch;
+    audio.UpdateMusic(inMatch, inMatch ? renderState.Slowmo : 1.0);
+
+    if (Raylib.IsKeyPressed(KeyboardKey.F8))
+        recordWatermark = !recordWatermark;
+
+    if (Raylib.IsKeyPressed(KeyboardKey.F9))
+    {
+        var simForMarker = menuState.Screen == AppScreen.HostMatch ? hostServer?.Simulation : localSim;
+        bugMarker.Trigger(simForMarker, telemetry, activeLogsDir, videoOffsetSeconds: now);
+        f9FlashTimer = 1.5;
+    }
+
+    if (inMatch)
+    {
+        if (Raylib.IsKeyPressed(KeyboardKey.F1)) debug.Enabled = !debug.Enabled;
+        if (Raylib.IsKeyPressed(KeyboardKey.F2)) camCtrl.ShowAll = !camCtrl.ShowAll;
+        if (Raylib.IsKeyPressed(KeyboardKey.Escape))
+        {
+            menuState.IsPaused = !menuState.IsPaused;
+            inputMgr.ResetLatches();
+            audio.PlayGroup(menuState.IsPaused ? "CANCEL" : "ACCEPT");
+        }
+    }
+
+    // Update active network / simulation state
+    if (menuState.Screen is AppScreen.LocalMatch or AppScreen.SandboxMatch && localSim != null)
+    {
+        if (!menuState.IsPaused)
+        {
+            bool isSandbox = menuState.Screen == AppScreen.SandboxMatch;
+            if (isSandbox)
+            {
+                // Sandbox hotkeys: Tab cycles weapon, B spawns explosive barrel, C spawns crate
+                if (Raylib.IsKeyPressed(KeyboardKey.Tab) && sandboxWeapons.Length > 0)
+                {
+                    menuState.SandboxWeaponIndex = (menuState.SandboxWeaponIndex + 1) % sandboxWeapons.Length;
+                    string wid = sandboxWeapons[menuState.SandboxWeaponIndex];
+                    localSim.GetPlayer(0)?.GiveWeapon(wid);
+                    SetBanner($"Sandbox equipado: {wid}", isInfo: true, seconds: 2.5);
+                }
+                if (Raylib.IsKeyPressed(KeyboardKey.B))
+                {
+                    var p0 = localSim.GetPlayer(0);
+                    if (p0 != null) localSim.MapRuntime.SpawnPremadeObject("BARREL_EXPLOSIVE", (p0.PosX + p0.Facing * 28) / 30.0, (p0.PosY - 12) / 30.0);
+                }
+                if (Raylib.IsKeyPressed(KeyboardKey.C))
+                {
+                    var p0 = localSim.GetPlayer(0);
+                    if (p0 != null) localSim.MapRuntime.SpawnPremadeObject("CRATE", (p0.PosX + p0.Facing * 28) / 30.0, (p0.PosY - 12) / 30.0);
+                }
+            }
+            else if (localSim.Phase == RoundPhase.MatchOver && Raylib.IsKeyPressed(KeyboardKey.Enter))
+            {
+                StartLocalMatch(sandbox: false);
+                continue;
+            }
+
+            bool singleHuman = isSandbox || menuState.LocalVsBot;
+            inputMgr.PollRenderFrame(now, allowP1SinglePlayerFallback: singleHuman);
+
+            simAccumulator = Math.Min(simAccumulator + dt, GameSimulation.FixedTickSeconds * 3.0);
+            int steps = 0;
+            while (simAccumulator >= GameSimulation.FixedTickSeconds && steps < 3)
+            {
+                double tSim0 = clock.Elapsed.TotalMilliseconds;
+                renderState.CapturePreviousBodies(localSim);
+                localInputScratch.Clear();
+
+                if (isSandbox)
+                {
+                    localInputScratch.Add(inputMgr.ConsumePlayer1(localSim.Tick, 0, allowSinglePlayerFallback: true));
+                }
+                else
+                {
+                    localInputScratch.Add(inputMgr.ConsumePlayer1(localSim.Tick, 0, allowSinglePlayerFallback: menuState.LocalVsBot));
+                    if (!menuState.LocalVsBot)
+                        localInputScratch.Add(inputMgr.ConsumePlayer2(localSim.Tick, 1));
+
+                    if (localBotDriver != null)
+                    {
+                        var botFrames = localBotDriver.ComputeInputs(localSim);
+                        for (int bi = 0; bi < botFrames.Length; bi++)
+                        {
+                            var bf = botFrames[bi];
+                            var pl = localSim.GetPlayer(bf.PlayerId);
+                            if (pl != null && pl.IsBot)
+                                localInputScratch.Add(bf);
+                        }
+                    }
+                }
+
+                localSim.Step(localInputScratch);
+                renderState.IngestSimEvents(localSim.LastTickEvents);
+                double tAud0 = clock.Elapsed.TotalMilliseconds;
+                simMs += tAud0 - tSim0;
+                audio.PlaySimEvents(localSim.LastTickEvents, localSim.Slowmo.Slowmotion);
+                audioMs += clock.Elapsed.TotalMilliseconds - tAud0;
+                simAccumulator -= GameSimulation.FixedTickSeconds;
+                steps++;
+            }
+
+            renderState.SyncFromSimulation(localSim, simAccumulator / GameSimulation.FixedTickSeconds);
+            if (renderState.RoundNumber != lastRenderRound)
+            {
+                lastRenderRound = renderState.RoundNumber;
+                camCtrl.Reset();
+            }
+            renderState.UpdateParticles(dt);
+        }
+        bugMarker.Update(dt);
+    }
+    else if (menuState.Screen is AppScreen.HostLobby or AppScreen.HostMatch && hostServer != null)
+    {
+        if (menuState.Screen == AppScreen.HostMatch && hostServer.Simulation != null)
+        {
+            if (!menuState.IsPaused)
+                inputMgr.PollRenderFrame(now, allowP1SinglePlayerFallback: true);
+
+            double tSim0 = clock.Elapsed.TotalMilliseconds;
+            hostServer.Update(dt);
+
+            if (hostServer.Simulation != null)
+            {
+                eventScratch.Clear();
+                hostServer.DrainHostEvents(eventScratch);
+                if (eventScratch.Count > 0)
+                {
+                    renderState.IngestSimEvents(eventScratch);
+                    double tAud0 = clock.Elapsed.TotalMilliseconds;
+                    simMs += tAud0 - tSim0;
+                    audio.PlaySimEvents(eventScratch, hostServer.Simulation.Slowmo.Slowmotion);
+                    audioMs += clock.Elapsed.TotalMilliseconds - tAud0;
+                }
+                else
+                {
+                    simMs += clock.Elapsed.TotalMilliseconds - tSim0;
+                }
+
+                if (!menuState.IsPaused && hostServer.Simulation.Phase == RoundPhase.MatchOver && Raylib.IsKeyPressed(KeyboardKey.Enter))
+                {
+                    hostServer.JumpKickMode = inputMgr.JumpKickMode;
+                    hostServer.StartMatch(startWithCountdown: true);
+                    renderState.ClearParticles();
+                    camCtrl.Reset();
+                    lastRenderRound = hostServer.Simulation?.RoundNumber ?? 1;
+                }
+
+                if (hostServer.Simulation != null)
+                {
+                    renderState.SyncFromSimulation(hostServer.Simulation, hostServer.TickAlpha);
+                    if (renderState.RoundNumber != lastRenderRound)
+                    {
+                        lastRenderRound = renderState.RoundNumber;
+                        camCtrl.Reset();
+                    }
+                }
+                renderState.UpdateParticles(dt);
+                bugMarker.Update(dt);
+            }
+        }
+        else
+        {
+            hostServer.Update(dt);
+        }
+    }
+    else if (menuState.Screen is AppScreen.ClientLobby or AppScreen.ClientMatch && netClient != null)
+    {
+        if (menuState.Screen == AppScreen.ClientMatch && !menuState.IsPaused)
+            inputMgr.PollRenderFrame(now, allowP1SinglePlayerFallback: true);
+
+        double tSim0 = clock.Elapsed.TotalMilliseconds;
+        netClient.Update(dt, now);
+        simMs += clock.Elapsed.TotalMilliseconds - tSim0;
+
+        string? notice = netClient.ConsumeNotice();
+        while (notice != null)
+        {
+            SetBanner(notice, isInfo: true, seconds: 4.5);
+            notice = netClient.ConsumeNotice();
+        }
+
+        if (netClient.ConnectionState is ClientConnectionState.Rejected or ClientConnectionState.Disconnected)
+        {
+            string reason = string.IsNullOrEmpty(netClient.RejectOrDisconnectReason) ? "Desconectado do servidor." : netClient.RejectOrDisconnectReason;
+            lastNetworkSummary = $"CLIENT encerrado ({netClient.ConnectionState}): {reason} | snaps={netClient.SnapshotsReceived} oooDrop={netClient.OutOfOrderDropped} desyncs={netClient.DesyncCount}";
+            telemetry.Log(netClient.LatestSnapshot?.Tick ?? 0, "network", "client_session_closed", TelemetrySeverity.Warn,
+                data: new Dictionary<string, object?>
+                {
+                    ["endpoint"] = netClient.ConnectedEndpointLabel,
+                    ["state"] = netClient.ConnectionState.ToString(),
+                    ["reason"] = reason,
+                    ["snaps"] = netClient.SnapshotsReceived,
+                    ["oooDrop"] = netClient.OutOfOrderDropped,
+                    ["desyncs"] = netClient.DesyncCount
+                });
+            SetBanner(reason);
+            CleanupSessions();
+            menuState.Screen = AppScreen.MainMenu;
+            continue;
+        }
+        else if (netClient.ConnectionState == ClientConnectionState.InMatch && menuState.Screen == AppScreen.ClientLobby)
+        {
+            menuState.IsPaused = false;
+            lastRenderRound = -1;
+            renderState.ClearParticles();
+            camCtrl.Reset();
+            var preloadMap = content.Maps.TryGetValue(netClient.MapId, out var pmd) ? pmd : content.Maps.Values.First();
+            renderer.PreloadMatchAssets(preloadMap, allCharacterFrames: true);
+            lastTime = clock.Elapsed.TotalSeconds;
+            menuState.Screen = AppScreen.ClientMatch;
+        }
+        else if (netClient.ConnectionState == ClientConnectionState.InLobby && menuState.Screen == AppScreen.ClientMatch)
+        {
+            menuState.IsPaused = false;
+            renderState.ClearParticles();
+            menuState.Screen = AppScreen.ClientLobby;
+            SetBanner("Host retornou ao lobby.", isInfo: true, seconds: 3.0);
+        }
+
+        if (menuState.Screen == AppScreen.ClientMatch && netClient.LatestSnapshot != null)
+        {
+            eventScratch.Clear();
+            netClient.DrainPendingEvents(eventScratch);
+            if (eventScratch.Count > 0)
+            {
+                renderState.IngestSimEvents(eventScratch);
+                double tAud0 = clock.Elapsed.TotalMilliseconds;
+                audio.PlaySimEvents(eventScratch, netClient.LatestSnapshot.Slowmo);
+                audioMs += clock.Elapsed.TotalMilliseconds - tAud0;
+            }
+            var mapDef = content.Maps.TryGetValue(netClient.MapId, out var md) ? md : content.Maps.Values.First();
+            renderState.SyncFromSnapshot(mapDef, netClient.PreviousSnapshot, netClient.LatestSnapshot, netClient.InterpolationAlpha, content);
+            if (renderState.RoundNumber != lastRenderRound)
+            {
+                lastRenderRound = renderState.RoundNumber;
+                camCtrl.Reset();
+            }
+            renderState.UpdateParticles(dt);
+            bugMarker.Update(dt);
+        }
+    }
+
+    // === RENDER ===
+    Action? pendingPostFrameAction = null;
+    double tRenderStart = clock.Elapsed.TotalMilliseconds;
+    Raylib.BeginDrawing();
+
+    switch (menuState.Screen)
+    {
+        case AppScreen.MainMenu:
+            menuUi.DrawMainMenu(menuState, sw, sh,
+                onLocal: () => menuState.Screen = AppScreen.LocalSetup,
+                onSandbox: () => pendingPostFrameAction = () => StartLocalMatch(sandbox: true),
+                onHost: StartHostRoom,
+                onJoin: OpenJoinBrowser,
+                onControls: () => menuState.Screen = AppScreen.ControlsAndMods,
+                onExit: () => shouldExit = true);
+            break;
+
+        case AppScreen.LocalSetup:
+            menuUi.DrawLocalSetup(menuState, sw, sh,
+                classicFlashControls: inputMgr.ActivePreset == ControlPreset.ClassicFlash,
+                onStartLocal: () => pendingPostFrameAction = () => StartLocalMatch(sandbox: false),
+                onBack: () => menuState.Screen = AppScreen.MainMenu);
+            break;
+
+        case AppScreen.JoinBrowser:
+            menuUi.DrawJoinBrowser(menuState, sw, sh,
+                lanBrowser?.GetActiveRooms() ?? emptyRooms,
+                onConnect: ConnectToServer,
+                onBack: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; },
+                onError: msg => SetBanner(msg, isInfo: false));
+            break;
+
+        case AppScreen.HostLobby:
+            if (hostServer != null)
+            {
+                menuUi.DrawLobby(menuState, sw, sh,
+                    hostServer.GetLobbySnapshot(),
+                    isHost: true,
+                    myPlayerId: hostLocalPlayerId,
+                    hostPort: hostServer.Port,
+                    onUpdateMySlot: (c, t, _) =>
+                    {
+                        menuState.Player1Char = c;
+                        menuState.LocalTeam = t;
+                        hostServer.UpdateLocalHostPlayer(hostLocalPlayerId, c, t, menuState.PlayerName);
+                    },
+                    onChangeRounds: r =>
+                    {
+                        menuState.RoundsToWin = r;
+                        hostServer.RoundsToWin = r;
+                        hostServer.BroadcastLobby();
+                    },
+                    onStartMatch: () =>
+                    {
+                        if (hostServer.TotalPlayerCount < 2)
+                        {
+                            SetBanner("Adicione pelo menos 1 amigo ou clique em [+ BOT] para iniciar!", isInfo: false, seconds: 3.5);
+                            return;
+                        }
+                        pendingPostFrameAction = () =>
+                        {
+                            hostServer.JumpKickMode = inputMgr.JumpKickMode;
+                            hostServer.StartMatch(startWithCountdown: true);
+                            renderState.ClearParticles();
+                            if (hostServer.Simulation != null)
+                            {
+                                renderer.PreloadMatchAssets(hostServer.Simulation.MapRuntime.Map, allCharacterFrames: true);
+                                lastRenderRound = hostServer.Simulation.RoundNumber;
+                            }
+                            lastTime = clock.Elapsed.TotalSeconds;
+                            camCtrl.Reset();
+                            menuState.IsPaused = false;
+                            menuState.Screen = AppScreen.HostMatch;
+                        };
+                    },
+                    onLeave: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; },
+                    onChangeRoomName: name =>
+                    {
+                        hostServer.RoomName = name;
+                        hostServer.BroadcastLobby();
+                    },
+                    onChangeMap: mapId =>
+                    {
+                        menuState.SelectedMapId = mapId;
+                        hostServer.MapId = mapId;
+                        hostServer.BroadcastLobby();
+                    },
+                    onAddBot: () =>
+                    {
+                        if (hostServer.AddBot() < 0)
+                            SetBanner("Sala cheia (maximo 8 lutadores).", isInfo: false);
+                    },
+                    onRemoveBot: () => hostServer.RemoveLastBot(),
+                    onCopyIp: copied => SetBanner($"IP copiado: {copied}", isInfo: true, seconds: 3.0));
+            }
+            break;
+
+        case AppScreen.ClientLobby:
+            if (netClient != null)
+            {
+                bool connecting = netClient.ConnectionState == ClientConnectionState.Connecting;
+                var lobby = netClient.Lobby ?? fallbackLobby;
+                menuUi.DrawLobby(menuState, sw, sh,
+                    lobby,
+                    isHost: false,
+                    myPlayerId: netClient.LocalPlayerId,
+                    hostPort: 0,
+                    onUpdateMySlot: (c, t, r) =>
+                    {
+                        menuState.Player1Char = c;
+                        menuState.LocalTeam = t;
+                        netClient.SendLobbyAction(c, t, r, menuState.PlayerName);
+                    },
+                    onChangeRounds: null,
+                    onStartMatch: null,
+                    onLeave: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; },
+                    isConnecting: connecting,
+                    connectingEndpoint: netClient.ConnectedEndpointLabel,
+                    connectingElapsedSec: netClient.ConnectingElapsedSeconds);
+            }
+            break;
+
+        case AppScreen.ControlsAndMods:
+            menuUi.DrawControlsAndMods(
+                menuState, sw, sh,
+                inputMgr.ActivePreset,
+                preset =>
+                {
+                    inputMgr.ApplyPreset(preset, save: true);
+                    SetBanner(preset == ControlPreset.ClassicFlash
+                        ? "Controles: CLASSICO FLASH (Setas + N/M/,/.)"
+                        : "Controles: MODERNO WASD (WASD + F/G/H)", isInfo: true);
+                },
+                inputMgr.JumpKickMode,
+                mode =>
+                {
+                    inputMgr.SetJumpKickMode(mode, save: true);
+                    SetBanner(mode == JumpKickMode.RemakeEnhanced
+                        ? "Voadora: REMAKE (com recuo apos acerto)"
+                        : "Voadora: FLASH CLASSICO (sem recuo)", isInfo: true);
+                },
+                () => menuState.Screen = AppScreen.MainMenu,
+                masterVolume: inputMgr.MasterVolume,
+                muted: inputMgr.Muted,
+                onChangeAudio: ApplyAudioSettings);
+            break;
+
+        case AppScreen.LocalMatch:
+        case AppScreen.SandboxMatch:
+        case AppScreen.HostMatch:
+        case AppScreen.ClientMatch:
+        {
+            Raylib.ClearBackground(new Color(18, 20, 26, 255));
+            var cam = camCtrl.ComputeCamera(renderState, sw, sh, menuState.IsPaused && menuState.Screen is AppScreen.LocalMatch or AppScreen.SandboxMatch ? 0 : dt);
+            Raylib.BeginMode2D(cam);
+            renderer.DrawWorld(renderState, now);
+            hud.DrawWorldBars(renderState);
+            if (debug.Enabled || bugMarker.ForceDebugOverlayForCapture)
+                debug.DrawWorldOverlay(renderState);
+            Raylib.EndMode2D();
+            double tWorldDone = clock.Elapsed.TotalMilliseconds;
+            renderMs = tWorldDone - tRenderStart;
+
+            string netTag = menuState.Screen switch
+            {
+                AppScreen.SandboxMatch => "SANDBOX (TAB: Arma | B: Barril | C: Caixa)",
+                AppScreen.HostMatch => $"HOST :{hostServer?.Port} ({hostServer?.ConnectedClientCount ?? 0}cli/{hostServer?.BotCount ?? 0}bot)",
+                AppScreen.ClientMatch => netClient?.IsSpectating == true ? "ESPECTADOR" : "ONLINE",
+                _ => localBotDriver != null ? "LOCAL vs BOT" : "LOCAL 1v1"
+            };
+            double ping = menuState.Screen == AppScreen.ClientMatch ? (netClient?.PingMs ?? 0) : 0;
+            bool canRematch = menuState.Screen != AppScreen.ClientMatch;
+            bool isSpec = menuState.Screen == AppScreen.ClientMatch && (netClient?.IsSpectating ?? false);
+            string? noticeTxt = menuState.StatusBannerTimer > 0 ? menuState.StatusBanner : null;
+
+            hud.DrawScreenHud(renderState, sw, sh, bugMarker, netTag, ping,
+                classicFlashControls: inputMgr.ActivePreset == ControlPreset.ClassicFlash,
+                canRematch: canRematch,
+                isSpectating: isSpec,
+                noticeBanner: noticeTxt);
+
+            if (debug.Enabled || bugMarker.ForceDebugOverlayForCapture)
+            {
+                var wd = menuState.Screen == AppScreen.HostMatch ? hostServer?.Simulation?.Watchdog : localSim?.Watchdog;
+                debug.DrawScreenPanel(renderState, sw, frameMs, ping, wd, telemetry);
+            }
+
+            if (menuState.IsPaused)
+            {
+                Action? midAction = menuState.Screen switch
+                {
+                    AppScreen.HostMatch => () =>
+                    {
+                        menuState.IsPaused = false;
+                        hostServer?.ReturnToLobby();
+                        renderState.ClearParticles();
+                        menuState.Screen = AppScreen.HostLobby;
+                    },
+                    AppScreen.LocalMatch => () => pendingPostFrameAction = () => StartLocalMatch(sandbox: false),
+                    AppScreen.SandboxMatch => () => pendingPostFrameAction = () => StartLocalMatch(sandbox: true),
+                    _ => null
+                };
+
+                menuUi.DrawPauseOverlay(
+                    sw, sh, menuState.Screen,
+                    inputMgr.MasterVolume, inputMgr.Muted,
+                    inputMgr.ActivePreset, inputMgr.JumpKickMode,
+                    onResume: () => { menuState.IsPaused = false; inputMgr.ResetLatches(); },
+                    onChangeAudio: ApplyAudioSettings,
+                    onTogglePreset: () =>
+                    {
+                        var next = inputMgr.ActivePreset == ControlPreset.ClassicFlash ? ControlPreset.ModernWasd : ControlPreset.ClassicFlash;
+                        inputMgr.ApplyPreset(next, save: true);
+                    },
+                    onToggleJumpKick: () =>
+                    {
+                        var next = inputMgr.JumpKickMode == JumpKickMode.RemakeEnhanced ? JumpKickMode.ClassicFlash : JumpKickMode.RemakeEnhanced;
+                        inputMgr.SetJumpKickMode(next, save: true);
+                        if (localSim != null) localSim.JumpKickMode = next;
+                        if (hostServer != null)
+                        {
+                            hostServer.JumpKickMode = next;
+                            if (hostServer.Simulation != null) hostServer.Simulation.JumpKickMode = next;
+                        }
+                    },
+                    onRestartOrLobby: midAction,
+                    onExitToMenu: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; });
+            }
+
+            uiMs = clock.Elapsed.TotalMilliseconds - tWorldDone;
+            break;
+        }
+    }
+
+    if (!inMatch)
+    {
+        uiMs = clock.Elapsed.TotalMilliseconds - tRenderStart;
+        bugMarker.Update(dt);
+    }
+
+    if (recordWatermark)
+    {
+        string wm = $"T:{renderState.Tick:D5} | FPS:{Raylib.GetFPS():D2} | {menuState.Screen.ToString().ToUpperInvariant()}";
+        if (f9FlashTimer > 0) wm += " | [F9 BOOKMARK]";
+        int wmW = Raylib.MeasureText(wm, 12);
+        int wy = inMatch ? hud.GetTopBarHeight(renderState.Players.Count) + 2 : 4;
+        Raylib.DrawRectangle(4, wy, wmW + 10, 18, new Color(10, 14, 20, 220));
+        Raylib.DrawRectangleLines(4, wy, wmW + 10, 18, new Color(0, 255, 136, 255));
+        Raylib.DrawText(wm, 9, wy + 3, 12, new Color(0, 255, 136, 255));
+    }
+
+    bugMarker.CapturePendingScreenshotBeforeEndDrawing();
+    videoRecorder?.CaptureFrameBeforeEndDrawing(clock.Elapsed.TotalSeconds);
+
+    double tPresent0 = clock.Elapsed.TotalMilliseconds;
+    Raylib.EndDrawing();
+    presentMs = clock.Elapsed.TotalMilliseconds - tPresent0;
+
+    int gcNow = GC.CollectionCount(0);
+    int gcDelta = gcNow - prevGcGen0;
+    prevGcGen0 = gcNow;
+    telemetry.RecordFrameProfile(renderState.Tick, frameMs, simMs, renderMs, uiMs, presentMs, audioMs, gcDelta);
+
+    // Run heavy asset preloading / match transitions outside BeginDrawing..EndDrawing so frame profiling stays clean
+    if (pendingPostFrameAction != null)
+    {
+        pendingPostFrameAction();
+        lastTime = clock.Elapsed.TotalSeconds;
+    }
+}
+
+if (hostServer != null)
+{
+    lastNetworkSummary = $"HOST porta={hostServer.Port} clientes={hostServer.ConnectedClientCount} bots={hostServer.BotCount} snapBytes={hostServer.LastSnapshotByteSize} emJogo={hostServer.MatchRunning}";
+}
+else if (netClient != null)
+{
+    lastNetworkSummary = $"CLIENT destino={netClient.ConnectedEndpointLabel} estado={netClient.ConnectionState} pingMs={netClient.PingMs} snaps={netClient.SnapshotsReceived} oooDrop={netClient.OutOfOrderDropped} desyncs={netClient.DesyncCount}";
+}
+
+CleanupSessions();
+videoRecorder?.Dispose();
+FinalizeSessionTelemetry(includeVideoManifest: true);
+Raylib.CloseWindow();
+return 0;

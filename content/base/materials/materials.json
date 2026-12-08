@@ -1,0 +1,120 @@
+[
+  {
+    "Type": "WOOD",
+    "Density": 3,
+    "Friction": 0.6,
+    "Restitution": 0.3,
+    "ImpactEffect": "WOOD",
+    "ImpactConditions": [
+      "ANYTHING"
+    ],
+    "BulletHitEffect": "BULLET_HITDEFAULT",
+    "BulletHitSound": "BULLET_HITWOOD",
+    "BounceImpactSound": ""
+  },
+  {
+    "Type": "METAL",
+    "Density": 10,
+    "Friction": 0.4,
+    "Restitution": 0.1,
+    "ImpactEffect": "METAL",
+    "ImpactConditions": [
+      "METAL"
+    ],
+    "BulletHitEffect": "BULLET_HITMETAL",
+    "BulletHitSound": "BULLET_HITMETAL",
+    "BounceImpactSound": ""
+  },
+  {
+    "Type": "PAPER",
+    "Density": 5,
+    "Friction": 0.6,
+    "Restitution": 0.1,
+    "ImpactEffect": "PAPER_HIT",
+    "ImpactConditions": [
+      "ANYTHING"
+    ],
+    "BulletHitEffect": "PAPER_HIT",
+    "BulletHitSound": "BULLET_HITDEFAULT",
+    "BounceImpactSound": ""
+  },
+  {
+    "Type": "SHELL",
+    "Density": 10,
+    "Friction": 0.4,
+    "Restitution": 0.1,
+    "ImpactEffect": "",
+    "ImpactConditions": [],
+    "BulletHitEffect": "",
+    "BulletHitSound": "",
+    "BounceImpactSound": "SHELLBOUNCE"
+  },
+  {
+    "Type": "GROUND",
+    "Density": 1,
+    "Friction": 0.5,
+    "Restitution": 0.2,
+    "ImpactEffect": "",
+    "ImpactConditions": [],
+    "BulletHitEffect": "BULLET_HITDEFAULT",
+    "BulletHitSound": "BULLET_HITDEFAULT",
+    "BounceImpactSound": ""
+  },
+  {
+    "Type": "RAGDOLL",
+    "Density": 10,
+    "Friction": 0.4,
+    "Restitution": 0.1,
+    "ImpactEffect": "PARTICLE_BLOOD",
+    "ImpactConditions": [
+      "ANYTHING"
+    ],
+    "BulletHitEffect": "PARTICLE_BLOOD",
+    "BulletHitSound": "BULLET_HITFLESH",
+    "BounceImpactSound": ""
+  },
+  {
+    "Type": "GLASS",
+    "Density": 3,
+    "Friction": 0.4,
+    "Restitution": 0.2,
+    "ImpactEffect": "",
+    "ImpactConditions": [],
+    "BulletHitEffect": "",
+    "BulletHitSound": "",
+    "BounceImpactSound": ""
+  },
+  {
+    "Type": "BEACHBALL",
+    "Density": 0.6,
+    "Friction": 0.4,
+    "Restitution": 0.7,
+    "ImpactEffect": "",
+    "ImpactConditions": [],
+    "BulletHitEffect": "BULLET_HITDEFAULT",
+    "BulletHitSound": "BULLET_HITDEFAULT",
+    "BounceImpactSound": ""
+  },
+  {
+    "Type": "ELECTRIC_LAMP",
+    "Density": 3,
+    "Friction": 0.4,
+    "Restitution": 0.2,
+    "ImpactEffect": "",
+    "ImpactConditions": [],
+    "BulletHitEffect": "ELECTRIC_SPARK",
+    "BulletHitSound": "ELECTRIC_SPARK",
+    "BounceImpactSound": ""
+  },
+  {
+    "Type": "SPARK",
+    "Density": 1,
+    "Friction": 0.1,
+    "Restitution": 1,
+    "ImpactEffect": "",
+    "ImpactConditions": [],
+    "BulletHitEffect": "",
+    "BulletHitSound": "",
+    "BounceImpactSound": ""
+  }
+]

@@ -1,0 +1,572 @@
+using System.Diagnostics;
+using Raylib_cs;
+using Superfighters.Client.Audio;
+using Superfighters.Client.Rendering;
+using Superfighters.Client.Telemetry;
+using Superfighters.Client.UI;
+using Superfighters.Core.Simulation;
+using Superfighters.Core.Telemetry;
+
+namespace Superfighters.Client;
+
+/// <summary>
+/// Automated Layer 5 Client Smoke Test (`Superfighters.exe --smoke-test`):
+/// Opens a hidden Raylib window, verifies 100% of characters (8), labels (440), weapons (18),
+/// Storage map, and sounds (71+ mp3), simulates & renders 120 frames with combat + F9 bug marker,
+/// writes logs/latest_summary.md, and exits with code 0 iff missing_sprites == 0 && missing_sounds == 0 && 0 errors.
+/// </summary>
+public static class SmokeTestRunner
+{
+    public static int Run()
+    {
+        Console.WriteLine("[SMOKE-TEST] Starting Superfighters Client automated smoke test...");
+        RuntimePaths paths;
+        try
+        {
+            paths = ContentPaths.Discover();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[SMOKE-TEST][FAIL] Content path discovery failed: {ex.Message}");
+            return 2;
+        }
+
+        var content = ContentPaths.LoadRegistry(paths);
+        Console.WriteLine($"[SMOKE-TEST] Content loaded: Maps={content.Maps.Count}, Weapons={content.Weapons.Count}, Characters={content.Characters.Count}, SoundGroups={content.SoundGroups.Count}, Hash={content.ContentHash[..12]}");
+
+        using var telemetry = new TelemetryLogger(paths.LogsDir, "smoke_session")
+        {
+            ModeLabel = "smoke-test",
+            MapId = "storage"
+        };
+
+        Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
+        Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
+        Raylib.InitWindow(800, 600, "Superfighters Smoke Test");
+
+        int verifiedSprites = 0;
+        int missingSprites = 0;
+        int loadedSounds = 0;
+        int missingSounds = 0;
+        string? replayFile = null;
+        string? screenshotFile = null;
+        int watchdogErrors = 0;
+
+        try
+        {
+            using var renderer = new FlashSpriteRenderer(content, telemetry);
+            using var audio = new AudioManager(content, telemetry);
+            audio.Initialize(headlessAudioFallback: true);
+            loadedSounds = audio.LoadedUniqueSounds;
+            missingSounds = audio.MissingSoundCount;
+
+            var sim = new GameSimulation(content, "storage", seed: 20260501UL, telemetry: telemetry)
+            {
+                Replay = new ReplayRecorder(),
+                AutoManageRounds = false
+            };
+
+            // Spawn 4 characters and test swapping through all 8 character skins across frames
+            sim.ConfigurePlayers(new[]
+            {
+                new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 185, SpawnY = 272 },
+                new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 245, SpawnY = 272 },
+                new PlayerSpawnConfig { PlayerId = 2, Name = "Agent", CharacterIndex = 3, Team = 1, SpawnX = 368, SpawnY = 248 },
+                new PlayerSpawnConfig { PlayerId = 3, Name = "Billy", CharacterIndex = 4, Team = 2, SpawnX = 415, SpawnY = 248 }
+            });
+
+            sim.GetPlayer(0)!.GiveWeapon("SNIPER");
+            sim.GetPlayer(1)!.GiveWeapon("SWORD");
+            sim.GetPlayer(2)!.GiveWeapon("BAZOOKA");
+            sim.GetPlayer(3)!.GiveWeapon("FLAMETHROWER");
+
+            (verifiedSprites, missingSprites) = renderer.VerifyAllAssetsForSmokeTest(sim.MapRuntime.Map);
+            Console.WriteLine($"[SMOKE-TEST] Verified sprites={verifiedSprites}, missingSprites={missingSprites}; loadedSounds={loadedSounds}, missingSounds={missingSounds}");
+
+            var renderState = new RenderWorldState();
+            var camCtrl = new CameraController();
+            var hud = new HudRenderer();
+            var debug = new DebugOverlay { Enabled = true };
+            var bugMarker = new ClientBugMarker();
+
+            var sw = Stopwatch.StartNew();
+            for (int frame = 0; frame < 120; frame++)
+            {
+                double frameStart = sw.Elapsed.TotalMilliseconds;
+
+                // Step simulation every 2nd render frame (simulating 60 FPS over 24-30 Hz)
+                if (frame % 2 == 0)
+                {
+                    renderState.CapturePreviousBodies(sim);
+                    int t = sim.Tick;
+                    var inputs = new[]
+                    {
+                        new InputFrame(t, 0, frame is >= 10 and <= 16 ? InputButtons.Fire : InputButtons.Right),
+                        new InputFrame(t, 1, frame % 12 < 4 ? InputButtons.Melee : InputButtons.Left),
+                        new InputFrame(t, 2, frame is >= 24 and <= 28 ? InputButtons.Fire : InputButtons.Jump),
+                        new InputFrame(t, 3, frame is >= 30 and <= 44 ? InputButtons.Fire : InputButtons.Left)
+                    };
+                    sim.Step(inputs);
+                    renderState.IngestSimEvents(sim.LastTickEvents);
+                }
+
+                // Trigger F9 bug marker mid-run to verify 120-tick dump + screenshot + .sfrep
+                if (frame == 90)
+                {
+                    (replayFile, screenshotFile) = bugMarker.Trigger(sim, telemetry, paths.LogsDir, "automated smoke-test F9");
+                }
+
+                double alpha = (frame % 2) * 0.5 + 0.5;
+                renderState.SyncFromSimulation(sim, alpha);
+                renderState.UpdateParticles(1.0 / 60.0);
+                bugMarker.Update(1.0 / 60.0);
+
+                var cam = camCtrl.ComputeCamera(renderState, 800, 600, 1.0 / 60.0);
+
+                Raylib.BeginDrawing();
+                Raylib.ClearBackground(new Color(18, 20, 26, 255));
+                Raylib.BeginMode2D(cam);
+                renderer.DrawWorld(renderState, frame / 60.0);
+                hud.DrawWorldBars(renderState);
+                if (debug.Enabled || bugMarker.ForceDebugOverlayForCapture)
+                    debug.DrawWorldOverlay(renderState);
+                Raylib.EndMode2D();
+                hud.DrawScreenHud(renderState, 800, 600, bugMarker, "SMOKE-TEST");
+                debug.DrawScreenPanel(renderState, 800, sw.Elapsed.TotalMilliseconds - frameStart, 0, sim.Watchdog, telemetry);
+                bugMarker.CapturePendingScreenshotBeforeEndDrawing();
+                Raylib.EndDrawing();
+
+                telemetry.RecordFrameTime(sw.Elapsed.TotalMilliseconds - frameStart, sim.Tick);
+            }
+
+            watchdogErrors = sim.Watchdog.ErrorCount;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[SMOKE-TEST][FAIL] Unhandled exception: {ex}");
+            Raylib.CloseWindow();
+            return 3;
+        }
+
+        Raylib.CloseWindow();
+        telemetry.Dispose();
+
+        string summaryPath = Path.Combine(paths.LogsDir, "latest_summary.md");
+        bool summaryExists = File.Exists(summaryPath);
+        bool replayExists = replayFile != null && File.Exists(replayFile);
+        bool screenshotExists = screenshotFile != null && File.Exists(screenshotFile);
+
+        Console.WriteLine($"[SMOKE-TEST] Summary={summaryExists} ({summaryPath}) | Replay={replayExists} | Screenshot={screenshotExists} | WatchdogErrors={watchdogErrors}");
+
+        // Verify SchemaVersion 3 migration from legacy schema-less keybindings.json -> Classic Flash defaults
+        bool keyMigrationOk = VerifyLegacyKeybindingsMigration();
+        Console.WriteLine($"[SMOKE-TEST] LegacyKeybindingsMigration={keyMigrationOk}");
+
+        bool ok = verifiedSprites >= 450 &&
+                  missingSprites == 0 &&
+                  loadedSounds >= 69 &&
+                  missingSounds == 0 &&
+                  watchdogErrors == 0 &&
+                  keyMigrationOk &&
+                  summaryExists &&
+                  replayExists &&
+                  screenshotExists;
+
+        if (!ok)
+        {
+            Console.Error.WriteLine("[SMOKE-TEST][FAIL] One or more smoke-test invariants failed!");
+            return 1;
+        }
+
+        Console.WriteLine("[SMOKE-TEST][PASS] All sprites, sounds, 120 frames, F9 bug marker, and telemetry verified cleanly!");
+        return 0;
+    }
+
+    private static bool VerifyLegacyKeybindingsMigration()
+    {
+        string tmpFile = Path.Combine(Path.GetTempPath(), $"sf_keymig_{Guid.NewGuid():N}.json");
+        try
+        {
+            // Simulate legacy v0.1.3 keybindings.json without SchemaVersion (WASD defaults)
+            File.WriteAllText(tmpFile, "{ \"Player1\": { \"Jump\": 32 }, \"Player2\": { \"Jump\": 265 } }");
+            var mgr = new Superfighters.Client.Input.InputManager();
+            mgr.LoadOrCreate(tmpFile);
+            return mgr.ActivePreset == Superfighters.Client.Input.ControlPreset.ClassicFlash &&
+                   mgr.P1.Jump == KeyboardKey.Up &&
+                   mgr.P1.Melee == KeyboardKey.N &&
+                   mgr.P1.Fire == KeyboardKey.M &&
+                   mgr.P1.Throw == KeyboardKey.Comma &&
+                   mgr.P1.Powerup == KeyboardKey.Period &&
+                   mgr.P2.Jump == KeyboardKey.W;
+        }
+        finally
+        {
+            try { if (File.Exists(tmpFile)) File.Delete(tmpFile); } catch { }
+        }
+    }
+
+    /// <summary>
+    /// Renders 4 zoomed-in visual audit scenes to logs/audit_v015_*.png so automated verification
+    /// can inspect exact pixel alignment for AIM_PISTOL, COVER next to BARREL_EXPLOSIVE, DIVE,
+    /// clean ground weapons + conditional [ ] reticle, and original Flash EXPLOSION_CENTRUM sprites.
+    /// </summary>
+    public static int RunVisualAudit()
+    {
+        var paths = ContentPaths.Discover();
+        var content = ContentPaths.LoadRegistry(paths);
+        Directory.CreateDirectory(paths.LogsDir);
+
+        Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
+        Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.5.0");
+
+        try
+        {
+            using var renderer = new FlashSpriteRenderer(content);
+            var hud = new HudRenderer();
+            var map = content.Maps["storage"];
+            renderer.PreloadMatchAssets(map, allCharacterFrames: true);
+
+            void CaptureScene(RenderWorldState state, double focusX, double focusY, float zoom, double timeSec, string fileName)
+            {
+                var cam = new Camera2D
+                {
+                    Offset = new System.Numerics.Vector2(320f, 180f),
+                    Target = new System.Numerics.Vector2((float)focusX, (float)focusY),
+                    Rotation = 0f,
+                    Zoom = zoom
+                };
+                string outPath = Path.Combine(paths.LogsDir, fileName);
+                // Render and export framebuffer cleanly even on a hidden window
+                Raylib.BeginDrawing();
+                Raylib.ClearBackground(new Color(14, 16, 20, 255));
+                Raylib.BeginMode2D(cam);
+                renderer.DrawWorld(state, timeSec);
+                hud.DrawWorldBars(state);
+                Raylib.EndMode2D();
+                Rlgl.DrawRenderBatchActive();
+                Image img = Raylib.LoadImageFromScreen();
+                if (img.Width > 0 && img.Height > 0)
+                {
+                    Raylib.ExportImage(img, outPath);
+                    Raylib.UnloadImage(img);
+                }
+                Raylib.EndDrawing();
+                Console.WriteLine($"[VISUAL-AUDIT] Saved {outPath} (exists={File.Exists(outPath)})");
+            }
+
+            // Scene 1: AIM_PISTOL (multi-layer armless torso + rotating head/arm/pistol) + clean ground RIFLE (far, no [ ]) + highlighted RIFLE (near, [ ])
+            {
+                var sim = new GameSimulation(content, "storage", seed: 101UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 200, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                p0.GiveWeapon("PISTOL");
+                // Drop a far rifle (no reticle) and a near rifle (highlighted [ ] because P0 already has PISTOL!)
+                var wRifle = content.Weapons["RIFLE"];
+                sim.MapRuntime.SpawnWeaponPickup(new Superfighters.Core.Combat.WeaponInstance(wRifle), 155, 270, 0, 0);
+                sim.MapRuntime.SpawnWeaponPickup(new Superfighters.Core.Combat.WeaponInstance(wRifle), 205, 270, 0, 0);
+                for (int t = 0; t < 18; t++)
+                {
+                    // In Classic Flash, holding Fire (M) draws weapon and aims; Down tilts pitch downward
+                    var btns = t >= 2 ? InputButtons.Fire : InputButtons.None;
+                    if (t >= 10 && t <= 13) btns |= InputButtons.Down;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+                }
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, 185, 262, 5.0f, 0.25, "audit_v015_aim_and_weapon.png");
+            }
+
+            // Scene 2: Johnny in COVER right next to a red BARREL_EXPLOSIVE (zero sprite overlap!)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 102UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 212, SpawnY = 272 }
+                });
+                sim.MapRuntime.SpawnPremadeObject("BARREL_EXPLOSIVE", 190.0 / 30.0, 265.0 / 30.0);
+                // Settle barrel, walk left into it, pause 2 ticks so !Running, then tap Left into barrel to enter COVER!
+                for (int t = 0; t < 34; t++)
+                {
+                    InputButtons btns = t < 12 ? InputButtons.None
+                        : t < 24 ? InputButtons.Left
+                        : t < 27 ? InputButtons.None
+                        : InputButtons.Left;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+                }
+                var p0 = sim.GetPlayer(0)!;
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 2 Cover: anim={p0.Animation.CurrentAnimation}, p0.x={p0.PosX:F2}, facing={p0.Facing}");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, 198, 262, 5.5f, 0.5, "audit_v015_cover_barrel.png");
+            }
+
+            // Scene 3: Mid-air DIVE (unrotated HELPMC rotated cleanly by -11.31 deg)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 103UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 160, SpawnY = 272 }
+                });
+                for (int t = 0; t < 12; t++) sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint) });
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint | InputButtons.Down | InputButtons.Kneel) });
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right) });
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right) });
+                var p0 = sim.GetPlayer(0)!;
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 3 Dive: anim={p0.Animation.CurrentAnimation}, helpRot={p0.Animation.HelpRotation:F2}, pos=({p0.PosX:F1},{p0.PosY:F1})");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, p0.PosX, p0.PosY - 8, 5.0f, 0.4, "audit_v015_dive.png");
+            }
+
+            // Scene 4: BARREL_EXPLOSIVE shot -> authentic Flash EXPLOSION_CENTRUM + FIRE sprites + flying BARREL_WRECK
+            {
+                var sim = new GameSimulation(content, "storage", seed: 104UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 155, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                p0.GiveWeapon("PISTOL");
+                sim.MapRuntime.SpawnPremadeObject("BARREL_EXPLOSIVE", 215.0 / 30.0, 265.0 / 30.0);
+                var rs = new RenderWorldState();
+                for (int t = 0; t < 40; t++)
+                {
+                    // Draw past START_PISTOL (4t) then fire shots on release until BARREL_EXPLOSIVE detonates
+                    InputButtons btns = (t >= 2 && t <= 7) || (t >= 11 && t <= 12) || (t >= 18 && t <= 19) ? InputButtons.Fire : InputButtons.None;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                    if (rs.Particles.Any(pt => pt.Kind == "EXPLOSION_CENTRUM"))
+                    {
+                        // Step 1 extra tick so explosion clouds are at full iconic pixel-art bloom
+                        sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+                        rs.IngestSimEvents(sim.LastTickEvents);
+                        rs.UpdateParticles(1.0 / 24.0);
+                        break;
+                    }
+                }
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 4 Explosion: particles={rs.Particles.Count}, fires={rs.Fires.Count}, bodies={string.Join(",", rs.Bodies.Select(b => b.PremadeType))}");
+                CaptureScene(rs, 200, 262, 4.5f, 0.35, "audit_v015_explosion.png");
+            }
+
+            // Scene 5 (v0.1.6): SNIPER aiming upward with exact SWF LAZER_CENTER red laser + white aim square (_aim_mc)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 105UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 180, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                p0.GiveWeapon("SNIPER");
+                for (int t = 0; t < 16; t++)
+                {
+                    var btns = InputButtons.Fire;
+                    if (t >= 6 && t <= 9) btns |= InputButtons.Up;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btns) });
+                }
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 5 Sniper: pitch={p0.State.CurrentAimPitch:F1}, laser={p0.LaserVisible} ({p0.LaserPoints.Count} pts), aimSq={p0.AimSquareVisible}@({p0.AimSquareX:F1},{p0.AimSquareY:F1})");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, p0.PosX + 18, p0.PosY - 14, 5.5f, 0.25, "audit_v016_sniper_aim_square.png");
+            }
+
+            // Scene 6 (v0.1.6): Mid-air DIVE-GRAB with frozen DIVE frame on top + rotated GRABBED DOLL victim behind
+            {
+                var sim = new GameSimulation(content, "storage", seed: 106UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 155, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 212, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                var p1 = sim.GetPlayer(1)!;
+                for (int t = 0; t < 13; t++)
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint | InputButtons.Down | InputButtons.Kneel), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                for (int t = 0; t < 6; t++)
+                {
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                    if (p0.State.GrabbedPlayer && t >= 2) break;
+                }
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 6 DiveGrab: p0={p0.Animation.CurrentAnimation} f={p0.Animation.CurrentFrame} helpRot={p0.Animation.HelpRotation:F2} grab={p0.State.GrabbedPlayer} | p1={p1.Animation.CurrentAnimation} grabRot={p1.Animation.GrabRotation:F2} grabbedBy={p1.State.GrabbedByPlayer}");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, p0.PosX + 4, p0.PosY - 8, 5.5f, 0.4, "audit_v016_dive_grab.png");
+            }
+
+            // Scene 7 (v0.1.6): Standing flush on kinematic Storage lift_01 + crisp SLOMO05 pickup (zero blue tint)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 107UL, spawnDynamicObjects: true) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 86.5, SpawnY = 250.0 }
+                });
+                var lift = sim.MapRuntime.Elevators[0].Body;
+                var lpInit = lift.GetPosition() * Superfighters.Physics.Box2D.B2Settings.PixelsPerMeter;
+                sim.MapRuntime.SpawnWeaponPickup(new Superfighters.Core.Combat.WeaponInstance(content.Weapons["SLOMO05"]), lpInit.X + 28, lpInit.Y - 12, 0, 0);
+                for (int t = 0; t < 24; t++)
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+                var p0 = sim.GetPlayer(0)!;
+                var lpNow = lift.GetPosition() * Superfighters.Physics.Box2D.B2Settings.PixelsPerMeter;
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 7 Elevator: py={p0.PosY:F2}, elevY={lpNow.Y:F2}, diff={lpNow.Y - p0.PosY:F2}px, onGround={p0.State.OnGround}");
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                CaptureScene(rs, lpNow.X + 10, lpNow.Y - 8, 5.5f, 0.5, "audit_v016_elevator_and_slowmo.png");
+            }
+
+            // Scene 8 (v0.1.7): Live thrown GRENADE_THROWN in flight with animated Flash grenade_marker crosshair
+            {
+                var sim = new GameSimulation(content, "storage", seed: 108UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 165, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                p0.GiveWeapon("GRENADE");
+                for (int t = 0; t < 7; t++)
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Throw) });
+                for (int t = 0; t < 8; t++)
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None) });
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                var gren = rs.Bodies.FirstOrDefault(b => b.IsThrowable || b.PremadeType == "GRENADE_THROWN");
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 8 Grenade: found={gren != null}, type={gren?.PremadeType}, pos=({gren?.PosX:F1},{gren?.PosY:F1}), isThrowable={gren?.IsThrowable}");
+                double fx = gren != null ? (p0.PosX + gren.PosX) * 0.5 : p0.PosX + 25;
+                CaptureScene(rs, fx, 260, 5.0f, 0.25, "audit_v017_thrown_grenade_marker.png");
+            }
+
+            // Scene 9 (v0.1.7): Rank 2 FIRE_BIG burning fighter + player_burnt charred sprite + player_blood overlay at 20 HP
+            {
+                var sim = new GameSimulation(content, "storage", seed: 109UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 165, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 200, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 2, Name = "Agent", CharacterIndex = 3, Team = 3, SpawnX = 235, SpawnY = 272 }
+                });
+                var p0 = sim.GetPlayer(0)!;
+                var p1 = sim.GetPlayer(1)!;
+                var p2 = sim.GetPlayer(2)!;
+                // Trigger Rank 2 FIRE_BIG on p0 (AS3 FireRank2Minimum == 100)
+                p0.State.BurnState = 100;
+                sim.Fires.EnsurePlayerFireNodes(p0);
+                // Char p1 with real player_burnt sprite
+                p1.State.Burned = true;
+                // Wound p2 below 25 HP to display real player_blood overlay
+                p2.State.SetForceHp(20);
+                for (int t = 0; t < 3; t++)
+                    sim.Step(new[]
+                    {
+                        new InputFrame(sim.Tick, 0, InputButtons.None),
+                        new InputFrame(sim.Tick, 1, InputButtons.None),
+                        new InputFrame(sim.Tick, 2, InputButtons.None)
+                    });
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 9 Burn/Blood: p0Rank2Fires={rs.Fires.Count(f => f.PlayerBurnRank >= 2)}, p1Burned={p1.State.Burned}, p2Blood={p2.State.BloodVisible}");
+                CaptureScene(rs, 200, 262, 5.0f, 0.35, "audit_v017_fire_big_burnt_blood.png");
+            }
+
+            // Scene 10 (v0.1.7): Corpse gibbed into 5 real CHAR_GIB_01..05 bodies + BLOOD_GIB_TRACE + standing-kicked CRATE
+            {
+                var sim = new GameSimulation(content, "storage", seed: 110UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 165, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 228, SpawnY = 272 }
+                });
+                sim.MapRuntime.SpawnPremadeObject("CRATE", 177.0 / 30.0, 265.0 / 30.0);
+                var rs = new RenderWorldState();
+                for (int t = 0; t < 8; t++)
+                {
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                }
+                // Kick the crate once and gib P1
+                sim.GetPlayer(1)!.GibPlayer();
+                sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Melee), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                rs.IngestSimEvents(sim.LastTickEvents);
+                rs.UpdateParticles(1.0 / 24.0);
+                for (int t = 0; t < 4; t++)
+                {
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.None), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                }
+                rs.SyncFromSimulation(sim, 1.0);
+                int gibCount = rs.Bodies.Count(b => b.PremadeType.StartsWith("CHAR_GIB_"));
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 10 Gibs+Kick: gibs={gibCount}, particles={rs.Particles.Count}");
+                CaptureScene(rs, 200, 258, 4.5f, 0.35, "audit_v017_gibs_and_kicked_crate.png");
+            }
+
+            // Scene 11 (v0.5.0): Zoomed side-by-side lineup of ALL 8 playable fighters from 600x400 GPU atlases
+            {
+                var sim = new GameSimulation(content, "storage", seed: 150UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                var spawns = new PlayerSpawnConfig[8];
+                for (int i = 0; i < 8; i++)
+                {
+                    spawns[i] = new PlayerSpawnConfig
+                    {
+                        PlayerId = i,
+                        Name = content.Characters.TryGetValue(i + 1, out var cd) ? cd.Name : $"Char{i + 1}",
+                        CharacterIndex = i + 1,
+                        Team = 0,
+                        SpawnX = 128 + i * 24,
+                        SpawnY = 272
+                    };
+                }
+                sim.ConfigurePlayers(spawns, startWithCountdown: false);
+                for (int t = 0; t < 4; t++) sim.Step();
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 11 All-8 Atlas Lineup: atlasesLoaded={renderer.LoadedAtlasCount}, verifiedSprites={renderer.LoadedTextureCount}, missing={renderer.MissingSpriteCount}");
+                CaptureScene(rs, 212, 260, 2.9f, 0.1, "audit_v050_all8_fighters_atlas.png");
+            }
+
+            // Scene 12 (v0.5.0): Ultra-zoomed Boris right/left/punch/aim & Johnny reference (zero right-edge clipping check)
+            {
+                var sim = new GameSimulation(content, "storage", seed: 151UL, spawnDynamicObjects: false) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "JohnnyR", CharacterIndex = 1, Team = 0, SpawnX = 160, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "BorisR", CharacterIndex = 2, Team = 0, SpawnX = 186, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 2, Name = "BorisL", CharacterIndex = 2, Team = 0, SpawnX = 212, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 3, Name = "BorisAim", CharacterIndex = 2, Team = 0, SpawnX = 240, SpawnY = 272 },
+                    new PlayerSpawnConfig { PlayerId = 4, Name = "BorisHit", CharacterIndex = 2, Team = 0, SpawnX = 268, SpawnY = 272 }
+                }, startWithCountdown: false);
+                sim.GetPlayer(3)!.GiveWeapon("PISTOL");
+                sim.Step();
+                sim.Step(new[]
+                {
+                    new InputFrame(sim.Tick, 2, InputButtons.Left),
+                    new InputFrame(sim.Tick, 3, InputButtons.Fire)
+                });
+                sim.Step(new[]
+                {
+                    new InputFrame(sim.Tick, 3, InputButtons.Fire),
+                    new InputFrame(sim.Tick, 4, InputButtons.Melee)
+                });
+                sim.Step(new[]
+                {
+                    new InputFrame(sim.Tick, 3, InputButtons.Fire)
+                });
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene 12 Boris Zoom: atlases={renderer.LoadedAtlasCount}, borisL_facing={sim.GetPlayer(2)!.Facing}, borisAim={sim.GetPlayer(3)!.Animation.CurrentAnimation}, borisPunch={sim.GetPlayer(4)!.Animation.CurrentAnimation}");
+                CaptureScene(rs, 214, 261, 4.4f, 0.2, "audit_v050_boris_clip_check.png");
+            }
+        }
+        finally
+        {
+            Raylib.CloseWindow();
+        }
+
+        return 0;
+    }
+}
