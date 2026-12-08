@@ -417,6 +417,10 @@ public sealed class FlashSpriteRenderer : IDisposable
         }
 
         // 1. Map background (+ optional foreground overlay)
+        if (!string.IsNullOrWhiteSpace(map.BackdropImage))
+        {
+            if (GetOrLoadTexture(map.BackdropImage, reportMissing: false).HasValue) verified++;
+        }
         if (!string.IsNullOrWhiteSpace(map.BackgroundImage))
         {
             if (GetOrLoadTexture(map.BackgroundImage).HasValue) verified++;
@@ -568,15 +572,38 @@ public sealed class FlashSpriteRenderer : IDisposable
 
     public void DrawWorld(RenderWorldState world, double timeSeconds)
     {
-        // 1. Background image aligned 1:1 with Storage static GroundBoxes (images/28.png sits at (1, 1))
-        if (world.Map != null && !string.IsNullOrWhiteSpace(world.Map.BackgroundImage))
+        // 1. Optional Flash sky fill & far skyline backdrop + primary BackgroundImage (1:1 aligned at +1, +1)
+        if (world.Map != null)
         {
-            var bg = GetOrLoadTexture(world.Map.BackgroundImage);
-            if (bg.HasValue)
+            if (!string.IsNullOrWhiteSpace(world.Map.SkyColorHex) && TryParseHexColor(world.Map.SkyColorHex, out var skyCol))
             {
-                float bx = (float)(1.0 + world.Map.BackgroundOffsetX);
-                float by = (float)(1.0 + world.Map.BackgroundOffsetY);
-                Raylib.DrawTexture(bg.Value, (int)bx, (int)by, Color.White);
+                var ma = world.Map.MapArea;
+                Raylib.DrawRectangle(
+                    (int)(ma.X - 420), (int)(ma.Y - 320),
+                    (int)(ma.Width + 840), (int)(ma.Height + 640),
+                    skyCol);
+            }
+            if (!string.IsNullOrWhiteSpace(world.Map.BackdropImage))
+            {
+                var bdTex = GetOrLoadTexture(world.Map.BackdropImage, reportMissing: false);
+                if (bdTex.HasValue)
+                {
+                    Raylib.DrawTexture(
+                        bdTex.Value,
+                        (int)Math.Round(world.Map.BackdropOffsetX),
+                        (int)Math.Round(world.Map.BackdropOffsetY),
+                        Color.White);
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(world.Map.BackgroundImage))
+            {
+                var bg = GetOrLoadTexture(world.Map.BackgroundImage);
+                if (bg.HasValue)
+                {
+                    float bx = (float)(1.0 + world.Map.BackgroundOffsetX);
+                    float by = (float)(1.0 + world.Map.BackgroundOffsetY);
+                    Raylib.DrawTexture(bg.Value, (int)bx, (int)by, Color.White);
+                }
             }
         }
 
@@ -1247,6 +1274,20 @@ public sealed class FlashSpriteRenderer : IDisposable
         // Minimal fallback for custom/modded unknown particle kinds
         byte a = (byte)(lifeRatio * 255);
         Raylib.DrawCircleV(new Vector2((float)pt.X, (float)pt.Y), (float)Math.Max(1.5, pt.Size * lifeRatio), new Color((byte)255, (byte)195, (byte)85, a));
+    }
+
+    private static bool TryParseHexColor(string hex, out Color color)
+    {
+        color = Color.Black;
+        string s = hex.Trim().TrimStart('#');
+        if (s.Length != 6 && s.Length != 8) return false;
+        if (!byte.TryParse(s.AsSpan(0, 2), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out byte r)) return false;
+        if (!byte.TryParse(s.AsSpan(2, 2), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out byte g)) return false;
+        if (!byte.TryParse(s.AsSpan(4, 2), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out byte b)) return false;
+        byte a = 255;
+        if (s.Length == 8 && !byte.TryParse(s.AsSpan(6, 2), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture, out a)) return false;
+        color = new Color(r, g, b, a);
+        return true;
     }
 
     public void Dispose()

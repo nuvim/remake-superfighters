@@ -36,9 +36,9 @@ Directory.CreateDirectory(logsDir);
 var loader = new ModLoader();
 var registry = loader.Load(contentBase, modsDir, assetsDir);
 
-if (!registry.Maps.ContainsKey(mapId))
+if (!string.Equals(mapId, "random", StringComparison.OrdinalIgnoreCase) && !registry.Maps.ContainsKey(mapId))
 {
-    Console.Error.WriteLine($"Map '{mapId}' not found. Available: {string.Join(", ", registry.Maps.Keys)}");
+    Console.Error.WriteLine($"Map '{mapId}' not found. Available: random, {string.Join(", ", registry.Maps.Keys)}");
     return 1;
 }
 

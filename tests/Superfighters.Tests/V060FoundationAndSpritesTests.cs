@@ -166,4 +166,90 @@ public sealed class V060FoundationAndSpritesTests
         Assert.True(aimUpRight.HasFlag(InputButtons.Right));
         Assert.False(aimUpRight.HasFlag(InputButtons.Down));
     }
+
+    [Theory]
+    [InlineData("storage", 73, 258, 1, 0)]
+    [InlineData("rooftops", 47, 92, 1, 0)]
+    [InlineData("policestation", 64, 165, 1, 1)]
+    [InlineData("backstreets", 42, 92, 0, 0)]
+    public void Batch1MapsLoadWithValidPathGridsMechanicsAndZeroWatchdogErrors(
+        string mapId, int expectedNodes, int expectedBinds, int expectedElevators, int expectedRevolute)
+    {
+        var reg = LoadBase();
+        Assert.True(reg.Maps.ContainsKey(mapId), $"Map '{mapId}' missing from base content.");
+        var map = reg.Maps[mapId];
+        Assert.NotNull(map.PathGrid);
+        Assert.Equal(expectedNodes, map.PathGrid!.Nodes.Count);
+        Assert.Equal(expectedBinds, map.PathGrid.Binds.Count);
+        Assert.Equal(expectedElevators, map.Elevators.Count);
+        Assert.Equal(expectedRevolute, map.RevoluteProps.Count);
+
+        // Every bind endpoint must reference a valid node index
+        foreach (var b in map.PathGrid.Binds)
+        {
+            Assert.InRange(b.FromId, 0, map.PathGrid.Nodes.Count - 1);
+            Assert.InRange(b.ToId, 0, map.PathGrid.Nodes.Count - 1);
+        }
+
+        // Background & backdrop images must resolve to real files on disk
+        Assert.NotNull(reg.ResolveAssetPath(map.BackgroundImage));
+        if (!string.IsNullOrWhiteSpace(map.BackdropImage))
+            Assert.NotNull(reg.ResolveAssetPath(map.BackdropImage));
+
+        // Simulate 90 ticks with 4 fighters -> 0 watchdog errors, elevators move, revolute prop stays pinned
+        var sim = new GameSimulation(reg, mapId, seed: 6042UL, spawnDynamicObjects: true);
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "P1", CharacterIndex = 1, Team = 0 },
+            new PlayerSpawnConfig { PlayerId = 1, Name = "P2", CharacterIndex = 2, Team = 0 },
+            new PlayerSpawnConfig { PlayerId = 2, Name = "P3", CharacterIndex = 3, Team = 0 },
+            new PlayerSpawnConfig { PlayerId = 3, Name = "P4", CharacterIndex = 4, Team = 0 },
+        });
+
+        double? liftStartY = sim.MapRuntime.Elevators.Count > 0 ? sim.MapRuntime.Elevators[0].Body.GetPosition().Y : null;
+        var propStart = mapId == "policestation" && sim.MapRuntime.NamedBodies.TryGetValue("propeller", out var propBody)
+            ? propBody.GetPosition()
+            : default;
+
+        for (int t = 0; t < 90; t++) sim.Step();
+
+        Assert.Equal(0, sim.Watchdog.ErrorCount);
+        if (liftStartY.HasValue)
+        {
+            double liftEndY = sim.MapRuntime.Elevators[0].Body.GetPosition().Y;
+            Assert.True(Math.Abs(liftEndY - liftStartY.Value) > 0.25, $"{mapId} elevator did not move!");
+        }
+        if (mapId == "policestation")
+        {
+            var propNow = sim.MapRuntime.NamedBodies["propeller"].GetPosition();
+            double drift = Math.Sqrt(Math.Pow(propNow.X - propStart.X, 2) + Math.Pow(propNow.Y - propStart.Y, 2));
+            Assert.True(drift < 0.2, $"PoliceStation WINDMILL_PROPELLER drifted off its revolute pin by {drift:F3} m!");
+            Assert.Single(sim.MapRuntime.HitMask.WorldCircles);
+        }
+    }
+
+    [Fact]
+    public void HorizontalElevatorOscillatesAlongXAndKeepsYFixed()
+    {
+        var reg = LoadBase();
+        var sim = new GameSimulation(reg, "storage", seed: 6050UL, spawnDynamicObjects: true);
+        var el = sim.MapRuntime.Elevators[0];
+        var horiz = new Superfighters.Core.Stage.ElevatorRuntime
+        {
+            Body = el.Body,
+            OriginX = el.OriginX,
+            OriginY = el.OriginY,
+            TravelMeters = 4.0,
+            Speed = 1.5,
+            IsHorizontal = true,
+            Phase = 0
+        };
+        sim.MapRuntime.Elevators[0] = horiz;
+
+        for (int t = 0; t < 30; t++)
+            sim.MapRuntime.UpdateElevators(1.0);
+
+        Assert.True(Math.Abs(el.Body.GetPosition().X - horiz.OriginX) > 0.5, "Horizontal elevator must move along X.");
+        Assert.Equal(horiz.OriginY, el.Body.GetPosition().Y, 6);
+    }
 }

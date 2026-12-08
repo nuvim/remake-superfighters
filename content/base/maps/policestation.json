@@ -1,0 +1,3917 @@
+{
+  "Id": "policestation",
+  "MapName": "POLICE STATION",
+  "FlashLevelIndex": 4,
+  "BackgroundImage": "images/2228.png",
+  "BackgroundOffsetX": 0,
+  "BackgroundOffsetY": 0,
+  "BackdropImage": "images/2226.png",
+  "BackdropOffsetX": 56.05,
+  "BackdropOffsetY": 10.3,
+  "SkyColorHex": "#000080",
+  "MapArea": {
+    "X": 105.0,
+    "Y": -81.0,
+    "Width": 800.0,
+    "Height": 600.0
+  },
+  "PlayerSpawns": [
+    {
+      "X": 184.0,
+      "Y": 369.0
+    },
+    {
+      "X": 272.0,
+      "Y": 370.0
+    },
+    {
+      "X": 368.0,
+      "Y": 370.0
+    },
+    {
+      "X": 443.0,
+      "Y": 370.0
+    },
+    {
+      "X": 502.0,
+      "Y": 356.0
+    },
+    {
+      "X": 571.0,
+      "Y": 357.0
+    },
+    {
+      "X": 690.0,
+      "Y": 358.0
+    },
+    {
+      "X": 750.0,
+      "Y": 376.0
+    },
+    {
+      "X": 821.0,
+      "Y": 375.0
+    },
+    {
+      "X": 828.0,
+      "Y": 250.0
+    },
+    {
+      "X": 675.0,
+      "Y": 251.0
+    },
+    {
+      "X": 738.0,
+      "Y": 249.0
+    },
+    {
+      "X": 588.0,
+      "Y": 250.0
+    },
+    {
+      "X": 600.0,
+      "Y": 159.0
+    },
+    {
+      "X": 672.0,
+      "Y": 160.0
+    },
+    {
+      "X": 782.0,
+      "Y": 158.0
+    }
+  ],
+  "WeaponSpawns": [
+    {
+      "X": 235.0,
+      "Y": 266.0,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 193.0,
+      "Y": 373.0,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 517.0,
+      "Y": 361.0,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 803.0,
+      "Y": 379.0,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 643.0,
+      "Y": 253.0,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "X": 619.0,
+      "Y": 163.0,
+      "Chances": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "Portals": [
+    {
+      "Rect1": {
+        "X": 848.0,
+        "Y": 234.0,
+        "Width": 20.0,
+        "Height": 24.0
+      },
+      "Rect2": {
+        "X": 848.0,
+        "Y": 360.0,
+        "Width": 20.0,
+        "Height": 24.0
+      },
+      "Dir": {
+        "X": 1.0,
+        "Y": 0.0
+      },
+      "InverseX": true,
+      "InverseY": false,
+      "AllowPlayers": true,
+      "AllowObjects": true
+    },
+    {
+      "Rect1": {
+        "X": 848.0,
+        "Y": 360.0,
+        "Width": 20.0,
+        "Height": 24.0
+      },
+      "Rect2": {
+        "X": 848.0,
+        "Y": 234.0,
+        "Width": 20.0,
+        "Height": 24.0
+      },
+      "Dir": {
+        "X": 1.0,
+        "Y": 0.0
+      },
+      "InverseX": true,
+      "InverseY": false,
+      "AllowPlayers": true,
+      "AllowObjects": true
+    }
+  ],
+  "GroundBoxes": [
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 10.083333333333334,
+      "Y": 13.766666666666667,
+      "Angle": 0.0,
+      "RawWidth": 12.3,
+      "RawHeight": 2.3333333333333335,
+      "WidthExpanded": 12.316666666666668,
+      "HeightExpanded": 2.35,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 19.666666666666668,
+      "Y": 13.566666666666666,
+      "Angle": 0.0,
+      "RawWidth": 7.666666666666667,
+      "RawHeight": 2.7333333333333334,
+      "WidthExpanded": 7.683333333333334,
+      "HeightExpanded": 2.75,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 27.283333333333335,
+      "Y": 13.866666666666667,
+      "Angle": 0.0,
+      "RawWidth": 5.7,
+      "RawHeight": 2.1333333333333333,
+      "WidthExpanded": 5.716666666666667,
+      "HeightExpanded": 2.15,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 29.533333333333335,
+      "Y": 12.4,
+      "Angle": 0.0,
+      "RawWidth": 1.2,
+      "RawHeight": 0.8,
+      "WidthExpanded": 1.2166666666666666,
+      "HeightExpanded": 0.8166666666666668,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 29.2,
+      "Y": 10.3,
+      "Angle": 0.0,
+      "RawWidth": 1.8666666666666667,
+      "RawHeight": 3.4,
+      "WidthExpanded": 1.8833333333333333,
+      "HeightExpanded": 3.4166666666666665,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 29.2,
+      "Y": 3.9166666666666665,
+      "Angle": 0.0,
+      "RawWidth": 1.8666666666666667,
+      "RawHeight": 7.766666666666667,
+      "WidthExpanded": 1.8833333333333333,
+      "HeightExpanded": 7.783333333333333,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 29.533333333333335,
+      "Y": 8.2,
+      "Angle": 0.0,
+      "RawWidth": 1.2,
+      "RawHeight": 0.8,
+      "WidthExpanded": 1.2166666666666666,
+      "HeightExpanded": 0.8166666666666668,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 27.4,
+      "Y": 5.433333333333334,
+      "Angle": 0.0,
+      "RawWidth": 1.7333333333333334,
+      "RawHeight": 1.1333333333333333,
+      "WidthExpanded": 1.75,
+      "HeightExpanded": 1.15,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 25.9,
+      "Y": 5.8,
+      "Angle": 0.0,
+      "RawWidth": 1.2666666666666666,
+      "RawHeight": 0.4,
+      "WidthExpanded": 1.2833333333333332,
+      "HeightExpanded": 0.4166666666666667,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 21.25,
+      "Y": 5.8,
+      "Angle": 0.0,
+      "RawWidth": 5.7,
+      "RawHeight": 0.4,
+      "WidthExpanded": 5.716666666666667,
+      "HeightExpanded": 0.4166666666666667,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 23.883333333333333,
+      "Y": 6.666666666666667,
+      "Angle": 0.0,
+      "RawWidth": 0.43333333333333335,
+      "RawHeight": 1.3333333333333333,
+      "WidthExpanded": 0.45,
+      "HeightExpanded": 1.3499999999999999,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 18.616666666666667,
+      "Y": 6.7,
+      "Angle": 0.0,
+      "RawWidth": 0.43333333333333335,
+      "RawHeight": 1.4,
+      "WidthExpanded": 0.45,
+      "HeightExpanded": 1.4166666666666665,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 24.433333333333334,
+      "Y": 6.4,
+      "Angle": 0.0,
+      "RawWidth": 0.6666666666666666,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 0.6833333333333333,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 24.983333333333334,
+      "Y": 7.166666666666667,
+      "Angle": 0.0,
+      "RawWidth": 1.5,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 1.5166666666666666,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 24.983333333333334,
+      "Y": 7.9,
+      "Angle": 0.0,
+      "RawWidth": 1.5,
+      "RawHeight": 0.06666666666666667,
+      "WidthExpanded": 1.5166666666666666,
+      "HeightExpanded": 0.08333333333333333,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 20.966666666666665,
+      "Y": 9.2,
+      "Angle": 0.0,
+      "RawWidth": 5.133333333333334,
+      "RawHeight": 1.2,
+      "WidthExpanded": 5.15,
+      "HeightExpanded": 1.2166666666666666,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 25.9,
+      "Y": 9.4,
+      "Angle": 0.0,
+      "RawWidth": 4.733333333333333,
+      "RawHeight": 1.6,
+      "WidthExpanded": 4.75,
+      "HeightExpanded": 1.6166666666666667,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 18.616666666666667,
+      "Y": 10.4,
+      "Angle": 0.0,
+      "RawWidth": 0.43333333333333335,
+      "RawHeight": 1.2,
+      "WidthExpanded": 0.45,
+      "HeightExpanded": 1.2166666666666666,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 23.75,
+      "Y": 10.7,
+      "Angle": 0.0,
+      "RawWidth": 0.43333333333333335,
+      "RawHeight": 1.0,
+      "WidthExpanded": 0.45,
+      "HeightExpanded": 1.0166666666666666,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 4.166666666666667,
+      "Y": 11.383333333333333,
+      "Angle": 0.0,
+      "RawWidth": 0.4666666666666667,
+      "RawHeight": 2.433333333333333,
+      "WidthExpanded": 0.48333333333333334,
+      "HeightExpanded": 2.4499999999999997,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 8.266666666666667,
+      "Y": 9.1,
+      "Angle": 0.0,
+      "RawWidth": 1.2666666666666666,
+      "RawHeight": 0.13333333333333333,
+      "WidthExpanded": 1.2833333333333332,
+      "HeightExpanded": 0.15,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 9.966666666666667,
+      "Y": 9.1,
+      "Angle": 0.0,
+      "RawWidth": 1.2666666666666666,
+      "RawHeight": 0.13333333333333333,
+      "WidthExpanded": 1.2833333333333332,
+      "HeightExpanded": 0.15,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 9.116666666666667,
+      "Y": 10.033333333333333,
+      "Angle": 0.0,
+      "RawWidth": 0.43333333333333335,
+      "RawHeight": 3.933333333333333,
+      "WidthExpanded": 0.45,
+      "HeightExpanded": 3.9499999999999997,
+      "Tags": [
+        "LADDER"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 22.1,
+      "Y": 10.083333333333334,
+      "Angle": 0.0,
+      "RawWidth": 0.26666666666666666,
+      "RawHeight": 0.5666666666666667,
+      "WidthExpanded": 0.2833333333333333,
+      "HeightExpanded": 0.5833333333333334,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": "perm_cover1",
+      "Material": "Ground",
+      "X": 22.083333333333332,
+      "Y": 11.983333333333333,
+      "Angle": 0.0,
+      "RawWidth": 0.5,
+      "RawHeight": 0.43333333333333335,
+      "WidthExpanded": 0.5166666666666667,
+      "HeightExpanded": 0.45,
+      "Tags": [
+        "NONE",
+        "COVER"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 29.233333333333334,
+      "Y": -1.45,
+      "Angle": 0.0,
+      "RawWidth": 1.9333333333333333,
+      "RawHeight": 2.966666666666667,
+      "WidthExpanded": 1.95,
+      "HeightExpanded": 2.9833333333333334,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 7.933333333333334,
+      "Y": 10.566666666666666,
+      "Angle": 0.0,
+      "RawWidth": 1.9333333333333333,
+      "RawHeight": 0.13333333333333333,
+      "WidthExpanded": 1.95,
+      "HeightExpanded": 0.15,
+      "Tags": [
+        "CLOUD"
+      ],
+      "TiltValue": 0
+    }
+  ],
+  "GroundPolygons": [
+    {
+      "VarName": "stair",
+      "Material": "Ground",
+      "X": 23.966666666666665,
+      "Y": 13.633333333333333,
+      "Angle": 0.0,
+      "RawVertices": [
+        [
+          -0.4666666666666667,
+          -1.4333333333333333
+        ],
+        [
+          -0.3333333333333333,
+          -1.4333333333333333
+        ],
+        [
+          0.4666666666666667,
+          -0.8333333333333334
+        ],
+        [
+          0.4666666666666667,
+          1.3
+        ],
+        [
+          -0.4666666666666667,
+          1.3
+        ]
+      ],
+      "ExpandedVertices": [
+        [
+          -0.48333333333333334,
+          -1.45
+        ],
+        [
+          -0.35,
+          -1.45
+        ],
+        [
+          0.48333333333333334,
+          -0.8500000000000001
+        ],
+        [
+          0.48333333333333334,
+          1.3166666666666667
+        ],
+        [
+          -0.48333333333333334,
+          1.3166666666666667
+        ]
+      ],
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 2
+    }
+  ],
+  "GroundCircles": [
+    {
+      "VarName": null,
+      "Material": "Metal",
+      "X": 4.166666666666667,
+      "Y": 10.033333333333333,
+      "RawRadius": 0.23333333333333334,
+      "RadiusExpanded": 0.25,
+      "Tags": [
+        "NONE"
+      ]
+    }
+  ],
+  "Objects": [
+    {
+      "VarName": "lift",
+      "TypeString": "LIFT_SMALL_01",
+      "PrimaryType": "LIFT_SMALL_01",
+      "TypeOptions": [
+        "LIFT_SMALL_01"
+      ],
+      "X": 17.9,
+      "Y": 12.1,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "COMFY_CHAIR",
+      "PrimaryType": "COMFY_CHAIR",
+      "TypeOptions": [
+        "COMFY_CHAIR"
+      ],
+      "X": 20.933333333333334,
+      "Y": 11.933333333333334,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp1_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CHAIR,NONE",
+      "PrimaryType": "CHAIR",
+      "TypeOptions": [
+        "CHAIR",
+        "NONE"
+      ],
+      "X": 21.6,
+      "Y": 12.066666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp1_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER,NONE",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER",
+        "NONE"
+      ],
+      "X": 20.416666666666668,
+      "Y": 11.883333333333333,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp1_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "FILECAB",
+      "PrimaryType": "FILECAB",
+      "TypeOptions": [
+        "FILECAB"
+      ],
+      "X": 20.466666666666665,
+      "Y": 8.383333333333333,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER"
+      ],
+      "X": 20.116666666666667,
+      "Y": 8.483333333333333,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER"
+      ],
+      "X": 20.116666666666667,
+      "Y": 8.216666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER"
+      ],
+      "X": 19.85,
+      "Y": 8.483333333333333,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER"
+      ],
+      "X": 20.566666666666666,
+      "Y": 7.75,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER"
+      ],
+      "X": 20.483333333333334,
+      "Y": 8.016666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 20.916666666666668,
+      "Y": 8.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "FILECAB",
+      "PrimaryType": "FILECAB",
+      "TypeOptions": [
+        "FILECAB"
+      ],
+      "X": 20.9,
+      "Y": 7.883333333333334,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER"
+      ],
+      "X": 20.85,
+      "Y": 7.516666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 20.333333333333332,
+      "Y": 8.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 20.833333333333332,
+      "Y": 8.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 20.366666666666667,
+      "Y": 7.866666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 20.866666666666667,
+      "Y": 7.866666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp2_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 12.933333333333334,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp3_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 13.466666666666667,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp3_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 13.233333333333333,
+      "Y": 11.866666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp3_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL,BARREL_EXPLOSIVE",
+      "PrimaryType": "BARREL",
+      "TypeOptions": [
+        "BARREL",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 14.3,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp3_b0"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 14.066666666666666,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp3_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 13.433333333333334,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp3_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL,BARREL_EXPLOSIVE,NONE",
+      "PrimaryType": "BARREL",
+      "TypeOptions": [
+        "BARREL",
+        "BARREL_EXPLOSIVE",
+        "NONE"
+      ],
+      "X": 13.0,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp3_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 15.2,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": "grp3_b1"
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 10.266666666666667,
+      "Y": 8.8,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "propeller",
+      "TypeString": "WINDMILL_PROPELLER",
+      "PrimaryType": "WINDMILL_PROPELLER",
+      "TypeOptions": [
+        "WINDMILL_PROPELLER"
+      ],
+      "X": 9.133333333333333,
+      "Y": 6.366666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "TABLE,CRATE,NONE",
+      "PrimaryType": "TABLE",
+      "TypeOptions": [
+        "TABLE",
+        "CRATE",
+        "NONE"
+      ],
+      "X": 26.2,
+      "Y": 12.633333333333333,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CHAIR_R",
+      "PrimaryType": "CHAIR_R",
+      "TypeOptions": [
+        "CHAIR_R"
+      ],
+      "X": 22.566666666666666,
+      "Y": 12.05,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "COMFY_CHAIR,NONE",
+      "PrimaryType": "COMFY_CHAIR",
+      "TypeOptions": [
+        "COMFY_CHAIR",
+        "NONE"
+      ],
+      "X": 19.9,
+      "Y": 11.933333333333334,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "TABLE_SMALL",
+      "PrimaryType": "TABLE_SMALL",
+      "TypeOptions": [
+        "TABLE_SMALL"
+      ],
+      "X": 20.433333333333334,
+      "Y": 12.116666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "TABLE_SMALL",
+      "PrimaryType": "TABLE_SMALL",
+      "TypeOptions": [
+        "TABLE_SMALL"
+      ],
+      "X": 19.433333333333334,
+      "Y": 12.116666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE"
+      ],
+      "X": 7.3,
+      "Y": 10.266666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE,BARREL",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE",
+        "BARREL"
+      ],
+      "X": 7.8,
+      "Y": 10.266666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE",
+        "NONE"
+      ],
+      "X": 7.6,
+      "Y": 9.766666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 8.366666666666667,
+      "Y": 8.8,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 9.733333333333333,
+      "Y": 8.8,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 22.0,
+      "Y": 8.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,FILECAB",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "FILECAB"
+      ],
+      "X": 19.233333333333334,
+      "Y": 8.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "PAPER,NONE",
+      "PrimaryType": "PAPER",
+      "TypeOptions": [
+        "PAPER",
+        "NONE"
+      ],
+      "X": 19.233333333333334,
+      "Y": 7.983333333333333,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL",
+        "NONE"
+      ],
+      "X": 23.0,
+      "Y": 8.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 23.566666666666666,
+      "Y": 8.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE,GASCAN",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE",
+        "GASCAN"
+      ],
+      "X": 25.566666666666666,
+      "Y": 7.633333333333334,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL,FILECAB,CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL",
+        "FILECAB",
+        "CRATE",
+        "NONE"
+      ],
+      "X": 25.55,
+      "Y": 6.9,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "TABLE,CRATE,NONE,NONE",
+      "PrimaryType": "TABLE",
+      "TypeOptions": [
+        "TABLE",
+        "CRATE",
+        "NONE",
+        "NONE"
+      ],
+      "X": 26.8,
+      "Y": 8.433333333333334,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp1",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 19.4,
+      "Y": 9.916666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp2",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 20.4,
+      "Y": 9.916666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp3",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 21.366666666666667,
+      "Y": 9.916666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": "lamp4",
+      "TypeString": "LAMP_1",
+      "PrimaryType": "LAMP_1",
+      "TypeOptions": [
+        "LAMP_1"
+      ],
+      "X": 22.866666666666667,
+      "Y": 9.916666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": true,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 26.933333333333334,
+      "Y": 4.633333333333334,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 27.733333333333334,
+      "Y": 4.633333333333334,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL,NONE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL",
+        "NONE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 23.466666666666665,
+      "Y": 5.366666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 22.933333333333334,
+      "Y": 5.366666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 18.833333333333332,
+      "Y": 5.366666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 19.366666666666667,
+      "Y": 5.366666666666666,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "GASCAN,CRATE,NONE",
+      "PrimaryType": "GASCAN",
+      "TypeOptions": [
+        "GASCAN",
+        "CRATE",
+        "NONE"
+      ],
+      "X": 21.233333333333334,
+      "Y": 5.416666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 24.4,
+      "Y": 6.9,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL"
+      ],
+      "X": 16.633333333333333,
+      "Y": 11.966666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,BARREL",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "BARREL"
+      ],
+      "X": 4.633333333333334,
+      "Y": 12.383333333333333,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL",
+      "PrimaryType": "BARREL",
+      "TypeOptions": [
+        "BARREL"
+      ],
+      "X": 5.133333333333334,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,CRATE",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "CRATE"
+      ],
+      "X": 4.733333333333333,
+      "Y": 11.9,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 5.566666666666666,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 5.166666666666667,
+      "Y": 11.9,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE,BARREL_EXPLOSIVE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE",
+        "BARREL_EXPLOSIVE"
+      ],
+      "X": 10.133333333333333,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 11.033333333333333,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "NONE"
+      ],
+      "X": 7.3,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "CRATE,BARREL_EXPLOSIVE,NONE",
+      "PrimaryType": "CRATE",
+      "TypeOptions": [
+        "CRATE",
+        "BARREL_EXPLOSIVE",
+        "NONE"
+      ],
+      "X": 7.9,
+      "Y": 12.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "BARREL_EXPLOSIVE,NONE,BARREL",
+      "PrimaryType": "BARREL_EXPLOSIVE",
+      "TypeOptions": [
+        "BARREL_EXPLOSIVE",
+        "NONE",
+        "BARREL"
+      ],
+      "X": 10.583333333333334,
+      "Y": 12.383333333333333,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    },
+    {
+      "VarName": null,
+      "TypeString": "GASCAN,NONE,NONE,NONE",
+      "PrimaryType": "GASCAN",
+      "TypeOptions": [
+        "GASCAN",
+        "NONE",
+        "NONE",
+        "NONE"
+      ],
+      "X": 8.533333333333333,
+      "Y": 10.366666666666667,
+      "Angle": 0.0,
+      "AngularVelocity": 0.0,
+      "PixelWidth": 20,
+      "PixelHeight": 20,
+      "IsFixedLamp": false,
+      "ConditionalGroup": null
+    }
+  ],
+  "HangingLamps": [
+    {
+      "CeilX": 588.0,
+      "CeilY": 180.0,
+      "LineLength": 20.0
+    },
+    {
+      "CeilX": 635.0,
+      "CeilY": 180.0,
+      "LineLength": 20.0
+    },
+    {
+      "CeilX": 686.0,
+      "CeilY": 180.0,
+      "LineLength": 20.0
+    },
+    {
+      "CeilX": 795.0,
+      "CeilY": 180.0,
+      "LineLength": 20.0
+    },
+    {
+      "CeilX": 823.0,
+      "CeilY": 180.0,
+      "LineLength": 20.0
+    },
+    {
+      "CeilX": 739.0,
+      "CeilY": 306.0,
+      "LineLength": 20.0
+    },
+    {
+      "CeilX": 767.0,
+      "CeilY": 306.0,
+      "LineLength": 20.0
+    },
+    {
+      "CeilX": 796.0,
+      "CeilY": 306.0,
+      "LineLength": 20.0
+    },
+    {
+      "CeilX": 825.0,
+      "CeilY": 306.0,
+      "LineLength": 20.0
+    }
+  ],
+  "HangingCrates": [],
+  "GlassWalls": [
+    {
+      "X1": 18.45,
+      "Y1": 7.366666666666666,
+      "X2": 18.45,
+      "Y2": 8.6
+    },
+    {
+      "X1": 22.033333333333335,
+      "Y1": 10.333333333333334,
+      "X2": 22.033333333333335,
+      "Y2": 11.366666666666667
+    }
+  ],
+  "Elevators": [
+    {
+      "ObjectVarName": "lift",
+      "TravelPixels": 183.0,
+      "Speed": 0.6,
+      "IsHorizontal": false
+    }
+  ],
+  "RevoluteProps": [
+    {
+      "ObjectVarName": "propeller",
+      "AnchorX": 0.0,
+      "AnchorY": 0.0,
+      "EnableMotor": false,
+      "MotorSpeed": 0.0,
+      "MaxMotorTorque": 0.0,
+      "AngularVelocity": 0.0
+    }
+  ],
+  "PathGrid": {
+    "Nodes": [
+      {
+        "Id": 0,
+        "X": 139.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 1,
+        "X": 165.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 2,
+        "X": 193.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 3,
+        "X": 220.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 4,
+        "X": 246.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 5,
+        "X": 274.0,
+        "Y": 374.0,
+        "Kind": "LADDER",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 6,
+        "X": 305.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 7,
+        "X": 336.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 8,
+        "X": 368.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 9,
+        "X": 403.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 10,
+        "X": 438.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 11,
+        "X": 469.0,
+        "Y": 374.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 12,
+        "X": 483.0,
+        "Y": 362.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 13,
+        "X": 517.0,
+        "Y": 362.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 14,
+        "X": 555.0,
+        "Y": 362.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 15,
+        "X": 586.0,
+        "Y": 362.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 16,
+        "X": 617.0,
+        "Y": 362.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 17,
+        "X": 647.0,
+        "Y": 362.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 18,
+        "X": 677.0,
+        "Y": 362.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 19,
+        "X": 710.0,
+        "Y": 362.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 20,
+        "X": 735.0,
+        "Y": 380.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 21,
+        "X": 767.0,
+        "Y": 380.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 22,
+        "X": 803.0,
+        "Y": 380.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 23,
+        "X": 844.0,
+        "Y": 380.0,
+        "Kind": "PORTAL",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 24,
+        "X": 844.0,
+        "Y": 254.0,
+        "Kind": "PORTAL",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 25,
+        "X": 810.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 26,
+        "X": 925.0,
+        "Y": 254.0,
+        "Kind": "PORTAL",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 27,
+        "X": 925.0,
+        "Y": 380.0,
+        "Kind": "PORTAL",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 28,
+        "X": 788.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 29,
+        "X": 767.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 30,
+        "X": 749.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 31,
+        "X": 731.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 32,
+        "X": 709.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 33,
+        "X": 731.0,
+        "Y": 232.0,
+        "Kind": "CLOUD",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 34,
+        "X": 749.0,
+        "Y": 232.0,
+        "Kind": "CLOUD",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 35,
+        "X": 768.0,
+        "Y": 232.0,
+        "Kind": "CLOUD",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 36,
+        "X": 731.0,
+        "Y": 210.0,
+        "Kind": "CLOUD",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 37,
+        "X": 750.0,
+        "Y": 210.0,
+        "Kind": "CLOUD",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 38,
+        "X": 767.0,
+        "Y": 210.0,
+        "Kind": "CLOUD",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 39,
+        "X": 737.0,
+        "Y": 187.0,
+        "Kind": "CLOUD",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 40,
+        "X": 717.0,
+        "Y": 164.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 41,
+        "X": 764.0,
+        "Y": 164.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 42,
+        "X": 684.0,
+        "Y": 164.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 43,
+        "X": 651.0,
+        "Y": 164.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 44,
+        "X": 619.0,
+        "Y": 164.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 45,
+        "X": 586.0,
+        "Y": 164.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 46,
+        "X": 559.0,
+        "Y": 164.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 47,
+        "X": 788.0,
+        "Y": 164.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 48,
+        "X": 806.0,
+        "Y": 142.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 49,
+        "X": 841.0,
+        "Y": 142.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 50,
+        "X": 676.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 51,
+        "X": 643.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 52,
+        "X": 613.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 53,
+        "X": 585.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 54,
+        "X": 559.0,
+        "Y": 254.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 55,
+        "X": 260.0,
+        "Y": 267.0,
+        "Kind": "LADDER",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 56,
+        "X": 287.0,
+        "Y": 267.0,
+        "Kind": "LADDER",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 57,
+        "X": 312.0,
+        "Y": 267.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 58,
+        "X": 235.0,
+        "Y": 267.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 59,
+        "X": 662.0,
+        "Y": 348.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 60,
+        "X": 259.0,
+        "Y": 311.0,
+        "Kind": "LADDER",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 61,
+        "X": 216.0,
+        "Y": 311.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 62,
+        "X": 238.0,
+        "Y": 311.0,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 63,
+        "X": 537.0,
+        "Y": 355.0,
+        "Kind": "ELEVATOR",
+        "Tag": null,
+        "ParentVarName": "lift"
+      }
+    ],
+    "Binds": [
+      {
+        "FromId": 14,
+        "ToId": 13,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 38.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 13,
+        "ToId": 12,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 12,
+        "ToId": 11,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 18.44,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 11,
+        "ToId": 10,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 10,
+        "ToId": 9,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 9,
+        "ToId": 8,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 8,
+        "ToId": 7,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 32.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 7,
+        "ToId": 6,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 6,
+        "ToId": 5,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 5,
+        "ToId": 4,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 28.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 4,
+        "ToId": 3,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 26.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 3,
+        "ToId": 2,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 27.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 2,
+        "ToId": 1,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 28.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 1,
+        "ToId": 0,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 26.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 0,
+        "ToId": 1,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 26.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 1,
+        "ToId": 2,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 28.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 2,
+        "ToId": 3,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 27.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 3,
+        "ToId": 4,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 26.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 4,
+        "ToId": 5,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 28.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 5,
+        "ToId": 6,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 6,
+        "ToId": 7,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 7,
+        "ToId": 8,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 32.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 8,
+        "ToId": 9,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 9,
+        "ToId": 10,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 10,
+        "ToId": 11,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 11,
+        "ToId": 12,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 18.44,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 12,
+        "ToId": 13,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 13,
+        "ToId": 14,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 38.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 23,
+        "ToId": 22,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 41.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 22,
+        "ToId": 21,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 36.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 21,
+        "ToId": 20,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 32.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 20,
+        "ToId": 19,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 30.81,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 19,
+        "ToId": 18,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 17,
+        "ToId": 16,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 30.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 16,
+        "ToId": 15,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 15,
+        "ToId": 14,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 14,
+        "ToId": 15,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 15,
+        "ToId": 16,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 31.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 16,
+        "ToId": 17,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 30.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 18,
+        "ToId": 19,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 19,
+        "ToId": 20,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 30.81,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 20,
+        "ToId": 21,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 32.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 21,
+        "ToId": 22,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 36.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 22,
+        "ToId": 23,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 41.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 25,
+        "ToId": 24,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 24,
+        "ToId": 25,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 23,
+        "ToId": 27,
+        "Kind": "PORTAL",
+        "IsDynamic": false,
+        "Cost": 15.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 27,
+        "ToId": 24,
+        "Kind": "PORTAL",
+        "IsDynamic": false,
+        "Cost": 15.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 24,
+        "ToId": 26,
+        "Kind": "PORTAL",
+        "IsDynamic": false,
+        "Cost": 15.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 26,
+        "ToId": 23,
+        "Kind": "PORTAL",
+        "IsDynamic": false,
+        "Cost": 15.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 32,
+        "ToId": 31,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 31,
+        "ToId": 30,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 18.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 30,
+        "ToId": 29,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 18.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 29,
+        "ToId": 28,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 21.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 28,
+        "ToId": 25,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 25,
+        "ToId": 28,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 28,
+        "ToId": 29,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 21.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 29,
+        "ToId": 30,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 18.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 30,
+        "ToId": 31,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 18.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 31,
+        "ToId": 32,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 35,
+        "ToId": 28,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 29.73,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 33,
+        "ToId": 34,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 18.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 35,
+        "ToId": 34,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 19.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 34,
+        "ToId": 35,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 19.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 34,
+        "ToId": 33,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 18.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 28,
+        "ToId": 35,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 29.73,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 30,
+        "ToId": 34,
+        "Kind": "JUMP",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 29,
+        "ToId": 35,
+        "Kind": "JUMP",
+        "IsDynamic": false,
+        "Cost": 22.02,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 31,
+        "ToId": 33,
+        "Kind": "JUMP",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 29,
+        "ToId": 34,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 28.43,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 30,
+        "ToId": 33,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 28.43,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 31,
+        "ToId": 34,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 28.43,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 30,
+        "ToId": 35,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 29.07,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 34,
+        "ToId": 30,
+        "Kind": "CLOUDDOWN",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 35,
+        "ToId": 29,
+        "Kind": "CLOUDDOWN",
+        "IsDynamic": false,
+        "Cost": 22.02,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 33,
+        "ToId": 31,
+        "Kind": "CLOUDDOWN",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 35,
+        "ToId": 38,
+        "Kind": "JUMP",
+        "IsDynamic": false,
+        "Cost": 22.02,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 34,
+        "ToId": 37,
+        "Kind": "JUMP",
+        "IsDynamic": false,
+        "Cost": 22.02,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 33,
+        "ToId": 36,
+        "Kind": "JUMP",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 35,
+        "ToId": 37,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 28.43,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 34,
+        "ToId": 36,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 28.43,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 33,
+        "ToId": 37,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 29.07,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 34,
+        "ToId": 38,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 28.43,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 36,
+        "ToId": 33,
+        "Kind": "CLOUDDOWN",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 37,
+        "ToId": 34,
+        "Kind": "CLOUDDOWN",
+        "IsDynamic": false,
+        "Cost": 22.02,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 38,
+        "ToId": 35,
+        "Kind": "CLOUDDOWN",
+        "IsDynamic": false,
+        "Cost": 22.02,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 36,
+        "ToId": 37,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 19.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 37,
+        "ToId": 38,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 17.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 38,
+        "ToId": 37,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 17.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 37,
+        "ToId": 36,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 19.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 38,
+        "ToId": 25,
+        "Kind": "DIVE",
+        "IsDynamic": false,
+        "Cost": 61.52,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 37,
+        "ToId": 39,
+        "Kind": "JUMP",
+        "IsDynamic": false,
+        "Cost": 26.42,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 36,
+        "ToId": 39,
+        "Kind": "JUMP",
+        "IsDynamic": false,
+        "Cost": 23.77,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 39,
+        "ToId": 36,
+        "Kind": "CLOUDDOWN",
+        "IsDynamic": false,
+        "Cost": 23.77,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 39,
+        "ToId": 37,
+        "Kind": "CLOUDDOWN",
+        "IsDynamic": false,
+        "Cost": 26.42,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 39,
+        "ToId": 41,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 35.47,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 39,
+        "ToId": 40,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 30.48,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 46,
+        "ToId": 45,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 27.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 45,
+        "ToId": 44,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 44,
+        "ToId": 43,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 32.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 42,
+        "ToId": 43,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 42,
+        "ToId": 40,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 40,
+        "ToId": 42,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 43,
+        "ToId": 42,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 43,
+        "ToId": 44,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 32.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 44,
+        "ToId": 45,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 45,
+        "ToId": 46,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 27.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 46,
+        "ToId": 10,
+        "Kind": "DIVE",
+        "IsDynamic": false,
+        "Cost": 242.37,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 40,
+        "ToId": 41,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 47.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 41,
+        "ToId": 40,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 47.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 47,
+        "ToId": 48,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 28.43,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 48,
+        "ToId": 47,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 28.43,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 48,
+        "ToId": 49,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 49,
+        "ToId": 48,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 47,
+        "ToId": 41,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 24.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 41,
+        "ToId": 47,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 24.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 54,
+        "ToId": 53,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 26.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 53,
+        "ToId": 52,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 28.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 52,
+        "ToId": 51,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 30.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 51,
+        "ToId": 50,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 50,
+        "ToId": 32,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 32,
+        "ToId": 50,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 50,
+        "ToId": 51,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 51,
+        "ToId": 52,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 30.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 52,
+        "ToId": 53,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 28.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 53,
+        "ToId": 54,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 26.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 54,
+        "ToId": 12,
+        "Kind": "DIVE",
+        "IsDynamic": false,
+        "Cost": 132.06,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 58,
+        "ToId": 55,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 25.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 55,
+        "ToId": 58,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 25.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 56,
+        "ToId": 57,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 25.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 57,
+        "ToId": 56,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 25.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 55,
+        "ToId": 5,
+        "Kind": "LADDER",
+        "IsDynamic": false,
+        "Cost": 107.91,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 56,
+        "ToId": 5,
+        "Kind": "LADDER",
+        "IsDynamic": false,
+        "Cost": 107.79,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 5,
+        "ToId": 55,
+        "Kind": "LADDER",
+        "IsDynamic": false,
+        "Cost": 107.91,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 5,
+        "ToId": 56,
+        "Kind": "LADDER",
+        "IsDynamic": false,
+        "Cost": 107.79,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 55,
+        "ToId": 56,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 27.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 56,
+        "ToId": 55,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 27.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 58,
+        "ToId": 1,
+        "Kind": "DIVE",
+        "IsDynamic": false,
+        "Cost": 127.86,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 57,
+        "ToId": 8,
+        "Kind": "DIVE",
+        "IsDynamic": false,
+        "Cost": 120.77,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 17,
+        "ToId": 59,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 20.52,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 18,
+        "ToId": 59,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 20.52,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 59,
+        "ToId": 17,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 20.52,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 59,
+        "ToId": 18,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 20.52,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 39,
+        "ToId": 38,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 37.8,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 38,
+        "ToId": 39,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 37.8,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 61,
+        "ToId": 1,
+        "Kind": "DIVE",
+        "IsDynamic": false,
+        "Cost": 81.06,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 61,
+        "ToId": 62,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 62,
+        "ToId": 60,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 21.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 60,
+        "ToId": 62,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 21.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 62,
+        "ToId": 61,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 22.0,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 5,
+        "ToId": 60,
+        "Kind": "LADDER",
+        "IsDynamic": false,
+        "Cost": 64.76,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 60,
+        "ToId": 5,
+        "Kind": "LADDER",
+        "IsDynamic": false,
+        "Cost": 64.76,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 60,
+        "ToId": 6,
+        "Kind": "DIVE",
+        "IsDynamic": false,
+        "Cost": 78.01,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 40,
+        "ToId": 39,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 30.48,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 41,
+        "ToId": 39,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35.47,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 48,
+        "ToId": 41,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": false,
+        "Cost": 47.41,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 63,
+        "ToId": 14,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": true,
+        "Cost": 19.31,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 63,
+        "ToId": 13,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": true,
+        "Cost": 21.19,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 14,
+        "ToId": 63,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": true,
+        "Cost": 19.31,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 13,
+        "ToId": 63,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": true,
+        "Cost": 21.19,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 63,
+        "ToId": 54,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": true,
+        "Cost": 103.37,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 54,
+        "ToId": 63,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": true,
+        "Cost": 103.37,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 63,
+        "ToId": 46,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": true,
+        "Cost": 192.26,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 46,
+        "ToId": 63,
+        "Kind": "SPRINTJUMP",
+        "IsDynamic": true,
+        "Cost": 192.26,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 63,
+        "ToId": 12,
+        "Kind": "DIVE",
+        "IsDynamic": true,
+        "Cost": 54.45,
+        "Bidirectional": false
+      }
+    ]
+  }
+}

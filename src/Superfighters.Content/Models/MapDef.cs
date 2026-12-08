@@ -42,6 +42,17 @@ public sealed class GroundPolygonDef
     public int TiltValue { get; set; }
 }
 
+public sealed class GroundCircleDef
+{
+    public string? VarName { get; set; }
+    public string Material { get; set; } = "Metal";
+    public double X { get; set; }
+    public double Y { get; set; }
+    public double RawRadius { get; set; }
+    public double RadiusExpanded { get; set; }
+    public List<string> Tags { get; set; } = new();
+}
+
 public sealed class MapObjectSpawnDef
 {
     public string? VarName { get; set; }
@@ -136,6 +147,8 @@ public sealed class PathNodeDef
     /// <summary>Node kind: GROUND, CLOUD, LADDER, ELEVATOR, PORTAL, EDGE.</summary>
     public string Kind { get; set; } = "GROUND";
     public string? Tag { get; set; }
+    /// <summary>Optional dynamic body variable name (e.g. "lift") this node moves with (PathNode.as).</summary>
+    public string? ParentVarName { get; set; }
 }
 
 /// <summary>
@@ -145,10 +158,11 @@ public sealed class PathBindDef
 {
     public int FromId { get; set; }
     public int ToId { get; set; }
-    /// <summary>Traversal type: WALK, JUMP, FALL, CLOUD_UP, CLOUD_DOWN, LADDER, PORTAL, ELEVATOR.</summary>
-    public string Kind { get; set; } = "WALK";
+    /// <summary>Traversal type: ROAD, JUMP, SPRINTJUMP, CLOUDDOWN, DIVE, LADDER, PORTAL, ROLL.</summary>
+    public string Kind { get; set; } = "ROAD";
+    public bool IsDynamic { get; set; }
     public double Cost { get; set; } = 1.0;
-    public bool Bidirectional { get; set; } = true;
+    public bool Bidirectional { get; set; }
 }
 
 public sealed class PathGridDef
@@ -194,6 +208,12 @@ public sealed class MapDef
     public string BackgroundImage { get; set; } = string.Empty;
     public double BackgroundOffsetX { get; set; }
     public double BackgroundOffsetY { get; set; }
+    /// <summary>Optional far skyline / backdrop layer drawn behind transparent BackgroundImage (e.g. Rooftops, PoliceStation).</summary>
+    public string? BackdropImage { get; set; }
+    public double BackdropOffsetX { get; set; }
+    public double BackdropOffsetY { get; set; }
+    /// <summary>Optional solid Flash sky fill hex behind BackdropImage (e.g. "#000080" for Rooftops night sky).</summary>
+    public string? SkyColorHex { get; set; }
     public string? ForegroundImage { get; set; }
     public string? ThumbnailImage { get; set; }
     public RectDef MapArea { get; set; } = new();
@@ -202,6 +222,7 @@ public sealed class MapDef
     public List<PortalDef> Portals { get; set; } = new();
     public List<GroundBoxDef> GroundBoxes { get; set; } = new();
     public List<GroundPolygonDef> GroundPolygons { get; set; } = new();
+    public List<GroundCircleDef> GroundCircles { get; set; } = new();
     public List<MapObjectSpawnDef> Objects { get; set; } = new();
     public List<HangingLampDef> HangingLamps { get; set; } = new();
     public List<HangingCrateDef> HangingCrates { get; set; } = new();

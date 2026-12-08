@@ -715,12 +715,15 @@ public sealed partial class MenuSystem
             Raylib.DrawRectangleLinesEx(rnRect, 1.5f, st.EditingRoomName ? AccentGold : PanelBorder);
             UiText.Draw(st.RoomName + (st.EditingRoomName ? "_" : ""), (int)rnRect.X + 6, (int)rnRect.Y + 6, 15, AccentGold);
 
-            // Map selector
-            Raylib.DrawText($"Mapa: {lobby.MapId.ToUpperInvariant()}", px + 324, py + 15, 15, AccentCyan);
+            // Map selector (supports all loaded maps + RANDOM)
+            string mapLabel = lobby.MapId.Equals("random", StringComparison.OrdinalIgnoreCase)
+                ? "ALEATÓRIO"
+                : lobby.MapId.ToUpperInvariant();
+            UiText.Draw($"Mapa: {mapLabel}", px + 318, py + 15, 14, AccentCyan);
             if (_mapIds.Length > 1 && onChangeMap != null)
             {
-                if (DrawButton(new Rectangle(px + 470, py + 9, 28, 28), "<", fontSize: 14)) { PlayClick(); onChangeMap(CycleMap(lobby.MapId, -1)); }
-                if (DrawButton(new Rectangle(px + 502, py + 9, 28, 28), ">", fontSize: 14)) { PlayClick(); onChangeMap(CycleMap(lobby.MapId, 1)); }
+                if (DrawButton(new Rectangle(px + 508, py + 9, 28, 28), "<", fontSize: 14)) { PlayClick(); onChangeMap(CycleMapWithRandom(lobby.MapId, -1)); }
+                if (DrawButton(new Rectangle(px + 540, py + 9, 28, 28), ">", fontSize: 14)) { PlayClick(); onChangeMap(CycleMapWithRandom(lobby.MapId, 1)); }
             }
 
             // Rounds selector

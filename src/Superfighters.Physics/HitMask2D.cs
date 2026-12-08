@@ -35,6 +35,15 @@ public sealed class StaticHitPolygon
     public B2Body? Body { get; init; }
 }
 
+public sealed class StaticHitCircle
+{
+    public double CenterX { get; init; }
+    public double CenterY { get; init; }
+    public double Radius { get; init; }
+    public HitLayer Layer { get; init; }
+    public B2Body? Body { get; init; }
+}
+
 /// <summary>
 /// Analytical 1:1 equivalent of Flash MovieClip.hitTestPoint(x, y, true) for:
 /// - _static_world_hitbox_mc (static ground + _static_objects_hitbox_mc dynamic boxes)
@@ -54,11 +63,28 @@ public sealed class HitMask2D
     private readonly List<StaticHitPolygon> _worldPolys = new();
     private readonly List<StaticHitPolygon> _cloudPolys = new();
     private readonly List<StaticHitPolygon> _ladderPolys = new();
+    private readonly List<StaticHitCircle> _worldCircles = new();
 
     public IReadOnlyList<StaticHitBox> WorldBoxes => _worldBoxes;
     public IReadOnlyList<StaticHitBox> CloudBoxes => _cloudBoxes;
     public IReadOnlyList<StaticHitBox> LadderBoxes => _ladderBoxes;
     public IReadOnlyList<StaticHitPolygon> WorldPolys => _worldPolys;
+    public IReadOnlyList<StaticHitCircle> WorldCircles => _worldCircles;
+
+    public void AddStaticCircle(double centerXPx, double centerYPx, double radiusPx, HitLayer layer, B2Body? body = null)
+    {
+        if (layer == HitLayer.World)
+        {
+            _worldCircles.Add(new StaticHitCircle
+            {
+                CenterX = centerXPx,
+                CenterY = centerYPx,
+                Radius = radiusPx,
+                Layer = layer,
+                Body = body
+            });
+        }
+    }
 
     public void AddStaticBox(double centerXPx, double centerYPx, double widthPx, double heightPx, double angleRad, HitLayer layer, int tiltValue = 0, B2Body? body = null)
     {
@@ -138,6 +164,14 @@ public sealed class HitMask2D
         for (int i = 0; i < _worldPolys.Count; i++)
         {
             if (PointInPolygon(_worldPolys[i], xPx, yPx, pad)) return true;
+        }
+        for (int i = 0; i < _worldCircles.Count; i++)
+        {
+            var c = _worldCircles[i];
+            double dx = xPx - c.CenterX;
+            double dy = yPx - c.CenterY;
+            double r = c.Radius + pad;
+            if (dx * dx + dy * dy <= r * r) return true;
         }
         return false;
     }

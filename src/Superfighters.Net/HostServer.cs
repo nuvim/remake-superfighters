@@ -307,7 +307,16 @@ public sealed class HostServer : IDisposable
         if (lobby.Players.Count == 0) return;
 
         ulong seed = seedOverride ?? (ulong)Environment.TickCount64;
-        string effectiveMap = _content.Maps.ContainsKey(MapId) ? MapId : _content.Maps.Keys.First();
+        string effectiveMap;
+        if (string.Equals(MapId, "random", StringComparison.OrdinalIgnoreCase) && _content.Maps.Count > 0)
+        {
+            var sorted = _content.Maps.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToArray();
+            effectiveMap = sorted[(int)(seed % (ulong)sorted.Length)];
+        }
+        else
+        {
+            effectiveMap = _content.Maps.ContainsKey(MapId) ? MapId : _content.Maps.Keys.First();
+        }
         MapId = effectiveMap;
 
         Simulation = new GameSimulation(_content, effectiveMap, seed, _telemetry)

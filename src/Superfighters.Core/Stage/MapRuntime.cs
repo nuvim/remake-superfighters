@@ -19,9 +19,11 @@ public sealed class RopeVisual
 public sealed class ElevatorRuntime
 {
     public B2Body Body { get; init; } = null!;
+    public double OriginX { get; init; }
     public double OriginY { get; init; }
     public double TravelMeters { get; init; }
     public double Speed { get; init; }
+    public bool IsHorizontal { get; init; }
     public double Phase { get; set; }
 }
 
@@ -219,26 +221,83 @@ public sealed class MapRuntime
                 NamedBodies[gp.VarName] = body;
         }
 
+        // 2b. Static GroundCircles (e.g. PoliceStation steel post cap, Maps.as:948)
+        foreach (var gc in Map.GroundCircles)
+        {
+            var bDef = new B2BodyDef { Position = new B2Vec2(gc.X, gc.Y) };
+            var body = World.CreateBody(bDef);
+            var mat = _content.GetMaterialOrDefault(gc.Material);
+            double radExp = gc.RadiusExpanded > 0 ? gc.RadiusExpanded : gc.RawRadius + 0.5 / 30.0;
+            var cDef = new B2CircleDef
+            {
+                Radius = radExp,
+                Density = 0.0,
+                Friction = mat.Friction,
+                Restitution = mat.Restitution
+            };
+            cDef.Filter.CategoryBits = 1;
+            cDef.Filter.MaskBits = 0xFFFF;
+            body.CreateShape(cDef);
+            body.SetMassFromShapes();
+
+            var data = new BodyData(99999, indestructible: true)
+            {
+                Body = body,
+                PremadeType = "GROUND",
+                MaterialType = mat.Type,
+                CanBlockExplosions = true,
+                CanBlockFire = true,
+                DrawShapeMC = false
+            };
+
+            body.UserData = new PhysicsBodyTag
+            {
+                IdNumber = AllocateBodyId(),
+                AllowCover = gc.Tags.Contains("COVER"),
+                IsCircle = true,
+                RadiusPx = radExp * B2Settings.PixelsPerMeter,
+                WidthPx = radExp * 2.0 * B2Settings.PixelsPerMeter,
+                HeightPx = radExp * 2.0 * B2Settings.PixelsPerMeter,
+                MaterialType = mat.Type,
+                Payload = data
+            };
+
+            World.AddObjectToLists(body);
+            HitMask.AddStaticCircle(
+                gc.X * B2Settings.PixelsPerMeter,
+                gc.Y * B2Settings.PixelsPerMeter,
+                radExp * B2Settings.PixelsPerMeter,
+                HitLayer.World,
+                body);
+
+            if (!string.IsNullOrWhiteSpace(gc.VarName))
+                NamedBodies[gc.VarName] = body;
+        }
+
         if (!spawnDynamicObjects)
             return;
 
         // 3. Dynamic & Fixed Objects (MapPremadeItems.as)
-        // Evaluate mutually-exclusive ConditionalGroup families (e.g. office_table vs office_desk in Storage, Maps.as:2380-2401)
+        // Evaluate mutually-exclusive ConditionalGroup families.
+        // Supports compound conditions separated by '|' (e.g. "lower_office|sub_left") for nested if/else branches in Rooftops/Backstreets.
         var chosenGroups = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var groupFamilies = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         for (int i = 0; i < Map.Objects.Count; i++)
         {
             string? cg = Map.Objects[i].ConditionalGroup;
             if (string.IsNullOrWhiteSpace(cg)) continue;
-            int sep = cg.IndexOf('_');
-            string family = sep > 0 ? cg[..sep] : cg;
-            if (!groupFamilies.TryGetValue(family, out var list))
+            foreach (string clause in cg.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
-                list = new List<string>();
-                groupFamilies[family] = list;
+                int sep = clause.IndexOf('_');
+                string family = sep > 0 ? clause[..sep] : clause;
+                if (!groupFamilies.TryGetValue(family, out var list))
+                {
+                    list = new List<string>();
+                    groupFamilies[family] = list;
+                }
+                if (!list.Contains(clause, StringComparer.OrdinalIgnoreCase))
+                    list.Add(clause);
             }
-            if (!list.Contains(cg, StringComparer.OrdinalIgnoreCase))
-                list.Add(cg);
         }
         foreach (var kv in groupFamilies)
         {
@@ -254,13 +313,21 @@ public sealed class MapRuntime
         {
             if (!string.IsNullOrWhiteSpace(obj.ConditionalGroup))
             {
-                int sep = obj.ConditionalGroup.IndexOf('_');
-                string family = sep > 0 ? obj.ConditionalGroup[..sep] : obj.ConditionalGroup;
-                if (chosenGroups.TryGetValue(family, out var selected) &&
-                    !string.Equals(obj.ConditionalGroup, selected, StringComparison.OrdinalIgnoreCase))
+                bool allowed = true;
+                foreach (string clause in obj.ConditionalGroup.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
                 {
-                    continue;
+                    int sep = clause.IndexOf('_');
+                    string family = sep > 0 ? clause[..sep] : clause;
+                    if (chosenGroups.TryGetValue(family, out var selected) &&
+                        !string.Equals(clause, selected, StringComparison.OrdinalIgnoreCase))
+                    {
+                        allowed = false;
+                        break;
+                    }
                 }
+                if (!allowed)
+                    continue;
+
                 if (string.Equals(obj.ConditionalGroup, "office_desk", StringComparison.OrdinalIgnoreCase))
                 {
                     if (officeDeskUseComputer && string.Equals(obj.PrimaryType, "PAPER", StringComparison.OrdinalIgnoreCase))
@@ -407,11 +474,34 @@ public sealed class MapRuntime
             Elevators.Add(new ElevatorRuntime
             {
                 Body = liftBody,
+                OriginX = liftBody.GetPosition().X,
                 OriginY = liftBody.GetPosition().Y,
                 TravelMeters = el.TravelPixels / B2Settings.PixelsPerMeter,
                 Speed = el.Speed,
+                IsHorizontal = el.IsHorizontal,
                 Phase = 0
             });
+        }
+
+        // 8. Revolute Props (e.g. PoliceStation WINDMILL_PROPELLER, Maps.as:1271 AddRevoluteJoint)
+        foreach (var rp in Map.RevoluteProps)
+        {
+            if (!NamedBodies.TryGetValue(rp.ObjectVarName, out var propBody)) continue;
+            var pos = propBody.GetPosition();
+            double ax = Math.Abs(rp.AnchorX) > 1e-6 || Math.Abs(rp.AnchorY) > 1e-6 ? rp.AnchorX : pos.X;
+            double ay = Math.Abs(rp.AnchorX) > 1e-6 || Math.Abs(rp.AnchorY) > 1e-6 ? rp.AnchorY : pos.Y;
+            var pin = World.CreateBody(new B2BodyDef { Position = new B2Vec2(ax, ay) });
+            var rj = new B2RevoluteJointDef();
+            rj.Initialize(pin, propBody, new B2Vec2(ax, ay));
+            if (rp.EnableMotor)
+            {
+                rj.EnableMotor = true;
+                rj.MotorSpeed = rp.MotorSpeed;
+                rj.MaxMotorTorque = rp.MaxMotorTorque;
+            }
+            World.CreateJoint(rj);
+            if (Math.Abs(rp.AngularVelocity) > 1e-6)
+                propBody.SetAngularVelocity(rp.AngularVelocity);
         }
     }
 
@@ -423,13 +513,24 @@ public sealed class MapRuntime
             var el = Elevators[i];
             if (el.Body.IsDestroyed) continue;
             el.Phase += 0.025 * el.Speed * gameSpeed;
-            // Smooth crank curve starting flush at OriginY (0 tick-1 jump) and rising TravelMeters upward
-            double targetY = el.OriginY - (1.0 - Math.Cos(el.Phase)) * (el.TravelMeters * 0.5);
-            double dy = targetY - el.Body.GetPosition().Y;
+            double offset = (1.0 - Math.Cos(el.Phase)) * (el.TravelMeters * 0.5);
             el.Body.WakeUp();
-            el.Body.SetLinearVelocity(new B2Vec2(0, dy / Math.Max(0.001, dt)));
             el.Body.SetAngularVelocity(0);
-            el.Body.SetXForm(new B2Vec2(el.Body.GetPosition().X, targetY), 0);
+            if (el.IsHorizontal)
+            {
+                double targetX = el.OriginX - offset;
+                double dx = targetX - el.Body.GetPosition().X;
+                el.Body.SetLinearVelocity(new B2Vec2(dx / Math.Max(0.001, dt), 0));
+                el.Body.SetXForm(new B2Vec2(targetX, el.OriginY), 0);
+            }
+            else
+            {
+                // Smooth crank curve starting flush at OriginY (0 tick-1 jump) and rising TravelMeters upward
+                double targetY = el.OriginY - offset;
+                double dy = targetY - el.Body.GetPosition().Y;
+                el.Body.SetLinearVelocity(new B2Vec2(0, dy / Math.Max(0.001, dt)));
+                el.Body.SetXForm(new B2Vec2(el.OriginX, targetY), 0);
+            }
         }
     }
 
