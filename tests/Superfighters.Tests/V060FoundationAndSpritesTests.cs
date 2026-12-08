@@ -1,0 +1,169 @@
+using Superfighters.Content;
+using Superfighters.Content.Models;
+using Superfighters.Core.Combat;
+using Superfighters.Core.Simulation;
+using Xunit;
+
+namespace Superfighters.Tests;
+
+/// <summary>
+/// Verification for v0.6.0 Phase 0 &amp; Phase 1:
+/// - MatchRulesConfig &amp; DroppedItemPolicy (ClassicFlash default vs DeluxePersistent v2.0 hook)
+/// - InputButtons reserved v2.0 bits fit inside ushort wire mask
+/// - SpriteAtlasShelfPacker non-overlapping multi-page shelf packing &amp; v2.0 label fallback chain
+/// - MapDef backwards-compatible extensible schema
+/// </summary>
+public sealed class V060FoundationAndSpritesTests
+{
+    private static GameContentRegistry LoadBase() =>
+        new ModLoader().Load(RepoPaths.ContentBase, null, RepoPaths.DecompiledAssets);
+
+    [Fact]
+    public void MatchRulesDefaultsPreserveClassicFlashAndExposeV2Hooks()
+    {
+        var rules = new MatchRulesConfig();
+        Assert.Equal(RulesProfile.ClassicFlash, rules.Profile);
+        Assert.True(rules.GiveDefaultStartLoadout);
+        Assert.False(rules.EnableLedgeGrab);
+        Assert.False(rules.EnableWeaponThrow);
+        Assert.False(rules.EnableManualBlock);
+        Assert.False(rules.EnableDisarmOnHeavyHit);
+        Assert.Equal(12.0, rules.DroppedItems.EmptyFirearmFadeDelayTicks);
+        Assert.Equal(50.0, rules.DroppedItems.EmptyFirearmFadeDurationTicks);
+        Assert.True(rules.DroppedItems.DestroyEmptyFirearmOnSleep);
+
+        var deluxe = DroppedItemPolicy.DeluxePersistent();
+        Assert.False(deluxe.DestroyEmptyFirearmOnSleep);
+        Assert.True(deluxe.AllowPickupEmptyWeaponForThrow);
+        Assert.True(deluxe.EmptyFirearmFadeDelayTicks >= 200.0);
+
+        // Verify reserved v2.0 bits stay inside ushort (zero wire expansion)
+        Assert.Equal(1 << 13, (int)InputButtons.Block);
+        Assert.Equal(1 << 14, (int)InputButtons.Interact);
+        Assert.Equal(1 << 15, (int)InputButtons.AltAction);
+    }
+
+    [Fact]
+    public void DroppedItemPolicyKeepsEmptyFirearmAliveUnderDeluxePersistentPolicy()
+    {
+        var reg = LoadBase();
+        var sim = new GameSimulation(reg, "storage", seed: 6001UL, spawnDynamicObjects: false);
+        sim.Rules.DroppedItems = DroppedItemPolicy.DeluxePersistent();
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "P1", CharacterIndex = 1, Team = 1, SpawnX = 120, SpawnY = 247 }
+        });
+
+        var emptyPistol = new WeaponInstance(reg.Weapons["PISTOL"]) { Ammo = 0 };
+        var body = sim.MapRuntime.SpawnWeaponPickup(emptyPistol, 220, 260, velX: 0, velY: 0);
+
+        // Run 90 ticks: under ClassicFlash (destroy on sleep), it would already be gone; under DeluxePersistent (240t delay), it stays!
+        for (int t = 0; t < 90; t++) sim.Step();
+        Assert.False(body.IsDestroyed, "Empty firearm should remain collectible during DeluxePersistent delay.");
+    }
+
+    [Fact]
+    public void ShelfPackerPacksMultiplePagesWithoutOverlapAndRespectsPadding()
+    {
+        var packer = new SpriteAtlasShelfPacker(pageSize: 64, padding: 2);
+        var rects = new List<PackedAtlasRect>();
+        for (int i = 0; i < 12; i++)
+        {
+            Assert.True(packer.TryPack(26, 26, out var r));
+            rects.Add(r);
+        }
+
+        Assert.True(packer.PageCount >= 3, $"Expected >=3 pages of 64x64 for 12x(26x26), got {packer.PageCount}");
+
+        for (int i = 0; i < rects.Count; i++)
+        {
+            var a = rects[i];
+            Assert.True(a.X >= 2 && a.Y >= 2);
+            Assert.True(a.X + a.Width + 2 <= 64);
+            Assert.True(a.Y + a.Height + 2 <= 64);
+            for (int j = i + 1; j < rects.Count; j++)
+            {
+                var b = rects[j];
+                if (a.PageIndex != b.PageIndex) continue;
+                bool separated =
+                    a.X + a.Width + 2 <= b.X ||
+                    b.X + b.Width + 2 <= a.X ||
+                    a.Y + a.Height + 2 <= b.Y ||
+                    b.Y + b.Height + 2 <= a.Y;
+                Assert.True(separated, $"Packed rects {a} and {b} overlapped or violated 2px padding!");
+            }
+        }
+
+        // Oversized rect cleanly rejected
+        Assert.False(packer.TryPack(128, 16, out _));
+
+        // V2 animation fallback labels map sensibly onto classic labels
+        Assert.Equal("CLIMB", SpriteAtlasShelfPacker.ResolveFallbackLabel("LEDGE_GRAB"));
+        Assert.Equal("THROW", SpriteAtlasShelfPacker.ResolveFallbackLabel("THROW_WEAPON"));
+        Assert.Equal("COVER", SpriteAtlasShelfPacker.ResolveFallbackLabel("BLOCK_IDLE"));
+        Assert.Equal("IDLE", SpriteAtlasShelfPacker.ResolveFallbackLabel("UNKNOWN_CUSTOM"));
+    }
+
+    [Fact]
+    public void AssetSearchRootsPreserveModOverBasePriority()
+    {
+        var reg = LoadBase();
+        Assert.True(reg.AssetSearchRoots.Count >= 2);
+        Assert.Equal(Path.GetFullPath(RepoPaths.ContentBase), reg.AssetSearchRoots[0]);
+    }
+
+    [Fact]
+    public void GamepadBrandDetectionAndAsciiSafeGlyphsCoverAllMajorControllers()
+    {
+        Assert.Equal(GamepadBrand.Xbox, GamepadMath.DetectBrand("Xbox Series X Controller (XInput)"));
+        Assert.Equal(GamepadBrand.PlayStation, GamepadMath.DetectBrand("Sony Interactive Entertainment DualSense Wireless Controller"));
+        Assert.Equal(GamepadBrand.PlayStation, GamepadMath.DetectBrand("PS4 DualShock 4"));
+        Assert.Equal(GamepadBrand.Nintendo, GamepadMath.DetectBrand("Nintendo Switch Pro Controller"));
+        Assert.Equal(GamepadBrand.Generic, GamepadMath.DetectBrand("USB Generic Gamepad"));
+        Assert.Equal(GamepadBrand.Generic, GamepadMath.DetectBrand(null));
+
+        Assert.Equal("[A]", GamepadMath.GetGlyph(GamepadBrand.Xbox, "South"));
+        Assert.Equal("[X]", GamepadMath.GetGlyph(GamepadBrand.PlayStation, "South"));
+        Assert.Equal("[R2]", GamepadMath.GetGlyph(GamepadBrand.PlayStation, "RT"));
+        Assert.Equal("[ZR]", GamepadMath.GetGlyph(GamepadBrand.Nintendo, "RT"));
+        Assert.Equal("[B1]", GamepadMath.GetGlyph(GamepadBrand.Generic, "South"));
+
+        string psPrompt = GamepadMath.BuildHudPrompt(GamepadBrand.PlayStation, GamepadPreset.ModernAction);
+        Assert.Contains("[PS]:", psPrompt);
+        Assert.Contains("[R2]", psPrompt);
+        Assert.Contains("[OPT]", psPrompt);
+        Assert.All(psPrompt, ch => Assert.True(ch <= 0xFF, $"Non Latin-1 glyph detected: U+{(int)ch:X4}"));
+    }
+
+    [Fact]
+    public void GamepadRadialDeadzoneTriggerNormalizationAndRightStickAiming()
+    {
+        // Inside deadzone -> zero
+        var inside = GamepadMath.ApplyRadialDeadzone(0.14f, 0.14f, 0.22f);
+        Assert.Equal(0f, inside.X);
+        Assert.Equal(0f, inside.Y);
+        Assert.Equal(0f, inside.Magnitude);
+
+        // Full right -> (1, 0, 1)
+        var right = GamepadMath.ApplyRadialDeadzone(1.0f, 0f, 0.20f);
+        Assert.InRange(right.X, 0.99f, 1.0f);
+        Assert.InRange(right.Magnitude, 0.99f, 1.0f);
+
+        // Halfway between deadzone (0.20) and edge (1.0) -> magnitude ~0.5
+        var mid = GamepadMath.ApplyRadialDeadzone(0.60f, 0f, 0.20f);
+        Assert.InRange(mid.Magnitude, 0.49f, 0.51f);
+
+        // GLFW [-1, +1] trigger normalization vs untouched 0.0 baseline
+        Assert.Equal(0f, GamepadMath.NormalizeTriggerAxis(0f, seenNegativeBaseline: false));
+        Assert.Equal(0.5f, GamepadMath.NormalizeTriggerAxis(0f, seenNegativeBaseline: true), 3);
+        Assert.Equal(0f, GamepadMath.NormalizeTriggerAxis(-1f, seenNegativeBaseline: false), 3);
+        Assert.Equal(1f, GamepadMath.NormalizeTriggerAxis(1f, seenNegativeBaseline: true), 3);
+
+        // Right-stick aim emits pitch/turn ONLY while holding Fire
+        Assert.Equal(InputButtons.None, GamepadMath.ComputeRightStickAimButtons(0.9f, -0.9f, 0.22f, isFireHeld: false));
+        var aimUpRight = GamepadMath.ComputeRightStickAimButtons(0.8f, -0.7f, 0.22f, isFireHeld: true);
+        Assert.True(aimUpRight.HasFlag(InputButtons.Up));
+        Assert.True(aimUpRight.HasFlag(InputButtons.Right));
+        Assert.False(aimUpRight.HasFlag(InputButtons.Down));
+    }
+}

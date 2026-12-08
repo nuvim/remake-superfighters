@@ -84,6 +84,88 @@ public sealed class ElevatorDef
     public string ObjectVarName { get; set; } = string.Empty;
     public double TravelPixels { get; set; }
     public double Speed { get; set; } = 1.0;
+    /// <summary>When true, oscillates along X instead of Y (Flash Maps.as CreateHorizontalElevator).</summary>
+    public bool IsHorizontal { get; set; }
+}
+
+/// <summary>
+/// Motorized or freely pivoting prop pinned with a Box2D revolute joint (e.g. PoliceStation WINDMILL_PROPELLER).
+/// </summary>
+public sealed class RevolutePropDef
+{
+    public string ObjectVarName { get; set; } = string.Empty;
+    public double AnchorX { get; set; }
+    public double AnchorY { get; set; }
+    public bool EnableMotor { get; set; }
+    public double MotorSpeed { get; set; }
+    public double MaxMotorTorque { get; set; }
+    public double AngularVelocity { get; set; }
+}
+
+/// <summary>
+/// Interactive map button / trapdoor trigger schema (ready for TestingFloor & Survival01 in v0.7+).
+/// </summary>
+public sealed class ButtonTriggerDef
+{
+    public string Id { get; set; } = string.Empty;
+    public double X { get; set; }
+    public double Y { get; set; }
+    public string Action { get; set; } = string.Empty;
+    public string TargetVarName { get; set; } = string.Empty;
+    public double CooldownTicks { get; set; }
+}
+
+/// <summary>
+/// Environmental hazard region schema (ready for Hazardous acid pit in v0.7+).
+/// </summary>
+public sealed class HazardZoneDef
+{
+    public string Kind { get; set; } = "ACID";
+    public RectDef Bounds { get; set; } = new();
+    public double DamagePerTick { get; set; } = 10.0;
+}
+
+/// <summary>
+/// AI navigation node matching Flash Code/Data/PathNode.as (pixel coordinates).
+/// </summary>
+public sealed class PathNodeDef
+{
+    public int Id { get; set; }
+    public double X { get; set; }
+    public double Y { get; set; }
+    /// <summary>Node kind: GROUND, CLOUD, LADDER, ELEVATOR, PORTAL, EDGE.</summary>
+    public string Kind { get; set; } = "GROUND";
+    public string? Tag { get; set; }
+}
+
+/// <summary>
+/// Directed edge between two PathNodes matching Flash Code/Data/PathBind.as.
+/// </summary>
+public sealed class PathBindDef
+{
+    public int FromId { get; set; }
+    public int ToId { get; set; }
+    /// <summary>Traversal type: WALK, JUMP, FALL, CLOUD_UP, CLOUD_DOWN, LADDER, PORTAL, ELEVATOR.</summary>
+    public string Kind { get; set; } = "WALK";
+    public double Cost { get; set; } = 1.0;
+    public bool Bidirectional { get; set; } = true;
+}
+
+public sealed class PathGridDef
+{
+    public List<PathNodeDef> Nodes { get; set; } = new();
+    public List<PathBindDef> Binds { get; set; } = new();
+}
+
+/// <summary>
+/// Optional explicit ledge-grab anchor for v2.0 Deluxe movement (supplements automatic GroundBox corners).
+/// </summary>
+public sealed class LedgeAnchorDef
+{
+    public double X { get; set; }
+    public double Y { get; set; }
+    /// <summary>-1 = grab from left side facing right, +1 = grab from right side facing left.</summary>
+    public int Side { get; set; } = -1;
 }
 
 public sealed class PortalDef
@@ -112,6 +194,8 @@ public sealed class MapDef
     public string BackgroundImage { get; set; } = string.Empty;
     public double BackgroundOffsetX { get; set; }
     public double BackgroundOffsetY { get; set; }
+    public string? ForegroundImage { get; set; }
+    public string? ThumbnailImage { get; set; }
     public RectDef MapArea { get; set; } = new();
     public List<Vec2Def> PlayerSpawns { get; set; } = new();
     public List<WeaponSpawnPointDef> WeaponSpawns { get; set; } = new();
@@ -123,4 +207,9 @@ public sealed class MapDef
     public List<HangingCrateDef> HangingCrates { get; set; } = new();
     public List<GlassWallDef> GlassWalls { get; set; } = new();
     public List<ElevatorDef> Elevators { get; set; } = new();
+    public List<RevolutePropDef> RevoluteProps { get; set; } = new();
+    public List<ButtonTriggerDef> Buttons { get; set; } = new();
+    public List<HazardZoneDef> Hazards { get; set; } = new();
+    public PathGridDef? PathGrid { get; set; }
+    public List<LedgeAnchorDef> LedgeAnchors { get; set; } = new();
 }

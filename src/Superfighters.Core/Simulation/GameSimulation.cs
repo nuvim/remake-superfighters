@@ -60,11 +60,25 @@ public sealed partial class GameSimulation
     public int LastWinnerTeam { get; private set; } = -1;
     public bool AutoManageRounds { get; set; } = true;
     /// <summary>
+    /// Unified ruleset container enabling future v2.0 Deluxe rules without affecting ClassicFlash 1:1 parity.
+    /// </summary>
+    public MatchRulesConfig Rules { get; set; } = new();
+
+    /// <summary>
     /// Flash 1:1 default start loadout (GameMain.as:343-344, Weapons.as:142, PlayersKeeper.as:135):
     /// every fighter spawns with PISTOL (12) + GRENADE (3) each round.
     /// </summary>
-    public bool GiveDefaultStartLoadout { get; set; } = true;
-    public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
+    public bool GiveDefaultStartLoadout
+    {
+        get => Rules.GiveDefaultStartLoadout;
+        set => Rules.GiveDefaultStartLoadout = value;
+    }
+
+    public JumpKickMode JumpKickMode
+    {
+        get => Rules.JumpKickMode;
+        set => Rules.JumpKickMode = value;
+    }
     public ulong InitialSeed { get; private set; }
 
     private readonly List<Player> _players = new();
@@ -99,7 +113,10 @@ public sealed partial class GameSimulation
 
         if (telemetry != null) telemetry.MapId = mapId;
 
-        MapRuntime = new MapRuntime(mapDef, content, QueueBodyDestruction);
+        MapRuntime = new MapRuntime(mapDef, content, QueueBodyDestruction)
+        {
+            ItemPolicy = Rules.DroppedItems
+        };
         MapRuntime.World.ContactListener = new SimulationContactListener(this);
         InitializeSubsystems();
         MapRuntime.Build(Rng, spawnDynamicObjects);
@@ -141,7 +158,10 @@ public sealed partial class GameSimulation
         Watchdog.Reset();
 
         // Rebuild map cleanly for the new round
-        MapRuntime = new MapRuntime(MapRuntime.Map, Content, QueueBodyDestruction);
+        MapRuntime = new MapRuntime(MapRuntime.Map, Content, QueueBodyDestruction)
+        {
+            ItemPolicy = Rules.DroppedItems
+        };
         MapRuntime.World.ContactListener = new SimulationContactListener(this);
         ResetSubsystems();
         MapRuntime.Build(Rng, _spawnDynamicObjects);

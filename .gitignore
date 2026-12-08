@@ -21,6 +21,7 @@ __pycache__/
 /assets/
 /decompiled/
 /reference/
+/sprite_kit/
 /tools/
 *.swf
 *.swc

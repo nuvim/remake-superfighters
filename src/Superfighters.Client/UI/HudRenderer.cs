@@ -71,7 +71,8 @@ public sealed class HudRenderer
         bool classicFlashControls = true,
         bool canRematch = true,
         bool isSpectating = false,
-        string? noticeBanner = null)
+        string? noticeBanner = null,
+        string? gamepadFooterPrompt = null)
     {
         // AS3 Slowmotion.as:61-86 — full-screen bright pulse tint while slowmo is active
         if (world.SlowmoBrightness > 0.005)
@@ -253,12 +254,16 @@ public sealed class HudRenderer
             UiText.Draw(noticeBanner, nx, ny, 13, Color.White);
         }
 
-        // Bottom controls hint (dynamically reflects active Classic Flash vs Modern WASD preset)
-        string footer = classicFlashControls
-            ? "P1 [FLASH]: Setas + N(Melee/Pegar:Baixo+N) M(Atirar) ,(Granada) .(Powerup)  |  F1: Debug  F9: Bug Marker  ESC: Pausa"
-            : "P1 [WASD]: WASD + Space(Pular) + Shift(Sprint) + F(Melee/Pegar:S+F) G(Atirar) H(Granada) E(Pegar) R(Powerup)  |  F1: Debug  ESC: Pausa";
+        // Bottom controls hint (dynamically switches between Gamepad brand glyphs and Classic/WASD keyboard)
+        string footer = !string.IsNullOrWhiteSpace(gamepadFooterPrompt)
+            ? gamepadFooterPrompt
+            : (classicFlashControls
+                ? "P1 [FLASH]: Setas + N(Melee/Pegar:Baixo+N) M(Atirar) ,(Granada) .(Powerup)  |  F1: Debug  F9: Bug Marker  ESC: Pausa"
+                : "P1 [WASD]: WASD + Space(Pular) + Shift(Sprint) + F(Melee/Pegar:S+F) G(Atirar) H(Granada) E(Pegar) R(Powerup)  |  F1: Debug  ESC: Pausa");
         Raylib.DrawRectangle(0, screenHeight - 22, screenWidth, 22, new Color(12, 14, 18, 195));
-        Raylib.DrawText(footer, 10, screenHeight - 17, 11, new Color(185, 192, 204, 255));
+        UiText.Draw(footer, 10, screenHeight - 17, 11, !string.IsNullOrWhiteSpace(gamepadFooterPrompt)
+            ? new Color(140, 225, 255, 255)
+            : new Color(185, 192, 204, 255));
 
         // F9 Bug Marker confirmation toast (left-aligned below top bar so it never collides with F1 Debug panel on the right)
         if (bugMarker.ToastTimerSeconds > 0 && !string.IsNullOrWhiteSpace(bugMarker.LastToastMessage))

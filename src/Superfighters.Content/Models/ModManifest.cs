@@ -9,6 +9,10 @@ public sealed class ModManifest
     public string Description { get; set; } = string.Empty;
     public int Priority { get; set; } = 100;
     public bool Enabled { get; set; } = true;
+    public string TargetVersion { get; set; } = string.Empty;
+    public string MinGameVersion { get; set; } = string.Empty;
+    public bool RequiresDeluxeRules { get; set; }
+    public List<string> Capabilities { get; set; } = new();
     public List<string> Dependencies { get; set; } = new();
 }
 

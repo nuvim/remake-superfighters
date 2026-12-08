@@ -191,13 +191,26 @@ public static class SmokeTestRunner
             File.WriteAllText(tmpFile, "{ \"Player1\": { \"Jump\": 32 }, \"Player2\": { \"Jump\": 265 } }");
             var mgr = new Superfighters.Client.Input.InputManager();
             mgr.LoadOrCreate(tmpFile);
-            return mgr.ActivePreset == Superfighters.Client.Input.ControlPreset.ClassicFlash &&
-                   mgr.P1.Jump == KeyboardKey.Up &&
-                   mgr.P1.Melee == KeyboardKey.N &&
-                   mgr.P1.Fire == KeyboardKey.M &&
-                   mgr.P1.Throw == KeyboardKey.Comma &&
-                   mgr.P1.Powerup == KeyboardKey.Period &&
-                   mgr.P2.Jump == KeyboardKey.W;
+            bool legacyOk = mgr.ActivePreset == Superfighters.Client.Input.ControlPreset.ClassicFlash &&
+                            mgr.P1.Jump == KeyboardKey.Up &&
+                            mgr.P1.Melee == KeyboardKey.N &&
+                            mgr.P1.Fire == KeyboardKey.M &&
+                            mgr.P1.Throw == KeyboardKey.Comma &&
+                            mgr.P1.Powerup == KeyboardKey.Period &&
+                            mgr.P2.Jump == KeyboardKey.W;
+
+            // Verify SchemaVersion 3 -> 4 migration preserves user preset, volume & custom keys while adding Gamepad defaults
+            File.WriteAllText(tmpFile, "{ \"SchemaVersion\": 3, \"Preset\": \"ModernWasd\", \"MasterVolume\": 0.42, \"Player1\": { \"Jump\": 32 }, \"Player2\": { \"Jump\": 265 } }");
+            var mgrV3 = new Superfighters.Client.Input.InputManager();
+            mgrV3.LoadOrCreate(tmpFile);
+            bool v3Ok = mgrV3.ActivePreset == Superfighters.Client.Input.ControlPreset.ModernWasd &&
+                        MathF.Abs(mgrV3.MasterVolume - 0.42f) < 0.01f &&
+                        mgrV3.P1.Jump == KeyboardKey.Space &&
+                        mgrV3.Pad.EnableRumble &&
+                        mgrV3.Pad.EnableRightStickAim &&
+                        File.ReadAllText(tmpFile).Contains("\"SchemaVersion\": 4");
+
+            return legacyOk && v3Ok;
         }
         finally
         {

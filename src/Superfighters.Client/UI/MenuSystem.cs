@@ -28,12 +28,25 @@ public sealed class MenuState
     public string PlayerName { get; set; } = Environment.UserName is { Length: > 0 } u ? u[..Math.Min(14, u.Length)] : "Fighter";
     public int Player1Char { get; set; } = 1;
     public int Player2Char { get; set; } = 2;
-    public bool LocalVsBot { get; set; }
+    public int Player3Char { get; set; } = 3;
+    public int Player4Char { get; set; } = 4;
+    /// <summary>1..4 human players on the same PC (1 = Solo vs Bot, 2 = 1v1, 3-4 = Couch Multiplayer with gamepads).</summary>
+    public int LocalHumanCount { get; set; } = 2;
+    public bool LocalVsBot
+    {
+        get => LocalHumanCount <= 1;
+        set => LocalHumanCount = value ? 1 : Math.Max(2, LocalHumanCount);
+    }
     public int LocalExtraBots { get; set; }
+    public BotDifficultyPreset BotDifficulty { get; set; } = BotDifficultyPreset.Normal;
     public string SelectedMapId { get; set; } = "storage";
     public int LocalTeam { get; set; }
     public int RoundsToWin { get; set; } = 5;
     public bool GiveDefaultStartLoadout { get; set; } = true;
+    public int ControlsTab { get; set; } // 0 = Teclado & Geral, 1 = Controles / Gamepad
+    public string? RemappingGamepadAction { get; set; }
+    public int PauseNavIndex { get; set; }
+    public int LocalNavIndex { get; set; }
     public string RoomName { get; set; } = "Sala Superfighters";
     public string DirectIpInput { get; set; } = "127.0.0.1";
     public string DirectPortInput { get; set; } = NetConfig.DefaultGamePort.ToString();
@@ -41,6 +54,7 @@ public sealed class MenuState
     public bool EditingName { get; set; }
     public bool EditingRoomName { get; set; }
     public int RoomBrowserPage { get; set; }
+    public int JoinNavIndex { get; set; }
     public bool IsPaused { get; set; }
     public string StatusBanner { get; set; } = string.Empty;
     public bool StatusBannerIsInfo { get; set; }
@@ -54,7 +68,7 @@ public sealed class MenuState
 /// Auto-Discovered Room Browser with paging, Direct IP/Hostname:Port connect, 4 Teams,
 /// Character/Map/Rounds selection, Audio/Controls/Mods options, and Pause overlay.
 /// </summary>
-public sealed class MenuSystem
+public sealed partial class MenuSystem
 {
     public const string DisplayVersion = "v0.5.1";
 
@@ -129,30 +143,32 @@ public sealed class MenuSystem
         _playUiSound?.Invoke(isCancel ? "CANCEL" : "ACCEPT");
     }
 
-    public static bool DrawButton(Rectangle rect, string label, bool primary = false, bool danger = false, int fontSize = 18)
+    public static bool DrawButton(Rectangle rect, string label, bool primary = false, bool danger = false, int fontSize = 18, bool focused = false)
     {
         var mouse = Raylib.GetMousePosition();
         bool hovered = Raylib.CheckCollisionPointRec(mouse, rect);
         bool clicked = hovered && Raylib.IsMouseButtonPressed(MouseButton.Left);
+        bool lit = hovered || focused;
 
         Color fill = danger
-            ? (hovered ? new Color(175, 48, 45, 255) : new Color(130, 35, 35, 255))
+            ? (lit ? new Color(175, 48, 45, 255) : new Color(130, 35, 35, 255))
             : primary
-                ? (hovered ? new Color(46, 150, 82, 255) : new Color(34, 115, 62, 255))
-                : (hovered ? new Color(48, 58, 76, 255) : new Color(32, 39, 52, 255));
+                ? (lit ? new Color(46, 150, 82, 255) : new Color(34, 115, 62, 255))
+                : (lit ? new Color(48, 58, 76, 255) : new Color(32, 39, 52, 255));
 
-        Color border = hovered ? AccentGold : (primary ? AccentGreen : PanelBorder);
+        Color border = lit ? AccentGold : (primary ? AccentGreen : PanelBorder);
 
         Raylib.DrawRectangleRec(rect, fill);
-        Raylib.DrawRectangleLinesEx(rect, hovered ? 2f : 1f, border);
+        Raylib.DrawRectangleLinesEx(rect, focused ? 2.6f : (hovered ? 2f : 1f), border);
 
-        int tw = UiText.Measure(label, fontSize);
+        string display = focused ? $"> {label} <" : label;
+        int tw = UiText.Measure(display, fontSize);
         if (tw > rect.Width - 12 && fontSize > 11)
         {
             fontSize = Math.Max(11, fontSize - 3);
-            tw = UiText.Measure(label, fontSize);
+            tw = UiText.Measure(display, fontSize);
         }
-        UiText.Draw(label, (int)(rect.X + (rect.Width - tw) * 0.5f), (int)(rect.Y + (rect.Height - fontSize) * 0.5f), fontSize, Color.White);
+        UiText.Draw(display, (int)(rect.X + (rect.Width - tw) * 0.5f), (int)(rect.Y + (rect.Height - fontSize) * 0.5f), fontSize, Color.White);
         return clicked;
     }
 
@@ -191,19 +207,28 @@ public sealed class MenuSystem
     }
 
     public void DrawMainMenu(MenuState st, int sw, int sh,
-        Action onLocal, Action onSandbox, Action onHost, Action onJoin, Action onControls, Action onExit)
+        Action onLocal, Action onSandbox, Action onHost, Action onJoin, Action onControls, Action onExit,
+        MenuNavInput nav = default, int connectedGamepads = 0, GamepadBrand activeBrand = GamepadBrand.Xbox, bool showFocus = false)
     {
         Raylib.ClearBackground(BgDark);
         DrawHeader(sw, "MENU PRINCIPAL");
 
-        int bw = 410;
+        if (!st.EditingName)
+        {
+            if (nav.Up) st.SelectedMenuIndex = (st.SelectedMenuIndex + 5) % 6;
+            if (nav.Down) st.SelectedMenuIndex = (st.SelectedMenuIndex + 1) % 6;
+        }
+        int sel = Math.Clamp(st.SelectedMenuIndex, 0, 5);
+        bool confirm = !st.EditingName && (nav.Confirm || (showFocus && Raylib.IsKeyPressed(KeyboardKey.Enter)));
+
+        int bw = 430;
         int bh = 46;
         int bx = (sw - bw) / 2;
         int by = 135;
         int gap = 14;
 
         // Player nickname quick box
-        Raylib.DrawText("Seu Nome:", bx, by - 26, 15, Color.LightGray);
+        UiText.Draw("Seu Nome:", bx, by - 26, 15, Color.LightGray);
         var nameRect = new Rectangle(bx + 90, by - 31, bw - 90, 28);
         bool nameClick = Raylib.CheckCollisionPointRec(Raylib.GetMousePosition(), nameRect) && Raylib.IsMouseButtonPressed(MouseButton.Left);
         if (nameClick) st.EditingName = true;
@@ -221,17 +246,17 @@ public sealed class MenuSystem
         UiText.Draw(st.PlayerName + (st.EditingName ? "_" : ""), (int)nameRect.X + 8, (int)nameRect.Y + 6, 16, Color.White);
 
         by += 18;
-        if (DrawButton(new Rectangle(bx, by, bw, bh), "1. JOGAR LOCAL (1v1 / vs BOTS)", primary: true)) { PlayClick(); onLocal(); }
+        if (DrawButton(new Rectangle(bx, by, bw, bh), "1. JOGAR LOCAL (1-4P / vs BOTS)", primary: true, focused: showFocus && sel == 0) || (confirm && sel == 0)) { PlayClick(); onLocal(); }
         by += bh + gap;
-        if (DrawButton(new Rectangle(bx, by, bw, bh), "2. PRATICA / SANDBOX (Testar Armas)")) { PlayClick(); onSandbox(); }
+        if (DrawButton(new Rectangle(bx, by, bw, bh), "2. PRÁTICA / SANDBOX (Testar Armas)", focused: showFocus && sel == 1) || (confirm && sel == 1)) { PlayClick(); onSandbox(); }
         by += bh + gap;
-        if (DrawButton(new Rectangle(bx, by, bw, bh), "3. CRIAR SALA (Host LAN / Radmin VPN)")) { PlayClick(); onHost(); }
+        if (DrawButton(new Rectangle(bx, by, bw, bh), "3. CRIAR SALA (Host LAN / Radmin VPN)", focused: showFocus && sel == 2) || (confirm && sel == 2)) { PlayClick(); onHost(); }
         by += bh + gap;
-        if (DrawButton(new Rectangle(bx, by, bw, bh), "4. ENTRAR NA SALA (LAN / Radmin / IP)")) { PlayClick(); onJoin(); }
+        if (DrawButton(new Rectangle(bx, by, bw, bh), "4. ENTRAR NA SALA (LAN / Radmin / IP)", focused: showFocus && sel == 3) || (confirm && sel == 3)) { PlayClick(); onJoin(); }
         by += bh + gap;
-        if (DrawButton(new Rectangle(bx, by, bw, bh), "5. CONTROLES, AUDIO, TELEMETRIA & MODS")) { PlayClick(); onControls(); }
+        if (DrawButton(new Rectangle(bx, by, bw, bh), "5. CONTROLES, GAMEPAD, ÁUDIO & MODS", focused: showFocus && sel == 4) || (confirm && sel == 4)) { PlayClick(); onControls(); }
         by += bh + gap;
-        if (DrawButton(new Rectangle(bx, by, bw, bh), "6. SAIR", danger: true)) { PlayClick(true); onExit(); }
+        if (DrawButton(new Rectangle(bx, by, bw, bh), "6. SAIR", danger: true, focused: showFocus && sel == 5) || (confirm && sel == 5)) { PlayClick(true); onExit(); }
 
         if (!st.EditingName)
         {
@@ -242,88 +267,215 @@ public sealed class MenuSystem
             else if (Raylib.IsKeyPressed(KeyboardKey.Five)) { PlayClick(); onControls(); }
         }
 
+        string padStatus = connectedGamepads > 0
+            ? $"Controles conectados: {connectedGamepads} [{GamepadMath.GetBrandTag(activeBrand)}]  |  Navegue com D-Pad/Stick + {GamepadMath.GetGlyph(activeBrand, "South")} Confirmar"
+            : "Dica: conecte controles Xbox / PlayStation / Switch / USB a qualquer momento (até 4 jogadores locais!)";
+        int psw = UiText.Measure(padStatus, 13);
+        UiText.Draw(padStatus, (sw - psw) / 2, sh - 26, 13, connectedGamepads > 0 ? AccentGreen : Color.Gray);
+
         DrawStatusBanner(st, sw, sh);
     }
 
-    public void DrawLocalSetup(MenuState st, int sw, int sh, bool classicFlashControls, Action onStartLocal, Action onBack)
+    public void DrawLocalSetup(
+        MenuState st,
+        int sw,
+        int sh,
+        bool classicFlashControls,
+        Action onStartLocal,
+        Action onBack,
+        MenuNavInput nav = default,
+        Func<string, Texture2D?>? getMapPreview = null,
+        InputManager? inputMgr = null)
     {
         Raylib.ClearBackground(BgDark);
-        DrawHeader(sw, "CONFIGURAR PARTIDA LOCAL");
+        DrawHeader(sw, "CONFIGURAR PARTIDA LOCAL (1-4P + BOTS)");
 
-        int pw = 620, ph = 468;
-        int px = (sw - pw) / 2, py = 108;
+        st.LocalHumanCount = Math.Clamp(st.LocalHumanCount, 1, 4);
+        int maxExtraBots = Math.Max(0, 8 - Math.Max(2, st.LocalHumanCount));
+        st.LocalExtraBots = Math.Clamp(st.LocalExtraBots, 0, maxExtraBots);
+
+        // Gamepad row navigation (0=Map, 1=Humans, 2=P1..P4 chars, 3=ExtraBots, 4=BotDiff, 5=Rounds, 6=Loadout, 7=Start)
+        if (nav.Up) st.LocalNavIndex = (st.LocalNavIndex + 7) % 8;
+        if (nav.Down) st.LocalNavIndex = (st.LocalNavIndex + 1) % 8;
+        int rowSel = Math.Clamp(st.LocalNavIndex, 0, 7);
+        bool showFocus = inputMgr?.LastInputWasGamepad == true;
+
+        int pw = 760, ph = 528;
+        int px = (sw - pw) / 2, py = 102;
         Raylib.DrawRectangle(px, py, pw, ph, PanelBg);
         Raylib.DrawRectangleLines(px, py, pw, ph, PanelBorder);
 
-        int y = py + 24;
-        // Map selector
-        Raylib.DrawText($"Mapa:  {st.SelectedMapId.ToUpperInvariant()}", px + 24, y + 6, 18, AccentCyan);
+        int y = py + 18;
+        int ctrlX = px + 24;
+        int btnX = px + 390;
+
+        // Map selector (+ preview thumbnail on the right when available)
+        bool isRandomMap = string.Equals(st.SelectedMapId, "random", StringComparison.OrdinalIgnoreCase);
+        string mapLabel = isRandomMap ? "ALEATÓRIO" : st.SelectedMapId.ToUpperInvariant();
+        if (showFocus && rowSel == 0) Raylib.DrawRectangle(px + 10, y - 2, 500, 38, new Color(36, 46, 62, 160));
+        UiText.Draw($"Mapa:  {mapLabel}", ctrlX, y + 7, 17, AccentCyan);
         if (_mapIds.Length > 1)
         {
-            if (DrawButton(new Rectangle(px + 420, y, 42, 34), "<")) { PlayClick(); st.SelectedMapId = CycleMap(st.SelectedMapId, -1); }
-            if (DrawButton(new Rectangle(px + 470, y, 42, 34), ">")) { PlayClick(); st.SelectedMapId = CycleMap(st.SelectedMapId, 1); }
+            if (DrawButton(new Rectangle(btnX, y, 38, 32), "<", fontSize: 15) || (rowSel == 0 && nav.Left))
+            {
+                PlayClick();
+                st.SelectedMapId = CycleMapWithRandom(st.SelectedMapId, -1);
+            }
+            if (DrawButton(new Rectangle(btnX + 46, y, 38, 32), ">", fontSize: 15) || (rowSel == 0 && nav.Right))
+            {
+                PlayClick();
+                st.SelectedMapId = CycleMapWithRandom(st.SelectedMapId, 1);
+            }
         }
         else
         {
-            Raylib.DrawText("(1/8 mapas Flash - mais em v0.6+)", px + 240, y + 9, 13, Color.Gray);
+            UiText.Draw("(1/8 mapas)", ctrlX + 190, y + 9, 13, Color.Gray);
         }
-        y += 50;
 
-        // Player 1 char
-        string p1Label = classicFlashControls ? "P1 (Setas + N/M)" : "P1 (WASD + F/G/H)";
-        Raylib.DrawText($"{p1Label}:  {GetCharName(st.Player1Char)}", px + 24, y + 8, 17, Color.White);
-        if (DrawButton(new Rectangle(px + 420, y, 42, 34), "<")) { PlayClick(); st.Player1Char = st.Player1Char <= 1 ? 8 : st.Player1Char - 1; }
-        if (DrawButton(new Rectangle(px + 470, y, 42, 34), ">")) { PlayClick(); st.Player1Char = st.Player1Char >= 8 ? 1 : st.Player1Char + 1; }
-        y += 50;
+        // Map thumbnail box (right side)
+        var thumbRect = new Rectangle(px + pw - 216, py + 18, 194, 114);
+        Raylib.DrawRectangleRec(thumbRect, new Color(10, 12, 18, 255));
+        Raylib.DrawRectangleLinesEx(thumbRect, 1.5f, AccentCyan);
+        string previewId = isRandomMap ? _mapIds[0] : st.SelectedMapId;
+        var prevTex = getMapPreview?.Invoke(previewId);
+        if (prevTex.HasValue && !isRandomMap)
+        {
+            var pt = prevTex.Value;
+            Raylib.DrawTexturePro(pt, new Rectangle(0, 0, pt.Width, pt.Height),
+                new Rectangle(thumbRect.X + 2, thumbRect.Y + 2, thumbRect.Width - 4, thumbRect.Height - 4),
+                System.Numerics.Vector2.Zero, 0f, Color.White);
+        }
+        else
+        {
+            string cap = isRandomMap ? "? ALEATÓRIO ?" : mapLabel;
+            int cw = UiText.Measure(cap, 15);
+            UiText.Draw(cap, (int)(thumbRect.X + (thumbRect.Width - cw) * 0.5f), (int)(thumbRect.Y + 48), 15, AccentGold);
+        }
+        y += 44;
 
-        // Player 2 mode toggle (Human vs AI Bot)
-        Raylib.DrawText("Modo do Oponente (P2):", px + 24, y + 8, 17, Color.White);
-        string modeTxt = st.LocalVsBot ? "BOT IA (Solo)" : "HUMANO (Mesmo PC)";
-        if (DrawButton(new Rectangle(px + 330, y, 210, 34), modeTxt, primary: st.LocalVsBot, fontSize: 15))
+        // Human players count (1 = Solo vs Bot, 2 = 1v1, 3 = 3P, 4 = 4P couch MP!)
+        if (showFocus && rowSel == 1) Raylib.DrawRectangle(px + 10, y - 2, 500, 38, new Color(36, 46, 62, 160));
+        string humanDesc = st.LocalHumanCount switch
+        {
+            1 => "1P (Solo vs Bot)",
+            2 => "2P (Mesmo PC)",
+            3 => "3P (Tecl. + Controles)",
+            _ => "4P (Controles!)"
+        };
+        UiText.Draw($"Humanos:  {humanDesc}", ctrlX, y + 7, 16, Color.White);
+        if (DrawButton(new Rectangle(btnX, y, 38, 32), "-", fontSize: 15) || (rowSel == 1 && nav.Left))
         {
             PlayClick();
-            st.LocalVsBot = !st.LocalVsBot;
+            st.LocalHumanCount = Math.Max(1, st.LocalHumanCount - 1);
         }
-        y += 50;
+        if (DrawButton(new Rectangle(btnX + 46, y, 38, 32), "+", fontSize: 15) || (rowSel == 1 && nav.Right))
+        {
+            PlayClick();
+            st.LocalHumanCount = Math.Min(4, st.LocalHumanCount + 1);
+        }
+        y += 44;
 
-        // Player 2 char
-        string p2Label = st.LocalVsBot
-            ? "Bot 1"
-            : (classicFlashControls ? "P2 (WASD + 1/2/3)" : "P2 (Setas + Num1-3)");
-        Raylib.DrawText($"{p2Label}:  {GetCharName(st.Player2Char)}", px + 24, y + 8, 17, Color.White);
-        if (DrawButton(new Rectangle(px + 420, y, 42, 34), "<")) { PlayClick(); st.Player2Char = st.Player2Char <= 1 ? 8 : st.Player2Char - 1; }
-        if (DrawButton(new Rectangle(px + 470, y, 42, 34), ">")) { PlayClick(); st.Player2Char = st.Player2Char >= 8 ? 1 : st.Player2Char + 1; }
-        y += 50;
+        // Pad assignment convenience when playing 2-4P with 1+ gamepads
+        if (inputMgr != null && st.LocalHumanCount >= 2 && inputMgr.ConnectedGamepads.Count > 0)
+        {
+            string padAssign = inputMgr.SharePad0WithP1 ? "Pad #1 -> P1" : "Pad #1 -> P2 (1 Tecl.+1 Pad)";
+            if (DrawButton(new Rectangle(ctrlX, y, 270, 26), padAssign, primary: !inputMgr.SharePad0WithP1, fontSize: 11))
+            {
+                PlayClick();
+                inputMgr.SharePad0WithP1 = !inputMgr.SharePad0WithP1;
+            }
+            UiText.Draw($"({inputMgr.ConnectedGamepads.Count} controle(s) ativo(s))", ctrlX + 282, y + 6, 12, AccentGreen);
+            y += 32;
+        }
+        else
+        {
+            y += 6;
+        }
+
+        // Character selectors (2x2 clean cards for P1, P2/Bot1, and optional P3/P4!)
+        if (showFocus && rowSel == 2)
+        {
+            if (nav.Left) { PlayClick(); st.Player1Char = st.Player1Char <= 1 ? 8 : st.Player1Char - 1; }
+            if (nav.Right) { PlayClick(); st.Player1Char = st.Player1Char >= 8 ? 1 : st.Player1Char + 1; }
+        }
+        int p1c = st.Player1Char;
+        string p1Hint = classicFlashControls ? "Setas+N/M" : "WASD+F/G";
+        DrawCharPickerRow(ctrlX, y, 344, $"P1 ({p1Hint}):", ref p1c, showFocus && rowSel == 2);
+        st.Player1Char = p1c;
+
+        int p2c = st.Player2Char;
+        string p2Title = st.LocalHumanCount == 1 ? "Bot 1:" : $"P2 ({(classicFlashControls ? "WASD+1/2" : "Setas")}):";
+        DrawCharPickerRow(ctrlX + 364, y, 344, p2Title, ref p2c, false);
+        st.Player2Char = p2c;
+        y += 42;
+
+        if (st.LocalHumanCount >= 3)
+        {
+            int p3c = st.Player3Char;
+            int pad3 = inputMgr?.GetAssignedGamepadIndex(2) ?? 2;
+            DrawCharPickerRow(ctrlX, y, 344, $"P3 (Pad #{pad3 + 1}):", ref p3c, false);
+            st.Player3Char = p3c;
+
+            if (st.LocalHumanCount >= 4)
+            {
+                int p4c = st.Player4Char;
+                int pad4 = inputMgr?.GetAssignedGamepadIndex(3) ?? 3;
+                DrawCharPickerRow(ctrlX + 364, y, 344, $"P4 (Pad #{pad4 + 1}):", ref p4c, false);
+                st.Player4Char = p4c;
+            }
+            y += 42;
+        }
 
         // Extra bots
-        int totalFighters = 2 + st.LocalExtraBots;
-        Raylib.DrawText($"Bots Extras (Total {totalFighters}/8):  {st.LocalExtraBots}", px + 24, y + 8, 17, Color.White);
-        if (DrawButton(new Rectangle(px + 420, y, 42, 34), "-")) { PlayClick(); st.LocalExtraBots = Math.Max(0, st.LocalExtraBots - 1); }
-        if (DrawButton(new Rectangle(px + 470, y, 42, 34), "+")) { PlayClick(); st.LocalExtraBots = Math.Min(6, st.LocalExtraBots + 1); }
-        y += 50;
+        int baseFighters = Math.Max(2, st.LocalHumanCount);
+        int totalFighters = baseFighters + st.LocalExtraBots;
+        if (showFocus && rowSel == 3) Raylib.DrawRectangle(px + 10, y - 2, pw - 20, 38, new Color(36, 46, 62, 160));
+        UiText.Draw($"Bots Extras (Total {totalFighters}/8):  {st.LocalExtraBots}", ctrlX, y + 7, 16, Color.White);
+        if (DrawButton(new Rectangle(btnX, y, 42, 32), "-") || (rowSel == 3 && nav.Left)) { PlayClick(); st.LocalExtraBots = Math.Max(0, st.LocalExtraBots - 1); }
+        if (DrawButton(new Rectangle(btnX + 50, y, 42, 32), "+") || (rowSel == 3 && nav.Right)) { PlayClick(); st.LocalExtraBots = Math.Min(maxExtraBots, st.LocalExtraBots + 1); }
+        y += 44;
+
+        // Bot difficulty selector (wired to PathGrid AI in Phase 4!)
+        if (showFocus && rowSel == 4) Raylib.DrawRectangle(px + 10, y - 2, pw - 20, 38, new Color(36, 46, 62, 160));
+        UiText.Draw("Dificuldade da IA:", ctrlX, y + 7, 16, Color.White);
+        string diffTxt = st.BotDifficulty.ToDisplayLabel();
+        if (DrawButton(new Rectangle(btnX, y, 210, 32), diffTxt, primary: st.BotDifficulty >= BotDifficultyPreset.Hard, fontSize: 14) || (rowSel == 4 && (nav.Right || nav.Confirm)))
+        {
+            PlayClick();
+            st.BotDifficulty = (BotDifficultyPreset)(((int)st.BotDifficulty + 1) % 4);
+        }
+        else if (rowSel == 4 && nav.Left)
+        {
+            PlayClick();
+            st.BotDifficulty = (BotDifficultyPreset)(((int)st.BotDifficulty + 3) % 4);
+        }
+        y += 44;
 
         // Rounds to win
-        Raylib.DrawText($"Rounds para vencer:  {st.RoundsToWin}", px + 24, y + 8, 17, Color.White);
-        if (DrawButton(new Rectangle(px + 420, y, 42, 34), "-")) { PlayClick(); st.RoundsToWin = Math.Max(1, st.RoundsToWin - 1); }
-        if (DrawButton(new Rectangle(px + 470, y, 42, 34), "+")) { PlayClick(); st.RoundsToWin = Math.Min(15, st.RoundsToWin + 1); }
-        y += 50;
+        if (showFocus && rowSel == 5) Raylib.DrawRectangle(px + 10, y - 2, pw - 20, 38, new Color(36, 46, 62, 160));
+        UiText.Draw($"Rounds para vencer:  {st.RoundsToWin}", ctrlX, y + 7, 16, Color.White);
+        if (DrawButton(new Rectangle(btnX, y, 42, 32), "-") || (rowSel == 5 && nav.Left)) { PlayClick(); st.RoundsToWin = Math.Max(1, st.RoundsToWin - 1); }
+        if (DrawButton(new Rectangle(btnX + 50, y, 42, 32), "+") || (rowSel == 5 && nav.Right)) { PlayClick(); st.RoundsToWin = Math.Min(15, st.RoundsToWin + 1); }
+        y += 44;
 
         // Starter loadout toggle (Flash 1:1 default: PISTOL + 3 GRENADE)
-        UiText.Draw("Equip. inicial:", px + 24, y + 8, 17, Color.White);
+        if (showFocus && rowSel == 6) Raylib.DrawRectangle(px + 10, y - 2, pw - 20, 38, new Color(36, 46, 62, 160));
+        UiText.Draw("Equip. inicial:", ctrlX, y + 7, 16, Color.White);
         string loadoutTxt = st.GiveDefaultStartLoadout ? "PISTOLA + 3 GRAN." : "SEM ARMAS";
-        if (DrawButton(new Rectangle(px + 330, y, 210, 34), loadoutTxt, primary: st.GiveDefaultStartLoadout, fontSize: 14))
+        if (DrawButton(new Rectangle(btnX, y, 210, 32), loadoutTxt, primary: st.GiveDefaultStartLoadout, fontSize: 14) || (rowSel == 6 && (nav.Left || nav.Right || nav.Confirm)))
         {
             PlayClick();
             st.GiveDefaultStartLoadout = !st.GiveDefaultStartLoadout;
         }
-        y += 56;
 
-        if (DrawButton(new Rectangle(px + 24, y, 278, 46), "INICIAR PARTIDA", primary: true) || Raylib.IsKeyPressed(KeyboardKey.Enter))
+        int botBtnY = py + ph - 58;
+        bool startTrigger = Raylib.IsKeyPressed(KeyboardKey.Enter) || (nav.Confirm && rowSel == 7) || nav.Pause;
+        if (DrawButton(new Rectangle(px + 24, botBtnY, 344, 44), "INICIAR PARTIDA", primary: true, focused: showFocus && rowSel == 7) || startTrigger)
         {
             PlayClick();
             onStartLocal();
         }
-        if (DrawButton(new Rectangle(px + 318, y, 278, 46), "VOLTAR (ESC)") || Raylib.IsKeyPressed(KeyboardKey.Escape))
+        if (DrawButton(new Rectangle(px + pw - 368, botBtnY, 344, 44), "VOLTAR (ESC)") || Raylib.IsKeyPressed(KeyboardKey.Escape) || nav.Cancel)
         {
             PlayClick(true);
             onBack();
@@ -332,7 +484,25 @@ public sealed class MenuSystem
         DrawStatusBanner(st, sw, sh);
     }
 
-    public void DrawJoinBrowser(MenuState st, int sw, int sh, List<DiscoveredRoom> rooms, Action<string, int> onConnect, Action onBack, Action<string>? onError = null)
+    private string CycleMapWithRandom(string current, int delta)
+    {
+        if (_mapIds.Length <= 1) return _mapIds[0];
+        var options = new List<string>(_mapIds) { "random" };
+        int idx = options.FindIndex(m => m.Equals(current, StringComparison.OrdinalIgnoreCase));
+        if (idx < 0) idx = 0;
+        return options[(idx + delta + options.Count) % options.Count];
+    }
+
+    private void DrawCharPickerRow(int x, int y, int w, string title, ref int charIdx, bool highlighted)
+    {
+        Raylib.DrawRectangle(x, y, w, 34, highlighted ? new Color(36, 46, 62, 240) : new Color(18, 22, 30, 235));
+        Raylib.DrawRectangleLines(x, y, w, 34, highlighted ? AccentGold : PanelBorder);
+        UiText.Draw($"{title} {GetCharName(charIdx)}", x + 8, y + 9, 13, Color.White);
+        if (DrawButton(new Rectangle(x + w - 76, y + 3, 34, 28), "<", fontSize: 14)) { PlayClick(); charIdx = charIdx <= 1 ? 8 : charIdx - 1; }
+        if (DrawButton(new Rectangle(x + w - 38, y + 3, 34, 28), ">", fontSize: 14)) { PlayClick(); charIdx = charIdx >= 8 ? 1 : charIdx + 1; }
+    }
+
+    public void DrawJoinBrowser(MenuState st, int sw, int sh, List<DiscoveredRoom> rooms, Action<string, int> onConnect, Action onBack, Action<string>? onError = null, MenuNavInput nav = default, bool showFocus = false)
     {
         Raylib.ClearBackground(BgDark);
         DrawHeader(sw, "ENTRAR NA SALA - LAN / RADMIN VPN / IP DIRETO");
@@ -349,6 +519,19 @@ public sealed class MenuSystem
         const int pageSize = 5;
         int totalPages = Math.Max(1, (rooms.Count + pageSize - 1) / pageSize);
         st.RoomBrowserPage = Math.Clamp(st.RoomBrowserPage, 0, totalPages - 1);
+
+        if (totalPages > 1)
+        {
+            if (nav.Left || nav.PrevTab) st.RoomBrowserPage = Math.Max(0, st.RoomBrowserPage - 1);
+            if (nav.Right || nav.NextTab) st.RoomBrowserPage = Math.Min(totalPages - 1, st.RoomBrowserPage + 1);
+        }
+
+        int pageStart = st.RoomBrowserPage * pageSize;
+        int pageCount = Math.Max(0, Math.Min(rooms.Count, pageStart + pageSize) - pageStart);
+        int totalNavSlots = pageCount + 1; // visible rooms + direct CONNECT button
+        if (nav.Up) st.JoinNavIndex = (st.JoinNavIndex - 1 + totalNavSlots) % totalNavSlots;
+        if (nav.Down) st.JoinNavIndex = (st.JoinNavIndex + 1) % totalNavSlots;
+        st.JoinNavIndex = Math.Clamp(st.JoinNavIndex, 0, totalNavSlots - 1);
 
         if (totalPages > 1)
         {
@@ -373,9 +556,12 @@ public sealed class MenuSystem
             for (int i = start; i < end; i++)
             {
                 var r = rooms[i];
+                int rowIdx = i - start;
+                bool isFocused = showFocus && st.JoinNavIndex == rowIdx;
                 string statusTag = r.InMatch ? " [EM JOGO - ESPECTADOR]" : " [LOBBY]";
                 string line = $"{r.RoomName}  |  {r.HostIp}:{r.GamePort}  |  {r.MapId.ToUpperInvariant()}  |  {r.PlayerCount}/{r.MaxPlayers}{statusTag}";
-                if (DrawButton(new Rectangle(px + 16, ry, pw - 32, 38), line, primary: !r.InMatch, fontSize: 15))
+                if (DrawButton(new Rectangle(px + 16, ry, pw - 32, 38), line, primary: !r.InMatch, fontSize: 15, focused: isFocused) ||
+                    (st.JoinNavIndex == rowIdx && nav.Confirm && !st.EditingIp))
                 {
                     PlayClick();
                     onConnect(r.HostIp, r.GamePort);
@@ -405,7 +591,10 @@ public sealed class MenuSystem
         string shownIp = st.DirectIpInput.Length > 32 ? st.DirectIpInput[^32..] : st.DirectIpInput;
         Raylib.DrawText(shownIp + (st.EditingIp ? "_" : ""), (int)ipRect.X + 10, (int)ipRect.Y + 10, 18, Color.White);
 
-        if (DrawButton(new Rectangle(px + 400, dy + 44, 186, 38), "CONECTAR", primary: true) || Raylib.IsKeyPressed(KeyboardKey.Enter))
+        bool connectFocused = showFocus && st.JoinNavIndex == pageCount;
+        if (DrawButton(new Rectangle(px + 400, dy + 44, 186, 38), "CONECTAR", primary: true, focused: connectFocused) ||
+            Raylib.IsKeyPressed(KeyboardKey.Enter) ||
+            (st.JoinNavIndex == pageCount && nav.Confirm && !st.EditingIp))
         {
             string raw = st.DirectIpInput.Trim();
             string host = raw;
@@ -433,7 +622,7 @@ public sealed class MenuSystem
             }
         }
 
-        if (DrawButton(new Rectangle(px + 598, dy + 44, 166, 38), "VOLTAR (ESC)") || Raylib.IsKeyPressed(KeyboardKey.Escape))
+        if (DrawButton(new Rectangle(px + 598, dy + 44, 166, 38), "VOLTAR (ESC)") || Raylib.IsKeyPressed(KeyboardKey.Escape) || (nav.Cancel && !st.EditingIp))
         {
             PlayClick(true);
             onBack();
@@ -461,6 +650,7 @@ public sealed class MenuSystem
         Action? onRemoveBot = null,
         Action<string>? onCopyIp = null,
         Action<bool>? onToggleStartLoadout = null,
+        MenuNavInput nav = default,
         bool isConnecting = false,
         string? connectingEndpoint = null,
         double connectingElapsedSec = 0)
@@ -628,14 +818,14 @@ public sealed class MenuSystem
         int curTeam = me?.Team ?? st.LocalTeam;
         bool curReady = me?.Ready ?? false;
 
-        if (DrawButton(new Rectangle(px, cy, 46, 42), "<")) { PlayClick(); onUpdateMySlot(curChar <= 1 ? 8 : curChar - 1, curTeam, curReady); }
+        if (DrawButton(new Rectangle(px, cy, 46, 42), "<") || (!st.EditingRoomName && (nav.PrevTab || nav.Left))) { PlayClick(); onUpdateMySlot(curChar <= 1 ? 8 : curChar - 1, curTeam, curReady); }
         Raylib.DrawRectangle(px + 52, cy, 176, 42, PanelBg);
         Raylib.DrawRectangleLines(px + 52, cy, 176, 42, PanelBorder);
-        Raylib.DrawText(GetCharName(curChar), px + 64, cy + 12, 16, AccentCyan);
-        if (DrawButton(new Rectangle(px + 234, cy, 46, 42), ">")) { PlayClick(); onUpdateMySlot(curChar >= 8 ? 1 : curChar + 1, curTeam, curReady); }
+        UiText.Draw(GetCharName(curChar), px + 64, cy + 12, 16, AccentCyan);
+        if (DrawButton(new Rectangle(px + 234, cy, 46, 42), ">") || (!st.EditingRoomName && (nav.NextTab || nav.Right))) { PlayClick(); onUpdateMySlot(curChar >= 8 ? 1 : curChar + 1, curTeam, curReady); }
 
         string teamLabel = curTeam == 0 ? "Time: SOLO" : $"Time: {curTeam}";
-        if (DrawButton(new Rectangle(px + 294, cy, 134, 42), teamLabel, fontSize: 16))
+        if (DrawButton(new Rectangle(px + 294, cy, 134, 42), teamLabel, fontSize: 16) || (!st.EditingRoomName && nav.ActionY))
         {
             PlayClick();
             onUpdateMySlot(curChar, (curTeam + 1) % 5, curReady);
@@ -643,25 +833,26 @@ public sealed class MenuSystem
 
         if (isHost && onStartMatch != null)
         {
-            bool enterPressed = !st.EditingRoomName && Raylib.IsKeyPressed(KeyboardKey.Enter);
+            if (!st.EditingRoomName && nav.ActionX && onAddBot != null) { PlayClick(); onAddBot(); }
+            bool enterPressed = !st.EditingRoomName && (Raylib.IsKeyPressed(KeyboardKey.Enter) || nav.Confirm || nav.Pause);
             if (DrawButton(new Rectangle(px + 442, cy, 240, 42), "INICIAR PARTIDA", primary: lobby.Players.Count >= 2) || enterPressed)
             {
                 PlayClick();
                 onStartMatch();
             }
             if (lobby.Players.Count < 2)
-                Raylib.DrawText("Dica: convide um amigo ou clique em [+ BOT] acima!", px + 442, cy + 48, 12, AccentGold);
+                UiText.Draw("Dica: convide um amigo ou clique em [+ BOT] acima!", px + 442, cy + 48, 12, AccentGold);
         }
         else
         {
-            if (DrawButton(new Rectangle(px + 442, cy, 240, 42), curReady ? "PRONTO (OK)" : "MARCAR PRONTO", primary: !curReady))
+            if (DrawButton(new Rectangle(px + 442, cy, 240, 42), curReady ? "PRONTO (OK)" : "MARCAR PRONTO", primary: !curReady) || (!st.EditingRoomName && nav.Confirm))
             {
                 PlayClick();
                 onUpdateMySlot(curChar, curTeam, !curReady);
             }
         }
 
-        if (DrawButton(new Rectangle(px + 696, cy, 164, 42), "SAIR", danger: true) || (!st.EditingRoomName && Raylib.IsKeyPressed(KeyboardKey.Escape)))
+        if (DrawButton(new Rectangle(px + 696, cy, 164, 42), "SAIR", danger: true) || (!st.EditingRoomName && (Raylib.IsKeyPressed(KeyboardKey.Escape) || nav.Cancel)))
         {
             PlayClick(true);
             onLeave();
@@ -681,17 +872,54 @@ public sealed class MenuSystem
         Action onBack,
         float masterVolume = 0.7f,
         bool muted = false,
-        Action<float, bool>? onChangeAudio = null)
+        Action<float, bool>? onChangeAudio = null,
+        InputManager? inputMgr = null,
+        Action? onTestRumble = null,
+        MenuNavInput nav = default)
     {
         Raylib.ClearBackground(BgDark);
-        DrawHeader(sw, "CONTROLES, AUDIO, OPCOES, TELEMETRIA & MODS");
+        DrawHeader(sw, "CONTROLES, GAMEPAD, ÁUDIO, TELEMETRIA & MODS");
 
-        int pw = 880, ph = 560;
+        if (string.IsNullOrEmpty(st.RemappingGamepadAction))
+        {
+            if (nav.PrevTab) { PlayClick(); st.ControlsTab = 0; }
+            if (nav.NextTab) { PlayClick(); st.ControlsTab = 1; }
+        }
+
+        int pw = 880, ph = 564;
         int px = (sw - pw) / 2, py = 98;
         Raylib.DrawRectangle(px, py, pw, ph, PanelBg);
         Raylib.DrawRectangleLines(px, py, pw, ph, PanelBorder);
 
-        int y = py + 14;
+        // Clean 2-tab switcher (Keyboard/General vs Gamepad/Controllers)
+        int padCount = inputMgr?.ConnectedGamepads.Count ?? 0;
+        if (DrawButton(new Rectangle(px + 20, py + 10, 412, 32), "TECLADO, ÁUDIO & MODS", primary: st.ControlsTab == 0, fontSize: 14))
+        {
+            PlayClick();
+            st.ControlsTab = 0;
+            st.RemappingGamepadAction = null;
+        }
+        if (DrawButton(new Rectangle(px + 448, py + 10, 412, 32), $"CONTROLES / GAMEPAD ({padCount} ativo)", primary: st.ControlsTab == 1, fontSize: 14))
+        {
+            PlayClick();
+            st.ControlsTab = 1;
+        }
+
+        if (st.ControlsTab == 1 && inputMgr != null)
+        {
+            DrawGamepadTab(st, px, py, pw, ph, inputMgr, onTestRumble);
+            bool backAllowed = string.IsNullOrEmpty(st.RemappingGamepadAction);
+            if (DrawButton(new Rectangle((sw - 220) / 2, py + ph - 50, 220, 40), "VOLTAR (ESC)") || (backAllowed && (Raylib.IsKeyPressed(KeyboardKey.Escape) || nav.Cancel)))
+            {
+                st.RemappingGamepadAction = null;
+                PlayClick(true);
+                onBack();
+            }
+            DrawStatusBanner(st, sw, sh);
+            return;
+        }
+
+        int y = py + 52;
         Raylib.DrawText("PRESET DE CONTROLES (salvo em keybindings.json):", px + 22, y + 6, 15, AccentCyan);
         bool isClassic = activePreset == ControlPreset.ClassicFlash;
         if (DrawButton(new Rectangle(px + 420, y, 215, 30), isClassic ? "[ATIVO] CLASSICO FLASH" : "CLASSICO FLASH", primary: isClassic, fontSize: 14))
@@ -768,7 +996,7 @@ public sealed class MenuSystem
         }
         Raylib.DrawText($"Arsenal: {_content.Weapons.Count} armas  |  Mapas: {string.Join(", ", _content.Maps.Keys)}  |  Personagens: {_content.Characters.Count}", px + 22, y + 6, 14, AccentCyan);
 
-        if (DrawButton(new Rectangle((sw - 220) / 2, py + ph - 50, 220, 40), "VOLTAR (ESC)") || Raylib.IsKeyPressed(KeyboardKey.Escape))
+        if (DrawButton(new Rectangle((sw - 220) / 2, py + ph - 50, 220, 40), "VOLTAR (ESC)") || Raylib.IsKeyPressed(KeyboardKey.Escape) || nav.Cancel)
         {
             PlayClick(true);
             onBack();
@@ -790,9 +1018,22 @@ public sealed class MenuSystem
         Action onTogglePreset,
         Action onToggleJumpKick,
         Action? onRestartOrLobby,
-        Action onExitToMenu)
+        Action onExitToMenu,
+        MenuState? navState = null,
+        MenuNavInput nav = default,
+        bool showFocus = false)
     {
         bool isOnline = screen is AppScreen.HostMatch or AppScreen.ClientMatch;
+        int maxIdx = onRestartOrLobby != null ? 5 : 4;
+        if (navState != null)
+        {
+            if (nav.Up) navState.PauseNavIndex = (navState.PauseNavIndex + maxIdx) % (maxIdx + 1);
+            if (nav.Down) navState.PauseNavIndex = (navState.PauseNavIndex + 1) % (maxIdx + 1);
+            navState.PauseNavIndex = Math.Clamp(navState.PauseNavIndex, 0, maxIdx);
+        }
+        int pSel = navState?.PauseNavIndex ?? 0;
+        if (nav.Cancel) { PlayClick(true); onResume(); return; }
+
         Raylib.DrawRectangle(0, 0, sw, sh, new Color(8, 10, 14, 175));
 
         int pw = 430;
@@ -804,21 +1045,21 @@ public sealed class MenuSystem
         Raylib.DrawRectangleLinesEx(new Rectangle(px, py, pw, ph), 2f, AccentGold);
 
         string title = isOnline ? "MENU DA PARTIDA" : "PAUSADO";
-        int tw = Raylib.MeasureText(title, 26);
-        Raylib.DrawText(title, px + (pw - tw) / 2, py + 18, 26, AccentGold);
+        int tw = UiText.Measure(title, 26);
+        UiText.Draw(title, px + (pw - tw) / 2, py + 18, 26, AccentGold);
 
         if (isOnline)
         {
             const string note = "Partida multiplayer continua rodando ao fundo";
-            int nw = Raylib.MeasureText(note, 12);
-            Raylib.DrawText(note, px + (pw - nw) / 2, py + 48, 12, AccentCyan);
+            int nw = UiText.Measure(note, 12);
+            UiText.Draw(note, px + (pw - nw) / 2, py + 48, 12, AccentCyan);
         }
 
         int bx = px + 28;
         int bw = pw - 56;
         int y = py + (isOnline ? 72 : 62);
 
-        if (DrawButton(new Rectangle(bx, y, bw, 40), "CONTINUAR (ESC)", primary: true, fontSize: 16))
+        if (DrawButton(new Rectangle(bx, y, bw, 40), "CONTINUAR (ESC)", primary: true, fontSize: 16, focused: showFocus && pSel == 0) || (nav.Confirm && pSel == 0))
         {
             PlayClick();
             onResume();
@@ -827,35 +1068,38 @@ public sealed class MenuSystem
 
         // Volume row
         int volPct = (int)Math.Round(masterVolume * 100f);
-        Raylib.DrawText($"Audio: {(muted ? "MUDO" : $"{volPct}%")}", bx, y + 9, 15, Color.White);
-        if (DrawButton(new Rectangle(bx + 150, y, 52, 34), "-", fontSize: 18))
+        if (showFocus && pSel == 1) Raylib.DrawRectangle(bx - 4, y - 2, bw + 8, 38, new Color(36, 46, 62, 160));
+        UiText.Draw($"Áudio: {(muted ? "MUDO" : $"{volPct}%")}", bx, y + 9, 15, Color.White);
+        if (DrawButton(new Rectangle(bx + 150, y, 52, 34), "-", fontSize: 18) || (pSel == 1 && nav.Left))
             onChangeAudio(Math.Clamp(masterVolume - 0.1f, 0f, 1f), false);
-        if (DrawButton(new Rectangle(bx + 210, y, 52, 34), "+", fontSize: 18))
+        if (DrawButton(new Rectangle(bx + 210, y, 52, 34), "+", fontSize: 18) || (pSel == 1 && nav.Right))
             onChangeAudio(Math.Clamp(masterVolume + 0.1f, 0f, 1f), false);
-        if (DrawButton(new Rectangle(bx + 270, y, bw - 270, 34), muted ? "SOM" : "MUDO", danger: muted, fontSize: 14))
+        if (DrawButton(new Rectangle(bx + 270, y, bw - 270, 34), muted ? "SOM" : "MUDO", danger: muted, fontSize: 14) || (pSel == 1 && nav.Confirm))
             onChangeAudio(masterVolume, !muted);
         y += 46;
 
-        string presetLabel = activePreset == ControlPreset.ClassicFlash ? "Controles: CLASSICO FLASH" : "Controles: MODERNO WASD";
-        if (DrawButton(new Rectangle(bx, y, bw, 36), presetLabel, fontSize: 15))
+        string presetLabel = activePreset == ControlPreset.ClassicFlash ? "Controles: CLÁSSICO FLASH" : "Controles: MODERNO WASD";
+        if (DrawButton(new Rectangle(bx, y, bw, 36), presetLabel, fontSize: 15, focused: showFocus && pSel == 2) || (pSel == 2 && (nav.Confirm || nav.Left || nav.Right)))
         {
             PlayClick();
             onTogglePreset();
         }
         y += 44;
 
-        string kickLabel = jumpKickMode == JumpKickMode.RemakeEnhanced ? "Voadora: REMAKE (Recuo)" : "Voadora: FLASH CLASSICO";
-        if (DrawButton(new Rectangle(bx, y, bw, 36), kickLabel, fontSize: 15))
+        string kickLabel = jumpKickMode == JumpKickMode.RemakeEnhanced ? "Voadora: REMAKE (Recuo)" : "Voadora: FLASH CLÁSSICO";
+        if (DrawButton(new Rectangle(bx, y, bw, 36), kickLabel, fontSize: 15, focused: showFocus && pSel == 3) || (pSel == 3 && (nav.Confirm || nav.Left || nav.Right)))
         {
             PlayClick();
             onToggleJumpKick();
         }
         y += 48;
 
+        int exitIdx = 4;
         if (onRestartOrLobby != null)
         {
+            exitIdx = 5;
             string midLabel = screen == AppScreen.HostMatch ? "VOLTAR AO LOBBY (Todos)" : "REINICIAR PARTIDA";
-            if (DrawButton(new Rectangle(bx, y, bw, 38), midLabel, fontSize: 15))
+            if (DrawButton(new Rectangle(bx, y, bw, 38), midLabel, fontSize: 15, focused: showFocus && pSel == 4) || (pSel == 4 && nav.Confirm))
             {
                 PlayClick();
                 onRestartOrLobby();
@@ -868,7 +1112,7 @@ public sealed class MenuSystem
             : screen == AppScreen.ClientMatch
                 ? "DESCONECTAR (MENU)"
                 : "SAIR PARA MENU PRINCIPAL";
-        if (DrawButton(new Rectangle(bx, y, bw, 38), exitLabel, danger: true, fontSize: 15))
+        if (DrawButton(new Rectangle(bx, y, bw, 38), exitLabel, danger: true, fontSize: 15, focused: showFocus && pSel == exitIdx) || (pSel == exitIdx && nav.Confirm))
         {
             PlayClick(true);
             onExitToMenu();
@@ -878,13 +1122,13 @@ public sealed class MenuSystem
     private static void DrawStatusBanner(MenuState st, int sw, int sh)
     {
         if (st.StatusBannerTimer <= 0 || string.IsNullOrWhiteSpace(st.StatusBanner)) return;
-        int tw = Raylib.MeasureText(st.StatusBanner, 16);
+        int tw = UiText.Measure(st.StatusBanner, 15);
         int x = (sw - tw) / 2;
         int y = sh - 52;
         Color bg = st.StatusBannerIsInfo ? new Color(26, 98, 62, 240) : new Color(130, 42, 38, 240);
         Color border = st.StatusBannerIsInfo ? AccentGreen : AccentGold;
         Raylib.DrawRectangle(x - 16, y - 6, tw + 32, 30, bg);
         Raylib.DrawRectangleLines(x - 16, y - 6, tw + 32, 30, border);
-        Raylib.DrawText(st.StatusBanner, x, y, 16, Color.White);
+        UiText.Draw(st.StatusBanner, x, y, 15, Color.White);
     }
 }

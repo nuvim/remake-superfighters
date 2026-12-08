@@ -39,6 +39,7 @@ public sealed class MapRuntime
     public MapDef Map { get; }
     public B2World World { get; }
     public HitMask2D HitMask { get; }
+    public DroppedItemPolicy ItemPolicy { get; set; } = DroppedItemPolicy.ClassicFlash();
     public List<RopeVisual> Ropes { get; } = new();
     public List<ElevatorRuntime> Elevators { get; } = new();
     public Dictionary<string, B2Body> NamedBodies { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -815,8 +816,11 @@ public sealed class MapRuntime
         };
 
         // AS3 MapPremadeItems.as:2210-2259 — sleep-snap upright & empty-weapon (Ammo <= 0) fade/cleanup
+        // Driven by ItemPolicy (defaults = exact Flash 1:1; configurable for v2.0 persistent disarms)
+        var policy = ItemPolicy ?? DroppedItemPolicy.ClassicFlash();
         int state = 0; // 0 = flying, 1 = landed/snapped, 2 = empty fading
         double emptySettle = 0;
+        double landedAge = 0;
         double initialVx = velX;
         bool vxChanged = false;
         double fadeTimer = 0;
@@ -828,7 +832,7 @@ public sealed class MapRuntime
                 {
                     state = 1;
                 }
-                else if (weapon.Category == WeaponCategory.Firearm && weapon.Ammo <= 0)
+                else if (weapon.Category == WeaponCategory.Firearm && weapon.Ammo <= 0 && policy.EmptyFirearmFadeDurationTicks > 0)
                 {
                     if (!vxChanged)
                     {
@@ -838,7 +842,7 @@ public sealed class MapRuntime
                     else
                     {
                         emptySettle += gameSpeed;
-                        if (emptySettle > 12.0)
+                        if (emptySettle > policy.EmptyFirearmFadeDelayTicks)
                         {
                             state = 2;
                             fadeTimer = 0;
@@ -848,22 +852,54 @@ public sealed class MapRuntime
             }
             else if (state == 1)
             {
-                if (weapon.Category == WeaponCategory.Firearm && weapon.Ammo <= 0)
+                if (weapon.Category == WeaponCategory.Firearm && weapon.Ammo <= 0 && policy.DestroyEmptyFirearmOnSleep)
                 {
                     data.ForceDestruction();
                     return;
                 }
                 b.SetXForm(new B2Vec2(b.GetPosition().X, b.GetPosition().Y - 4.0 / B2Settings.PixelsPerMeter), 0);
                 b.PutToSleep();
-                data.UpdateFunction = null;
+                if (weapon.Category == WeaponCategory.Firearm && weapon.Ammo <= 0 && policy.EmptyFirearmFadeDurationTicks > 0)
+                {
+                    state = 3; // Persistent empty weapon timer (v2.0)
+                    emptySettle = 0;
+                }
+                else if (policy.LoadedWeaponDespawnTicks > 0)
+                {
+                    state = 4; // Optional loaded weapon despawn timer
+                    landedAge = 0;
+                }
+                else
+                {
+                    data.UpdateFunction = null;
+                }
             }
             else if (state == 2)
             {
+                double fadeDur = Math.Max(1.0, policy.EmptyFirearmFadeDurationTicks);
                 fadeTimer += gameSpeed;
-                data.VisualAlpha = Math.Clamp(1.0 - fadeTimer / 50.0, 0.0, 1.0);
-                if (fadeTimer >= 50.0)
+                data.VisualAlpha = Math.Clamp(1.0 - fadeTimer / fadeDur, 0.0, 1.0);
+                if (fadeTimer >= fadeDur)
                 {
                     data.ForceDestruction();
+                }
+            }
+            else if (state == 3)
+            {
+                emptySettle += gameSpeed;
+                if (emptySettle >= policy.EmptyFirearmFadeDelayTicks)
+                {
+                    state = 2;
+                    fadeTimer = 0;
+                }
+            }
+            else if (state == 4)
+            {
+                landedAge += gameSpeed;
+                if (landedAge >= policy.LoadedWeaponDespawnTicks)
+                {
+                    state = 2;
+                    fadeTimer = 0;
                 }
             }
         };

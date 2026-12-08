@@ -24,6 +24,20 @@ if (args.Any(a => a.Equals("--visual-audit", StringComparison.OrdinalIgnoreCase)
 var paths = ContentPaths.Discover();
 var content = ContentPaths.LoadRegistry(paths);
 
+if (args.Any(a => a.Equals("--export-sprites", StringComparison.OrdinalIgnoreCase)))
+{
+    string outDir = Path.Combine(paths.BaseRoot, "sprite_kit");
+    for (int i = 0; i < args.Length - 1; i++)
+    {
+        if (args[i].Equals("--out", StringComparison.OrdinalIgnoreCase))
+        {
+            outDir = Path.GetFullPath(args[i + 1]);
+            break;
+        }
+    }
+    return SpriteKitExporter.Export(content, outDir);
+}
+
 string? customSessionDir = null;
 string? recordVideoPath = null;
 int recordVideoFps = 30;
@@ -192,6 +206,11 @@ audio.Initialize();
 
 var inputMgr = new InputManager();
 inputMgr.LoadOrCreate(paths.ConfigPath);
+using var haptics = new GamepadHaptics
+{
+    Enabled = inputMgr.Pad.EnableRumble,
+    Intensity = inputMgr.Pad.RumbleIntensity
+};
 audio.MasterVolume = inputMgr.MasterVolume;
 audio.Muted = inputMgr.Muted;
 
@@ -264,9 +283,19 @@ void CleanupSessions()
 void StartLocalMatch(bool sandbox)
 {
     CleanupSessions();
-    string mapId = content.Maps.ContainsKey(menuState.SelectedMapId) ? menuState.SelectedMapId : content.Maps.Keys.First();
+    string mapId;
+    if (string.Equals(menuState.SelectedMapId, "random", StringComparison.OrdinalIgnoreCase) && content.Maps.Count > 0)
+    {
+        var keys = content.Maps.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToArray();
+        mapId = keys[Random.Shared.Next(keys.Length)];
+    }
+    else
+    {
+        mapId = content.Maps.ContainsKey(menuState.SelectedMapId) ? menuState.SelectedMapId : content.Maps.Keys.First();
+    }
     ulong seed = (ulong)Environment.TickCount64;
-    telemetry.ModeLabel = sandbox ? "sandbox" : (menuState.LocalVsBot || menuState.LocalExtraBots > 0 ? "local-bots" : "local-1v1");
+    int humanCount = sandbox ? 1 : Math.Clamp(menuState.LocalHumanCount, 1, InputManager.MaxLocalPlayers);
+    telemetry.ModeLabel = sandbox ? "sandbox" : (humanCount == 1 || menuState.LocalExtraBots > 0 ? $"local-{humanCount}p-bots" : $"local-{humanCount}p");
     localSim = new GameSimulation(content, mapId, seed: seed, telemetry: telemetry)
     {
         Replay = new ReplayRecorder(),
@@ -275,6 +304,7 @@ void StartLocalMatch(bool sandbox)
         GiveDefaultStartLoadout = !sandbox && menuState.GiveDefaultStartLoadout,
         JumpKickMode = inputMgr.JumpKickMode
     };
+    localSim.Rules.BotDifficulty = menuState.BotDifficulty;
 
     if (sandbox)
     {
@@ -290,40 +320,40 @@ void StartLocalMatch(bool sandbox)
     }
     else
     {
-        var spawns = new List<PlayerSpawnConfig>(2 + menuState.LocalExtraBots)
-        {
-            new()
-            {
-                PlayerId = 0,
-                Name = menuState.PlayerName,
-                CharacterIndex = menuState.Player1Char,
-                Team = menuState.LocalExtraBots > 0 ? 0 : 1,
-                IsBot = false
-            },
-            new()
-            {
-                PlayerId = 1,
-                Name = menuState.LocalVsBot ? "Bot 1" : "Player 2",
-                CharacterIndex = menuState.Player2Char,
-                Team = menuState.LocalExtraBots > 0 ? 0 : 2,
-                IsBot = menuState.LocalVsBot
-            }
-        };
+        int[] charChoices = { menuState.Player1Char, menuState.Player2Char, menuState.Player3Char, menuState.Player4Char };
+        bool isFfa = humanCount > 2 || menuState.LocalExtraBots > 0;
+        var spawns = new List<PlayerSpawnConfig>(Math.Max(2, humanCount) + menuState.LocalExtraBots);
 
-        for (int b = 0; b < menuState.LocalExtraBots; b++)
+        for (int hi = 0; hi < humanCount; hi++)
         {
-            int botNum = (menuState.LocalVsBot ? 2 : 1) + b;
             spawns.Add(new PlayerSpawnConfig
             {
-                PlayerId = 2 + b,
-                Name = $"Bot {botNum}",
-                CharacterIndex = ((menuState.Player2Char + b) % 8) + 1,
-                Team = 0,
+                PlayerId = hi,
+                Name = hi == 0 ? menuState.PlayerName : $"Player {hi + 1}",
+                CharacterIndex = charChoices[hi],
+                Team = isFfa ? 0 : (hi + 1),
+                IsBot = false
+            });
+        }
+
+        int botCount = (humanCount == 1 ? 1 : 0) + menuState.LocalExtraBots;
+        for (int b = 0; b < botCount; b++)
+        {
+            int pid = humanCount + b;
+            int charIdx = (humanCount == 1 && b == 0)
+                ? menuState.Player2Char
+                : ((menuState.Player2Char + b) % 8) + 1;
+            spawns.Add(new PlayerSpawnConfig
+            {
+                PlayerId = pid,
+                Name = $"Bot {b + 1}",
+                CharacterIndex = charIdx,
+                Team = isFfa ? 0 : 2,
                 IsBot = true
             });
         }
 
-        if (menuState.LocalVsBot || menuState.LocalExtraBots > 0)
+        if (botCount > 0)
             localBotDriver = new CombatBotDriver(seed ^ 0x517CC1B727220A95UL);
 
         localSim.ConfigurePlayers(spawns, startWithCountdown: true);
@@ -486,6 +516,19 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     bool inMatch = menuState.Screen is AppScreen.LocalMatch or AppScreen.SandboxMatch or AppScreen.HostMatch or AppScreen.ClientMatch;
     audio.UpdateMusic(inMatch, inMatch ? renderState.Slowmo : 1.0);
 
+    // Hot-plug detection for Xbox / PlayStation / Switch / USB controllers + XInput rumble fade
+    string? padToast = inputMgr.PollHotPlug();
+    if (padToast != null)
+        SetBanner(padToast, isInfo: true, seconds: 3.5);
+    haptics.Enabled = inputMgr.Pad.EnableRumble;
+    haptics.Intensity = inputMgr.Pad.RumbleIntensity;
+    haptics.Update(dt);
+
+    bool editingText = menuState.EditingName || menuState.EditingRoomName || menuState.EditingIp || !string.IsNullOrEmpty(menuState.RemappingGamepadAction);
+    MenuNavInput menuNav = (!inMatch || menuState.IsPaused)
+        ? inputMgr.PollMenuNavigation(dt, blockTextEditing: editingText)
+        : default;
+
     if (Raylib.IsKeyPressed(KeyboardKey.F8))
         recordWatermark = !recordWatermark;
 
@@ -500,10 +543,12 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     {
         if (Raylib.IsKeyPressed(KeyboardKey.F1)) debug.Enabled = !debug.Enabled;
         if (Raylib.IsKeyPressed(KeyboardKey.F2)) camCtrl.ShowAll = !camCtrl.ShowAll;
-        if (Raylib.IsKeyPressed(KeyboardKey.Escape))
+        if (Raylib.IsKeyPressed(KeyboardKey.Escape) || inputMgr.IsAnyGamepadPausePressed())
         {
             menuState.IsPaused = !menuState.IsPaused;
+            menuState.PauseNavIndex = 0;
             inputMgr.ResetLatches();
+            if (menuState.IsPaused) haptics.StopAll();
             audio.PlayGroup(menuState.IsPaused ? "CANCEL" : "ACCEPT");
         }
     }
@@ -535,14 +580,15 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     if (p0 != null) localSim.MapRuntime.SpawnPremadeObject("CRATE", (p0.PosX + p0.Facing * 28) / 30.0, (p0.PosY - 12) / 30.0);
                 }
             }
-            else if (localSim.Phase == RoundPhase.MatchOver && Raylib.IsKeyPressed(KeyboardKey.Enter))
+            else if (localSim.Phase == RoundPhase.MatchOver && (Raylib.IsKeyPressed(KeyboardKey.Enter) || (inputMgr.ConnectedGamepads.Count > 0 && Raylib.IsGamepadButtonPressed(inputMgr.ConnectedGamepads[0].Index, GamepadButton.RightFaceDown))))
             {
                 StartLocalMatch(sandbox: false);
                 continue;
             }
 
-            bool singleHuman = isSandbox || menuState.LocalVsBot;
-            inputMgr.PollRenderFrame(now, allowP1SinglePlayerFallback: singleHuman);
+            int activeHumans = isSandbox ? 1 : Math.Clamp(menuState.LocalHumanCount, 1, InputManager.MaxLocalPlayers);
+            bool singleHuman = isSandbox || activeHumans == 1;
+            inputMgr.PollRenderFrame(now, allowP1SinglePlayerFallback: singleHuman, localHumanCount: activeHumans);
 
             simAccumulator = Math.Min(simAccumulator + dt, GameSimulation.FixedTickSeconds * 3.0);
             int steps = 0;
@@ -558,9 +604,8 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 }
                 else
                 {
-                    localInputScratch.Add(inputMgr.ConsumePlayer1(localSim.Tick, 0, allowSinglePlayerFallback: menuState.LocalVsBot));
-                    if (!menuState.LocalVsBot)
-                        localInputScratch.Add(inputMgr.ConsumePlayer2(localSim.Tick, 1));
+                    for (int hi = 0; hi < activeHumans; hi++)
+                        localInputScratch.Add(inputMgr.ConsumeLocalPlayer(hi, localSim.Tick, hi, allowP1SinglePlayerFallback: singleHuman && hi == 0));
 
                     if (localBotDriver != null)
                     {
@@ -577,6 +622,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
 
                 localSim.Step(localInputScratch);
                 renderState.IngestSimEvents(localSim.LastTickEvents);
+                haptics.TriggerForSimEvents(localSim.LastTickEvents, inputMgr.ConnectedGamepadMask);
                 double tAud0 = clock.Elapsed.TotalMilliseconds;
                 simMs += tAud0 - tSim0;
                 audio.PlaySimEvents(localSim.LastTickEvents, localSim.Slowmo.Slowmotion);
@@ -612,6 +658,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 if (eventScratch.Count > 0)
                 {
                     renderState.IngestSimEvents(eventScratch);
+                    haptics.TriggerForSimEvents(eventScratch, inputMgr.ConnectedGamepadMask);
                     double tAud0 = clock.Elapsed.TotalMilliseconds;
                     simMs += tAud0 - tSim0;
                     audio.PlaySimEvents(eventScratch, hostServer.Simulation.Slowmo.Slowmotion);
@@ -622,7 +669,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     simMs += clock.Elapsed.TotalMilliseconds - tSim0;
                 }
 
-                if (!menuState.IsPaused && hostServer.Simulation.Phase == RoundPhase.MatchOver && Raylib.IsKeyPressed(KeyboardKey.Enter))
+                if (!menuState.IsPaused && hostServer.Simulation.Phase == RoundPhase.MatchOver && (Raylib.IsKeyPressed(KeyboardKey.Enter) || menuNav.Confirm))
                 {
                     hostServer.JumpKickMode = inputMgr.JumpKickMode;
                     hostServer.StartMatch(startWithCountdown: true);
@@ -711,6 +758,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
             {
                 telemetry.RecordRemoteSimEvents(eventScratch);
                 renderState.IngestSimEvents(eventScratch);
+                haptics.TriggerForSimEvents(eventScratch, inputMgr.ConnectedGamepadMask);
                 double tAud0 = clock.Elapsed.TotalMilliseconds;
                 audio.PlaySimEvents(eventScratch, netClient.LatestSnapshot.Slowmo);
                 audioMs += clock.Elapsed.TotalMilliseconds - tAud0;
@@ -741,14 +789,21 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 onHost: StartHostRoom,
                 onJoin: OpenJoinBrowser,
                 onControls: () => menuState.Screen = AppScreen.ControlsAndMods,
-                onExit: () => shouldExit = true);
+                onExit: () => shouldExit = true,
+                nav: menuNav,
+                connectedGamepads: inputMgr.ConnectedGamepads.Count,
+                activeBrand: inputMgr.LastActiveBrand,
+                showFocus: inputMgr.LastInputWasGamepad || menuNav.Up || menuNav.Down);
             break;
 
         case AppScreen.LocalSetup:
             menuUi.DrawLocalSetup(menuState, sw, sh,
                 classicFlashControls: inputMgr.ActivePreset == ControlPreset.ClassicFlash,
                 onStartLocal: () => pendingPostFrameAction = () => StartLocalMatch(sandbox: false),
-                onBack: () => menuState.Screen = AppScreen.MainMenu);
+                onBack: () => menuState.Screen = AppScreen.MainMenu,
+                nav: menuNav,
+                getMapPreview: mid => content.Maps.TryGetValue(mid, out var md) ? renderer.GetOrLoadMapPreview(md) : null,
+                inputMgr: inputMgr);
             break;
 
         case AppScreen.JoinBrowser:
@@ -756,7 +811,9 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 lanBrowser?.GetActiveRooms() ?? emptyRooms,
                 onConnect: ConnectToServer,
                 onBack: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; },
-                onError: msg => SetBanner(msg, isInfo: false));
+                onError: msg => SetBanner(msg, isInfo: false),
+                nav: menuNav,
+                showFocus: inputMgr.LastInputWasGamepad || menuNav.Up || menuNav.Down);
             break;
 
         case AppScreen.HostLobby:
@@ -827,7 +884,8 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                         hostServer.GiveDefaultStartLoadout = enabled;
                         hostServer.BroadcastLobby();
                         SetBanner(enabled ? "Equip. inicial: Pistola + 3 Granadas" : "Equip. inicial: Sem Armas", isInfo: true, seconds: 2.5);
-                    });
+                    },
+                    nav: menuNav);
             }
             break;
 
@@ -850,6 +908,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     onChangeRounds: null,
                     onStartMatch: null,
                     onLeave: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; },
+                    nav: menuNav,
                     isConnecting: connecting,
                     connectingEndpoint: netClient.ConnectedEndpointLabel,
                     connectingElapsedSec: netClient.ConnectingElapsedSeconds);
@@ -878,7 +937,20 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 () => menuState.Screen = AppScreen.MainMenu,
                 masterVolume: inputMgr.MasterVolume,
                 muted: inputMgr.Muted,
-                onChangeAudio: ApplyAudioSettings);
+                onChangeAudio: ApplyAudioSettings,
+                inputMgr: inputMgr,
+                onTestRumble: () =>
+                {
+                    if (inputMgr.ConnectedGamepads.Count == 0)
+                        SetBanner("Conecte um controle Xbox/XInput para testar a vibração!", isInfo: false, seconds: 2.5);
+                    else
+                    {
+                        haptics.Enabled = true;
+                        haptics.Trigger(inputMgr.ConnectedGamepads[0].Index, 0.7f, 0.6f, 0.28);
+                        SetBanner("Pulso de vibração enviado ao Controle #1!", isInfo: true, seconds: 2.0);
+                    }
+                },
+                nav: menuNav);
             break;
 
         case AppScreen.LocalMatch:
@@ -909,11 +981,15 @@ while (!shouldExit && !Raylib.WindowShouldClose())
             bool isSpec = menuState.Screen == AppScreen.ClientMatch && (netClient?.IsSpectating ?? false);
             string? noticeTxt = menuState.StatusBannerTimer > 0 ? menuState.StatusBanner : null;
 
+            string? padPrompt = inputMgr.LastInputWasGamepad && inputMgr.ConnectedGamepads.Count > 0
+                ? GamepadMath.BuildHudPrompt(inputMgr.LastActiveBrand, inputMgr.Pad.Preset)
+                : null;
             hud.DrawScreenHud(renderState, sw, sh, bugMarker, netTag, ping,
                 classicFlashControls: inputMgr.ActivePreset == ControlPreset.ClassicFlash,
                 canRematch: canRematch,
                 isSpectating: isSpec,
-                noticeBanner: noticeTxt);
+                noticeBanner: noticeTxt,
+                gamepadFooterPrompt: padPrompt);
 
             if (debug.Enabled || bugMarker.ForceDebugOverlayForCapture)
             {
@@ -960,7 +1036,10 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                         }
                     },
                     onRestartOrLobby: midAction,
-                    onExitToMenu: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; });
+                    onExitToMenu: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; },
+                    navState: menuState,
+                    nav: menuNav,
+                    showFocus: inputMgr.LastInputWasGamepad);
             }
 
             uiMs = clock.Elapsed.TotalMilliseconds - tWorldDone;

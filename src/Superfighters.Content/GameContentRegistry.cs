@@ -22,6 +22,8 @@ public sealed class GameContentRegistry
     // Ordered highest priority first (mods override base, base overrides decompiled/assets)
     private readonly List<string> _assetSearchRoots = new();
 
+    public IReadOnlyList<string> AssetSearchRoots => _assetSearchRoots;
+
     public void AddAssetSearchRoot(string rootPath)
     {
         if (!string.IsNullOrWhiteSpace(rootPath) && Directory.Exists(rootPath))

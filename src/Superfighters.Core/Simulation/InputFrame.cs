@@ -21,7 +21,11 @@ public enum InputButtons : ushort
     Kneel = 1 << 9,
     Sprint = 1 << 10,
     Drop = 1 << 11,
-    Pickup = 1 << 12
+    Pickup = 1 << 12,
+    // Reserved v2.0 Deluxe action bits (zero extra bytes in ushort wire mask)
+    Block = 1 << 13,
+    Interact = 1 << 14,
+    AltAction = 1 << 15
 }
 
 public struct InputFrame

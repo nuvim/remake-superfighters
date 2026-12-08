@@ -20,11 +20,14 @@ public sealed class FlashSpriteRenderer : IDisposable
     private readonly Dictionary<(string Folder, int Frame), Texture2D?> _folderFrameCache = new();
     private readonly Dictionary<string, Texture2D?> _cleanWeaponCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, SubSpriteDef> _subSpritesById = new();
+    private readonly LooseSpriteAtlas _looseAtlas = new();
     private readonly HashSet<int> _highlightedWeapons = new();
     private readonly HashSet<string> _reportedMissing = new(StringComparer.OrdinalIgnoreCase);
+    private bool _looseAtlasBuilt;
 
     public int LoadedTextureCount => _textures.Values.Count(t => t.HasValue && t.Value.Id > 0);
-    public int LoadedAtlasCount => _atlasTextures.Values.Count(t => t.HasValue && t.Value.Id > 0);
+    public int LoadedAtlasCount => _atlasTextures.Values.Count(t => t.HasValue && t.Value.Id > 0) + _looseAtlas.DynamicAtlasPageCount;
+    public int LooseOverrideFrameCount => _looseAtlas.PackedCharacterFrames;
     public int MissingSpriteCount => _reportedMissing.Count;
 
     public FlashSpriteRenderer(GameContentRegistry content, TelemetryLogger? telemetry = null)
@@ -232,6 +235,14 @@ public sealed class FlashSpriteRenderer : IDisposable
         }
 
         string? full2 = _content.ResolveAssetPath($"{folder}/2.png");
+        return GetOrLoadOutlinedWeaponFromFile(cacheKey, full1, full2, spriteFolder);
+    }
+
+    private Texture2D? GetOrLoadOutlinedWeaponFromFile(string cacheKey, string full1, string? full2, string? fastKey = null)
+    {
+        if (_textures.TryGetValue(cacheKey, out var already))
+            return already;
+
         Image img1 = Raylib.LoadImage(full1);
         if (img1.Width <= 0 || img1.Height <= 0)
         {
@@ -359,8 +370,35 @@ public sealed class FlashSpriteRenderer : IDisposable
 
         Raylib.SetTextureFilter(tex, TextureFilter.Point);
         _textures[cacheKey] = tex;
-        _cleanWeaponCache[spriteFolder] = tex;
+        if (fastKey != null) _cleanWeaponCache[fastKey] = tex;
         return tex;
+    }
+
+    private Texture2D? GetOrLoadDirectFileTexture(string fullPath)
+    {
+        string key = $"abs:{fullPath}";
+        if (_textures.TryGetValue(key, out var cached))
+            return cached;
+        if (!File.Exists(fullPath))
+        {
+            _textures[key] = null;
+            return null;
+        }
+        Texture2D tex = Raylib.LoadTexture(fullPath);
+        if (tex.Id == 0)
+        {
+            _textures[key] = null;
+            return null;
+        }
+        Raylib.SetTextureFilter(tex, TextureFilter.Point);
+        _textures[key] = tex;
+        return tex;
+    }
+
+    public Texture2D? GetOrLoadMapPreview(MapDef map)
+    {
+        string? rel = !string.IsNullOrWhiteSpace(map.ThumbnailImage) ? map.ThumbnailImage : map.BackgroundImage;
+        return string.IsNullOrWhiteSpace(rel) ? null : GetOrLoadTexture(rel, reportMissing: false);
     }
 
     /// <summary>
@@ -371,10 +409,21 @@ public sealed class FlashSpriteRenderer : IDisposable
     {
         int verified = 0;
 
-        // 1. Map background
+        // 0. Build hybrid 3-tier loose folder sprite atlas once (mods/ -> assets/custom/ -> base 600x400 atlas)
+        if (!_looseAtlasBuilt)
+        {
+            _looseAtlas.Build(_content);
+            _looseAtlasBuilt = true;
+        }
+
+        // 1. Map background (+ optional foreground overlay)
         if (!string.IsNullOrWhiteSpace(map.BackgroundImage))
         {
             if (GetOrLoadTexture(map.BackgroundImage).HasValue) verified++;
+        }
+        if (!string.IsNullOrWhiteSpace(map.ForegroundImage))
+        {
+            if (GetOrLoadTexture(map.ForegroundImage, reportMissing: false).HasValue) verified++;
         }
 
         // 2. All 8 characters + player_burnt + player_blood overlays × every mapped animation layer (+ inner HELPMC/DOLL)
@@ -651,13 +700,38 @@ public sealed class FlashSpriteRenderer : IDisposable
         {
             DrawParticle(world.Particles[i]);
         }
+
+        // 9. Optional map foreground layer (Flash levels_front drawn above fighters/objects)
+        if (world.Map != null && !string.IsNullOrWhiteSpace(world.Map.ForegroundImage))
+        {
+            var fg = GetOrLoadTexture(world.Map.ForegroundImage, reportMissing: false);
+            if (fg.HasValue)
+            {
+                float fx = (float)(1.0 + world.Map.BackgroundOffsetX);
+                float fy = (float)(1.0 + world.Map.BackgroundOffsetY);
+                Raylib.DrawTexture(fg.Value, (int)fx, (int)fy, Color.White);
+            }
+        }
     }
 
     private void DrawDynamicBody(RenderBodyState b, double timeSeconds, bool highlightedWeapon = false)
     {
         float deg = (float)(b.AngleRad * (180.0 / Math.PI));
         Texture2D? tex = null;
-        if (!string.IsNullOrWhiteSpace(b.SpriteFolder))
+        if (b.IsWeaponDrop)
+        {
+            string? overridePath = _looseAtlas.TryGetWeaponOverridePath(b.PremadeType);
+            if (overridePath != null)
+                tex = GetOrLoadOutlinedWeaponFromFile($"loose_wpn:{overridePath}", overridePath, null);
+        }
+        else
+        {
+            string? objOverride = _looseAtlas.TryGetObjectOverridePath(b.PremadeType, b.VisualFrame);
+            if (objOverride != null)
+                tex = GetOrLoadDirectFileTexture(objOverride);
+        }
+
+        if (!tex.HasValue && !string.IsNullOrWhiteSpace(b.SpriteFolder))
         {
             if (b.IsWeaponDrop)
             {
@@ -816,15 +890,34 @@ public sealed class FlashSpriteRenderer : IDisposable
         bool useBurntSprite = p.Burned && _content.SpriteDatabase.Characters.ContainsKey("player_burnt");
         string activeKey = useBurntSprite ? "player_burnt" : p.CharacterKey;
 
-        if (!_content.SpriteDatabase.Characters.TryGetValue(activeKey, out var charSprite))
-            return;
-
         byte alphaByte = (byte)Math.Clamp((int)(p.Alpha * 255), 0, 255);
         Color tint = p.Burned
             ? new Color((byte)22, (byte)20, (byte)20, alphaByte)
             : p.BurnState >= 15
                 ? new Color((byte)255, (byte)175, (byte)125, alphaByte)
                 : new Color((byte)255, (byte)255, (byte)255, alphaByte);
+
+        // Tier 1 & 2: Check packed loose folder override (mods/<mod>/sprites/characters/<char>/<ANIM>/<frame>.png or assets/custom/...)
+        if (!useBurntSprite && _looseAtlas.TryGetCharacterFrame(p.CharacterKey, p.Animation, p.AnimFrame, out var looseFrame))
+        {
+            bool flipX = p.Facing < 0;
+            float drawW = looseFrame.SourceRect.Width * looseFrame.Scale;
+            float drawH = looseFrame.SourceRect.Height * looseFrame.Scale;
+            float origX = flipX ? (drawW - looseFrame.AnchorX * looseFrame.Scale) : (looseFrame.AnchorX * looseFrame.Scale);
+            float origY = looseFrame.AnchorY * looseFrame.Scale;
+            var src = new Rectangle(
+                looseFrame.SourceRect.X,
+                looseFrame.SourceRect.Y,
+                flipX ? -looseFrame.SourceRect.Width : looseFrame.SourceRect.Width,
+                looseFrame.SourceRect.Height);
+            var dst = new Rectangle((float)p.PosX, (float)p.PosY, drawW, drawH);
+            float rotDeg = (float)(p.HelpRotation != 0 ? (flipX ? -p.HelpRotation : p.HelpRotation) : 0.0);
+            Raylib.DrawTexturePro(looseFrame.Texture, src, dst, new Vector2(origX, origY), rotDeg, tint);
+            return;
+        }
+
+        if (!_content.SpriteDatabase.Characters.TryGetValue(activeKey, out var charSprite))
+            return;
 
         DrawCharacterSprite(p, charSprite, tint);
 
@@ -846,9 +939,13 @@ public sealed class FlashSpriteRenderer : IDisposable
 
     private void DrawCharacterSprite(RenderPlayerState p, CharacterSpriteDef charSprite, Color tint)
     {
-        if (!charSprite.Labels.TryGetValue(p.Animation, out var labelEntry) &&
-            !charSprite.Labels.TryGetValue("IDLE", out labelEntry))
-            return;
+        if (!charSprite.Labels.TryGetValue(p.Animation, out var labelEntry))
+        {
+            string fallback = SpriteAtlasShelfPacker.ResolveFallbackLabel(p.Animation);
+            if (!charSprite.Labels.TryGetValue(fallback, out labelEntry) &&
+                !charSprite.Labels.TryGetValue("IDLE", out labelEntry))
+                return;
+        }
 
         // Multi-layer SWF timeline composition (sorted by depth ascending):
         // AIM_* frames draw depth=1 ANIM (armless/headless torso) + depth=3 ANIM_WPN (rotating head+arms+gun).
@@ -1154,6 +1251,7 @@ public sealed class FlashSpriteRenderer : IDisposable
 
     public void Dispose()
     {
+        _looseAtlas.Dispose();
         foreach (var tex in _textures.Values)
         {
             if (tex.HasValue && tex.Value.Id > 0)

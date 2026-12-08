@@ -28,11 +28,6 @@ public sealed class PlayerKeyBindings
     public KeyboardKey Drop { get; set; }
     public KeyboardKey Powerup { get; set; }
 
-    /// <summary>
-    /// Exact original Flash Superfighters Player 1 layout (Options.as:101-114):
-    /// Arrows (UP=Jump, DOWN=Kneel/Roll/Dive), N=Melee, M=Aim/Fire, Comma=Throw, Period=Powerup,
-    /// double-tap Left/Right=Sprint (RightShift optional hold-sprint), auto-pickup + DOWN+N=Swap.
-    /// </summary>
     public static PlayerKeyBindings ClassicFlashPlayer1() => new()
     {
         Left = KeyboardKey.Left,
@@ -50,11 +45,6 @@ public sealed class PlayerKeyBindings
         Powerup = KeyboardKey.Period
     };
 
-    /// <summary>
-    /// Exact original Flash Superfighters Player 2 layout (Options.as:116-129):
-    /// WASD (W=Jump, S=Kneel/Roll/Dive), 1=Melee, 2=Aim/Fire, 3=Throw, 4=Powerup,
-    /// double-tap A/D=Sprint (LeftShift optional hold-sprint), auto-pickup + S+1=Swap.
-    /// </summary>
     public static PlayerKeyBindings ClassicFlashPlayer2() => new()
     {
         Left = KeyboardKey.A,
@@ -110,12 +100,50 @@ public sealed class PlayerKeyBindings
     public static PlayerKeyBindings DefaultPlayer2() => ClassicFlashPlayer2();
 }
 
+public sealed class GamepadBindings
+{
+    public GamepadPreset Preset { get; set; } = GamepadPreset.ModernAction;
+    public float Deadzone { get; set; } = 0.24f;
+    public bool LeftStickUpToJump { get; set; }
+    public bool EnableRightStickAim { get; set; } = true;
+    public bool EnableRumble { get; set; } = true;
+    public float RumbleIntensity { get; set; } = 0.75f;
+    public bool RightTriggerAxisFires { get; set; } = true;
+    public bool LeftTriggerAxisPowerup { get; set; } = true;
+
+    public GamepadButton Jump { get; set; } = GamepadButton.RightFaceDown;       // A / Cross
+    public GamepadButton Melee { get; set; } = GamepadButton.RightFaceLeft;      // X / Square
+    public GamepadButton Fire { get; set; } = GamepadButton.RightFaceRight;      // B / Circle (+ RT)
+    public GamepadButton Throw { get; set; } = GamepadButton.RightTrigger1;      // RB / R1
+    public GamepadButton Pickup { get; set; } = GamepadButton.RightFaceUp;       // Y / Triangle
+    public GamepadButton Sprint { get; set; } = GamepadButton.LeftTrigger1;      // LB / L1
+    public GamepadButton Powerup { get; set; } = GamepadButton.LeftTrigger2;     // LT / L2
+    public GamepadButton Drop { get; set; } = GamepadButton.MiddleLeft;          // View / Share
+    public GamepadButton Pause { get; set; } = GamepadButton.MiddleRight;        // Start / Options
+
+    public static GamepadBindings ModernAction() => new();
+
+    public static GamepadBindings ClassicArcade() => new()
+    {
+        Preset = GamepadPreset.ClassicArcade,
+        Jump = GamepadButton.RightFaceDown,
+        Melee = GamepadButton.RightFaceLeft,
+        Fire = GamepadButton.RightFaceRight,
+        Throw = GamepadButton.RightFaceUp,
+        Sprint = GamepadButton.RightTrigger2,
+        Pickup = GamepadButton.LeftTrigger1,
+        Drop = GamepadButton.RightTrigger1,
+        Powerup = GamepadButton.LeftTrigger2,
+        RightTriggerAxisFires = false,
+        LeftTriggerAxisPowerup = true
+    };
+}
+
 public sealed class InputConfigFile
 {
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
 
-    // Must default to 0 (NOT CurrentSchemaVersion) so legacy schema-less keybindings.json files
-    // do not silently bypass migration while claiming ActivePreset = ClassicFlash.
+    // Must default to 0 so legacy schema-less keybindings.json files trigger clean migration.
     public int SchemaVersion { get; set; }
     public ControlPreset Preset { get; set; } = ControlPreset.ClassicFlash;
     public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
@@ -123,16 +151,70 @@ public sealed class InputConfigFile
     public bool Muted { get; set; }
     public PlayerKeyBindings? Player1 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings? Player2 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer2();
+    public GamepadBindings? Gamepad { get; set; } = GamepadBindings.ModernAction();
+}
+
+public readonly record struct ConnectedGamepadInfo(int Index, string Name, GamepadBrand Brand);
+
+public struct MenuNavInput
+{
+    public bool Up;
+    public bool Down;
+    public bool Left;
+    public bool Right;
+    public bool Confirm;
+    public bool Cancel;
+    public bool Pause;
+    public bool PrevTab;
+    public bool NextTab;
+    public bool ActionX;
+    public bool ActionY;
+    public bool AnyGamepadPressed;
 }
 
 /// <summary>
-/// Reads live keyboard & gamepad input for up to 2 local players with 60Hz->24Hz edge-latching
-/// and saves/loads keybindings.json (defaulting to authentic Classic Flash controls).
+/// Full keyboard + console-grade multi-gamepad input manager (up to 4 local human fighters,
+/// up to 8 tracked gamepads with hot-plug detection, brand/glyph detection, radial deadzone,
+/// right-stick aiming, analog trigger normalization, menu navigation with hold-repeat,
+/// live button remapping, and safe keybindings.json v3 -> v4 auto-migration).
 /// </summary>
 public sealed class InputManager
 {
-    private readonly InputEdgeLatch _p1Latch = new();
-    private readonly InputEdgeLatch _p2Latch = new();
+    public const int MaxLocalPlayers = 4;
+    public const int MaxTrackedGamepads = 8;
+
+    private static readonly GamepadButton[] RemappableButtons =
+    {
+        GamepadButton.RightFaceDown,
+        GamepadButton.RightFaceRight,
+        GamepadButton.RightFaceLeft,
+        GamepadButton.RightFaceUp,
+        GamepadButton.LeftTrigger1,
+        GamepadButton.RightTrigger1,
+        GamepadButton.LeftTrigger2,
+        GamepadButton.RightTrigger2,
+        GamepadButton.LeftThumb,
+        GamepadButton.RightThumb,
+        GamepadButton.MiddleLeft,
+        GamepadButton.MiddleRight
+    };
+
+    private readonly InputEdgeLatch[] _latches =
+    {
+        new(), new(), new(), new()
+    };
+    private readonly bool[] _padConnected = new bool[MaxTrackedGamepads];
+    private readonly string[] _padNames = new string[MaxTrackedGamepads];
+    private readonly GamepadBrand[] _padBrands = new GamepadBrand[MaxTrackedGamepads];
+    private readonly bool[] _ltSeenNeg = new bool[MaxTrackedGamepads];
+    private readonly bool[] _rtSeenNeg = new bool[MaxTrackedGamepads];
+    private readonly List<ConnectedGamepadInfo> _connectedList = new(MaxTrackedGamepads);
+    private bool _hotPlugInitialized;
+
+    private double _navRepeatTimerY;
+    private int _navHeldDirY;
+    private double _navRepeatTimerX;
+    private int _navHeldDirX;
     private string? _configPath;
 
     public ControlPreset ActivePreset { get; private set; } = ControlPreset.ClassicFlash;
@@ -141,6 +223,16 @@ public sealed class InputManager
     public bool Muted { get; private set; }
     public PlayerKeyBindings P1 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings P2 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer2();
+    public GamepadBindings Pad { get; private set; } = GamepadBindings.ModernAction();
+
+    /// <summary>True when the most recent user button/stick press came from a gamepad (drives HUD prompts).</summary>
+    public bool LastInputWasGamepad { get; private set; }
+    public GamepadBrand LastActiveBrand { get; private set; } = GamepadBrand.Xbox;
+    public int ConnectedGamepadMask { get; private set; }
+    public IReadOnlyList<ConnectedGamepadInfo> ConnectedGamepads => _connectedList;
+
+    /// <summary>When true, P1 uses Keyboard 1 + Pad 0; when false (e.g. 1 keyboard + 1 pad for 2P), P2 gets Pad 0!</summary>
+    public bool SharePad0WithP1 { get; set; } = true;
 
     public void LoadOrCreate(string configPath)
     {
@@ -150,7 +242,7 @@ public sealed class InputManager
             if (File.Exists(configPath))
             {
                 var loaded = JsonSerializer.Deserialize<InputConfigFile>(File.ReadAllText(configPath));
-                if (loaded != null && loaded.SchemaVersion >= InputConfigFile.CurrentSchemaVersion)
+                if (loaded != null && loaded.SchemaVersion >= 3)
                 {
                     ActivePreset = loaded.Preset;
                     JumpKickMode = loaded.JumpKickMode;
@@ -159,6 +251,12 @@ public sealed class InputManager
                     bool isModern = ActivePreset == ControlPreset.ModernWasd;
                     P1 = loaded.Player1 ?? (isModern ? PlayerKeyBindings.ModernWasdPlayer1() : PlayerKeyBindings.ClassicFlashPlayer1());
                     P2 = loaded.Player2 ?? (isModern ? PlayerKeyBindings.ModernWasdPlayer2() : PlayerKeyBindings.ClassicFlashPlayer2());
+                    Pad = loaded.Gamepad ?? GamepadBindings.ModernAction();
+                    Pad.Deadzone = Math.Clamp(Pad.Deadzone, 0.10f, 0.55f);
+                    Pad.RumbleIntensity = Math.Clamp(Pad.RumbleIntensity, 0f, 1f);
+
+                    if (loaded.SchemaVersion < InputConfigFile.CurrentSchemaVersion)
+                        Save(configPath); // Seamless v3 -> v4 migration keeping all user settings
                     return;
                 }
             }
@@ -182,6 +280,30 @@ public sealed class InputManager
     {
         JumpKickMode = mode;
         if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    public void ApplyGamepadPreset(GamepadPreset preset, bool save = true)
+    {
+        float dz = Pad.Deadzone;
+        bool upJump = Pad.LeftStickUpToJump;
+        bool rAim = Pad.EnableRightStickAim;
+        bool rumble = Pad.EnableRumble;
+        float rumbleInt = Pad.RumbleIntensity;
+
+        Pad = preset == GamepadPreset.ClassicArcade ? GamepadBindings.ClassicArcade() : GamepadBindings.ModernAction();
+        Pad.Deadzone = dz;
+        Pad.LeftStickUpToJump = upJump;
+        Pad.EnableRightStickAim = rAim;
+        Pad.EnableRumble = rumble;
+        Pad.RumbleIntensity = rumbleInt;
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    public void SaveCurrent()
+    {
+        if (!string.IsNullOrWhiteSpace(_configPath))
             Save(_configPath);
     }
 
@@ -216,7 +338,8 @@ public sealed class InputManager
                 MasterVolume = MasterVolume,
                 Muted = Muted,
                 Player1 = P1,
-                Player2 = P2
+                Player2 = P2,
+                Gamepad = Pad
             };
             File.WriteAllText(configPath, JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true }));
         }
@@ -227,31 +350,243 @@ public sealed class InputManager
 
     public void ResetLatches()
     {
-        _p1Latch.Reset();
-        _p2Latch.Reset();
+        for (int i = 0; i < _latches.Length; i++)
+            _latches[i].Reset();
+    }
+
+    /// <summary>
+    /// Refreshes connected gamepads (0..7) and returns a toast message whenever a pad connects/disconnects.
+    /// </summary>
+    public string? PollHotPlug()
+    {
+        _connectedList.Clear();
+        int mask = 0;
+        string? toast = null;
+
+        for (int i = 0; i < MaxTrackedGamepads; i++)
+        {
+            bool avail = Raylib.IsGamepadAvailable(i);
+            if (avail)
+            {
+                mask |= 1 << i;
+                string rawName = Raylib.GetGamepadName_(i);
+                if (string.IsNullOrWhiteSpace(rawName)) rawName = $"Gamepad {i + 1}";
+                var brand = GamepadMath.DetectBrand(rawName);
+                _padNames[i] = rawName;
+                _padBrands[i] = brand;
+                _connectedList.Add(new ConnectedGamepadInfo(i, rawName, brand));
+
+                if (_hotPlugInitialized && !_padConnected[i])
+                {
+                    LastActiveBrand = brand;
+                    toast = $"Controle {i + 1} conectado [{GamepadMath.GetBrandTag(brand)}]: {ShortPadName(rawName)}";
+                }
+            }
+            else if (_hotPlugInitialized && _padConnected[i])
+            {
+                _ltSeenNeg[i] = false;
+                _rtSeenNeg[i] = false;
+                toast = $"Controle {i + 1} desconectado.";
+            }
+            _padConnected[i] = avail;
+        }
+
+        ConnectedGamepadMask = mask;
+        _hotPlugInitialized = true;
+        return toast;
+    }
+
+    public bool IsAnyGamepadPausePressed()
+    {
+        for (int i = 0; i < _connectedList.Count; i++)
+        {
+            int idx = _connectedList[i].Index;
+            if (Raylib.IsGamepadButtonPressed(idx, Pad.Pause))
+            {
+                MarkGamepadActive(idx);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// Samples unified gamepad UI navigation (D-pad + left stick with smooth repeat + A/B/LB/RB/X/Y/Start).
+    /// </summary>
+    public MenuNavInput PollMenuNavigation(double dtSeconds, bool blockTextEditing = false)
+    {
+        var nav = new MenuNavInput();
+        if (Raylib.GetKeyPressed() != 0)
+            LastInputWasGamepad = false;
+
+        int heldY = 0;
+        int heldX = 0;
+
+        for (int i = 0; i < _connectedList.Count; i++)
+        {
+            int pad = _connectedList[i].Index;
+            var (lx, ly, _) = GamepadMath.ApplyRadialDeadzone(
+                Raylib.GetGamepadAxisMovement(pad, GamepadAxis.LeftX),
+                Raylib.GetGamepadAxisMovement(pad, GamepadAxis.LeftY),
+                MathF.Max(Pad.Deadzone, 0.30f));
+
+            if (Raylib.IsGamepadButtonDown(pad, GamepadButton.LeftFaceUp) || ly < -0.50f) heldY = -1;
+            else if (Raylib.IsGamepadButtonDown(pad, GamepadButton.LeftFaceDown) || ly > 0.50f) heldY = 1;
+
+            if (Raylib.IsGamepadButtonDown(pad, GamepadButton.LeftFaceLeft) || lx < -0.50f) heldX = -1;
+            else if (Raylib.IsGamepadButtonDown(pad, GamepadButton.LeftFaceRight) || lx > 0.50f) heldX = 1;
+
+            if (Raylib.IsGamepadButtonPressed(pad, GamepadButton.RightFaceDown)) { nav.Confirm = true; nav.AnyGamepadPressed = true; MarkGamepadActive(pad); }
+            if (Raylib.IsGamepadButtonPressed(pad, GamepadButton.RightFaceRight)) { nav.Cancel = true; nav.AnyGamepadPressed = true; MarkGamepadActive(pad); }
+            if (Raylib.IsGamepadButtonPressed(pad, Pad.Pause)) { nav.Pause = true; nav.AnyGamepadPressed = true; MarkGamepadActive(pad); }
+            if (Raylib.IsGamepadButtonPressed(pad, GamepadButton.LeftTrigger1)) { nav.PrevTab = true; nav.AnyGamepadPressed = true; MarkGamepadActive(pad); }
+            if (Raylib.IsGamepadButtonPressed(pad, GamepadButton.RightTrigger1)) { nav.NextTab = true; nav.AnyGamepadPressed = true; MarkGamepadActive(pad); }
+            if (Raylib.IsGamepadButtonPressed(pad, GamepadButton.RightFaceLeft)) { nav.ActionX = true; nav.AnyGamepadPressed = true; MarkGamepadActive(pad); }
+            if (Raylib.IsGamepadButtonPressed(pad, GamepadButton.RightFaceUp)) { nav.ActionY = true; nav.AnyGamepadPressed = true; MarkGamepadActive(pad); }
+        }
+
+        // Also allow keyboard Up/Down arrow menu selection when not typing in a text box
+        if (!blockTextEditing)
+        {
+            if (Raylib.IsKeyPressed(KeyboardKey.Up)) nav.Up = true;
+            if (Raylib.IsKeyPressed(KeyboardKey.Down)) nav.Down = true;
+        }
+
+        if (heldY != 0)
+        {
+            nav.AnyGamepadPressed = true;
+            LastInputWasGamepad = true;
+            if (heldY != _navHeldDirY)
+            {
+                _navHeldDirY = heldY;
+                _navRepeatTimerY = 0.36;
+                if (heldY < 0) nav.Up = true; else nav.Down = true;
+            }
+            else
+            {
+                _navRepeatTimerY -= dtSeconds;
+                if (_navRepeatTimerY <= 0)
+                {
+                    _navRepeatTimerY = 0.12;
+                    if (heldY < 0) nav.Up = true; else nav.Down = true;
+                }
+            }
+        }
+        else
+        {
+            _navHeldDirY = 0;
+            _navRepeatTimerY = 0;
+        }
+
+        if (heldX != 0)
+        {
+            nav.AnyGamepadPressed = true;
+            LastInputWasGamepad = true;
+            if (heldX != _navHeldDirX)
+            {
+                _navHeldDirX = heldX;
+                _navRepeatTimerX = 0.36;
+                if (heldX < 0) nav.Left = true; else nav.Right = true;
+            }
+            else
+            {
+                _navRepeatTimerX -= dtSeconds;
+                if (_navRepeatTimerX <= 0)
+                {
+                    _navRepeatTimerX = 0.12;
+                    if (heldX < 0) nav.Left = true; else nav.Right = true;
+                }
+            }
+        }
+        else
+        {
+            _navHeldDirX = 0;
+            _navRepeatTimerX = 0;
+        }
+
+        return nav;
+    }
+
+    public bool TryCaptureRemapButton(out GamepadButton captured)
+    {
+        for (int i = 0; i < _connectedList.Count; i++)
+        {
+            int pad = _connectedList[i].Index;
+            for (int b = 0; b < RemappableButtons.Length; b++)
+            {
+                var btn = RemappableButtons[b];
+                if (Raylib.IsGamepadButtonPressed(pad, btn))
+                {
+                    MarkGamepadActive(pad);
+                    captured = btn;
+                    return true;
+                }
+            }
+        }
+        captured = GamepadButton.Unknown;
+        return false;
+    }
+
+    public float GetNormalizedTrigger(int padIndex, bool rightTrigger)
+    {
+        if ((uint)padIndex >= MaxTrackedGamepads || !Raylib.IsGamepadAvailable(padIndex))
+            return 0f;
+        float raw = Raylib.GetGamepadAxisMovement(padIndex, rightTrigger ? GamepadAxis.RightTrigger : GamepadAxis.LeftTrigger);
+        if (raw < -0.05f)
+        {
+            if (rightTrigger) _rtSeenNeg[padIndex] = true;
+            else _ltSeenNeg[padIndex] = true;
+        }
+        bool seen = rightTrigger ? _rtSeenNeg[padIndex] : _ltSeenNeg[padIndex];
+        return GamepadMath.NormalizeTriggerAxis(raw, seen);
+    }
+
+    public string FormatGamepadButton(GamepadButton btn, GamepadBrand? brandOverride = null)
+    {
+        var brand = brandOverride ?? LastActiveBrand;
+        return btn switch
+        {
+            GamepadButton.RightFaceDown => GamepadMath.GetGlyph(brand, "South"),
+            GamepadButton.RightFaceRight => GamepadMath.GetGlyph(brand, "East"),
+            GamepadButton.RightFaceLeft => GamepadMath.GetGlyph(brand, "West"),
+            GamepadButton.RightFaceUp => GamepadMath.GetGlyph(brand, "North"),
+            GamepadButton.LeftTrigger1 => GamepadMath.GetGlyph(brand, "LB"),
+            GamepadButton.RightTrigger1 => GamepadMath.GetGlyph(brand, "RB"),
+            GamepadButton.LeftTrigger2 => GamepadMath.GetGlyph(brand, "LT"),
+            GamepadButton.RightTrigger2 => GamepadMath.GetGlyph(brand, "RT"),
+            GamepadButton.MiddleRight => GamepadMath.GetGlyph(brand, "Start"),
+            GamepadButton.MiddleLeft => GamepadMath.GetGlyph(brand, "Select"),
+            GamepadButton.LeftThumb => "[L3]",
+            GamepadButton.RightThumb => "[R3]",
+            _ => btn.ToString()
+        };
     }
 
     /// <summary>
     /// Must be called once every render frame (60+ FPS) so quick taps and double-taps
-    /// between 24 Hz simulation ticks are never missed.
+    /// between 24 Hz simulation ticks are never missed (for up to 4 local players).
     /// </summary>
-    public void PollRenderFrame(double nowSeconds, bool allowP1SinglePlayerFallback = false)
+    public void PollRenderFrame(double nowSeconds, bool allowP1SinglePlayerFallback = false, int localHumanCount = 2)
     {
-        _p1Latch.Poll(ReadLivePlayer1(allowP1SinglePlayerFallback), nowSeconds);
-        _p2Latch.Poll(ReadLivePlayer2(), nowSeconds);
+        int count = Math.Clamp(localHumanCount, 1, MaxLocalPlayers);
+        for (int slot = 0; slot < count; slot++)
+        {
+            _latches[slot].Poll(ReadLiveLocalSlot(slot, allowP1SinglePlayerFallback && slot == 0), nowSeconds);
+        }
+    }
+
+    public InputFrame ConsumeLocalPlayer(int slotIndex, int tick, int playerId, bool allowP1SinglePlayerFallback = false)
+    {
+        int slot = Math.Clamp(slotIndex, 0, MaxLocalPlayers - 1);
+        var live = ReadLiveLocalSlot(slot, allowP1SinglePlayerFallback && slot == 0);
+        return new InputFrame(tick, playerId, _latches[slot].Consume(live));
     }
 
     public InputFrame ConsumePlayer1(int tick, int playerId, bool allowSinglePlayerFallback = false)
-    {
-        var live = ReadLivePlayer1(allowSinglePlayerFallback);
-        return new InputFrame(tick, playerId, _p1Latch.Consume(live));
-    }
+        => ConsumeLocalPlayer(0, tick, playerId, allowSinglePlayerFallback);
 
     public InputFrame ConsumePlayer2(int tick, int playerId)
-    {
-        var live = ReadLivePlayer2();
-        return new InputFrame(tick, playerId, _p2Latch.Consume(live));
-    }
+        => ConsumeLocalPlayer(1, tick, playerId, allowP1SinglePlayerFallback: false);
 
     public InputFrame SamplePlayer1(int tick, int playerId, bool allowArrowFallback = false)
         => new(tick, playerId, ReadLivePlayer1(allowArrowFallback));
@@ -259,47 +594,65 @@ public sealed class InputManager
     public InputFrame SamplePlayer2(int tick, int playerId)
         => new(tick, playerId, ReadLivePlayer2());
 
+    public int GetAssignedGamepadIndex(int localSlot)
+    {
+        // When SharePad0WithP1 is false (1 keyboard for P1 + 1 controller for P2), P2 gets Pad 0, P3 gets Pad 1, P4 gets Pad 2
+        if (!SharePad0WithP1)
+            return localSlot == 0 ? -1 : localSlot - 1;
+        return localSlot;
+    }
+
+    private InputButtons ReadLiveLocalSlot(int slot, bool allowP1SinglePlayerFallback) => slot switch
+    {
+        0 => ReadLivePlayer1(allowP1SinglePlayerFallback),
+        1 => ReadLivePlayer2(),
+        2 => SampleGamepad(GetAssignedGamepadIndex(2)),
+        3 => SampleGamepad(GetAssignedGamepadIndex(3)),
+        _ => InputButtons.None
+    };
+
     private InputButtons ReadLivePlayer1(bool allowSinglePlayerFallback)
     {
-        var b = SampleKeyboard(P1);
+        var kb = SampleKeyboard(P1);
         if (allowSinglePlayerFallback)
         {
             if (ActivePreset == ControlPreset.ModernWasd)
             {
-                if (Raylib.IsKeyDown(KeyboardKey.Left)) b |= InputButtons.Left;
-                if (Raylib.IsKeyDown(KeyboardKey.Right)) b |= InputButtons.Right;
-                if (Raylib.IsKeyDown(KeyboardKey.Up)) b |= InputButtons.Up;
-                if (Raylib.IsKeyDown(KeyboardKey.Down)) b |= InputButtons.Down | InputButtons.Kneel;
-                if (Raylib.IsKeyDown(KeyboardKey.J)) b |= InputButtons.Melee;
-                if (Raylib.IsKeyDown(KeyboardKey.K)) b |= InputButtons.Fire;
-                if (Raylib.IsKeyDown(KeyboardKey.L)) b |= InputButtons.Throw;
+                if (Raylib.IsKeyDown(KeyboardKey.Left)) kb |= InputButtons.Left;
+                if (Raylib.IsKeyDown(KeyboardKey.Right)) kb |= InputButtons.Right;
+                if (Raylib.IsKeyDown(KeyboardKey.Up)) kb |= InputButtons.Up;
+                if (Raylib.IsKeyDown(KeyboardKey.Down)) kb |= InputButtons.Down | InputButtons.Kneel;
+                if (Raylib.IsKeyDown(KeyboardKey.J)) kb |= InputButtons.Melee;
+                if (Raylib.IsKeyDown(KeyboardKey.K)) kb |= InputButtons.Fire;
+                if (Raylib.IsKeyDown(KeyboardKey.L)) kb |= InputButtons.Throw;
             }
             else
             {
-                // In solo/online mode on Classic Flash, allow Space as extra Jump convenience without conflicting
-                if (Raylib.IsKeyDown(KeyboardKey.Space)) b |= InputButtons.Jump;
+                if (Raylib.IsKeyDown(KeyboardKey.Space)) kb |= InputButtons.Jump;
             }
         }
-        b |= SampleGamepad(0);
-        return b;
+        if (kb != InputButtons.None) LastInputWasGamepad = false;
+
+        int padIdx = allowSinglePlayerFallback ? 0 : GetAssignedGamepadIndex(0);
+        var gp = padIdx >= 0 ? SampleGamepad(padIdx) : InputButtons.None;
+        return kb | gp;
     }
 
     private InputButtons ReadLivePlayer2()
     {
-        var b = SampleKeyboard(P2);
+        var kb = SampleKeyboard(P2);
         if (ActivePreset == ControlPreset.ModernWasd)
         {
-            // Secondary laptop bindings when Modern preset is active without Numpad
-            if (Raylib.IsKeyDown(KeyboardKey.J)) b |= InputButtons.Melee;
-            if (Raylib.IsKeyDown(KeyboardKey.K)) b |= InputButtons.Fire;
-            if (Raylib.IsKeyDown(KeyboardKey.L)) b |= InputButtons.Throw;
-            if (Raylib.IsKeyDown(KeyboardKey.Enter)) b |= InputButtons.Jump;
-            if (Raylib.IsKeyDown(KeyboardKey.U)) b |= InputButtons.Pickup;
-            if (Raylib.IsKeyDown(KeyboardKey.O)) b |= InputButtons.Drop;
-            if (Raylib.IsKeyDown(KeyboardKey.P)) b |= InputButtons.Powerup;
+            if (Raylib.IsKeyDown(KeyboardKey.J)) kb |= InputButtons.Melee;
+            if (Raylib.IsKeyDown(KeyboardKey.K)) kb |= InputButtons.Fire;
+            if (Raylib.IsKeyDown(KeyboardKey.L)) kb |= InputButtons.Throw;
+            if (Raylib.IsKeyDown(KeyboardKey.Enter)) kb |= InputButtons.Jump;
+            if (Raylib.IsKeyDown(KeyboardKey.U)) kb |= InputButtons.Pickup;
+            if (Raylib.IsKeyDown(KeyboardKey.O)) kb |= InputButtons.Drop;
+            if (Raylib.IsKeyDown(KeyboardKey.P)) kb |= InputButtons.Powerup;
         }
-        b |= SampleGamepad(1);
-        return b;
+        int padIdx = GetAssignedGamepadIndex(1);
+        return kb | (padIdx >= 0 ? SampleGamepad(padIdx) : InputButtons.None);
     }
 
     private static InputButtons SampleKeyboard(PlayerKeyBindings k)
@@ -323,24 +676,75 @@ public sealed class InputManager
 
     private static bool IsDown(KeyboardKey key) => key != KeyboardKey.Null && Raylib.IsKeyDown(key);
 
-    private static InputButtons SampleGamepad(int padIndex)
+    private InputButtons SampleGamepad(int padIndex)
     {
-        if (!Raylib.IsGamepadAvailable(padIndex)) return InputButtons.None;
+        if ((uint)padIndex >= MaxTrackedGamepads || !Raylib.IsGamepadAvailable(padIndex))
+            return InputButtons.None;
+
         InputButtons b = InputButtons.None;
-        float lx = Raylib.GetGamepadAxisMovement(padIndex, GamepadAxis.LeftX);
-        float ly = Raylib.GetGamepadAxisMovement(padIndex, GamepadAxis.LeftY);
-        if (lx < -0.35f || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceLeft)) b |= InputButtons.Left;
-        if (lx > 0.35f || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceRight)) b |= InputButtons.Right;
-        if (ly < -0.45f || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceUp)) b |= InputButtons.Up;
-        if (ly > 0.45f || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceDown)) b |= InputButtons.Down | InputButtons.Kneel;
-        if (Raylib.IsGamepadButtonDown(padIndex, GamepadButton.RightFaceDown)) b |= InputButtons.Jump;
-        if (Raylib.IsGamepadButtonDown(padIndex, GamepadButton.RightFaceLeft)) b |= InputButtons.Melee;
-        if (Raylib.IsGamepadButtonDown(padIndex, GamepadButton.RightFaceRight) || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.RightTrigger2)) b |= InputButtons.Fire;
-        if (Raylib.IsGamepadButtonDown(padIndex, GamepadButton.RightFaceUp)) b |= InputButtons.Throw;
-        if (Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftTrigger1)) b |= InputButtons.Sprint;
-        if (Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftTrigger2)) b |= InputButtons.Powerup;
-        if (Raylib.IsGamepadButtonDown(padIndex, GamepadButton.RightTrigger1)) b |= InputButtons.Pickup;
-        if (Raylib.IsGamepadButtonDown(padIndex, GamepadButton.MiddleLeft)) b |= InputButtons.Drop;
+        var (lx, ly, _) = GamepadMath.ApplyRadialDeadzone(
+            Raylib.GetGamepadAxisMovement(padIndex, GamepadAxis.LeftX),
+            Raylib.GetGamepadAxisMovement(padIndex, GamepadAxis.LeftY),
+            Pad.Deadzone);
+
+        if (lx < -0.25f || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceLeft)) b |= InputButtons.Left;
+        if (lx > 0.25f || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceRight)) b |= InputButtons.Right;
+        if (ly < -0.35f || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceUp))
+        {
+            b |= InputButtons.Up;
+            if (Pad.LeftStickUpToJump && ly < -0.65f) b |= InputButtons.Jump;
+        }
+        if (ly > 0.35f || Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceDown))
+            b |= InputButtons.Down | InputButtons.Kneel;
+
+        if (IsPadDown(padIndex, Pad.Jump)) b |= InputButtons.Jump;
+        if (IsPadDown(padIndex, Pad.Melee)) b |= InputButtons.Melee;
+        if (IsPadDown(padIndex, Pad.Fire)) b |= InputButtons.Fire;
+        if (IsPadDown(padIndex, Pad.Throw)) b |= InputButtons.Throw;
+        if (IsPadDown(padIndex, Pad.Pickup)) b |= InputButtons.Pickup;
+        if (IsPadDown(padIndex, Pad.Sprint)) b |= InputButtons.Sprint;
+        if (IsPadDown(padIndex, Pad.Powerup)) b |= InputButtons.Powerup;
+        if (IsPadDown(padIndex, Pad.Drop)) b |= InputButtons.Drop;
+
+        // Analog triggers (handles Xbox/XInput/GLFW drivers reporting triggers on [-1, +1] axis only)
+        float rt = GetNormalizedTrigger(padIndex, rightTrigger: true);
+        float lt = GetNormalizedTrigger(padIndex, rightTrigger: false);
+        if (Pad.RightTriggerAxisFires && rt > 0.30f) b |= InputButtons.Fire;
+        if (Pad.Preset == GamepadPreset.ClassicArcade && rt > 0.30f) b |= InputButtons.Sprint;
+        if (Pad.LeftTriggerAxisPowerup && lt > 0.30f) b |= InputButtons.Powerup;
+
+        // Optional right-stick aiming pitch & turn control while aiming/holding Fire
+        if (Pad.EnableRightStickAim)
+        {
+            float rx = Raylib.GetGamepadAxisMovement(padIndex, GamepadAxis.RightX);
+            float ry = Raylib.GetGamepadAxisMovement(padIndex, GamepadAxis.RightY);
+            var aimBits = GamepadMath.ComputeRightStickAimButtons(rx, ry, Pad.Deadzone, (b & InputButtons.Fire) != 0);
+            if (aimBits != InputButtons.None)
+            {
+                // Right stick vertical takes priority for pitch while aiming
+                if ((aimBits & (InputButtons.Up | InputButtons.Down)) != 0)
+                    b = (b & ~(InputButtons.Up | InputButtons.Down)) | (aimBits & (InputButtons.Up | InputButtons.Down));
+                if ((aimBits & (InputButtons.Left | InputButtons.Right)) != 0)
+                    b = (b & ~(InputButtons.Left | InputButtons.Right)) | (aimBits & (InputButtons.Left | InputButtons.Right));
+            }
+        }
+
+        if (b != InputButtons.None)
+            MarkGamepadActive(padIndex);
+
         return b;
     }
+
+    private static bool IsPadDown(int padIndex, GamepadButton btn)
+        => btn != GamepadButton.Unknown && Raylib.IsGamepadButtonDown(padIndex, btn);
+
+    private void MarkGamepadActive(int padIndex)
+    {
+        LastInputWasGamepad = true;
+        if ((uint)padIndex < MaxTrackedGamepads)
+            LastActiveBrand = _padBrands[padIndex];
+    }
+
+    private static string ShortPadName(string raw)
+        => raw.Length <= 28 ? raw : raw[..28].TrimEnd() + "...";
 }
