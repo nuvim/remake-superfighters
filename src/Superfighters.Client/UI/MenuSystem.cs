@@ -70,7 +70,7 @@ public sealed class MenuState
 /// </summary>
 public sealed partial class MenuSystem
 {
-    public const string DisplayVersion = "v0.5.1";
+    public const string DisplayVersion = "v0.6.0";
 
     private static readonly Color BgDark = new(15, 18, 24, 255);
     private static readonly Color PanelBg = new(24, 29, 38, 245);

@@ -16,7 +16,7 @@ if (-not (Test-Path $DotnetExe)) { $DotnetExe = "dotnet" }
 New-Item -ItemType Directory -Path $SessionsRoot -Force | Out-Null
 
 $exePath = if ($UsePublished) {
-    Join-Path $RepoRoot "publish\Superfighters-v0.5.1-win-x64\Superfighters.exe"
+    Join-Path $RepoRoot "publish\Superfighters-v0.6.0-win-x64\Superfighters.exe"
 } else {
     Join-Path $RepoRoot "src\Superfighters.Client\bin\Release\net8.0\Superfighters.exe"
 }

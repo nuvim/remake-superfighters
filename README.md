@@ -1,6 +1,6 @@
-# Superfighters Remake (`v0.5.1`)
+# Superfighters Remake (`v0.6.0`)
 
-An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, focused on faithful gameplay parity, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **mod support** via `mods/`, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
+An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, focused on faithful gameplay parity, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, **console-grade controller/gamepad support**, **Flash 1:1 `PathGrid` bot AI**, a **hybrid loose-folder sprite modding pipeline**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
 
 > **AI Assistance Disclosure:** This project is developed with the assistance of **Artificial Intelligence** (architecture, code authoring/refactoring, automated tests, performance optimization, and telemetry analysis) under human direction, curation, and playtesting. No AI tool configurations, prompts, or internal agent planning files are committed to this repository.
 
@@ -10,9 +10,19 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 
 ## Permanent Versioning Policy
 
-- **`0.x.y` (Current: `v0.5.1`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.5.1`, `0.6.0`).
+- **`0.x.y` (Current: `v0.6.0`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.5.1`, `0.6.0`, `0.7.0`).
 - **`1.0.0`** — Reserved **exclusively** for the definitive release with **all 8 original maps**, all weapons, menus, game modes (`Stage`, `Survival`, `Tutorial`, `VS`), and classic mechanics **100% functional and optimized**.
-- **`2.0.0+`** — Modern expansions beyond the original game (new weapons, *Superfighters Deluxe*-inspired mechanics, advanced dedicated server features, new modes, and maps).
+- **`2.0.0+`** — Modern expansions beyond the original game (new weapons, *Superfighters Deluxe*-inspired mechanics such as ledge grab, weapon throwing, and persistent dropped items — foundational schemas already built in and disabled by default under `ClassicFlash`).
+
+---
+
+## Playable Maps (`4` Classic Arenas + `RANDOM`)
+
+- **`storage`** — Classic warehouse with vertical elevator (`LIFT_01`), hanging crates, glass partition, office furniture variants, and portals.
+- **`rooftops`** — Twin midnight rooftops (`#000080` sky + city skyline), 4 breakable glass skylights + 2 windows, vertical `LIFT_SMALL_01`, ladder, stair, 4 portals, and 3 furniture layouts.
+- **`policestation`** — Courtyard & multi-story station with spinning `WINDMILL_PROPELLER` revolute prop, steel bollard (`GroundCircle`), `LIFT_SMALL_01`, permanent cover, `CLOUD` stairwell, ladder, and portals.
+- **`backstreets`** — Night alley with twin ramps, stairwell, 2 ladders, `CLOUD` walkways, glass windows, and portals.
+- **`random`** — Deterministically picks an arena at match start (local, listen-host, or dedicated server).
 
 ---
 
@@ -20,17 +30,17 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 
 | Path | Responsibility |
 |---|---|
-| `src/Superfighters.Physics` | Deterministic C# Box2D 2.0 engine and `HitMask2D` (zero graphics dependencies) |
-| `src/Superfighters.Content` | JSON data loading (`content/base/`) and `mods/` loader with SHA-256 content hashing |
-| `src/Superfighters.Core` | 24 Hz simulation (fighters, combat, 18 weapons/items, fire, explosions, bot AI, snapshots, replay, telemetry) |
-| `src/Superfighters.Net` | UDP protocol `v3` over LiteNetLib (keyframe-relative delta snapshots, LAN discovery `7778`), `HostServer`, and `GameClient` |
+| `src/Superfighters.Physics` | Deterministic C# Box2D 2.0 engine and `HitMask2D` (box, polygon, and circle layers; zero graphics dependencies) |
+| `src/Superfighters.Content` | JSON data loading (`content/base/`), `mods/` loader with SHA-256 content hashing, extensible `MapDef` & `LooseAnimationDef` shelf packer |
+| `src/Superfighters.Core` | 24 Hz simulation (fighters, combat, 18 weapons/items, fire, explosions, `MatchRulesConfig`, Flash 1:1 `PathGrid` + `CombatBotDriver` AI, `GamepadMath`, snapshots, replay, telemetry) |
+| `src/Superfighters.Net` | UDP protocol `v4` over LiteNetLib (keyframe-relative delta snapshots, LAN discovery `7778`), `HostServer`, and `GameClient` |
 | `src/Superfighters.Server` | Headless dedicated server (`Superfighters.Server.exe`) |
-| `src/Superfighters.Client` | Raylib-cs desktop client (600×400 GPU character atlases, 2–8P HUD, menus, audio, `F9` bug marker) |
-| `src/Superfighters.Tools` | Headless C# utilities (e.g., `BotArena` benchmark/soak runner) |
-| `content/base/` | JSON metadata for maps (`storage`), weapons, characters, materials, premade objects, effects, and sounds |
-| `tests/` | `xUnit` suite (physics, determinism, combat, parity, soak, and real UDP multiplayer) + golden traces |
+| `src/Superfighters.Client` | Raylib-cs desktop client (600×400 GPU character atlases + hybrid `LooseSpriteAtlas`, 1–4P local / 2–8P online, gamepad/XInput rumble, audio, menus, `F3` PathGrid & `F9` bug marker) |
+| `src/Superfighters.Tools` | Headless C# utilities (`BotArena` multi-core benchmark/soak runner) |
+| `content/base/` | JSON metadata for maps (`storage`, `rooftops`, `policestation`, `backstreets` with Flash `PathGrid`), weapons, characters, materials, premade objects, effects, and sounds |
+| `tests/` | `xUnit` suite (`134` tests: physics, determinism, combat, parity, gamepad math, sprite packer, maps, bot AI, soak, and real UDP multiplayer) |
 | `scripts/` | PowerShell verification/publish (`verify-v01.ps1`), recording, and bot arena scripts |
-| `mods/` | Community mods directory |
+| `mods/` | Community mods directory (JSON overrides & loose sprite folders — see [`mods/README.md`](mods/README.md)) |
 
 ---
 
@@ -57,36 +67,38 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 ```powershell
 .\scripts\verify-v01.ps1
 ```
-Outputs a self-contained folder at `publish\Superfighters-v0.5.1-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
+Outputs a self-contained folder at `publish\Superfighters-v0.6.0-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
 
 ---
 
 ## Multiplayer (LAN / Radmin VPN / Direct IP / Dedicated Server)
 
-Supports **2 to 8 fighters** (humans + server-driven AI bots), **4 teams + Solo (FFA)**, **automatic late-join spectator mode** (joins on the next round), clean disconnects, and an `ESC` pause menu that does not freeze the room.
+Supports **2 to 8 fighters** (humans + server-driven `PathGrid` AI bots with 4 difficulty tiers: `Easy`, `Normal`, `Hard`, `Insane`), **4 teams + Solo (FFA)**, **automatic late-join spectator mode**, clean disconnects, and an `ESC`/`Start` pause menu that does not freeze the room.
+
+> **Protocol `v4`:** All players in a match must run `v0.6.0` (mismatched versions are cleanly rejected with an informative message).
 
 1. **Radmin VPN or LAN:** Connect all players to the same local network or Radmin VPN room.
 2. **Host:**
    - Launch `Superfighters.exe` → **Create Room** (`3. CRIAR SALA`).
-   - Set room name, map, round limit (`FT`), optionally add/remove bots (`+ BOT` / `- BOT`), and click **Copy IP** (`COPIAR IP` — prioritizes `[RADMIN] 26.x.x.x:7777` or `[LAN]`).
+   - Set room name, map (`STORAGE`, `ROOFTOPS`, `POLICESTATION`, `BACKSTREETS`, or `ALEATÓRIO`), round limit (`FT`), bot difficulty (`IA:`), starter loadout toggle, optionally add/remove bots (`+ BOT` / `- BOT`), and click **Copy IP** (`COPIAR IP` — prioritizes `[RADMIN] 26.x.x.x:7777` or `[LAN]`).
    - Pick character and team (`SOLO` or `TEAM 1..4`) and start the match (`INICIAR PARTIDA`).
 3. **Clients (Friends):**
    - Launch `Superfighters.exe` → **Join Room** (`4. ENTRAR NA SALA`).
-   - Click the auto-discovered room (UDP broadcast on port `7778`), or enter `IP:Port` / hostname in **Direct Connect** and click **Connect** (`CONECTAR`).
+   - Click (or select with a gamepad) the auto-discovered room (UDP broadcast on port `7778`), or enter `IP:Port` / hostname in **Direct Connect**.
 
 ### Optional Headless Dedicated Server
 ```powershell
-.\Superfighters.Server.exe --port 7777 --map storage --rounds 5 --bots 2 --name "Friends Room"
+.\Superfighters.Server.exe --port 7777 --map random --rounds 5 --bots 2 --bot-difficulty hard --name "Friends Room"
 ```
 
 ---
 
-## Controls (Switchable in Options or `ESC` Menu)
+## Controls & Gamepad Support (Up to 4 Local Players)
 
-Default layout is **Classic Flash**. You can switch to **Modern WASD** anytime from the **Controls** menu (`5. CONTROLES`) or by pressing **`ESC`** in-game (saved locally in `keybindings.json`).
+Default keyboard layout is **Classic Flash** (switchable to **Modern WASD** in **Controls** or `ESC`, auto-migrating `keybindings.json` from schema `v3 → v4`).
 
-### Default Preset — Classic Flash
-| Action | Player 1 (and Online) | Player 2 (Local 1v1) |
+### Default Keyboard Preset — Classic Flash
+| Action | Player 1 (and Online) | Player 2 (Local) |
 |---|---|---|
 | Move | `←` / `→` | `A` / `D` |
 | Jump / Ladder / Walljump | `↑` | `W` |
@@ -98,29 +110,40 @@ Default layout is **Classic Flash**. You can switch to **Modern WASD** anytime f
 | Throw Grenade / Molotov | `,` | `3` |
 | Use Powerup (Slowmo / Heal) | `.` | `4` |
 
-### Alternative Preset — Modern WASD
-- **P1:** `WASD` + `Space` (jump) + `LShift` (sprint) + `F` (melee / `S+F` pickup) + `G` (aim/fire) + `H` (grenade) + `E` (pickup) + `Q` (drop) + `R` (powerup).
-- **P2:** `Arrow keys` + `RShift` (jump) + `RCtrl` (sprint) + `Num1` (melee) + `Num2` (fire) + `Num3` (grenade) + `Num4` (drop) + `Num5` (pickup) + `Num6` (powerup).
-- **Gamepads (Xbox/USB):** Automatic support for Controller 1 & 2 (`LT` = Powerup, `Back/Select` = Drop).
-- **Practice / Sandbox Mode:** `TAB` cycles weapons, `B` spawns an explosive barrel, `C` spawns a crate.
+### Gamepad / Controller Features (Xbox, PlayStation, Nintendo Switch, Generic USB)
+- **Up to 4 local human fighters** on one PC (`1–2` keyboards + controllers), tracking up to **8 hot-pluggable gamepads** with connect/disconnect toasts.
+- **Full menu, lobby, room browser, and pause navigation** with smooth hold-repeat and brand-matched glyphs (`[A]/[B]/[X]/[Y]`, `[X]/[O]/[SQ]/[TRI]`, `[ZL]/[ZR]`).
+- **2 controller presets** (`Modern Action` & `Classic Arcade`), **radial deadzone** slider, normalized analog triggers (`LT`/`RT`), **right-stick aiming** while holding Fire, **click-to-remap button grid**, **live visual controller tester**, and **Windows XInput rumble/vibration** (shots, explosions, melee, KOs — toggleable with test button).
+- **`Pad #1 → P1 / P2` toggle:** easily play 2P local with 1 keyboard + 1 controller!
+
+---
+
+## Hybrid Sprite Folder Modding (`mods/` & `--export-sprites`)
+
+You do **not** need to repack the original `600×400` GPU character atlases to create or edit sprites! The client uses a **3-tier override chain** (with zero GPU overhead when unused):
+
+1. `mods/<your-mod>/sprites/characters/<char>/<ANIM>/<frame>.png` (highest priority, dynamically packed into `1024×1024` point-filtered GPU shelf atlases)
+2. `assets/custom/sprites/...` (local drop-in overrides)
+3. Base `600×400` GPU atlases (default Flash assets)
+
+Export a ready-to-edit **Sprite Kit** (`2,344` character frames across all 8 fighters, `17` clean weapons, `80` premade objects) into `./sprite_kit/` (gitignored):
+```powershell
+.\Superfighters.exe --export-sprites --out sprite_kit
+```
+See [`mods/README.md`](mods/README.md) for the full folder layout, `anim.json` schema, and `ModManifest` v2 capabilities.
 
 ---
 
 ## Telemetry & Debug Shortcuts
 
-On exit (or on crash), the client automatically writes a self-contained `.txt` telemetry report to **`telemetria_ultima_sessao.txt`** and a timestamped copy under **`logs/telemetria_<player>_<timestamp>.txt`** (FPS, frame spikes, phase profiler, GC counts, 5-second network samples, combat totals, and errors).
+On exit (or crash), the client writes a self-contained `.txt` telemetry report to **`telemetria_ultima_sessao.txt`** and a timestamped copy under **`logs/telemetria_<player>_<timestamp>.txt`**.
 
-- **`ESC`**: Pause menu (volume/mute, control preset, dive-kick mode, restart/lobby/quit).
-- **`F1`**: Box2D hitbox overlay + live FPS, Ping/RTT, and `AnomalyWatchdog` panel.
+- **`ESC` / `Start`**: Pause menu (volume/mute, control preset, dive-kick mode, restart/lobby/quit).
+- **`F1`**: Box2D hitbox overlay (boxes, polygons, circles) + live FPS, Ping/RTT, and `AnomalyWatchdog` panel.
 - **`F2`**: Toggle dynamic camera vs full-map view.
+- **`F3`**: Toggle color-coded AI **`PathGrid`** navigation overlay (nodes, ladders, jumps, cloud drops, dives, portals, dynamic elevator binds).
 - **`F8`**: Toggle recording watermark (`T:xxxxx | FPS:xx`).
 - **`F9` (Bug Marker)**: Saves a dump of the last 120 ticks, a PNG screenshot, and a deterministic `.sfrep` replay to `logs/`.
-
----
-
-## Creating Mods (`mods/`)
-
-Create `mods/my-mod/mod.json` (with `Id`, `Name`, `Version`, `Author`, `LoadOrder`) and override files following the `content/base/` directory layout. `ModLoader` normalizes BOM and `CRLF -> LF` when computing the SHA-256 `ContentHash` to avoid false mismatches in multiplayer.
 
 ---
 
@@ -128,11 +151,11 @@ Create `mods/my-mod/mod.json` (with `Id`, `Name`, `Version`, `Author`, `LoadOrde
 
 | Version | Focus | Status / Highlights |
 |---|---|---|
-| **`v0.5.0`** | Playable core, 2–8P Multiplayer, 600×400 Atlases & Optimization | `Storage` map, 18 weapons/items, 8 characters, VS Local/Bots/Online/Dedicated, Sandbox, auto `.txt` telemetry |
-| **`v0.5.1` (Current)** | Post-playtest multiplayer hotfix | Keyframe-relative delta snapshots (`Sequenced`, `< MTU`), async lobby IP lookup, Flash 1:1 starter loadout (`PISTOL` + `3 GRENADE`) + toggle, tiled `window_seg` glass + rotated outlines, 1px ground weapon outline, circular `HitMask2D` (`COMFY_CHAIR`) & `F1` circle overlay, UTF-8 accents, client combat telemetry |
-| **`v0.6.0`** | New Maps (Batch 1) & Bot AI Overhaul | `Rooftops`, `PoliceStation`, `Backstreets`, `BUTTON_01`, horizontal elevators, and `PathGrid`-based bot AI rewrite |
-| **`v0.7.0`** | New Maps (Batch 2) & Stage Hazards | `Hazardous` (acid pit), `TestingFloor`, `WINDMILL_PROPELLER`, `RANDOM_MAP` |
+| **`v0.5.0`** | Playable core, 2–8P Multiplayer & 600×400 Atlases | `Storage`, 18 weapons/items, 8 characters, VS Local/Bots/Online/Dedicated, Sandbox, auto `.txt` telemetry |
+| **`v0.5.1`** | Post-playtest multiplayer hotfix | Keyframe-relative delta snapshots (`Sequenced`, `< MTU`), async IP lookup, starter loadout (`PISTOL` + `3 GRENADE`), tiled glass, weapon outlines, circular `HitMask2D`, UTF-8 accents |
+| **`v0.6.0` (Current)** | Maps Batch 1, `PathGrid` Bot AI, Gamepads & Modding Foundation | `Rooftops`, `PoliceStation` (`WINDMILL_PROPELLER`), `Backstreets`, `RANDOM` map, horizontal elevator engine, Flash 1:1 `PathGrid` A* Bot AI (`Easy`/`Normal`/`Hard`/`Insane`) + `F3` overlay, console-grade Gamepad support (4P local, XInput rumble, R-stick aim, live tester), hybrid loose-folder sprite pipeline + `--export-sprites`, Protocol `v4`, and `v2.0` Deluxe foundation schemas |
+| **`v0.7.0`** | New Maps (Batch 2) & Stage Hazards | `Hazardous` (acid pit, horizontal lifts), `TestingFloor` (`BUTTON_01` trapdoors), ambient fans & drifting clouds |
 | **`v0.8.0`** | Solo Modes | `Survival01` (enemy waves), `Tutorial` (15 lessons) |
 | **`v0.9.0`** | `Stage` Campaign & Achievements | 12 stages + boss, `SaveState`, achievements, and final polish |
 | **`v1.0.0`** | **Definitive 1:1 Release** | All 8 maps, weapons, modes, menus, and classic mechanics complete and optimized |
-| **`v2.0.0+`** | Modern Expansions | New weapons, *Superfighters Deluxe*-style mechanics, advanced dedicated server |
+| **`v2.0.0+`** | Modern *Deluxe* Expansions | Ledge grabbing, item/weapon throwing, persistent dropped items, manual blocking, new weapons, modes, and maps |

@@ -81,7 +81,13 @@ public static class SmokeTestRunner
             sim.GetPlayer(3)!.GiveWeapon("FLAMETHROWER");
 
             (verifiedSprites, missingSprites) = renderer.VerifyAllAssetsForSmokeTest(sim.MapRuntime.Map);
-            Console.WriteLine($"[SMOKE-TEST] Verified sprites={verifiedSprites}, missingSprites={missingSprites}; loadedSounds={loadedSounds}, missingSounds={missingSounds}");
+            foreach (var extraMap in content.Maps.Values)
+            {
+                if (extraMap.Id.Equals(sim.MapRuntime.Map.Id, StringComparison.OrdinalIgnoreCase)) continue;
+                renderer.PreloadMatchAssets(extraMap, allCharacterFrames: false);
+            }
+            missingSprites = renderer.MissingSpriteCount;
+            Console.WriteLine($"[SMOKE-TEST] Verified maps={content.Maps.Count}, sprites={verifiedSprites}, missingSprites={missingSprites}; loadedSounds={loadedSounds}, missingSounds={missingSounds}");
 
             var renderState = new RenderWorldState();
             var camCtrl = new CameraController();
@@ -231,16 +237,17 @@ public static class SmokeTestRunner
 
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
-        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.5.1");
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.0");
 
         try
         {
             using var renderer = new FlashSpriteRenderer(content);
             var hud = new HudRenderer();
+            var debugOverlay = new DebugOverlay();
             var map = content.Maps["storage"];
             renderer.PreloadMatchAssets(map, allCharacterFrames: true);
 
-            void CaptureScene(RenderWorldState state, double focusX, double focusY, float zoom, double timeSec, string fileName)
+            void CaptureScene(RenderWorldState state, double focusX, double focusY, float zoom, double timeSec, string fileName, bool drawPathGrid = false)
             {
                 var cam = new Camera2D
                 {
@@ -256,6 +263,8 @@ public static class SmokeTestRunner
                 Raylib.BeginMode2D(cam);
                 renderer.DrawWorld(state, timeSec);
                 hud.DrawWorldBars(state);
+                if (drawPathGrid)
+                    debugOverlay.DrawPathGridOverlay(state);
                 Raylib.EndMode2D();
                 Rlgl.DrawRenderBatchActive();
                 Image img = Raylib.LoadImageFromScreen();
@@ -573,6 +582,33 @@ public static class SmokeTestRunner
                 rs.SyncFromSimulation(sim, 1.0);
                 Console.WriteLine($"[VISUAL-AUDIT] Scene 12 Boris Zoom: atlases={renderer.LoadedAtlasCount}, borisL_facing={sim.GetPlayer(2)!.Facing}, borisAim={sim.GetPlayer(3)!.Animation.CurrentAnimation}, borisPunch={sim.GetPlayer(4)!.Animation.CurrentAnimation}");
                 CaptureScene(rs, 214, 261, 4.4f, 0.2, "audit_v050_boris_clip_check.png");
+            }
+
+            // Scenes 13-16 (v0.6.0): New Flash Maps (Rooftops, PoliceStation w/ Windmill Propeller, Backstreets) + F3 PathGrid overlay
+            foreach (var (mid, fx, fy, zoom, fname, showGrid) in new[]
+            {
+                ("rooftops", 280.0, 175.0, 1.05f, "audit_v060_rooftops.png", false),
+                ("rooftops", 280.0, 175.0, 1.05f, "audit_v060_rooftops_pathgrid.png", true),
+                ("policestation", 495.0, 245.0, 0.78f, "audit_v060_policestation_windmill.png", false),
+                ("backstreets", 295.0, 128.0, 1.08f, "audit_v060_backstreets.png", false),
+            })
+            {
+                if (!content.Maps.TryGetValue(mid, out var md)) continue;
+                renderer.PreloadMatchAssets(md, allCharacterFrames: false);
+                var sim = new GameSimulation(content, mid, seed: 6060UL, spawnDynamicObjects: true) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 0, IsBot = true },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 0, IsBot = true },
+                    new PlayerSpawnConfig { PlayerId = 2, Name = "Jeff", CharacterIndex = 3, Team = 0, IsBot = true },
+                    new PlayerSpawnConfig { PlayerId = 3, Name = "Billy", CharacterIndex = 4, Team = 0, IsBot = true },
+                }, startWithCountdown: false);
+                var botDrv = new Superfighters.Core.AI.CombatBotDriver(6060UL, BotDifficultyPreset.Normal);
+                for (int t = 0; t < 24; t++) sim.Step(botDrv.ComputeInputs(sim));
+                var rs = new RenderWorldState();
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene v0.6.0 {mid}: bodies={rs.Bodies.Count}, missing={renderer.MissingSpriteCount}, grid={showGrid}");
+                CaptureScene(rs, fx, fy, zoom, 1.0, fname, drawPathGrid: showGrid);
             }
         }
         finally
