@@ -66,6 +66,7 @@ public sealed class HostServer : IDisposable
     public string MapId { get; set; } = "storage";
     public int RoundsToWin { get; set; } = 5;
     public bool GiveDefaultStartLoadout { get; set; } = true;
+    public BotDifficultyPreset BotDifficulty { get; set; } = BotDifficultyPreset.Normal;
     public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public int Port { get; private set; }
     public bool IsRunning => _server.IsRunning;
@@ -235,7 +236,8 @@ public sealed class HostServer : IDisposable
             _cachedLobbySnapshot.MapId == MapId &&
             _cachedLobbySnapshot.RoundsToWin == RoundsToWin &&
             _cachedLobbySnapshot.MatchRunning == MatchRunning &&
-            _cachedLobbySnapshot.GiveDefaultStartLoadout == GiveDefaultStartLoadout)
+            _cachedLobbySnapshot.GiveDefaultStartLoadout == GiveDefaultStartLoadout &&
+            _cachedLobbySnapshot.BotDifficulty == BotDifficulty)
         {
             return _cachedLobbySnapshot;
         }
@@ -246,7 +248,8 @@ public sealed class HostServer : IDisposable
             MapId = MapId,
             RoundsToWin = RoundsToWin,
             MatchRunning = MatchRunning,
-            GiveDefaultStartLoadout = GiveDefaultStartLoadout
+            GiveDefaultStartLoadout = GiveDefaultStartLoadout,
+            BotDifficulty = BotDifficulty
         };
 
         for (int i = 0; i < _localPlayers.Count; i++)
@@ -327,8 +330,9 @@ public sealed class HostServer : IDisposable
             JumpKickMode = JumpKickMode,
             Replay = new ReplayRecorder()
         };
+        Simulation.Rules.BotDifficulty = BotDifficulty;
 
-        _botDriver = _botPlayers.Count > 0 ? new CombatBotDriver(seed ^ 0xA5A55A5AUL) : null;
+        _botDriver = _botPlayers.Count > 0 ? new CombatBotDriver(seed ^ 0xA5A55A5AUL, BotDifficulty) : null;
         _hostPendingEvents.Clear();
 
         foreach (var cl in _clientsByPeerId.Values)

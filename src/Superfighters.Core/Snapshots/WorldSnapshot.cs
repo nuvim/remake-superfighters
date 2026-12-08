@@ -39,6 +39,7 @@ public sealed class LobbyStateSnapshot
     public int RoundsToWin { get; set; } = 5;
     public bool MatchRunning { get; set; }
     public bool GiveDefaultStartLoadout { get; set; } = true;
+    public BotDifficultyPreset BotDifficulty { get; set; } = BotDifficultyPreset.Normal;
     public List<LobbyPlayerInfo> Players { get; } = new();
 }
 

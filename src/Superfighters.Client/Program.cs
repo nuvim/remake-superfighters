@@ -353,8 +353,9 @@ void StartLocalMatch(bool sandbox)
             });
         }
 
+        localSim.Rules.BotDifficulty = menuState.BotDifficulty;
         if (botCount > 0)
-            localBotDriver = new CombatBotDriver(seed ^ 0x517CC1B727220A95UL);
+            localBotDriver = new CombatBotDriver(seed ^ 0x517CC1B727220A95UL, menuState.BotDifficulty);
 
         localSim.ConfigurePlayers(spawns, startWithCountdown: true);
         menuState.Screen = AppScreen.LocalMatch;
@@ -543,6 +544,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     {
         if (Raylib.IsKeyPressed(KeyboardKey.F1)) debug.Enabled = !debug.Enabled;
         if (Raylib.IsKeyPressed(KeyboardKey.F2)) camCtrl.ShowAll = !camCtrl.ShowAll;
+        if (Raylib.IsKeyPressed(KeyboardKey.F3)) debug.ShowPathGrid = !debug.ShowPathGrid;
         if (Raylib.IsKeyPressed(KeyboardKey.Escape) || inputMgr.IsAnyGamepadPausePressed())
         {
             menuState.IsPaused = !menuState.IsPaused;
@@ -885,6 +887,13 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                         hostServer.BroadcastLobby();
                         SetBanner(enabled ? "Equip. inicial: Pistola + 3 Granadas" : "Equip. inicial: Sem Armas", isInfo: true, seconds: 2.5);
                     },
+                    onChangeBotDifficulty: diff =>
+                    {
+                        menuState.BotDifficulty = diff;
+                        hostServer.BotDifficulty = diff;
+                        hostServer.BroadcastLobby();
+                        SetBanner($"Dificuldade dos Bots: {diff.ToDisplayLabel()}", isInfo: true, seconds: 2.5);
+                    },
                     nav: menuNav);
             }
             break;
@@ -963,6 +972,8 @@ while (!shouldExit && !Raylib.WindowShouldClose())
             Raylib.BeginMode2D(cam);
             renderer.DrawWorld(renderState, now);
             hud.DrawWorldBars(renderState);
+            if (debug.ShowPathGrid)
+                debug.DrawPathGridOverlay(renderState);
             if (debug.Enabled || bugMarker.ForceDebugOverlayForCapture)
                 debug.DrawWorldOverlay(renderState);
             Raylib.EndMode2D();

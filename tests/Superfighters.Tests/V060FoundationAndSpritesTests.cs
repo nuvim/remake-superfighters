@@ -252,4 +252,143 @@ public sealed class V060FoundationAndSpritesTests
         Assert.True(Math.Abs(el.Body.GetPosition().X - horiz.OriginX) > 0.5, "Horizontal elevator must move along X.");
         Assert.Equal(horiz.OriginY, el.Body.GetPosition().Y, 6);
     }
+
+    [Theory]
+    [InlineData("storage")]
+    [InlineData("rooftops")]
+    [InlineData("policestation")]
+    [InlineData("backstreets")]
+    public void PathGridAStarFindsValidMultiFloorPathsAndMovesDynamicElevatorNodes(string mapId)
+    {
+        var reg = LoadBase();
+        var sim = new GameSimulation(reg, mapId, seed: 6100UL, spawnDynamicObjects: true);
+        var grid = Superfighters.Core.AI.PathGrid.BuildFor(sim.MapRuntime);
+        Assert.True(grid.Nodes.Count >= 40);
+
+        // Verify A* routes between distant spawn pairs across floors
+        var map = sim.MapRuntime.Map;
+        var path = new List<Superfighters.Core.AI.PathStep>();
+        int start = grid.FindNearestNode(map.PlayerSpawns[0].X, map.PlayerSpawns[0].Y);
+        int goal = grid.FindNearestNode(map.PlayerSpawns[^1].X, map.PlayerSpawns[^1].Y);
+        Assert.True(start >= 0 && goal >= 0);
+        if (start != goal)
+        {
+            Assert.True(grid.FindPath(start, goal, path), $"Expected connected PathGrid route on {mapId} ({start} -> {goal}).");
+            Assert.NotEmpty(path);
+            Assert.Equal(goal, path[^1].Node.Index);
+        }
+
+        // Verify elevator-parented dynamic node moves when elevator advances
+        if (sim.MapRuntime.Elevators.Count > 0)
+        {
+            var liftBody = sim.MapRuntime.Elevators[0].Body;
+            var dynNode = grid.Nodes.First(n => ReferenceEquals(n.ParentBody, liftBody));
+            double y0 = dynNode.PosY;
+            for (int t = 0; t < 50; t++) sim.Step();
+            grid.UpdateForTick(sim);
+            Assert.True(Math.Abs(dynNode.PosY - y0) > 4.0, $"{mapId} elevator PathNode did not follow lift body (dy={Math.Abs(dynNode.PosY - y0):F2}px)!");
+        }
+    }
+
+    [Fact]
+    public void PathGridFallbackGeneratesNodesForCustomMapsWithoutExplicitPathGrid()
+    {
+        var reg = LoadBase();
+        var clone = new MapDef
+        {
+            Id = "custom_mod",
+            MapName = "CUSTOM",
+            MapArea = reg.Maps["storage"].MapArea,
+            GroundBoxes = reg.Maps["storage"].GroundBoxes,
+            PathGrid = null
+        };
+        var runtime = new Superfighters.Core.Stage.MapRuntime(clone, reg, _ => { });
+        runtime.Build(new TickRng(42), spawnDynamicObjects: false);
+        var grid = Superfighters.Core.AI.PathGrid.BuildFor(runtime);
+        Assert.True(grid.Nodes.Count >= 10, $"Expected fallback PathGrid nodes >= 10, got {grid.Nodes.Count}");
+        Assert.True(grid.Binds.Count >= 10, $"Expected fallback PathGrid binds >= 10, got {grid.Binds.Count}");
+    }
+
+    [Theory]
+    [InlineData("storage", BotDifficultyPreset.Hard)]
+    [InlineData("rooftops", BotDifficultyPreset.Normal)]
+    [InlineData("policestation", BotDifficultyPreset.Insane)]
+    [InlineData("backstreets", BotDifficultyPreset.Easy)]
+    public void CombatBotDriverIsDeterministicDealsCombatDamageAndZeroWatchdogErrors(string mapId, BotDifficultyPreset diff)
+    {
+        var reg = LoadBase();
+
+        (ulong Hash, double TotalDamage, double TotalVerticalDelta, int WatchdogErrs) RunOnce()
+        {
+            var sim = new GameSimulation(reg, mapId, seed: 6200UL, spawnDynamicObjects: true)
+            {
+                AutoManageRounds = false
+            };
+            sim.Rules.BotDifficulty = diff;
+            var spawns = Enumerable.Range(0, 4).Select(i => new PlayerSpawnConfig
+            {
+                PlayerId = i,
+                Name = $"Bot{i + 1}",
+                CharacterIndex = (i % 8) + 1,
+                Team = 0,
+                IsBot = true
+            }).ToArray();
+            sim.ConfigurePlayers(spawns, startWithCountdown: false);
+
+            var driver = new Superfighters.Core.AI.CombatBotDriver(7777UL, diff);
+            double[] startY = sim.Players.Select(p => p.PosY).ToArray();
+            double[] maxDy = new double[4];
+
+            for (int t = 0; t < 240; t++)
+            {
+                var inputs = driver.ComputeInputs(sim);
+                sim.Step(inputs);
+                for (int i = 0; i < 4; i++)
+                    maxDy[i] = Math.Max(maxDy[i], Math.Abs(sim.Players[i].PosY - startY[i]));
+            }
+
+            ulong h = 14695981039346656037UL;
+            double dmg = 0;
+            foreach (var p in sim.Players)
+            {
+                dmg += Math.Max(0, 100.0 - p.State.Hp);
+                h ^= (ulong)BitConverter.DoubleToInt64Bits(Math.Round(p.PosX, 6)); h *= 1099511628211UL;
+                h ^= (ulong)BitConverter.DoubleToInt64Bits(Math.Round(p.PosY, 6)); h *= 1099511628211UL;
+                h ^= (ulong)BitConverter.DoubleToInt64Bits(Math.Round(p.State.Hp, 6)); h *= 1099511628211UL;
+            }
+            return (h, dmg, maxDy.Sum(), sim.Watchdog.ErrorCount);
+        }
+
+        var runA = RunOnce();
+        var runB = RunOnce();
+        Assert.Equal(runA.Hash, runB.Hash);
+        Assert.Equal(0, runA.WatchdogErrs);
+        Assert.True(runA.TotalDamage > 0.0 || runA.TotalVerticalDelta > 20.0,
+            $"{mapId}/{diff}: expected active combat or traversal (dmg={runA.TotalDamage:F1}, dy={runA.TotalVerticalDelta:F1}).");
+    }
+
+    [Fact]
+    public void LobbySnapshotRoundTripsBotDifficultyUnderProtocolV4()
+    {
+        Assert.Equal((ushort)4, Superfighters.Core.Snapshots.SnapshotSerializer.ProtocolVersion);
+        foreach (BotDifficultyPreset d in Enum.GetValues<BotDifficultyPreset>())
+        {
+            var src = new Superfighters.Core.Snapshots.LobbyStateSnapshot
+            {
+                RoomName = "AI Test Room",
+                MapId = "policestation",
+                RoundsToWin = 7,
+                MatchRunning = false,
+                GiveDefaultStartLoadout = true,
+                BotDifficulty = d
+            };
+            byte[] wire = Superfighters.Core.Snapshots.SnapshotSerializer.WriteLobbyUpdate(src);
+            using var ms = new MemoryStream(wire, 1, wire.Length - 1);
+            using var br = new BinaryReader(ms);
+            var dst = Superfighters.Core.Snapshots.SnapshotSerializer.ReadLobbyUpdate(br);
+            Assert.Equal(d, dst.BotDifficulty);
+            Assert.Equal("policestation", dst.MapId);
+            Assert.True(dst.GiveDefaultStartLoadout);
+        }
+    }
 }

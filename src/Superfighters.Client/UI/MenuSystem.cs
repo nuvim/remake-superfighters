@@ -650,6 +650,7 @@ public sealed partial class MenuSystem
         Action? onRemoveBot = null,
         Action<string>? onCopyIp = null,
         Action<bool>? onToggleStartLoadout = null,
+        Action<BotDifficultyPreset>? onChangeBotDifficulty = null,
         MenuNavInput nav = default,
         bool isConnecting = false,
         string? connectingEndpoint = null,
@@ -765,7 +766,7 @@ public sealed partial class MenuSystem
         else
         {
             string startInfo = lobby.GiveDefaultStartLoadout ? "Pistola + 3 Gran." : "Sem Armas";
-            UiText.Draw($"Sala: {lobby.RoomName}  |  Mapa: {lobby.MapId.ToUpperInvariant()}  |  FT {lobby.RoundsToWin}  |  Início: {startInfo}", px + 16, py + 18, 17, AccentGold);
+            UiText.Draw($"Sala: {lobby.RoomName}  |  Mapa: {lobby.MapId.ToUpperInvariant()}  |  FT {lobby.RoundsToWin}  |  Início: {startInfo}  |  IA: {lobby.BotDifficulty.ToDisplayLabel()}", px + 16, py + 18, 15, AccentGold);
             UiText.Draw("Conectado ao Host! Escolha seu personagem, time (Solo ou Time 1-4) e clique em MARCAR PRONTO.", px + 16, py + 58, 14, AccentCyan);
         }
 
@@ -780,6 +781,15 @@ public sealed partial class MenuSystem
         {
             bool canAdd = lobby.Players.Count < NetConfig.MaxPlayers;
             bool hasBots = lobby.Players.Any(p => p.IsBot);
+            if (onChangeBotDifficulty != null)
+            {
+                string iaLbl = $"IA: {lobby.BotDifficulty.ToDisplayLabel()}";
+                if (DrawButton(new Rectangle(px + pw - 368, ly + 6, 150, 26), iaLbl, primary: lobby.BotDifficulty >= BotDifficultyPreset.Hard, fontSize: 12))
+                {
+                    PlayClick();
+                    onChangeBotDifficulty((BotDifficultyPreset)(((int)lobby.BotDifficulty + 1) % 4));
+                }
+            }
             if (canAdd && DrawButton(new Rectangle(px + pw - 210, ly + 6, 94, 26), "+ BOT", primary: true, fontSize: 13))
             {
                 PlayClick();

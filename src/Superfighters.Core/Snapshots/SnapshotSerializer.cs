@@ -10,7 +10,7 @@ namespace Superfighters.Core.Snapshots;
 /// </summary>
 public static class SnapshotSerializer
 {
-    public const ushort ProtocolVersion = 3;
+    public const ushort ProtocolVersion = 4;
     private const int MaxPlayersPerPacket = 16;
     private const int MaxBodiesPerPacket = 512;
     private const int MaxProjectilesPerPacket = 256;
@@ -122,6 +122,7 @@ public static class SnapshotSerializer
         byte lobbyFlags = 0;
         if (lobby.MatchRunning) lobbyFlags |= 1 << 0;
         if (lobby.GiveDefaultStartLoadout) lobbyFlags |= 1 << 1;
+        lobbyFlags |= (byte)(((int)lobby.BotDifficulty & 0x3) << 2);
         bw.Write(lobbyFlags);
         int count = Math.Min(lobby.Players.Count, MaxPlayersPerPacket);
         bw.Write((byte)count);
@@ -154,7 +155,8 @@ public static class SnapshotSerializer
             MapId = mapId,
             RoundsToWin = roundsToWin,
             MatchRunning = (lobbyFlags & (1 << 0)) != 0,
-            GiveDefaultStartLoadout = (lobbyFlags & (1 << 1)) != 0
+            GiveDefaultStartLoadout = (lobbyFlags & (1 << 1)) != 0,
+            BotDifficulty = (BotDifficultyPreset)((lobbyFlags >> 2) & 0x3)
         };
         int count = Math.Min((int)br.ReadByte(), MaxPlayersPerPacket);
         for (int i = 0; i < count; i++)
