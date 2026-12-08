@@ -33,6 +33,7 @@ public sealed class MenuState
     public string SelectedMapId { get; set; } = "storage";
     public int LocalTeam { get; set; }
     public int RoundsToWin { get; set; } = 5;
+    public bool GiveDefaultStartLoadout { get; set; } = true;
     public string RoomName { get; set; } = "Sala Superfighters";
     public string DirectIpInput { get; set; } = "127.0.0.1";
     public string DirectPortInput { get; set; } = NetConfig.DefaultGamePort.ToString();
@@ -55,7 +56,7 @@ public sealed class MenuState
 /// </summary>
 public sealed class MenuSystem
 {
-    public const string DisplayVersion = "v0.5.0";
+    public const string DisplayVersion = "v0.5.1";
 
     private static readonly Color BgDark = new(15, 18, 24, 255);
     private static readonly Color PanelBg = new(24, 29, 38, 245);
@@ -68,8 +69,10 @@ public sealed class MenuSystem
     private readonly GameContentRegistry _content;
     private readonly Action<string>? _playUiSound;
     private readonly string[] _mapIds;
-    private List<NetConfig.NetworkEndpointHint> _cachedLocalIps = new();
-    private long _lastIpRefreshTickMs;
+    private volatile List<NetConfig.NetworkEndpointHint> _cachedLocalIps = new();
+    private long _lastIpRefreshTickMs = -60_000;
+    private int _ipRefreshInFlight;
+    private bool _ipLookupCompletedOnce;
 
     public MenuSystem(GameContentRegistry content, Action<string>? playUiSound = null)
     {
@@ -96,10 +99,27 @@ public sealed class MenuSystem
     private List<NetConfig.NetworkEndpointHint> GetCachedLocalIps()
     {
         long nowMs = Environment.TickCount64;
-        if (_cachedLocalIps.Count == 0 || nowMs - _lastIpRefreshTickMs >= 5000)
+        if ((!_ipLookupCompletedOnce || nowMs - _lastIpRefreshTickMs >= 15_000) &&
+            Interlocked.CompareExchange(ref _ipRefreshInFlight, 1, 0) == 0)
         {
-            _cachedLocalIps = NetConfig.GetLocalIpv4Addresses();
-            _lastIpRefreshTickMs = nowMs;
+            _ = Task.Run(() =>
+            {
+                try
+                {
+                    var fresh = NetConfig.GetLocalIpv4Addresses();
+                    _cachedLocalIps = fresh;
+                    _ipLookupCompletedOnce = true;
+                    _lastIpRefreshTickMs = Environment.TickCount64;
+                }
+                catch
+                {
+                    _lastIpRefreshTickMs = Environment.TickCount64;
+                }
+                finally
+                {
+                    Volatile.Write(ref _ipRefreshInFlight, 0);
+                }
+            });
         }
         return _cachedLocalIps;
     }
@@ -126,13 +146,13 @@ public sealed class MenuSystem
         Raylib.DrawRectangleRec(rect, fill);
         Raylib.DrawRectangleLinesEx(rect, hovered ? 2f : 1f, border);
 
-        int tw = Raylib.MeasureText(label, fontSize);
+        int tw = UiText.Measure(label, fontSize);
         if (tw > rect.Width - 12 && fontSize > 11)
         {
             fontSize = Math.Max(11, fontSize - 3);
-            tw = Raylib.MeasureText(label, fontSize);
+            tw = UiText.Measure(label, fontSize);
         }
-        Raylib.DrawText(label, (int)(rect.X + (rect.Width - tw) * 0.5f), (int)(rect.Y + (rect.Height - fontSize) * 0.5f), fontSize, Color.White);
+        UiText.Draw(label, (int)(rect.X + (rect.Width - tw) * 0.5f), (int)(rect.Y + (rect.Height - fontSize) * 0.5f), fontSize, Color.White);
         return clicked;
     }
 
@@ -144,7 +164,7 @@ public sealed class MenuSystem
             char c = (char)key;
             bool allowed = hostCharsOnly
                 ? char.IsLetterOrDigit(c) || c == '.' || c == ':' || c == '-' || c == '_'
-                : c >= 32 && c <= 126;
+                : (c >= 32 && c <= 126) || (c >= 160 && c <= 255);
             if (allowed && value.Length < maxLen)
                 value += c;
             key = Raylib.GetCharPressed();
@@ -198,7 +218,7 @@ public sealed class MenuSystem
         }
         Raylib.DrawRectangleRec(nameRect, new Color(20, 24, 32, 255));
         Raylib.DrawRectangleLinesEx(nameRect, 1.5f, st.EditingName ? AccentGold : PanelBorder);
-        Raylib.DrawText(st.PlayerName + (st.EditingName ? "_" : ""), (int)nameRect.X + 8, (int)nameRect.Y + 6, 16, Color.White);
+        UiText.Draw(st.PlayerName + (st.EditingName ? "_" : ""), (int)nameRect.X + 8, (int)nameRect.Y + 6, 16, Color.White);
 
         by += 18;
         if (DrawButton(new Rectangle(bx, by, bw, bh), "1. JOGAR LOCAL (1v1 / vs BOTS)", primary: true)) { PlayClick(); onLocal(); }
@@ -230,8 +250,8 @@ public sealed class MenuSystem
         Raylib.ClearBackground(BgDark);
         DrawHeader(sw, "CONFIGURAR PARTIDA LOCAL");
 
-        int pw = 620, ph = 420;
-        int px = (sw - pw) / 2, py = 115;
+        int pw = 620, ph = 468;
+        int px = (sw - pw) / 2, py = 108;
         Raylib.DrawRectangle(px, py, pw, ph, PanelBg);
         Raylib.DrawRectangleLines(px, py, pw, ph, PanelBorder);
 
@@ -286,7 +306,17 @@ public sealed class MenuSystem
         Raylib.DrawText($"Rounds para vencer:  {st.RoundsToWin}", px + 24, y + 8, 17, Color.White);
         if (DrawButton(new Rectangle(px + 420, y, 42, 34), "-")) { PlayClick(); st.RoundsToWin = Math.Max(1, st.RoundsToWin - 1); }
         if (DrawButton(new Rectangle(px + 470, y, 42, 34), "+")) { PlayClick(); st.RoundsToWin = Math.Min(15, st.RoundsToWin + 1); }
-        y += 60;
+        y += 50;
+
+        // Starter loadout toggle (Flash 1:1 default: PISTOL + 3 GRENADE)
+        UiText.Draw("Equip. inicial:", px + 24, y + 8, 17, Color.White);
+        string loadoutTxt = st.GiveDefaultStartLoadout ? "PISTOLA + 3 GRAN." : "SEM ARMAS";
+        if (DrawButton(new Rectangle(px + 330, y, 210, 34), loadoutTxt, primary: st.GiveDefaultStartLoadout, fontSize: 14))
+        {
+            PlayClick();
+            st.GiveDefaultStartLoadout = !st.GiveDefaultStartLoadout;
+        }
+        y += 56;
 
         if (DrawButton(new Rectangle(px + 24, y, 278, 46), "INICIAR PARTIDA", primary: true) || Raylib.IsKeyPressed(KeyboardKey.Enter))
         {
@@ -430,6 +460,7 @@ public sealed class MenuSystem
         Action? onAddBot = null,
         Action? onRemoveBot = null,
         Action<string>? onCopyIp = null,
+        Action<bool>? onToggleStartLoadout = null,
         bool isConnecting = false,
         string? connectingEndpoint = null,
         double connectingElapsedSec = 0)
@@ -492,7 +523,7 @@ public sealed class MenuSystem
             }
             Raylib.DrawRectangleRec(rnRect, new Color(16, 20, 28, 255));
             Raylib.DrawRectangleLinesEx(rnRect, 1.5f, st.EditingRoomName ? AccentGold : PanelBorder);
-            Raylib.DrawText(st.RoomName + (st.EditingRoomName ? "_" : ""), (int)rnRect.X + 6, (int)rnRect.Y + 6, 15, AccentGold);
+            UiText.Draw(st.RoomName + (st.EditingRoomName ? "_" : ""), (int)rnRect.X + 6, (int)rnRect.Y + 6, 15, AccentGold);
 
             // Map selector
             Raylib.DrawText($"Mapa: {lobby.MapId.ToUpperInvariant()}", px + 324, py + 15, 15, AccentCyan);
@@ -510,16 +541,26 @@ public sealed class MenuSystem
                 if (DrawButton(new Rectangle(px + pw - 56, py + 9, 38, 28), "+", fontSize: 16)) { PlayClick(); onChangeRounds(Math.Min(15, lobby.RoundsToWin + 1)); }
             }
 
-            // Cached LAN / Radmin VPN IPs + Copy IP button
+            // Cached LAN / Radmin VPN IPs (fetched asynchronously to avoid 5s NIC stalls on render thread)
             var ips = GetCachedLocalIps();
             string primaryCopyIp = ips.Count > 0
                 ? $"{(ips.FirstOrDefault(a => a.IsRadminVpn) ?? ips[0]).IpAddress}:{hostPort}"
                 : $"127.0.0.1:{hostPort}";
             string ipLine = ips.Count > 0
-                ? string.Join("  |  ", ips.Take(3).Select(a => $"{(a.IsRadminVpn ? "[RADMIN]" : "[LAN]")} {a.IpAddress}:{hostPort}"))
-                : $"127.0.0.1:{hostPort}";
-            Raylib.DrawText("IPs para compartilhar (LAN / Radmin VPN - descoberta automatica ativa):", px + 14, py + 48, 13, Color.LightGray);
-            Raylib.DrawText(ipLine, px + 14, py + 70, 15, AccentCyan);
+                ? string.Join("  |  ", ips.Take(2).Select(a => $"{(a.IsRadminVpn ? "[RADMIN]" : "[LAN]")} {a.IpAddress}:{hostPort}"))
+                : (_ipLookupCompletedOnce ? $"127.0.0.1:{hostPort}" : "Detectando IPs locais / Radmin VPN...");
+            UiText.Draw("IPs para compartilhar (LAN / Radmin VPN - descoberta automática ativa):", px + 14, py + 48, 13, Color.LightGray);
+            UiText.Draw(ipLine, px + 14, py + 70, 14, AccentCyan);
+
+            if (onToggleStartLoadout != null)
+            {
+                string startLbl = lobby.GiveDefaultStartLoadout ? "INÍCIO: PISTOLA+3GR" : "INÍCIO: SEM ARMAS";
+                if (DrawButton(new Rectangle(px + pw - 344, py + 62, 188, 32), startLbl, primary: lobby.GiveDefaultStartLoadout, fontSize: 12))
+                {
+                    PlayClick();
+                    onToggleStartLoadout(!lobby.GiveDefaultStartLoadout);
+                }
+            }
 
             if (DrawButton(new Rectangle(px + pw - 146, py + 62, 130, 32), "COPIAR IP", fontSize: 14))
             {
@@ -530,8 +571,9 @@ public sealed class MenuSystem
         }
         else
         {
-            Raylib.DrawText($"Sala: {lobby.RoomName}   |   Mapa: {lobby.MapId.ToUpperInvariant()}   |   Primeiro a {lobby.RoundsToWin} rounds", px + 16, py + 18, 18, AccentGold);
-            Raylib.DrawText("Conectado ao Host! Escolha seu personagem, time (Solo ou Time 1-4) e clique em MARCAR PRONTO.", px + 16, py + 58, 15, AccentCyan);
+            string startInfo = lobby.GiveDefaultStartLoadout ? "Pistola + 3 Gran." : "Sem Armas";
+            UiText.Draw($"Sala: {lobby.RoomName}  |  Mapa: {lobby.MapId.ToUpperInvariant()}  |  FT {lobby.RoundsToWin}  |  Início: {startInfo}", px + 16, py + 18, 17, AccentGold);
+            UiText.Draw("Conectado ao Host! Escolha seu personagem, time (Solo ou Time 1-4) e clique em MARCAR PRONTO.", px + 16, py + 58, 14, AccentCyan);
         }
 
         // Players list (fits all 8 slots cleanly)
@@ -567,7 +609,7 @@ public sealed class MenuSystem
             string role = p.IsHost ? "[HOST]" : p.IsBot ? "[BOT]" : $"#{p.PlayerId}";
             string teamStr = p.Team == 0 ? "SOLO" : $"TIME {p.Team}";
             Color nameCol = isMe ? AccentGold : (p.IsBot ? new Color(150, 235, 195, 255) : Color.White);
-            Raylib.DrawText($"{role} {p.Name}", px + 24, rowY + 5, 14, nameCol);
+            UiText.Draw($"{role} {p.Name}", px + 24, rowY + 5, 14, nameCol);
             Raylib.DrawText($"Char: {GetCharName(p.CharacterIndex)}", px + 280, rowY + 5, 14, AccentCyan);
             Raylib.DrawText(teamStr, px + 475, rowY + 5, 14, Color.LightGray);
             Raylib.DrawText(p.IsBot ? "IA" : $"{p.PingMs} ms", px + 595, rowY + 5, 14, Color.LightGray);

@@ -56,7 +56,10 @@ public sealed class DebugOverlay
             Color col = b.IsWeaponDrop ? new Color(90, 255, 130, 180)
                 : b.IsExplosive ? new Color(255, 70, 50, 210)
                 : new Color(255, 190, 60, 160);
-            DrawRotatedBoxLines((float)b.PosX, (float)b.PosY, (float)b.WidthPx, (float)b.HeightPx, (float)b.AngleRad, 0.7f, col);
+            if (b.IsCircle && b.RadiusPx > 0)
+                Raylib.DrawCircleLinesV(new Vector2((float)b.PosX, (float)b.PosY), (float)b.RadiusPx, col);
+            else
+                DrawRotatedBoxLines((float)b.PosX, (float)b.PosY, (float)b.WidthPx, (float)b.HeightPx, (float)b.AngleRad, 0.7f, col);
         }
 
         // Player Hitboxes & Feet probes

@@ -281,7 +281,71 @@ public sealed class FlashSpriteRenderer : IDisposable
 
         if (maxX >= minX && maxY >= minY)
         {
-            Raylib.ImageCrop(ref img1, new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1));
+            int cw = maxX - minX + 1;
+            int ch = maxY - minY + 1;
+            Raylib.ImageCrop(ref img1, new Rectangle(minX, minY, cw, ch));
+
+            // Add 1px padding + crisp subtle outer rim outline so dark guns pop over black map backgrounds (e.g. Storage)
+            bool[,] opaque = new bool[cw, ch];
+            Color[,] pixels = new Color[cw, ch];
+            for (int y = 0; y < ch; y++)
+            {
+                for (int x = 0; x < cw; x++)
+                {
+                    Color pc = Raylib.GetImageColor(img1, x, y);
+                    pixels[x, y] = pc;
+                    opaque[x, y] = pc.A > 20;
+                }
+            }
+
+            Image outlined = Raylib.GenImageColor(cw + 2, ch + 2, Color.Blank);
+            Raylib.ImageFormat(ref outlined, PixelFormat.UncompressedR8G8B8A8);
+            var rimCardinal = new Color((byte)215, (byte)230, (byte)245, (byte)165);
+            var rimDiagonal = new Color((byte)215, (byte)230, (byte)245, (byte)70);
+
+            for (int oy = 0; oy < ch + 2; oy++)
+            {
+                for (int ox = 0; ox < cw + 2; ox++)
+                {
+                    int sx = ox - 1;
+                    int sy = oy - 1;
+                    if (sx >= 0 && sx < cw && sy >= 0 && sy < ch && opaque[sx, sy])
+                        continue;
+
+                    bool card =
+                        (sx - 1 >= 0 && sx - 1 < cw && sy >= 0 && sy < ch && opaque[sx - 1, sy]) ||
+                        (sx + 1 >= 0 && sx + 1 < cw && sy >= 0 && sy < ch && opaque[sx + 1, sy]) ||
+                        (sx >= 0 && sx < cw && sy - 1 >= 0 && sy - 1 < ch && opaque[sx, sy - 1]) ||
+                        (sx >= 0 && sx < cw && sy + 1 >= 0 && sy + 1 < ch && opaque[sx, sy + 1]);
+                    if (card)
+                    {
+                        Raylib.ImageDrawPixel(ref outlined, ox, oy, rimCardinal);
+                        continue;
+                    }
+
+                    bool diag =
+                        (sx - 1 >= 0 && sx - 1 < cw && sy - 1 >= 0 && sy - 1 < ch && opaque[sx - 1, sy - 1]) ||
+                        (sx + 1 >= 0 && sx + 1 < cw && sy - 1 >= 0 && sy - 1 < ch && opaque[sx + 1, sy - 1]) ||
+                        (sx - 1 >= 0 && sx - 1 < cw && sy + 1 >= 0 && sy + 1 < ch && opaque[sx - 1, sy + 1]) ||
+                        (sx + 1 >= 0 && sx + 1 < cw && sy + 1 >= 0 && sy + 1 < ch && opaque[sx + 1, sy + 1]);
+                    if (diag)
+                    {
+                        Raylib.ImageDrawPixel(ref outlined, ox, oy, rimDiagonal);
+                    }
+                }
+            }
+
+            for (int y = 0; y < ch; y++)
+            {
+                for (int x = 0; x < cw; x++)
+                {
+                    if (pixels[x, y].A > 0)
+                        Raylib.ImageDrawPixel(ref outlined, x + 1, y + 1, pixels[x, y]);
+                }
+            }
+
+            Raylib.UnloadImage(img1);
+            img1 = outlined;
         }
 
         Texture2D tex = Raylib.LoadTextureFromImage(img1);
@@ -350,6 +414,10 @@ public sealed class FlashSpriteRenderer : IDisposable
             if (string.IsNullOrWhiteSpace(w.SpriteFolder)) continue;
             if (GetOrLoadCleanWeaponTexture(w.SpriteFolder).HasValue) verified++;
         }
+
+        // Preload tiled glass wall segment sprite (AS3 MapPremadeItems.as SOLID_GLASS_01 window_seg)
+        if (GetOrLoadFolderFrame("sprites/DefineSprite_970_window_seg", 1, reportMissing: false).HasValue)
+            verified++;
 
         // 4. Premade object sprites referenced by map + their wrecks, debris, throwables, gibs, surprise loot, and lamps
         var mapObjTypes = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
@@ -645,23 +713,75 @@ public sealed class FlashSpriteRenderer : IDisposable
         }
         else
         {
-            // Clean stylized fallback for debris / custom glass / elevator without explicit sprite folder
             float w = (float)Math.Max(3.0, b.WidthPx);
             float h = (float)Math.Max(3.0, b.HeightPx);
             byte bodyAlpha = (byte)Math.Clamp((int)Math.Round(b.VisualAlpha * 255.0), 0, 255);
-            Color fill = b.IsGlass ? new Color((byte)175, (byte)225, (byte)255, (byte)(bodyAlpha * 155 / 255))
+
+            // Flash 1:1 SOLID_GLASS_01 tiled window_seg rendering (MapPremadeItems.as:648-684)
+            if (b.IsGlass && !b.IsDebris)
+            {
+                var segTex = GetOrLoadFolderFrame("sprites/DefineSprite_970_window_seg", 1, reportMissing: false);
+                if (segTex.HasValue)
+                {
+                    var st = segTex.Value;
+                    float cosA = MathF.Cos((float)b.AngleRad);
+                    float sinA = MathF.Sin((float)b.AngleRad);
+                    float thickness = MathF.Max(h + 1f, 4f);
+                    const float step = 6f;
+                    float cursor = -w * 0.5f;
+                    float end = w * 0.5f;
+                    var tint = new Color((byte)255, (byte)255, (byte)255, (byte)(bodyAlpha * 225 / 255));
+                    while (cursor < end - 0.01f)
+                    {
+                        float segLen = MathF.Min(step, end - cursor);
+                        float midLocal = cursor + segLen * 0.5f;
+                        float sx = (float)b.PosX + midLocal * cosA;
+                        float sy = (float)b.PosY + midLocal * sinA;
+                        float srcH = st.Height * (segLen / step);
+                        Raylib.DrawTexturePro(
+                            st,
+                            new Rectangle(0, 0, st.Width, srcH),
+                            new Rectangle(sx, sy, thickness, segLen),
+                            new Vector2(thickness * 0.5f, segLen * 0.5f),
+                            deg + 90f,
+                            tint);
+                        cursor += segLen;
+                    }
+                    return;
+                }
+            }
+
+            // Clean stylized fallback for debris / custom glass / elevator without explicit sprite folder
+            Color fill = b.IsGlass ? new Color((byte)145, (byte)230, (byte)255, (byte)(bodyAlpha * 165 / 255))
                 : b.IsExplosive ? new Color((byte)205, (byte)45, (byte)35, bodyAlpha)
                 : b.IsElevator ? new Color((byte)105, (byte)115, (byte)125, bodyAlpha)
                 : b.IsDebris ? new Color((byte)135, (byte)95, (byte)58, (byte)(bodyAlpha * 220 / 255))
                 : new Color((byte)145, (byte)108, (byte)66, bodyAlpha);
 
+            Color border = b.IsGlass
+                ? new Color((byte)220, (byte)248, (byte)255, (byte)(bodyAlpha * 210 / 255))
+                : new Color((byte)35, (byte)30, (byte)25, (byte)(bodyAlpha * 200 / 255));
+
             var rect = new Rectangle((float)b.PosX, (float)b.PosY, w, h);
             Raylib.DrawRectanglePro(rect, new Vector2(w * 0.5f, h * 0.5f), deg, fill);
-            Raylib.DrawRectangleLinesEx(
-                new Rectangle((float)(b.PosX - w * 0.5), (float)(b.PosY - h * 0.5), w, h),
-                0.7f,
-                new Color((byte)35, (byte)30, (byte)25, (byte)(bodyAlpha * 200 / 255)));
+            DrawRotatedRectLines((float)b.PosX, (float)b.PosY, w, h, (float)b.AngleRad, 0.7f, border);
         }
+    }
+
+    private static void DrawRotatedRectLines(float cx, float cy, float w, float h, float angleRad, float thick, Color color)
+    {
+        float hw = w * 0.5f;
+        float hh = h * 0.5f;
+        float c = MathF.Cos(angleRad);
+        float s = MathF.Sin(angleRad);
+        var p0 = new Vector2(cx + (-hw * c - -hh * s), cy + (-hw * s + -hh * c));
+        var p1 = new Vector2(cx + ( hw * c - -hh * s), cy + ( hw * s + -hh * c));
+        var p2 = new Vector2(cx + ( hw * c -  hh * s), cy + ( hw * s +  hh * c));
+        var p3 = new Vector2(cx + (-hw * c -  hh * s), cy + (-hw * s +  hh * c));
+        Raylib.DrawLineEx(p0, p1, thick, color);
+        Raylib.DrawLineEx(p1, p2, thick, color);
+        Raylib.DrawLineEx(p2, p3, thick, color);
+        Raylib.DrawLineEx(p3, p0, thick, color);
     }
 
     private static void DrawWeaponSwapReticle(float cx, float cy, float bw, float bh, double timeSeconds)

@@ -1,4 +1,4 @@
-# Superfighters Remake (`v0.5.0`)
+# Superfighters Remake (`v0.5.1`)
 
 An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, focused on faithful gameplay parity, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **mod support** via `mods/`, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
 
@@ -10,7 +10,7 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 
 ## Permanent Versioning Policy
 
-- **`0.x.y` (Current: `v0.5.0`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.5.1`, `0.6.0`).
+- **`0.x.y` (Current: `v0.5.1`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.5.1`, `0.6.0`).
 - **`1.0.0`** — Reserved **exclusively** for the definitive release with **all 8 original maps**, all weapons, menus, game modes (`Stage`, `Survival`, `Tutorial`, `VS`), and classic mechanics **100% functional and optimized**.
 - **`2.0.0+`** — Modern expansions beyond the original game (new weapons, *Superfighters Deluxe*-inspired mechanics, advanced dedicated server features, new modes, and maps).
 
@@ -23,12 +23,12 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 | `src/Superfighters.Physics` | Deterministic C# Box2D 2.0 engine and `HitMask2D` (zero graphics dependencies) |
 | `src/Superfighters.Content` | JSON data loading (`content/base/`) and `mods/` loader with SHA-256 content hashing |
 | `src/Superfighters.Core` | 24 Hz simulation (fighters, combat, 18 weapons/items, fire, explosions, bot AI, snapshots, replay, telemetry) |
-| `src/Superfighters.Net` | UDP protocol `v2` over LiteNetLib, LAN discovery (`7778`), `HostServer`, and `GameClient` |
+| `src/Superfighters.Net` | UDP protocol `v3` over LiteNetLib (keyframe-relative delta snapshots, LAN discovery `7778`), `HostServer`, and `GameClient` |
 | `src/Superfighters.Server` | Headless dedicated server (`Superfighters.Server.exe`) |
 | `src/Superfighters.Client` | Raylib-cs desktop client (600×400 GPU character atlases, 2–8P HUD, menus, audio, `F9` bug marker) |
 | `src/Superfighters.Tools` | Headless C# utilities (e.g., `BotArena` benchmark/soak runner) |
 | `content/base/` | JSON metadata for maps (`storage`), weapons, characters, materials, premade objects, effects, and sounds |
-| `tests/` | `xUnit` suite (108 tests: physics, determinism, combat, parity, soak, and real UDP multiplayer) + golden traces |
+| `tests/` | `xUnit` suite (physics, determinism, combat, parity, soak, and real UDP multiplayer) + golden traces |
 | `scripts/` | PowerShell verification/publish (`verify-v01.ps1`), recording, and bot arena scripts |
 | `mods/` | Community mods directory |
 
@@ -57,7 +57,7 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 ```powershell
 .\scripts\verify-v01.ps1
 ```
-Outputs a self-contained folder at `publish\Superfighters-v0.5.0-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
+Outputs a self-contained folder at `publish\Superfighters-v0.5.1-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
 
 ---
 
@@ -128,8 +128,8 @@ Create `mods/my-mod/mod.json` (with `Id`, `Name`, `Version`, `Author`, `LoadOrde
 
 | Version | Focus | Status / Highlights |
 |---|---|---|
-| **`v0.5.0` (Current)** | Playable core, 2–8P Multiplayer, 600×400 Atlases & Optimization | `Storage` map, 18 weapons/items, 8 characters, VS Local/Bots/Online/Dedicated, Sandbox, auto `.txt` telemetry |
-| **`v0.5.1`** | Post-playtest multiplayer hotfix | Delta snapshots `< MTU` (smooth LAN/Wi-Fi), starter loadout (pistol + 3 grenades), vertical glass rendering, ground weapon outline, object collision fixes, UTF-8 accents |
+| **`v0.5.0`** | Playable core, 2–8P Multiplayer, 600×400 Atlases & Optimization | `Storage` map, 18 weapons/items, 8 characters, VS Local/Bots/Online/Dedicated, Sandbox, auto `.txt` telemetry |
+| **`v0.5.1` (Current)** | Post-playtest multiplayer hotfix | Keyframe-relative delta snapshots (`Sequenced`, `< MTU`), async lobby IP lookup, Flash 1:1 starter loadout (`PISTOL` + `3 GRENADE`) + toggle, tiled `window_seg` glass + rotated outlines, 1px ground weapon outline, circular `HitMask2D` (`COMFY_CHAIR`) & `F1` circle overlay, UTF-8 accents, client combat telemetry |
 | **`v0.6.0`** | New Maps (Batch 1) & Bot AI Overhaul | `Rooftops`, `PoliceStation`, `Backstreets`, `BUTTON_01`, horizontal elevators, and `PathGrid`-based bot AI rewrite |
 | **`v0.7.0`** | New Maps (Batch 2) & Stage Hazards | `Hazardous` (acid pit), `TestingFloor`, `WINDMILL_PROPELLER`, `RANDOM_MAP` |
 | **`v0.8.0`** | Solo Modes | `Survival01` (enemy waves), `Tutorial` (15 lessons) |

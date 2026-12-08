@@ -10,6 +10,7 @@ int rounds = 5;
 string roomName = "Superfighters Dedicated";
 int minPlayers = 2;
 int botCount = 0;
+bool startLoadout = true;
 
 for (int i = 0; i < args.Length; i++)
 {
@@ -19,6 +20,7 @@ for (int i = 0; i < args.Length; i++)
     else if (args[i] == "--name" && i + 1 < args.Length) roomName = args[i + 1];
     else if (args[i] == "--min-players" && i + 1 < args.Length && int.TryParse(args[i + 1], out int mp)) minPlayers = Math.Clamp(mp, 1, 8);
     else if (args[i] == "--bots" && i + 1 < args.Length && int.TryParse(args[i + 1], out int bc)) botCount = Math.Clamp(bc, 0, 7);
+    else if (args[i] == "--no-start-loadout") startLoadout = false;
 }
 
 string root = FindRoot();
@@ -50,7 +52,8 @@ using var server = new HostServer(registry, telemetry)
 {
     RoomName = roomName,
     MapId = mapId,
-    RoundsToWin = rounds
+    RoundsToWin = rounds,
+    GiveDefaultStartLoadout = startLoadout
 };
 server.OnLog += msg => Console.WriteLine($"[{DateTime.Now:HH:mm:ss}] {msg}");
 
@@ -64,8 +67,8 @@ for (int b = 0; b < botCount; b++)
     server.AddBot();
 
 Console.WriteLine("==========================================================");
-Console.WriteLine($"  SUPERFIGHTERS DEDICATED SERVER (v0.5.0)");
-Console.WriteLine($"  Room: {roomName} | Map: {mapId} | First to {rounds} | Bots: {botCount}");
+Console.WriteLine($"  SUPERFIGHTERS DEDICATED SERVER (v0.5.1)");
+Console.WriteLine($"  Room: {roomName} | Map: {mapId} | First to {rounds} | Bots: {botCount} | StartLoadout: {(startLoadout ? "PISTOL+3GREN" : "NONE")}");
 Console.WriteLine($"  UDP Port: {port} | ContentHash: {registry.ContentHash[..12]}");
 foreach (var ip in NetConfig.GetLocalIpv4Addresses())
 {

@@ -371,6 +371,19 @@ public sealed class HitMask2D
             if (cloudOnly && !tag.DrawCloudBox) continue;
             if (!cloudOnly && !tag.DrawHitBox) continue;
 
+            if (tag.IsCircle && tag.RadiusPx > 0)
+            {
+                double r = tag.RadiusPx + pad;
+                var cpos = body.GetPosition();
+                double cdx = xPx - cpos.X * B2Settings.PixelsPerMeter;
+                if (Math.Abs(cdx) > r) continue;
+                double cdy = yPx - cpos.Y * B2Settings.PixelsPerMeter;
+                if (Math.Abs(cdy) > r) continue;
+                if (cdx * cdx + cdy * cdy <= r * r)
+                    return body;
+                continue;
+            }
+
             // TABLE uses top collision strip (MapPremadeItems.as:1714-1721)
             double hx = tag.WidthPx * 0.5 + pad;
             double hy = (tag.CollisionBoxHeightPx > 0 ? tag.CollisionBoxHeightPx : tag.HeightPx) * 0.5 + pad;

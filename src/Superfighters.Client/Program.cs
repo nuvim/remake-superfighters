@@ -184,6 +184,7 @@ Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
 Raylib.InitWindow(1280, 720, $"Superfighters Remake {MenuSystem.DisplayVersion} — C# (.NET 8)");
 Raylib.SetTargetFPS(60);
 Raylib.SetExitKey(KeyboardKey.Null); // ESC opens Pause overlay in match or navigates back in menus
+UiText.Initialize();
 
 using var renderer = new FlashSpriteRenderer(content, telemetry);
 using var audio = new AudioManager(content, telemetry);
@@ -271,6 +272,7 @@ void StartLocalMatch(bool sandbox)
         Replay = new ReplayRecorder(),
         AutoManageRounds = !sandbox,
         RoundsToWin = menuState.RoundsToWin,
+        GiveDefaultStartLoadout = !sandbox && menuState.GiveDefaultStartLoadout,
         JumpKickMode = inputMgr.JumpKickMode
     };
 
@@ -348,6 +350,7 @@ void StartHostRoom()
         RoomName = menuState.RoomName,
         MapId = mapId,
         RoundsToWin = menuState.RoundsToWin,
+        GiveDefaultStartLoadout = menuState.GiveDefaultStartLoadout,
         JumpKickMode = inputMgr.JumpKickMode,
         OnBeforeTick = sim => renderState.CapturePreviousBodies(sim),
         LocalInputProvider = (tick, pid) =>
@@ -434,7 +437,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
         netStatsSampleTimer = 0;
         if (hostServer != null)
         {
-            lastNetworkSummary = $"HOST porta={hostServer.Port} clientes={hostServer.ConnectedClientCount} bots={hostServer.BotCount} snapBytes={hostServer.LastSnapshotByteSize} emJogo={hostServer.MatchRunning}";
+            lastNetworkSummary = $"HOST porta={hostServer.Port} clientes={hostServer.ConnectedClientCount} bots={hostServer.BotCount} snapBytes={hostServer.LastSnapshotByteSize} avgSnapBytes={hostServer.AverageSnapshotByteSize:F1} delta={hostServer.LastSnapshotWasDelta} kfReplies={hostServer.KeyframeRepliesSent} dropBig={hostServer.DroppedOversizedSnapshots} emJogo={hostServer.MatchRunning}";
             telemetry.Log(hostServer.Simulation?.Tick ?? 0, "network", "host_stats_sample", TelemetrySeverity.Info,
                 data: new Dictionary<string, object?>
                 {
@@ -442,12 +445,17 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     ["clients"] = hostServer.ConnectedClientCount,
                     ["bots"] = hostServer.BotCount,
                     ["snapBytes"] = hostServer.LastSnapshotByteSize,
+                    ["avgSnapBytes"] = Math.Round(hostServer.AverageSnapshotByteSize, 1),
+                    ["delta"] = hostServer.LastSnapshotWasDelta,
+                    ["reliablePromoted"] = hostServer.ReliablePromotedSnapshots,
+                    ["droppedOversized"] = hostServer.DroppedOversizedSnapshots,
+                    ["kfReplies"] = hostServer.KeyframeRepliesSent,
                     ["inMatch"] = hostServer.MatchRunning
                 });
         }
         else if (netClient != null)
         {
-            lastNetworkSummary = $"CLIENT destino={netClient.ConnectedEndpointLabel} estado={netClient.ConnectionState} pingMs={netClient.PingMs} snaps={netClient.SnapshotsReceived} oooDrop={netClient.OutOfOrderDropped} desyncs={netClient.DesyncCount} spec={netClient.IsSpectating}";
+            lastNetworkSummary = $"CLIENT destino={netClient.ConnectedEndpointLabel} estado={netClient.ConnectionState} pingMs={netClient.PingMs} snaps={netClient.SnapshotsReceived} deltas={netClient.DeltaSnapshotsReceived} kfReq={netClient.KeyframesRequested} oooDrop={netClient.OutOfOrderDropped} desyncs={netClient.DesyncCount} spec={netClient.IsSpectating}";
             telemetry.Log(netClient.LatestSnapshot?.Tick ?? 0, "network", "client_stats_sample", TelemetrySeverity.Info,
                 playerId: netClient.LocalPlayerId >= 0 ? netClient.LocalPlayerId : null,
                 data: new Dictionary<string, object?>
@@ -456,6 +464,8 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     ["state"] = netClient.ConnectionState.ToString(),
                     ["pingMs"] = netClient.PingMs,
                     ["snaps"] = netClient.SnapshotsReceived,
+                    ["deltas"] = netClient.DeltaSnapshotsReceived,
+                    ["kfReq"] = netClient.KeyframesRequested,
                     ["oooDrop"] = netClient.OutOfOrderDropped,
                     ["desyncs"] = netClient.DesyncCount,
                     ["spectating"] = netClient.IsSpectating
@@ -699,6 +709,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
             netClient.DrainPendingEvents(eventScratch);
             if (eventScratch.Count > 0)
             {
+                telemetry.RecordRemoteSimEvents(eventScratch);
                 renderState.IngestSimEvents(eventScratch);
                 double tAud0 = clock.Elapsed.TotalMilliseconds;
                 audio.PlaySimEvents(eventScratch, netClient.LatestSnapshot.Slowmo);
@@ -809,7 +820,14 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                             SetBanner("Sala cheia (maximo 8 lutadores).", isInfo: false);
                     },
                     onRemoveBot: () => hostServer.RemoveLastBot(),
-                    onCopyIp: copied => SetBanner($"IP copiado: {copied}", isInfo: true, seconds: 3.0));
+                    onCopyIp: copied => SetBanner($"IP copiado: {copied}", isInfo: true, seconds: 3.0),
+                    onToggleStartLoadout: enabled =>
+                    {
+                        menuState.GiveDefaultStartLoadout = enabled;
+                        hostServer.GiveDefaultStartLoadout = enabled;
+                        hostServer.BroadcastLobby();
+                        SetBanner(enabled ? "Equip. inicial: Pistola + 3 Granadas" : "Equip. inicial: Sem Armas", isInfo: true, seconds: 2.5);
+                    });
             }
             break;
 
@@ -977,7 +995,8 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     int gcNow = GC.CollectionCount(0);
     int gcDelta = gcNow - prevGcGen0;
     prevGcGen0 = gcNow;
-    telemetry.RecordFrameProfile(renderState.Tick, frameMs, simMs, renderMs, uiMs, presentMs, audioMs, gcDelta);
+    bool winPaused = Raylib.IsWindowMinimized() || (Raylib.IsWindowHidden());
+    telemetry.RecordFrameProfile(renderState.Tick, frameMs, simMs, renderMs, uiMs, presentMs, audioMs, gcDelta, isWindowPaused: winPaused);
 
     // Run heavy asset preloading / match transitions outside BeginDrawing..EndDrawing so frame profiling stays clean
     if (pendingPostFrameAction != null)
@@ -999,5 +1018,6 @@ else if (netClient != null)
 CleanupSessions();
 videoRecorder?.Dispose();
 FinalizeSessionTelemetry(includeVideoManifest: true);
+UiText.Unload();
 Raylib.CloseWindow();
 return 0;

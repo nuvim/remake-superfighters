@@ -136,11 +136,11 @@ public sealed class HudRenderer
             Raylib.DrawRectangle(cx, cy, cardW, cardH, new Color(24, 28, 36, 225));
             Raylib.DrawRectangleLines(cx, cy, cardW, cardH, accent);
 
-            int maxNameChars = cardW < 145 ? 7 : 9;
+            int maxNameChars = cardW < 145 ? 7 : 10;
             string shortName = p.Name.Length > maxNameChars ? p.Name[..maxNameChars] : p.Name;
             string teamTag = p.Team > 0 ? $"T{p.Team} " : string.Empty;
             int headerFont = twoRows ? 10 : 12;
-            Raylib.DrawText($"{teamTag}{shortName}[{p.Wins}W]", cx + 5, cy + (twoRows ? 3 : 5), headerFont, accent);
+            UiText.Draw($"{teamTag}{shortName}[{p.Wins}W]", cx + 5, cy + (twoRows ? 3 : 5), headerFont, accent);
 
             string hpTxt = p.Hp > 0 ? $"{(int)Math.Ceiling(p.Hp)}" : "KO";
             int hpW = Raylib.MeasureText(hpTxt, headerFont);
@@ -229,11 +229,11 @@ public sealed class HudRenderer
             string header = world.Phase == RoundPhase.MatchOver
                 ? $"FIM DE JOGO - {winnerName}"
                 : $"ROUND {world.RoundNumber} - {winnerName}";
-            int hw = Raylib.MeasureText(header, 30);
+            int hw = UiText.Measure(header, 28);
             int boxW = Math.Max(hw + 56, 380);
             Raylib.DrawRectangle(screenWidth / 2 - boxW / 2, screenHeight / 2 - 40, boxW, 78, new Color(12, 14, 20, 228));
             Raylib.DrawRectangleLines(screenWidth / 2 - boxW / 2, screenHeight / 2 - 40, boxW, 78, new Color(255, 205, 65, 255));
-            Raylib.DrawText(header, (screenWidth - hw) / 2, screenHeight / 2 - 24, 30, new Color(255, 220, 80, 255));
+            UiText.Draw(header, (screenWidth - hw) / 2, screenHeight / 2 - 24, 28, new Color(255, 220, 80, 255));
 
             string hint = world.Phase == RoundPhase.MatchOver
                 ? (canRematch ? "ENTER: Revanche  |  ESC: Pausa / Menu" : "Aguardando Host iniciar revanche... (ESC: Menu)")
@@ -245,12 +245,12 @@ public sealed class HudRenderer
         // Transient server/sandbox notice banner above footer
         if (!string.IsNullOrWhiteSpace(noticeBanner))
         {
-            int nw = Raylib.MeasureText(noticeBanner, 13);
+            int nw = UiText.Measure(noticeBanner, 13);
             int nx = (screenWidth - nw) / 2;
             int ny = screenHeight - 50;
             Raylib.DrawRectangle(nx - 12, ny - 4, nw + 24, 22, new Color(22, 42, 62, 232));
             Raylib.DrawRectangleLines(nx - 12, ny - 4, nw + 24, 22, new Color(95, 215, 255, 255));
-            Raylib.DrawText(noticeBanner, nx, ny, 13, Color.White);
+            UiText.Draw(noticeBanner, nx, ny, 13, Color.White);
         }
 
         // Bottom controls hint (dynamically reflects active Classic Flash vs Modern WASD preset)

@@ -39,6 +39,8 @@ public sealed class PhysicsBodyTag
     public string MaterialType { get; set; } = "GROUND";
     public double WidthPx { get; set; }
     public double HeightPx { get; set; }
+    public bool IsCircle { get; set; }
+    public double RadiusPx { get; set; }
     public double CollisionBoxOffsetYPx { get; set; }
     public double CollisionBoxHeightPx { get; set; }
 

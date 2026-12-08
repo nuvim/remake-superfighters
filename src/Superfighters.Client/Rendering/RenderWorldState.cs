@@ -69,6 +69,8 @@ public sealed class RenderBodyState
     public double AngleRad { get; set; }
     public double WidthPx { get; set; }
     public double HeightPx { get; set; }
+    public bool IsCircle { get; set; }
+    public double RadiusPx { get; set; }
     public double Hp { get; set; }
     public int VisualFrame { get; set; } = 1;
     public double VisualAlpha { get; set; } = 1.0;
@@ -390,6 +392,8 @@ public sealed class RenderWorldState
             rb.AngleRad = bang;
             rb.WidthPx = b.UserData.WidthPx > 0 ? b.UserData.WidthPx : 14;
             rb.HeightPx = b.UserData.HeightPx > 0 ? b.UserData.HeightPx : 14;
+            rb.IsCircle = b.UserData.IsCircle;
+            rb.RadiusPx = b.UserData.RadiusPx;
             rb.Hp = bd?.Hp ?? 0;
             rb.VisualFrame = bd?.VisualFrame ?? 1;
             rb.VisualAlpha = bd?.VisualAlpha ?? 1.0;
@@ -602,6 +606,17 @@ public sealed class RenderWorldState
             rb.AngleRad = bang;
             rb.WidthPx = cb.WidthPx;
             rb.HeightPx = cb.HeightPx;
+            if (content.PremadeObjects.TryGetValue(cb.PremadeType, out var premDef) &&
+                string.Equals(premDef.ShapeKind, "Circle", StringComparison.OrdinalIgnoreCase))
+            {
+                rb.IsCircle = true;
+                rb.RadiusPx = Math.Max(2.0, premDef.Radius) + 0.5;
+            }
+            else
+            {
+                rb.IsCircle = false;
+                rb.RadiusPx = 0;
+            }
             rb.Hp = 0;
             rb.VisualFrame = cb.VisualFrame;
             rb.VisualAlpha = cb.VisualAlpha;

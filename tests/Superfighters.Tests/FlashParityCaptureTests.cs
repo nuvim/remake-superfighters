@@ -71,6 +71,7 @@ public sealed class FlashParityCaptureTests
     {
         var reg = LoadBase();
         var sim = CreateStorageSim(reg);
+        sim.GiveDefaultStartLoadout = false; // Specifically tests auto-pickup into an empty ranged slot
         sim.ConfigurePlayers(new[]
         {
             new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 200, SpawnY = 272 }

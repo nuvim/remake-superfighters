@@ -39,6 +39,9 @@ public sealed class GameClient : IDisposable
     private int _inputHistoryCount;
     private double _sinceLastSnapshot;
     private double _snapshotIntervalSmooth = GameSimulation.FixedTickSeconds;
+    private double _jitterSmooth;
+    private double _keyframeRequestCooldown;
+    private WorldSnapshot? _keyframeBaseline;
     private double _connectingElapsed;
     private double _inputSendAccumulator;
     private double _rttSampleTimer;
@@ -76,6 +79,8 @@ public sealed class GameClient : IDisposable
 
     public int PingMs => _serverPeer != null ? _serverPeer.Ping * 2 : 0;
     public int SnapshotsReceived { get; private set; }
+    public int DeltaSnapshotsReceived { get; private set; }
+    public int KeyframesRequested { get; private set; }
     public int OutOfOrderDropped { get; private set; }
     public int DesyncCount { get; private set; }
 
@@ -120,6 +125,9 @@ public sealed class GameClient : IDisposable
         _inputSequence = 0;
         _sinceLastSnapshot = 0;
         _snapshotIntervalSmooth = GameSimulation.FixedTickSeconds;
+        _jitterSmooth = 0;
+        _keyframeRequestCooldown = 0;
+        _keyframeBaseline = null;
         ConnectionState = ClientConnectionState.Connecting;
 
         if (!_net.Start()) return false;
@@ -136,8 +144,11 @@ public sealed class GameClient : IDisposable
         Lobby = null;
         PreviousSnapshot = null;
         LatestSnapshot = null;
+        _keyframeBaseline = null;
         _inputHistoryCount = 0;
         _sinceLastSnapshot = 0;
+        _jitterSmooth = 0;
+        _keyframeRequestCooldown = 0;
         _connectingElapsed = 0;
         _pendingEvents.Clear();
         _pendingNotices.Clear();
@@ -214,10 +225,15 @@ public sealed class GameClient : IDisposable
             }
         }
 
+        if (_keyframeRequestCooldown > 0)
+            _keyframeRequestCooldown = Math.Max(0.0, _keyframeRequestCooldown - clampedDt);
+
         if (LatestSnapshot != null)
         {
             _sinceLastSnapshot += clampedDt;
-            double denom = Math.Clamp(_snapshotIntervalSmooth, GameSimulation.FixedTickSeconds * 0.75, GameSimulation.FixedTickSeconds * 2.0);
+            // Adaptive jitter buffer: stays near 1 tick on clean LAN/Radmin, widens smoothly up to 2 ticks on bursty Wi-Fi
+            double targetDenom = _snapshotIntervalSmooth + _jitterSmooth * 0.6;
+            double denom = Math.Clamp(targetDenom, GameSimulation.FixedTickSeconds * 0.85, GameSimulation.FixedTickSeconds * 2.25);
             InterpolationAlpha = Math.Clamp(_sinceLastSnapshot / denom, 0.0, 1.0);
         }
 
@@ -328,7 +344,10 @@ public sealed class GameClient : IDisposable
                     RoundsToWin = rounds;
                     PreviousSnapshot = null;
                     LatestSnapshot = null;
+                    _keyframeBaseline = null;
                     _sinceLastSnapshot = 0;
+                    _jitterSmooth = 0;
+                    _keyframeRequestCooldown = 0;
                     _inputSendAccumulator = 0;
                     _inputHistoryCount = 0;
                     _pendingEvents.Clear();
@@ -342,51 +361,41 @@ public sealed class GameClient : IDisposable
                     IsReady = false;
                     PreviousSnapshot = null;
                     LatestSnapshot = null;
+                    _keyframeBaseline = null;
                     _sinceLastSnapshot = 0;
+                    _jitterSmooth = 0;
+                    _keyframeRequestCooldown = 0;
                     break;
                 }
 
                 case NetPacketType.WorldSnapshot:
                 {
                     var snap = SnapshotSerializer.ReadWorldSnapshot(br);
-                    if (LatestSnapshot != null && snap.Tick < LatestSnapshot.Tick)
+                    // Always store a newer or reset keyframe baseline (handles targeted RequestKeyframe replies cleanly)
+                    if (_keyframeBaseline == null || snap.Tick >= _keyframeBaseline.Tick || _keyframeBaseline.Tick - snap.Tick >= 24)
+                        _keyframeBaseline = snap;
+
+                    AcceptReceivedSnapshot(snap, isDelta: false);
+                    break;
+                }
+
+                case NetPacketType.WorldSnapshotDelta:
+                {
+                    var delta = SnapshotSerializer.ReadWorldSnapshotDelta(br);
+                    bool haveExactBaseline = _keyframeBaseline != null && _keyframeBaseline.Tick == delta.BaselineTick;
+                    if (!haveExactBaseline && _keyframeRequestCooldown <= 0 && _serverPeer != null)
                     {
-                        // Ignore stale out-of-order UDP snapshots unless a fresh match reset tick back near 0
-                        if (LatestSnapshot.Tick - snap.Tick < 24)
-                        {
-                            OutOfOrderDropped++;
-                            return;
-                        }
+                        _keyframeRequestCooldown = 0.5;
+                        KeyframesRequested++;
+                        _serverPeer.Send(
+                            SnapshotSerializer.WriteRequestKeyframe(_keyframeBaseline?.Tick ?? -1),
+                            DeliveryMethod.Unreliable);
                     }
 
-                    if (LatestSnapshot != null && snap.Tick - LatestSnapshot.Tick > 48)
-                    {
-                        DesyncCount++;
-                        if (_telemetry != null)
-                        {
-                            _telemetry.Log(snap.Tick, "anomaly", "NET_DESYNC", TelemetrySeverity.Warn, LocalPlayerId,
-                                data: new Dictionary<string, object?>
-                                {
-                                    ["prevTick"] = LatestSnapshot.Tick,
-                                    ["newTick"] = snap.Tick,
-                                    ["pingMs"] = PingMs
-                                });
-                        }
-                    }
-
-                    // Adapt interpolation interval gently for jitter smoothing
-                    if (LatestSnapshot != null && _sinceLastSnapshot > 0.005 && _sinceLastSnapshot < 0.15)
-                        _snapshotIntervalSmooth = _snapshotIntervalSmooth * 0.8 + _sinceLastSnapshot * 0.2;
-                    else
-                        _snapshotIntervalSmooth = GameSimulation.FixedTickSeconds;
-
-                    PreviousSnapshot = LatestSnapshot ?? snap;
-                    LatestSnapshot = snap;
-                    SnapshotsReceived++;
-                    _sinceLastSnapshot = 0.0;
-                    InterpolationAlpha = 0.0;
-                    if (ConnectionState == ClientConnectionState.InLobby)
-                        ConnectionState = ClientConnectionState.InMatch;
+                    // Even while waiting for a missed keyframe, apply delta onto LatestSnapshot so players/bullets/HUD never stall
+                    var baseSnap = haveExactBaseline ? _keyframeBaseline : LatestSnapshot;
+                    var reconstructed = WorldSnapshot.ApplyDelta(baseSnap, delta);
+                    AcceptReceivedSnapshot(reconstructed, isDelta: true);
                     break;
                 }
 
@@ -414,6 +423,55 @@ public sealed class GameClient : IDisposable
                     data: new Dictionary<string, object?> { ["error"] = ex.Message });
             }
         }
+    }
+
+    private void AcceptReceivedSnapshot(WorldSnapshot snap, bool isDelta)
+    {
+        if (LatestSnapshot != null && snap.Tick < LatestSnapshot.Tick)
+        {
+            // Ignore stale out-of-order UDP snapshots unless a fresh match reset tick back near 0
+            if (LatestSnapshot.Tick - snap.Tick < 24)
+            {
+                OutOfOrderDropped++;
+                return;
+            }
+        }
+
+        if (LatestSnapshot != null && snap.Tick - LatestSnapshot.Tick > 48)
+        {
+            DesyncCount++;
+            if (_telemetry != null)
+            {
+                _telemetry.Log(snap.Tick, "anomaly", "NET_DESYNC", TelemetrySeverity.Warn, LocalPlayerId,
+                    data: new Dictionary<string, object?>
+                    {
+                        ["prevTick"] = LatestSnapshot.Tick,
+                        ["newTick"] = snap.Tick,
+                        ["pingMs"] = PingMs
+                    });
+            }
+        }
+
+        if (LatestSnapshot != null && _sinceLastSnapshot > 0.005 && _sinceLastSnapshot < 0.2)
+        {
+            double dev = Math.Abs(_sinceLastSnapshot - GameSimulation.FixedTickSeconds);
+            _jitterSmooth = _jitterSmooth * 0.85 + Math.Min(dev, GameSimulation.FixedTickSeconds) * 0.15;
+            _snapshotIntervalSmooth = _snapshotIntervalSmooth * 0.8 + _sinceLastSnapshot * 0.2;
+        }
+        else
+        {
+            _snapshotIntervalSmooth = GameSimulation.FixedTickSeconds;
+            _jitterSmooth *= 0.8;
+        }
+
+        PreviousSnapshot = LatestSnapshot ?? snap;
+        LatestSnapshot = snap;
+        SnapshotsReceived++;
+        if (isDelta) DeltaSnapshotsReceived++;
+        _sinceLastSnapshot = 0.0;
+        InterpolationAlpha = 0.0;
+        if (ConnectionState == ClientConnectionState.InLobby)
+            ConnectionState = ClientConnectionState.InMatch;
     }
 
     public void Dispose()

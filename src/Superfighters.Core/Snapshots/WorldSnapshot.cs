@@ -15,7 +15,9 @@ public enum NetPacketType : byte
     ClientInput = 7,
     WorldSnapshot = 8,
     ReliableEvents = 9,
-    ServerNotice = 10
+    ServerNotice = 10,
+    WorldSnapshotDelta = 11,
+    RequestKeyframe = 12
 }
 
 public sealed class LobbyPlayerInfo
@@ -36,6 +38,7 @@ public sealed class LobbyStateSnapshot
     public string MapId { get; set; } = "storage";
     public int RoundsToWin { get; set; } = 5;
     public bool MatchRunning { get; set; }
+    public bool GiveDefaultStartLoadout { get; set; } = true;
     public List<LobbyPlayerInfo> Players { get; } = new();
 }
 
@@ -344,4 +347,98 @@ public sealed class WorldSnapshot
 
         return snap;
     }
+
+    /// <summary>
+    /// Reconstructs a full WorldSnapshot by combining a keyframe baseline (or last known snapshot)
+    /// with a keyframe-relative delta packet. Preserves baseline immutability for future deltas.
+    /// </summary>
+    public static WorldSnapshot ApplyDelta(WorldSnapshot? baseline, WorldSnapshotDelta delta)
+    {
+        var snap = new WorldSnapshot
+        {
+            Tick = delta.Tick,
+            StateHash = delta.StateHash,
+            RoundNumber = delta.RoundNumber,
+            RoundsToWin = delta.RoundsToWin,
+            Phase = delta.Phase,
+            CountdownTicks = delta.CountdownTicks,
+            LastWinnerPlayerId = delta.LastWinnerPlayerId,
+            LastWinnerTeam = delta.LastWinnerTeam,
+            Slowmo = delta.Slowmo,
+            SlowmoBrightness = delta.SlowmoBrightness,
+            ShakeX = delta.ShakeX,
+            ShakeY = delta.ShakeY
+        };
+
+        snap.Players.AddRange(delta.Players);
+        snap.Projectiles.AddRange(delta.Projectiles);
+        snap.Fires.AddRange(delta.Fires);
+        snap.Ropes.AddRange(delta.Ropes);
+
+        HashSet<int>? removed = delta.RemovedBodyIds.Count > 0 ? new HashSet<int>(delta.RemovedBodyIds) : null;
+        Dictionary<int, SnapshotBody>? changedById = null;
+        if (delta.ChangedBodies.Count > 0)
+        {
+            changedById = new Dictionary<int, SnapshotBody>(delta.ChangedBodies.Count);
+            for (int i = 0; i < delta.ChangedBodies.Count; i++)
+                changedById[delta.ChangedBodies[i].Id] = delta.ChangedBodies[i];
+        }
+
+        if (baseline != null)
+        {
+            var baseBodies = baseline.Bodies;
+            for (int i = 0; i < baseBodies.Count; i++)
+            {
+                var bb = baseBodies[i];
+                if (removed != null && removed.Contains(bb.Id))
+                    continue;
+                if (changedById != null && changedById.Remove(bb.Id, out var updated))
+                    snap.Bodies.Add(updated);
+                else
+                    snap.Bodies.Add(bb);
+            }
+        }
+
+        if (changedById != null && changedById.Count > 0)
+        {
+            // Newly spawned bodies added since baseline (preserve wire order)
+            for (int i = 0; i < delta.ChangedBodies.Count; i++)
+            {
+                var cb = delta.ChangedBodies[i];
+                if (changedById.ContainsKey(cb.Id))
+                    snap.Bodies.Add(cb);
+            }
+        }
+
+        return snap;
+    }
+}
+
+/// <summary>
+/// Compact keyframe-relative delta snapshot: always carries full Players/Projectiles/Fires/Ropes
+/// plus only Bodies that spawned, moved/changed since BaselineTick, or were removed.
+/// Losing an intermediate delta never invalidates subsequent deltas against the same BaselineTick.
+/// </summary>
+public sealed class WorldSnapshotDelta
+{
+    public int BaselineTick { get; set; }
+    public int Tick { get; set; }
+    public ulong StateHash { get; set; }
+    public byte RoundNumber { get; set; } = 1;
+    public byte RoundsToWin { get; set; } = 5;
+    public RoundPhase Phase { get; set; } = RoundPhase.Playing;
+    public byte CountdownTicks { get; set; }
+    public sbyte LastWinnerPlayerId { get; set; } = -1;
+    public sbyte LastWinnerTeam { get; set; } = -1;
+    public float Slowmo { get; set; } = 1f;
+    public float SlowmoBrightness { get; set; }
+    public float ShakeX { get; set; }
+    public float ShakeY { get; set; }
+
+    public List<SnapshotPlayer> Players { get; } = new();
+    public List<SnapshotBody> ChangedBodies { get; } = new();
+    public List<int> RemovedBodyIds { get; } = new();
+    public List<SnapshotProjectile> Projectiles { get; } = new();
+    public List<SnapshotFire> Fires { get; } = new();
+    public List<SnapshotRope> Ropes { get; } = new();
 }

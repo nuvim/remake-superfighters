@@ -218,7 +218,7 @@ public static class SmokeTestRunner
 
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
-        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.5.0");
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.5.1");
 
         try
         {

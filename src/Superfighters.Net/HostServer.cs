@@ -17,6 +17,8 @@ public sealed class HostServer : IDisposable
 {
     private const int MaxInputQueueDepth = 6;
     private const int MaxSubstepsPerUpdate = 3;
+    private const int KeyframeIntervalTicks = 48;
+    private const int MaxWireDebris = 12;
 
     private sealed class ConnectedClient
     {
@@ -28,6 +30,7 @@ public sealed class HostServer : IDisposable
         public bool Ready { get; set; }
         public InputButtons LatestButtons { get; set; }
         public int HighestReceivedSequence { get; set; } = -1;
+        public int LastKeyframeReplyTick { get; set; } = -1000;
         public readonly Queue<(int Sequence, InputButtons Buttons)> InputQueue = new();
     }
 
@@ -50,11 +53,19 @@ public sealed class HostServer : IDisposable
     private double _tickAccumulator;
     private int _nextPlayerId = 1;
     private int _botNameCounter;
+    private WorldSnapshot? _keyframeBaseline;
+    private int _lastKeyframeTick = -1000;
+    private int _lastBroadcastRound = -1;
+    private int _roundStartTick;
+    private bool _sentRoundSettleKeyframe;
+    private long _snapshotBytesSum;
+    private long _snapshotPacketCount;
     private bool _disposed;
 
     public string RoomName { get; set; } = "Superfighters Room";
     public string MapId { get; set; } = "storage";
     public int RoundsToWin { get; set; } = 5;
+    public bool GiveDefaultStartLoadout { get; set; } = true;
     public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public int Port { get; private set; }
     public bool IsRunning => _server.IsRunning;
@@ -62,6 +73,11 @@ public sealed class HostServer : IDisposable
     public GameSimulation? Simulation { get; private set; }
     public WorldSnapshot? LatestSnapshot { get; private set; }
     public int LastSnapshotByteSize { get; private set; }
+    public bool LastSnapshotWasDelta { get; private set; }
+    public double AverageSnapshotByteSize => _snapshotPacketCount > 0 ? (double)_snapshotBytesSum / _snapshotPacketCount : 0.0;
+    public int ReliablePromotedSnapshots { get; private set; }
+    public int DroppedOversizedSnapshots { get; private set; }
+    public int KeyframeRepliesSent { get; private set; }
     public int ConnectedClientCount => _clientsByPeerId.Count;
     public int BotCount => _botPlayers.Count;
     public int TotalPlayerCount => _localPlayers.Count + _botPlayers.Count + _clientsByPeerId.Count;
@@ -218,7 +234,8 @@ public sealed class HostServer : IDisposable
             _cachedLobbySnapshot.RoomName == RoomName &&
             _cachedLobbySnapshot.MapId == MapId &&
             _cachedLobbySnapshot.RoundsToWin == RoundsToWin &&
-            _cachedLobbySnapshot.MatchRunning == MatchRunning)
+            _cachedLobbySnapshot.MatchRunning == MatchRunning &&
+            _cachedLobbySnapshot.GiveDefaultStartLoadout == GiveDefaultStartLoadout)
         {
             return _cachedLobbySnapshot;
         }
@@ -228,7 +245,8 @@ public sealed class HostServer : IDisposable
             RoomName = RoomName,
             MapId = MapId,
             RoundsToWin = RoundsToWin,
-            MatchRunning = MatchRunning
+            MatchRunning = MatchRunning,
+            GiveDefaultStartLoadout = GiveDefaultStartLoadout
         };
 
         for (int i = 0; i < _localPlayers.Count; i++)
@@ -296,6 +314,7 @@ public sealed class HostServer : IDisposable
         {
             AutoManageRounds = true,
             RoundsToWin = RoundsToWin,
+            GiveDefaultStartLoadout = GiveDefaultStartLoadout,
             JumpKickMode = JumpKickMode,
             Replay = new ReplayRecorder()
         };
@@ -325,10 +344,22 @@ public sealed class HostServer : IDisposable
         Broadcast(startPkt, DeliveryMethod.ReliableOrdered);
         MarkLobbyDirtyAndBroadcast();
 
-        // Send initial snapshot immediately
+        // Send initial keyframe reliably so all connected clients start with an exact baseline
         LatestSnapshot = WorldSnapshot.CaptureFrom(Simulation);
-        byte[] snapBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot);
+        _keyframeBaseline = LatestSnapshot;
+        _lastKeyframeTick = LatestSnapshot.Tick;
+        _lastBroadcastRound = Simulation.RoundNumber;
+        _roundStartTick = LatestSnapshot.Tick;
+        _sentRoundSettleKeyframe = false;
+        _snapshotBytesSum = 0;
+        _snapshotPacketCount = 0;
+        ReliablePromotedSnapshots = 0;
+        DroppedOversizedSnapshots = 0;
+        KeyframeRepliesSent = 0;
+
+        byte[] snapBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot, MaxWireDebris);
         LastSnapshotByteSize = snapBytes.Length;
+        LastSnapshotWasDelta = false;
         Broadcast(snapBytes, DeliveryMethod.ReliableOrdered);
 
         Log($"Match started on '{effectiveMap}' with {lobby.Players.Count} fighters ({_botPlayers.Count} bots, First to {RoundsToWin})");
@@ -339,6 +370,9 @@ public sealed class HostServer : IDisposable
         MatchRunning = false;
         Simulation = null;
         LatestSnapshot = null;
+        _keyframeBaseline = null;
+        _lastKeyframeTick = -1000;
+        _lastBroadcastRound = -1;
         _botDriver = null;
         _hostPendingEvents.Clear();
         foreach (var cl in _clientsByPeerId.Values)
@@ -449,15 +483,100 @@ public sealed class HostServer : IDisposable
 
         if (_clientsByPeerId.Count > 0)
         {
-            byte[] snapBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot);
-            LastSnapshotByteSize = snapBytes.Length;
-            Broadcast(snapBytes, DeliveryMethod.Unreliable);
+            bool roundChanged = Simulation.RoundNumber != _lastBroadcastRound;
+            // Refresh baseline once at +16 ticks after round start so props that dropped onto floors stop delta-repeating
+            bool needSettleKeyframe = !_sentRoundSettleKeyframe && (LatestSnapshot.Tick - _roundStartTick) >= 16;
+            bool needPeriodicKeyframe = _keyframeBaseline == null || needSettleKeyframe || (LatestSnapshot.Tick - _lastKeyframeTick) >= KeyframeIntervalTicks;
+
+            if (roundChanged || _keyframeBaseline == null)
+            {
+                // Round reset rebuilds all map bodies: push one reliable keyframe per round as the new baseline
+                byte[] kfBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot, MaxWireDebris);
+                _keyframeBaseline = LatestSnapshot;
+                _lastKeyframeTick = LatestSnapshot.Tick;
+                _lastBroadcastRound = Simulation.RoundNumber;
+                _roundStartTick = LatestSnapshot.Tick;
+                _sentRoundSettleKeyframe = false;
+                RecordSnapshotWireSize(kfBytes.Length, isDelta: false);
+                Broadcast(kfBytes, DeliveryMethod.ReliableOrdered);
+            }
+            else if (needPeriodicKeyframe)
+            {
+                int minMtu = GetMinPeerSinglePacketSize(DeliveryMethod.Sequenced);
+                byte[] kfBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot, MaxWireDebris);
+                if (kfBytes.Length > minMtu)
+                    kfBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot, maxDebris: 0);
+
+                if (kfBytes.Length <= minMtu)
+                {
+                    _keyframeBaseline = LatestSnapshot;
+                    _lastKeyframeTick = LatestSnapshot.Tick;
+                    if (needSettleKeyframe) _sentRoundSettleKeyframe = true;
+                    RecordSnapshotWireSize(kfBytes.Length, isDelta: false);
+                    BroadcastSnapshotSequenced(kfBytes);
+                }
+                else
+                {
+                    // Never promote periodic 24 Hz snapshots to ReliableUnordered: stay on delta against existing baseline
+                    SendDeltaTick(LatestSnapshot, minMtu);
+                }
+            }
+            else
+            {
+                int minMtu = GetMinPeerSinglePacketSize(DeliveryMethod.Sequenced);
+                SendDeltaTick(LatestSnapshot, minMtu);
+            }
 
             if (Simulation.LastTickEvents.Count > 0)
             {
                 byte[] evBytes = SnapshotSerializer.WriteReliableEvents(Simulation.LastTickEvents);
                 Broadcast(evBytes, DeliveryMethod.ReliableOrdered);
             }
+        }
+    }
+
+    private void SendDeltaTick(WorldSnapshot current, int minMtu)
+    {
+        var baseline = _keyframeBaseline!;
+        byte[] deltaBytes = SnapshotSerializer.WriteWorldSnapshotDelta(baseline, current, MaxWireDebris);
+        if (deltaBytes.Length > minMtu)
+            deltaBytes = SnapshotSerializer.WriteWorldSnapshotDelta(baseline, current, maxDebris: 0);
+
+        RecordSnapshotWireSize(deltaBytes.Length, isDelta: true);
+        BroadcastSnapshotSequenced(deltaBytes);
+    }
+
+    private void RecordSnapshotWireSize(int len, bool isDelta)
+    {
+        LastSnapshotByteSize = len;
+        LastSnapshotWasDelta = isDelta;
+        _snapshotBytesSum += len;
+        _snapshotPacketCount++;
+    }
+
+    private int GetMinPeerSinglePacketSize(DeliveryMethod method)
+    {
+        int min = int.MaxValue;
+        foreach (var cl in _clientsByPeerId.Values)
+        {
+            int cap = cl.Peer.GetMaxSinglePacketSize(method);
+            if (cap > 0 && cap < min) min = cap;
+        }
+        return min == int.MaxValue ? 1200 : min;
+    }
+
+    private void BroadcastSnapshotSequenced(byte[] data)
+    {
+        foreach (var cl in _clientsByPeerId.Values)
+        {
+            int cap = cl.Peer.GetMaxSinglePacketSize(DeliveryMethod.Sequenced);
+            if (data.Length > cap)
+            {
+                // Drop oversized periodic snapshot rather than causing ReliableUnordered retransmission stalls on lossy Wi-Fi
+                DroppedOversizedSnapshots++;
+                continue;
+            }
+            cl.Peer.Send(data, DeliveryMethod.Sequenced);
         }
     }
 
@@ -565,7 +684,7 @@ public sealed class HostServer : IDisposable
                             IsBot = false
                         });
                         peer.Send(SnapshotSerializer.WriteStartMatch(MapId, RoundsToWin), DeliveryMethod.ReliableOrdered);
-                        peer.Send(SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot), DeliveryMethod.ReliableOrdered);
+                        peer.Send(SnapshotSerializer.WriteWorldSnapshot(_keyframeBaseline ?? LatestSnapshot, MaxWireDebris), DeliveryMethod.ReliableOrdered);
                         peer.Send(SnapshotSerializer.WriteServerNotice("ESPECTADOR: voce entra automaticamente no proximo round!"), DeliveryMethod.ReliableOrdered);
                         Broadcast(SnapshotSerializer.WriteServerNotice($"{client.Name} entrou (espectador ate o proximo round)."), DeliveryMethod.ReliableOrdered);
                     }
@@ -613,6 +732,23 @@ public sealed class HostServer : IDisposable
                     }
                     break;
                 }
+
+                case NetPacketType.RequestKeyframe:
+                {
+                    _ = SnapshotSerializer.ReadRequestKeyframe(br);
+                    if (_clientsByPeerId.TryGetValue(peer.Id, out var cl) && MatchRunning && Simulation != null)
+                    {
+                        var baseline = _keyframeBaseline ?? LatestSnapshot;
+                        if (baseline != null && Simulation.Tick - cl.LastKeyframeReplyTick >= 12)
+                        {
+                            cl.LastKeyframeReplyTick = Simulation.Tick;
+                            KeyframeRepliesSent++;
+                            byte[] kf = SnapshotSerializer.WriteWorldSnapshot(baseline, MaxWireDebris);
+                            peer.Send(kf, DeliveryMethod.ReliableUnordered);
+                        }
+                    }
+                    break;
+                }
             }
         }
         catch (Exception ex)
@@ -648,8 +784,8 @@ public sealed class HostServer : IDisposable
             if (method is DeliveryMethod.Unreliable or DeliveryMethod.Sequenced &&
                 data.Length > cl.Peer.GetMaxSinglePacketSize(method))
             {
-                // Auto-fragment via ReliableUnordered only if an oversized modded map exceeds single UDP MTU
                 effectiveMethod = DeliveryMethod.ReliableUnordered;
+                ReliablePromotedSnapshots++;
             }
             cl.Peer.Send(data, effectiveMethod);
         }

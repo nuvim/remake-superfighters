@@ -10,7 +10,7 @@ namespace Superfighters.Core.Snapshots;
 /// </summary>
 public static class SnapshotSerializer
 {
-    public const ushort ProtocolVersion = 2;
+    public const ushort ProtocolVersion = 3;
     private const int MaxPlayersPerPacket = 16;
     private const int MaxBodiesPerPacket = 512;
     private const int MaxProjectilesPerPacket = 256;
@@ -26,6 +26,14 @@ public static class SnapshotSerializer
     private static Dictionary<string, byte>? t_paletteMap;
     [ThreadStatic]
     private static List<string>? t_paletteList;
+    [ThreadStatic]
+    private static List<SnapshotBody>? t_bodyFilterScratch;
+    [ThreadStatic]
+    private static Dictionary<int, SnapshotBody>? t_baseBodyMap;
+    [ThreadStatic]
+    private static HashSet<int>? t_currBodyIdSet;
+    [ThreadStatic]
+    private static List<int>? t_removedBodyIdsScratch;
 
     private static MemoryStream RentStream(int initialCapacity = 512)
     {
@@ -111,7 +119,10 @@ public static class SnapshotSerializer
         bw.Write(lobby.RoomName);
         bw.Write(lobby.MapId);
         bw.Write((byte)Math.Clamp(lobby.RoundsToWin, 1, 99));
-        bw.Write(lobby.MatchRunning);
+        byte lobbyFlags = 0;
+        if (lobby.MatchRunning) lobbyFlags |= 1 << 0;
+        if (lobby.GiveDefaultStartLoadout) lobbyFlags |= 1 << 1;
+        bw.Write(lobbyFlags);
         int count = Math.Min(lobby.Players.Count, MaxPlayersPerPacket);
         bw.Write((byte)count);
         for (int i = 0; i < count; i++)
@@ -133,12 +144,17 @@ public static class SnapshotSerializer
 
     public static LobbyStateSnapshot ReadLobbyUpdate(BinaryReader br)
     {
+        string roomName = ReadBoundedString(br, 48);
+        string mapId = ReadBoundedString(br, 64);
+        int roundsToWin = Math.Clamp((int)br.ReadByte(), 1, 99);
+        byte lobbyFlags = br.ReadByte();
         var lobby = new LobbyStateSnapshot
         {
-            RoomName = ReadBoundedString(br, 48),
-            MapId = ReadBoundedString(br, 64),
-            RoundsToWin = Math.Clamp((int)br.ReadByte(), 1, 99),
-            MatchRunning = br.ReadBoolean()
+            RoomName = roomName,
+            MapId = mapId,
+            RoundsToWin = roundsToWin,
+            MatchRunning = (lobbyFlags & (1 << 0)) != 0,
+            GiveDefaultStartLoadout = (lobbyFlags & (1 << 1)) != 0
         };
         int count = Math.Min((int)br.ReadByte(), MaxPlayersPerPacket);
         for (int i = 0; i < count; i++)
@@ -261,7 +277,65 @@ public static class SnapshotSerializer
         return next;
     }
 
-    public static byte[] WriteWorldSnapshot(WorldSnapshot snap)
+    public static byte[] WriteRequestKeyframe(int lastKnownTick)
+    {
+        var ms = RentStream(8);
+        using var bw = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true);
+        bw.Write((byte)NetPacketType.RequestKeyframe);
+        bw.Write(lastKnownTick);
+        return ms.ToArray();
+    }
+
+    public static int ReadRequestKeyframe(BinaryReader br) => br.ReadInt32();
+
+    private static List<SnapshotBody> FilterBodiesForWire(IReadOnlyList<SnapshotBody> bodies, int maxDebris)
+    {
+        var list = t_bodyFilterScratch ??= new List<SnapshotBody>(64);
+        list.Clear();
+        int debrisCount = 0;
+        int limit = Math.Min(bodies.Count, MaxBodiesPerPacket);
+        // Walk forward for normal bodies and newest debris (reverse-counting keeps most recent visible shards)
+        int totalDebris = 0;
+        if (maxDebris < MaxBodiesPerPacket)
+        {
+            for (int i = 0; i < limit; i++)
+                if ((bodies[i].Flags & SnapshotBodyFlags.IsDebris) != 0)
+                    totalDebris++;
+        }
+        int skipDebris = Math.Max(0, totalDebris - Math.Max(0, maxDebris));
+        for (int i = 0; i < limit; i++)
+        {
+            var b = bodies[i];
+            if ((b.Flags & SnapshotBodyFlags.IsDebris) != 0)
+            {
+                if (maxDebris <= 0 || b.VisualAlpha < 0.08f) continue;
+                if (skipDebris > 0) { skipDebris--; continue; }
+                if (debrisCount >= maxDebris) continue;
+                debrisCount++;
+            }
+            list.Add(b);
+        }
+        return list;
+    }
+
+    private static short QuantPos(float v) => (short)Math.Clamp(Math.Round(v * 10f), short.MinValue, short.MaxValue);
+    private static short QuantAng(float v) => (short)Math.Clamp(Math.Round(v * 1000f), short.MinValue, short.MaxValue);
+    private static byte QuantByte(float v, float scale = 1f, int min = 0) => (byte)Math.Clamp(Math.Round(v * scale), min, 255);
+
+    private static bool BodyDiffers(SnapshotBody a, SnapshotBody b)
+    {
+        if (a.Flags != b.Flags || a.VisualFrame != b.VisualFrame) return true;
+        if (Math.Abs(QuantPos(a.PosX) - QuantPos(b.PosX)) > 1) return true; // >= 0.2 px
+        if (Math.Abs(QuantPos(a.PosY) - QuantPos(b.PosY)) > 1) return true;
+        if (Math.Abs(QuantAng(a.AngleRad) - QuantAng(b.AngleRad)) > 8) return true; // ~0.008 rad (~0.45 deg)
+        if (Math.Abs(QuantByte(a.VisualAlpha, 255f) - QuantByte(b.VisualAlpha, 255f)) > 3) return true;
+        if (QuantByte(a.WidthPx, 1f, 1) != QuantByte(b.WidthPx, 1f, 1)) return true;
+        if (QuantByte(a.HeightPx, 1f, 1) != QuantByte(b.HeightPx, 1f, 1)) return true;
+        if (!string.Equals(a.PremadeType, b.PremadeType, StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    public static byte[] WriteWorldSnapshot(WorldSnapshot snap, int maxDebris = MaxBodiesPerPacket)
     {
         var palMap = t_paletteMap ??= new Dictionary<string, byte>(64, StringComparer.Ordinal);
         var palList = t_paletteList ??= new List<string>(64);
@@ -280,27 +354,126 @@ public static class SnapshotSerializer
             InternPalette(p.PowerupWeaponId, palMap, palList);
         }
 
-        int bCount = Math.Min(snap.Bodies.Count, MaxBodiesPerPacket);
+        var bodies = maxDebris < MaxBodiesPerPacket ? FilterBodiesForWire(snap.Bodies, maxDebris) : snap.Bodies;
+        int bCount = Math.Min(bodies.Count, MaxBodiesPerPacket);
         for (int i = 0; i < bCount; i++)
         {
-            InternPalette(snap.Bodies[i].PremadeType, palMap, palList);
+            InternPalette(bodies[i].PremadeType, palMap, palList);
         }
 
         var ms = RentStream(1024);
         using var bw = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true);
         bw.Write((byte)NetPacketType.WorldSnapshot);
-        bw.Write(snap.Tick);
-        bw.Write(snap.StateHash);
-        bw.Write(snap.RoundNumber);
-        bw.Write(snap.RoundsToWin);
-        bw.Write((byte)snap.Phase);
-        bw.Write(snap.CountdownTicks);
-        bw.Write(snap.LastWinnerPlayerId);
-        bw.Write(snap.LastWinnerTeam);
-        bw.Write(snap.Slowmo);
-        bw.Write(snap.SlowmoBrightness);
-        bw.Write((short)Math.Clamp(Math.Round(snap.ShakeX * 100f), short.MinValue, short.MaxValue));
-        bw.Write((short)Math.Clamp(Math.Round(snap.ShakeY * 100f), short.MinValue, short.MaxValue));
+        WriteHeaderAndPlayers(bw, snap.Tick, snap.StateHash, snap.RoundNumber, snap.RoundsToWin, snap.Phase,
+            snap.CountdownTicks, snap.LastWinnerPlayerId, snap.LastWinnerTeam, snap.Slowmo, snap.SlowmoBrightness,
+            snap.ShakeX, snap.ShakeY, snap.Players, pCount, palMap, palList);
+
+        bw.Write((ushort)bCount);
+        for (int i = 0; i < bCount; i++)
+            WriteBody(bw, bodies[i], palMap, palList);
+
+        WriteProjectilesFiresRopes(bw, snap.Projectiles, snap.Fires, snap.Ropes);
+        return ms.ToArray();
+    }
+
+    /// <summary>
+    /// Writes a compact keyframe-relative delta snapshot containing full Players/Projectiles/Fires/Ropes
+    /// and ONLY bodies that changed, spawned, or were removed relative to <paramref name="baseline"/>.
+    /// Typical payload shrinks from ~1,050-1,845 B down to ~180-350 B (well under UDP MTU).
+    /// </summary>
+    public static byte[] WriteWorldSnapshotDelta(WorldSnapshot baseline, WorldSnapshot current, int maxDebris = 12)
+    {
+        var baseMap = t_baseBodyMap ??= new Dictionary<int, SnapshotBody>(64);
+        var currIds = t_currBodyIdSet ??= new HashSet<int>(64);
+        var removed = t_removedBodyIdsScratch ??= new List<int>(16);
+        baseMap.Clear();
+        currIds.Clear();
+        removed.Clear();
+
+        for (int i = 0; i < baseline.Bodies.Count; i++)
+        {
+            var bb = baseline.Bodies[i];
+            baseMap[bb.Id] = bb;
+        }
+
+        var filteredCurr = FilterBodiesForWire(current.Bodies, maxDebris);
+        var changed = new List<SnapshotBody>(16);
+        for (int i = 0; i < filteredCurr.Count; i++)
+        {
+            var cb = filteredCurr[i];
+            currIds.Add(cb.Id);
+            if (!baseMap.TryGetValue(cb.Id, out var bb) || BodyDiffers(bb, cb))
+                changed.Add(cb);
+        }
+
+        for (int i = 0; i < baseline.Bodies.Count; i++)
+        {
+            int bid = baseline.Bodies[i].Id;
+            if (!currIds.Contains(bid))
+                removed.Add(bid);
+        }
+
+        var palMap = t_paletteMap ??= new Dictionary<string, byte>(64, StringComparer.Ordinal);
+        var palList = t_paletteList ??= new List<string>(64);
+        palMap.Clear();
+        palList.Clear();
+        InternPalette(string.Empty, palMap, palList);
+
+        int pCount = Math.Min(current.Players.Count, MaxPlayersPerPacket);
+        for (int i = 0; i < pCount; i++)
+        {
+            var p = current.Players[i];
+            InternPalette(p.Animation, palMap, palList);
+            InternPalette(p.RangeWeaponId, palMap, palList);
+            InternPalette(p.MeleeWeaponId, palMap, palList);
+            InternPalette(p.ThrowableWeaponId, palMap, palList);
+            InternPalette(p.PowerupWeaponId, palMap, palList);
+        }
+        int cCount = Math.Min(changed.Count, MaxBodiesPerPacket);
+        for (int i = 0; i < cCount; i++)
+            InternPalette(changed[i].PremadeType, palMap, palList);
+
+        var ms = RentStream(512);
+        using var bw = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true);
+        bw.Write((byte)NetPacketType.WorldSnapshotDelta);
+        bw.Write(baseline.Tick);
+        WriteHeaderAndPlayers(bw, current.Tick, current.StateHash, current.RoundNumber, current.RoundsToWin, current.Phase,
+            current.CountdownTicks, current.LastWinnerPlayerId, current.LastWinnerTeam, current.Slowmo, current.SlowmoBrightness,
+            current.ShakeX, current.ShakeY, current.Players, pCount, palMap, palList);
+
+        bw.Write((ushort)cCount);
+        for (int i = 0; i < cCount; i++)
+            WriteBody(bw, changed[i], palMap, palList);
+
+        int rmCount = Math.Min(removed.Count, MaxBodiesPerPacket);
+        bw.Write((ushort)rmCount);
+        for (int i = 0; i < rmCount; i++)
+            bw.Write(removed[i]);
+
+        WriteProjectilesFiresRopes(bw, current.Projectiles, current.Fires, current.Ropes);
+        return ms.ToArray();
+    }
+
+    private static void WriteHeaderAndPlayers(
+        BinaryWriter bw,
+        int tick, ulong stateHash, byte roundNumber, byte roundsToWin, RoundPhase phase,
+        byte countdownTicks, sbyte lastWinnerPlayerId, sbyte lastWinnerTeam,
+        float slowmo, float slowmoBrightness, float shakeX, float shakeY,
+        IReadOnlyList<SnapshotPlayer> players, int pCount,
+        Dictionary<string, byte> palMap, List<string> palList)
+    {
+        bw.Write(tick);
+        bw.Write(stateHash);
+        bw.Write(roundNumber);
+        bw.Write(roundsToWin);
+        bw.Write((byte)phase);
+        bw.Write(countdownTicks);
+        bw.Write(lastWinnerPlayerId);
+        bw.Write(lastWinnerTeam);
+        bw.Write(slowmo);
+        bw.Write(slowmoBrightness);
+        bw.Write((short)Math.Clamp(Math.Round(shakeX * 100f), short.MinValue, short.MaxValue));
+        bw.Write((short)Math.Clamp(Math.Round(shakeY * 100f), short.MinValue, short.MaxValue));
 
         // Per-packet string palette (mod-safe & cuts repeated CRATE/BARREL/IDLE strings to 1 byte each)
         bw.Write((byte)(palList.Count - 1));
@@ -310,7 +483,7 @@ public static class SnapshotSerializer
         bw.Write((byte)pCount);
         for (int i = 0; i < pCount; i++)
         {
-            var p = snap.Players[i];
+            var p = players[i];
             bw.Write(p.PlayerId);
             bw.Write(p.Name);
             bw.Write(p.CharacterIndex);
@@ -350,28 +523,33 @@ public static class SnapshotSerializer
                 bw.Write(p.LaserPoints[k].Y);
             }
         }
+    }
 
-        bw.Write((ushort)bCount);
-        for (int i = 0; i < bCount; i++)
-        {
-            var b = snap.Bodies[i];
-            bw.Write(b.Id);
-            bw.Write(InternPalette(b.PremadeType, palMap, palList));
-            bw.Write((short)Math.Clamp(Math.Round(b.PosX * 10f), short.MinValue, short.MaxValue));
-            bw.Write((short)Math.Clamp(Math.Round(b.PosY * 10f), short.MinValue, short.MaxValue));
-            bw.Write((short)Math.Clamp(Math.Round(b.AngleRad * 1000f), short.MinValue, short.MaxValue));
-            bw.Write((byte)Math.Clamp(Math.Round(b.WidthPx), 1, 255));
-            bw.Write((byte)Math.Clamp(Math.Round(b.HeightPx), 1, 255));
-            bw.Write(b.VisualFrame);
-            bw.Write((byte)Math.Clamp(Math.Round(b.VisualAlpha * 255f), 0, 255));
-            bw.Write((byte)b.Flags);
-        }
+    private static void WriteBody(BinaryWriter bw, SnapshotBody b, Dictionary<string, byte> palMap, List<string> palList)
+    {
+        bw.Write(b.Id);
+        bw.Write(InternPalette(b.PremadeType, palMap, palList));
+        bw.Write(QuantPos(b.PosX));
+        bw.Write(QuantPos(b.PosY));
+        bw.Write(QuantAng(b.AngleRad));
+        bw.Write(QuantByte(b.WidthPx, 1f, 1));
+        bw.Write(QuantByte(b.HeightPx, 1f, 1));
+        bw.Write(b.VisualFrame);
+        bw.Write(QuantByte(b.VisualAlpha, 255f));
+        bw.Write((byte)b.Flags);
+    }
 
-        int prCount = Math.Min(snap.Projectiles.Count, MaxProjectilesPerPacket);
+    private static void WriteProjectilesFiresRopes(
+        BinaryWriter bw,
+        IReadOnlyList<SnapshotProjectile> projectiles,
+        IReadOnlyList<SnapshotFire> fires,
+        IReadOnlyList<SnapshotRope> ropes)
+    {
+        int prCount = Math.Min(projectiles.Count, MaxProjectilesPerPacket);
         bw.Write((ushort)prCount);
         for (int i = 0; i < prCount; i++)
         {
-            var pr = snap.Projectiles[i];
+            var pr = projectiles[i];
             bw.Write(pr.Id);
             bw.Write(pr.IsRocket);
             bw.Write(pr.PrevX);
@@ -381,14 +559,14 @@ public static class SnapshotSerializer
             bw.Write(pr.AngleDeg);
         }
 
-        int fCount = Math.Min(snap.Fires.Count, MaxFiresPerPacket);
+        int fCount = Math.Min(fires.Count, MaxFiresPerPacket);
         bw.Write((ushort)fCount);
         for (int i = 0; i < fCount; i++)
         {
-            var f = snap.Fires[i];
+            var f = fires[i];
             bw.Write(f.Id);
-            bw.Write((short)Math.Clamp(Math.Round(f.PosX * 10f), short.MinValue, short.MaxValue));
-            bw.Write((short)Math.Clamp(Math.Round(f.PosY * 10f), short.MinValue, short.MaxValue));
+            bw.Write(QuantPos(f.PosX));
+            bw.Write(QuantPos(f.PosY));
             byte fireFlags = (byte)(f.PlayerBurnRank & 0x03);
             if (f.IsFlamethrower) fireFlags |= 1 << 2;
             if (f.InAir) fireFlags |= 1 << 3;
@@ -396,45 +574,106 @@ public static class SnapshotSerializer
             bw.Write((byte)Math.Clamp(Math.Round(f.Radius * 10f), 1, 255));
         }
 
-        int rCount = Math.Min(snap.Ropes.Count, MaxRopesPerPacket);
+        int rCount = Math.Min(ropes.Count, MaxRopesPerPacket);
         bw.Write((byte)rCount);
         for (int i = 0; i < rCount; i++)
         {
-            var r = snap.Ropes[i];
-            bw.Write((short)Math.Clamp(Math.Round(r.X1 * 10f), short.MinValue, short.MaxValue));
-            bw.Write((short)Math.Clamp(Math.Round(r.Y1 * 10f), short.MinValue, short.MaxValue));
-            bw.Write((short)Math.Clamp(Math.Round(r.X2 * 10f), short.MinValue, short.MaxValue));
-            bw.Write((short)Math.Clamp(Math.Round(r.Y2 * 10f), short.MinValue, short.MaxValue));
+            var r = ropes[i];
+            bw.Write(QuantPos(r.X1));
+            bw.Write(QuantPos(r.Y1));
+            bw.Write(QuantPos(r.X2));
+            bw.Write(QuantPos(r.Y2));
         }
-
-        return ms.ToArray();
     }
 
     public static WorldSnapshot ReadWorldSnapshot(BinaryReader br)
     {
-        var snap = new WorldSnapshot
+        var snap = new WorldSnapshot();
+        var palette = ReadHeaderAndPlayers(br, out int tick, out ulong hash, out byte rnd, out byte rtw, out var phase,
+            out byte cd, out sbyte winPid, out sbyte winTeam, out float slowmo, out float slowBright,
+            out float shakeX, out float shakeY, snap.Players);
+        snap.Tick = tick;
+        snap.StateHash = hash;
+        snap.RoundNumber = rnd;
+        snap.RoundsToWin = rtw;
+        snap.Phase = phase;
+        snap.CountdownTicks = cd;
+        snap.LastWinnerPlayerId = winPid;
+        snap.LastWinnerTeam = winTeam;
+        snap.Slowmo = slowmo;
+        snap.SlowmoBrightness = slowBright;
+        snap.ShakeX = shakeX;
+        snap.ShakeY = shakeY;
+
+        int bCount = Math.Min((int)br.ReadUInt16(), MaxBodiesPerPacket);
+        for (int i = 0; i < bCount; i++)
+            snap.Bodies.Add(ReadBody(br, palette));
+
+        ReadProjectilesFiresRopes(br, snap.Projectiles, snap.Fires, snap.Ropes);
+        return snap;
+    }
+
+    public static WorldSnapshotDelta ReadWorldSnapshotDelta(BinaryReader br)
+    {
+        var delta = new WorldSnapshotDelta
         {
-            Tick = br.ReadInt32(),
-            StateHash = br.ReadUInt64(),
-            RoundNumber = br.ReadByte(),
-            RoundsToWin = br.ReadByte(),
-            Phase = (RoundPhase)br.ReadByte(),
-            CountdownTicks = br.ReadByte(),
-            LastWinnerPlayerId = br.ReadSByte(),
-            LastWinnerTeam = br.ReadSByte(),
-            Slowmo = br.ReadSingle(),
-            SlowmoBrightness = br.ReadSingle(),
-            ShakeX = br.ReadInt16() / 100f,
-            ShakeY = br.ReadInt16() / 100f
+            BaselineTick = br.ReadInt32()
         };
+        var palette = ReadHeaderAndPlayers(br, out int tick, out ulong hash, out byte rnd, out byte rtw, out var phase,
+            out byte cd, out sbyte winPid, out sbyte winTeam, out float slowmo, out float slowBright,
+            out float shakeX, out float shakeY, delta.Players);
+        delta.Tick = tick;
+        delta.StateHash = hash;
+        delta.RoundNumber = rnd;
+        delta.RoundsToWin = rtw;
+        delta.Phase = phase;
+        delta.CountdownTicks = cd;
+        delta.LastWinnerPlayerId = winPid;
+        delta.LastWinnerTeam = winTeam;
+        delta.Slowmo = slowmo;
+        delta.SlowmoBrightness = slowBright;
+        delta.ShakeX = shakeX;
+        delta.ShakeY = shakeY;
+
+        int cCount = Math.Min((int)br.ReadUInt16(), MaxBodiesPerPacket);
+        for (int i = 0; i < cCount; i++)
+            delta.ChangedBodies.Add(ReadBody(br, palette));
+
+        int rmCount = Math.Min((int)br.ReadUInt16(), MaxBodiesPerPacket);
+        for (int i = 0; i < rmCount; i++)
+            delta.RemovedBodyIds.Add(br.ReadInt32());
+
+        ReadProjectilesFiresRopes(br, delta.Projectiles, delta.Fires, delta.Ropes);
+        return delta;
+    }
+
+    private static string LookupPalette(string[] pal, byte idx) => idx < pal.Length ? pal[idx] : string.Empty;
+
+    private static string[] ReadHeaderAndPlayers(
+        BinaryReader br,
+        out int tick, out ulong stateHash, out byte roundNumber, out byte roundsToWin, out RoundPhase phase,
+        out byte countdownTicks, out sbyte lastWinnerPlayerId, out sbyte lastWinnerTeam,
+        out float slowmo, out float slowmoBrightness, out float shakeX, out float shakeY,
+        List<SnapshotPlayer> players)
+    {
+        tick = br.ReadInt32();
+        stateHash = br.ReadUInt64();
+        roundNumber = br.ReadByte();
+        roundsToWin = br.ReadByte();
+        phase = (RoundPhase)br.ReadByte();
+        countdownTicks = br.ReadByte();
+        lastWinnerPlayerId = br.ReadSByte();
+        lastWinnerTeam = br.ReadSByte();
+        slowmo = br.ReadSingle();
+        slowmoBrightness = br.ReadSingle();
+        shakeX = br.ReadInt16() / 100f;
+        shakeY = br.ReadInt16() / 100f;
 
         int palEntries = br.ReadByte();
         var palette = new string[palEntries + 1];
         palette[0] = string.Empty;
         for (int i = 1; i <= palEntries; i++)
             palette[i] = ReadBoundedString(br, 64);
-
-        static string Lookup(string[] pal, byte idx) => idx < pal.Length ? pal[idx] : string.Empty;
 
         int pCount = Math.Min((int)br.ReadByte(), MaxPlayersPerPacket);
         for (int i = 0; i < pCount; i++)
@@ -460,15 +699,15 @@ public static class SnapshotSerializer
                 AimSquareY = br.ReadInt16() / 10f,
                 Alpha = br.ReadByte() / 255f,
                 Flags = (SnapshotPlayerFlags)br.ReadUInt16(),
-                Animation = Lookup(palette, br.ReadByte()),
+                Animation = LookupPalette(palette, br.ReadByte()),
                 AnimFrame = br.ReadByte(),
                 WeaponFrameNr = br.ReadByte(),
-                RangeWeaponId = Lookup(palette, br.ReadByte()),
+                RangeWeaponId = LookupPalette(palette, br.ReadByte()),
                 RangeAmmo = br.ReadInt16(),
-                MeleeWeaponId = Lookup(palette, br.ReadByte()),
-                ThrowableWeaponId = Lookup(palette, br.ReadByte()),
+                MeleeWeaponId = LookupPalette(palette, br.ReadByte()),
+                ThrowableWeaponId = LookupPalette(palette, br.ReadByte()),
                 ThrowableAmmo = br.ReadByte(),
-                PowerupWeaponId = Lookup(palette, br.ReadByte()),
+                PowerupWeaponId = LookupPalette(palette, br.ReadByte()),
                 IndicationWeaponBodyId = br.ReadInt32(),
                 Kills = br.ReadInt16(),
                 Wins = br.ReadInt16()
@@ -476,31 +715,39 @@ public static class SnapshotSerializer
             int lCount = Math.Min((int)br.ReadByte(), 8);
             for (int k = 0; k < lCount; k++)
                 p.LaserPoints.Add((br.ReadSingle(), br.ReadSingle()));
-            snap.Players.Add(p);
+            players.Add(p);
         }
 
-        int bCount = Math.Min((int)br.ReadUInt16(), MaxBodiesPerPacket);
-        for (int i = 0; i < bCount; i++)
+        return palette;
+    }
+
+    private static SnapshotBody ReadBody(BinaryReader br, string[] palette)
+    {
+        return new SnapshotBody
         {
-            snap.Bodies.Add(new SnapshotBody
-            {
-                Id = br.ReadInt32(),
-                PremadeType = Lookup(palette, br.ReadByte()),
-                PosX = br.ReadInt16() / 10f,
-                PosY = br.ReadInt16() / 10f,
-                AngleRad = br.ReadInt16() / 1000f,
-                WidthPx = br.ReadByte(),
-                HeightPx = br.ReadByte(),
-                VisualFrame = br.ReadByte(),
-                VisualAlpha = br.ReadByte() / 255f,
-                Flags = (SnapshotBodyFlags)br.ReadByte()
-            });
-        }
+            Id = br.ReadInt32(),
+            PremadeType = LookupPalette(palette, br.ReadByte()),
+            PosX = br.ReadInt16() / 10f,
+            PosY = br.ReadInt16() / 10f,
+            AngleRad = br.ReadInt16() / 1000f,
+            WidthPx = br.ReadByte(),
+            HeightPx = br.ReadByte(),
+            VisualFrame = br.ReadByte(),
+            VisualAlpha = br.ReadByte() / 255f,
+            Flags = (SnapshotBodyFlags)br.ReadByte()
+        };
+    }
 
+    private static void ReadProjectilesFiresRopes(
+        BinaryReader br,
+        List<SnapshotProjectile> projectiles,
+        List<SnapshotFire> fires,
+        List<SnapshotRope> ropes)
+    {
         int prCount = Math.Min((int)br.ReadUInt16(), MaxProjectilesPerPacket);
         for (int i = 0; i < prCount; i++)
         {
-            snap.Projectiles.Add(new SnapshotProjectile
+            projectiles.Add(new SnapshotProjectile
             {
                 Id = br.ReadInt32(),
                 IsRocket = br.ReadBoolean(),
@@ -520,7 +767,7 @@ public static class SnapshotSerializer
             float fy = br.ReadInt16() / 10f;
             byte fireFlags = br.ReadByte();
             float rad = br.ReadByte() / 10f;
-            snap.Fires.Add(new SnapshotFire
+            fires.Add(new SnapshotFire
             {
                 Id = fid,
                 PosX = fx,
@@ -535,7 +782,7 @@ public static class SnapshotSerializer
         int rCount = Math.Min((int)br.ReadByte(), MaxRopesPerPacket);
         for (int i = 0; i < rCount; i++)
         {
-            snap.Ropes.Add(new SnapshotRope
+            ropes.Add(new SnapshotRope
             {
                 X1 = br.ReadInt16() / 10f,
                 Y1 = br.ReadInt16() / 10f,
@@ -543,8 +790,6 @@ public static class SnapshotSerializer
                 Y2 = br.ReadInt16() / 10f
             });
         }
-
-        return snap;
     }
 
     public static byte[] WriteReliableEvents(IReadOnlyList<SimEvent> events)

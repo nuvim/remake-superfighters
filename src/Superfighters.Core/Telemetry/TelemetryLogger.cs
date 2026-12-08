@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Superfighters.Core.Simulation;
 
 namespace Superfighters.Core.Telemetry;
 
@@ -68,6 +69,8 @@ public sealed class TelemetryLogger : IDisposable
     private double _maxAudioMs;
     private long _gcGen0Total;
     private long _profileSamples;
+    private long _windowPauseCount;
+    private double _maxWindowPauseMs;
 
     private double _rttMsSum;
     private long _rttSamples;
@@ -97,6 +100,7 @@ public sealed class TelemetryLogger : IDisposable
     public long MissingSounds => Interlocked.Read(ref _missingSounds);
     public long UserBugMarkers => Interlocked.Read(ref _userBugMarkers);
     public long FrameSpikeCount => Interlocked.Read(ref _frameSpikeCount);
+    public long WindowPauseCount => Interlocked.Read(ref _windowPauseCount);
     public IReadOnlyDictionary<string, int> AnomalyCounts => _anomalyCounts;
 
     public TelemetryLogger(string? logDirectory = null, string? sessionPrefix = "session", string? exactFileName = null)
@@ -211,8 +215,51 @@ public sealed class TelemetryLogger : IDisposable
     }
 
     /// <summary>
+    /// Records combat counters on remote multiplayer clients from authoritative ReliableEvents
+    /// so client .txt session reports accurately reflect match activity (instead of all zeros).
+    /// </summary>
+    public void RecordRemoteSimEvents(IReadOnlyList<SimEvent> events)
+    {
+        for (int i = 0; i < events.Count; i++)
+        {
+            var e = events[i];
+            switch (e.Kind)
+            {
+                case SimEventKind.Explosion:
+                    Interlocked.Increment(ref _explosions);
+                    break;
+
+                case SimEventKind.PlayerKilled:
+                    Log(e.Tick, "combat", "player_killed", TelemetrySeverity.Info, e.TargetId, e.X, e.Y,
+                        data: new Dictionary<string, object?> { ["killerId"] = e.ActorId, ["source"] = e.Name });
+                    break;
+
+                case SimEventKind.Sound:
+                    if (e.Name.EndsWith("_FIRE", StringComparison.OrdinalIgnoreCase))
+                        Interlocked.Increment(ref _shotsFired);
+                    else if (e.Name.StartsWith("BULLET_HIT", StringComparison.OrdinalIgnoreCase))
+                        Interlocked.Increment(ref _projectileHits);
+                    else if (e.Name.Equals("MELEE_HIT", StringComparison.OrdinalIgnoreCase) ||
+                             e.Name.Equals("KATANA_HIT", StringComparison.OrdinalIgnoreCase))
+                        Interlocked.Increment(ref _meleeHits);
+                    else if (e.Name.Equals("KICK_SWING", StringComparison.OrdinalIgnoreCase))
+                        Interlocked.Increment(ref _kicks);
+                    else if (e.Name.Equals("CRATE_BREAK", StringComparison.OrdinalIgnoreCase) ||
+                             e.Name.Equals("BUSTWOOD", StringComparison.OrdinalIgnoreCase) ||
+                             e.Name.Equals("BUSTGLASS", StringComparison.OrdinalIgnoreCase) ||
+                             e.Name.Equals("GLASS_BREAK", StringComparison.OrdinalIgnoreCase) ||
+                             e.Name.Equals("GLASS_SHATTER", StringComparison.OrdinalIgnoreCase) ||
+                             e.Name.Equals("BUSTMOLOTOV", StringComparison.OrdinalIgnoreCase))
+                        Interlocked.Increment(ref _objectsDestroyed);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
     /// Records per-phase client frame timings (sim, render, UI, present/VSync, audio, GC Gen0)
     /// to diagnose frame-time spikes while keeping Superfighters.Core 100% headless.
+    /// Separates OS window minimize/drag SwapBuffers stalls from genuine gameplay spikes.
     /// </summary>
     public void RecordFrameProfile(
         int tick,
@@ -222,8 +269,31 @@ public sealed class TelemetryLogger : IDisposable
         double uiMs,
         double presentMs,
         double audioMs,
-        int gcGen0Delta)
+        int gcGen0Delta,
+        bool isWindowPaused = false)
     {
+        double workMs = simMs + renderMs + uiMs + audioMs;
+        bool osPause = isWindowPaused || (presentMs > 250.0 && workMs < 25.0);
+        if (osPause)
+        {
+            Interlocked.Increment(ref _windowPauseCount);
+            lock (_statsLock)
+            {
+                if (presentMs > _maxWindowPauseMs) _maxWindowPauseMs = presentMs;
+                _gcGen0Total += gcGen0Delta;
+            }
+            if (presentMs > 100.0)
+            {
+                Log(tick, "client", "window_pause", TelemetrySeverity.Info,
+                    data: new Dictionary<string, object?>
+                    {
+                        ["presentMs"] = Math.Round(presentMs, 2),
+                        ["workMs"] = Math.Round(workMs, 2)
+                    });
+            }
+            return;
+        }
+
         long sampleIndex;
         lock (_statsLock)
         {
@@ -283,8 +353,8 @@ public sealed class TelemetryLogger : IDisposable
 
     public string BuildSummaryMarkdown()
     {
-        double avgFrameMs, maxFrameMs, avgRttMs, maxRttMs;
-        long profSamples, gcTotal;
+        double avgFrameMs, maxFrameMs, avgRttMs, maxRttMs, maxWinPauseMs;
+        long profSamples, gcTotal, winPauses;
         double avgSim, maxSim, avgRen, maxRen, avgUi, maxUi, avgPre, maxPre, avgAud, maxAud;
 
         lock (_statsLock)
@@ -293,6 +363,8 @@ public sealed class TelemetryLogger : IDisposable
             maxFrameMs = _maxFrameMs;
             avgRttMs = _rttSamples > 0 ? _rttMsSum / _rttSamples : 0;
             maxRttMs = _maxRttMs;
+            winPauses = _windowPauseCount;
+            maxWinPauseMs = _maxWindowPauseMs;
 
             profSamples = _profileSamples;
             gcTotal = _gcGen0Total;
@@ -355,6 +427,8 @@ public sealed class TelemetryLogger : IDisposable
             sb.AppendLine($"| Menu / HUD UI (`uiMs`) | {avgUi:F2} | {maxUi:F2} |");
             sb.AppendLine($"| Audio (`audioMs`) | {avgAud:F2} | {maxAud:F2} |");
             sb.AppendLine($"| Present / VSync (`presentMs`) | {avgPre:F2} | {maxPre:F2} |");
+            if (winPauses > 0)
+                sb.AppendLine($"| OS Window Pauses (minimize/drag) | {winPauses} events | {maxWinPauseMs:F2} |");
             sb.AppendLine($"| GC Gen0 Collections | {gcTotal} total | - |");
             sb.AppendLine();
         }

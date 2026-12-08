@@ -493,12 +493,21 @@ public sealed class MapRuntime
         var body = World.CreateBody(bodyDef);
 
         double density = isFixedLamp ? 0.0 : mat.Density;
+        bool isCircleShape = false;
+        double circleRadiusPx = 0.0;
+        double tagWidthPx = widthPx;
+        double tagHeightPx = heightPx;
+
         if (def != null && string.Equals(def.ShapeKind, "Circle", StringComparison.OrdinalIgnoreCase))
         {
             // AS3 MapPremadeItems.as:1990 expands circle radius by +0.5 px
+            isCircleShape = true;
+            circleRadiusPx = Math.Max(2.0, def.Radius) + 0.5;
+            tagWidthPx = circleRadiusPx * 2.0;
+            tagHeightPx = circleRadiusPx * 2.0;
             var cDef = new B2CircleDef
             {
-                Radius = (Math.Max(2.0, def.Radius) + 0.5) / B2Settings.PixelsPerMeter,
+                Radius = circleRadiusPx / B2Settings.PixelsPerMeter,
                 Density = density,
                 Friction = mat.Friction,
                 Restitution = mat.Restitution
@@ -528,13 +537,14 @@ public sealed class MapRuntime
         }
         else
         {
+            // widthPx / heightPx already include the Flash AddBox +1px expansion (lines 463-464)
             var pDef = new B2PolygonDef
             {
                 Density = density,
                 Friction = mat.Friction,
                 Restitution = mat.Restitution
             };
-            pDef.SetAsBox(widthPx / 60.0, heightPx / 60.0);
+            pDef.SetAsBox(tagWidthPx / 60.0, tagHeightPx / 60.0);
             pDef.Filter.CategoryBits = catBits;
             pDef.Filter.MaskBits = maskBits;
             pDef.Filter.IsCloud = drawCloudBox;
@@ -620,7 +630,7 @@ public sealed class MapRuntime
             };
         }
 
-        double collH = isTable ? 5.0 : heightPx;
+        double collH = isTable ? 5.0 : tagHeightPx;
         double collOffY = upper == "TABLE" ? -2.5 : upper == "TABLE_SMALL" ? -2.0 : 0.0;
 
         body.UserData = new PhysicsBodyTag
@@ -643,8 +653,10 @@ public sealed class MapRuntime
             IsThrowableFragile = def?.IsThrowableFragile ?? false,
             IsThrowableObject = def?.IsThrowableObject ?? false,
             MaterialType = mat.Type,
-            WidthPx = widthPx,
-            HeightPx = heightPx,
+            WidthPx = tagWidthPx,
+            HeightPx = tagHeightPx,
+            IsCircle = isCircleShape,
+            RadiusPx = circleRadiusPx,
             CollisionBoxHeightPx = collH,
             CollisionBoxOffsetYPx = collOffY,
             OnForceDestruction = data.ForceDestruction,

@@ -59,6 +59,11 @@ public sealed partial class GameSimulation
     public int LastWinnerPlayerId { get; private set; } = -1;
     public int LastWinnerTeam { get; private set; } = -1;
     public bool AutoManageRounds { get; set; } = true;
+    /// <summary>
+    /// Flash 1:1 default start loadout (GameMain.as:343-344, Weapons.as:142, PlayersKeeper.as:135):
+    /// every fighter spawns with PISTOL (12) + GRENADE (3) each round.
+    /// </summary>
+    public bool GiveDefaultStartLoadout { get; set; } = true;
     public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public ulong InitialSeed { get; private set; }
 
@@ -153,6 +158,11 @@ public sealed partial class GameSimulation
                 Activated = !startWithCountdown,
                 IsBot = cfg.IsBot
             };
+            if (GiveDefaultStartLoadout)
+            {
+                player.GiveWeapon("PISTOL");
+                player.GiveWeapon("GRENADE", 3);
+            }
             _players.Add(player);
         }
 
