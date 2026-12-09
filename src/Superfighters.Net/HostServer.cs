@@ -152,7 +152,7 @@ public sealed class HostServer : IDisposable
         {
             PlayerId = id,
             Name = name,
-            CharacterIndex = Math.Clamp(characterIndex, 1, 8),
+            CharacterIndex = _content.ClampCharacterId(characterIndex),
             Team = Math.Clamp(team, 0, 4),
             Ready = true,
             IsHost = id == 0,
@@ -168,7 +168,7 @@ public sealed class HostServer : IDisposable
         {
             var lp = _localPlayers[i];
             if (lp.PlayerId != playerId) continue;
-            lp.CharacterIndex = Math.Clamp(characterIndex, 1, 8);
+            lp.CharacterIndex = _content.ClampCharacterId(characterIndex);
             lp.Team = Math.Clamp(team, 0, 4);
             if (!string.IsNullOrWhiteSpace(name)) lp.Name = name.Trim();
             MarkLobbyDirtyAndBroadcast();
@@ -186,7 +186,8 @@ public sealed class HostServer : IDisposable
 
         int id = _nextPlayerId++;
         _botNameCounter++;
-        int charIdx = characterIndex.HasValue ? Math.Clamp(characterIndex.Value, 1, 8) : ((_botNameCounter % 8) + 1);
+        int[] roster = _content.GetSortedCharacterIds();
+        int charIdx = characterIndex.HasValue ? _content.ClampCharacterId(characterIndex.Value) : roster[_botNameCounter % roster.Length];
         _botPlayers.Add(new LobbyPlayerInfo
         {
             PlayerId = id,
@@ -676,7 +677,7 @@ public sealed class HostServer : IDisposable
                         Peer = peer,
                         PlayerId = assignedId,
                         Name = string.IsNullOrWhiteSpace(name) ? $"Player {assignedId}" : name.Trim(),
-                        CharacterIndex = Math.Clamp(charIdx, 1, 8),
+                        CharacterIndex = _content.ClampCharacterId(charIdx),
                         Team = 0,
                         Ready = false
                     };
@@ -716,7 +717,7 @@ public sealed class HostServer : IDisposable
                     if (_clientsByPeerId.TryGetValue(peer.Id, out var cl))
                     {
                         var (charIdx, team, ready, name) = SnapshotSerializer.ReadLobbyAction(br);
-                        cl.CharacterIndex = Math.Clamp(charIdx, 1, 8);
+                        cl.CharacterIndex = _content.ClampCharacterId(charIdx);
                         cl.Team = Math.Clamp(team, 0, 4);
                         cl.Ready = ready;
                         if (!string.IsNullOrWhiteSpace(name)) cl.Name = name.Trim();

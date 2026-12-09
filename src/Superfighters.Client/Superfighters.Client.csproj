@@ -14,6 +14,9 @@
     <PackageReference Include="Raylib-cs" Version="6.0.0" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Studio\character_studio.html" LogicalName="Superfighters.Client.Studio.character_studio.html" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Superfighters.Core\Superfighters.Core.csproj" />
     <ProjectReference Include="..\Superfighters.Content\Superfighters.Content.csproj" />
     <ProjectReference Include="..\Superfighters.Net\Superfighters.Net.csproj" />

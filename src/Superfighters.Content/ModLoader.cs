@@ -184,11 +184,33 @@ public sealed class ModLoader
 
         LoadDirectoryJson<CharacterDef>(layerDir, Path.Combine(layerDir, "characters"), "characters", sha, registry, (item) =>
         {
-            if (item.Id > 0)
-                registry.Characters[item.Id] = item;
-            if (!string.IsNullOrWhiteSpace(item.Key))
-                registry.CharactersByKey[item.Key] = item;
+            if (item.Id is < 1 or > 255)
+                return;
+            if (string.IsNullOrWhiteSpace(item.Key))
+                item.Key = $"CHAR_{item.Id}";
+            if (string.IsNullOrWhiteSpace(item.Name))
+                item.Name = item.Key;
+            if (string.IsNullOrWhiteSpace(item.SpriteKey))
+                item.SpriteKey = $"custom_{item.Key.Trim().ToLowerInvariant().Replace(' ', '_')}";
+            if (!isBase && item.Id >= 9)
+                item.IsCustom = true;
+            registry.Characters[item.Id] = item;
+            registry.CharactersByKey[item.Key] = item;
         }, fileFilter: f => !Path.GetFileName(f).Contains("sprite_database", StringComparison.OrdinalIgnoreCase));
+
+        // Hash custom .svg sprites inside mod folders so multiplayer detects SVG visual mods accurately
+        if (!isBase)
+        {
+            string modSpritesDir = Path.Combine(layerDir, "sprites");
+            if (Directory.Exists(modSpritesDir))
+            {
+                foreach (string svgFile in Directory.GetFiles(modSpritesDir, "*.svg", SearchOption.AllDirectories)
+                             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+                {
+                    HashFile(sha, layerDir, svgFile, File.ReadAllBytes(svgFile));
+                }
+            }
+        }
 
         string spriteDbPath = Path.Combine(layerDir, "characters", "sprite_database.json");
         if (File.Exists(spriteDbPath))

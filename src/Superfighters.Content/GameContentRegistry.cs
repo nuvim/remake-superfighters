@@ -65,4 +65,49 @@ public sealed class GameContentRegistry
             return ground;
         return new MaterialDef { Type = "GROUND", Density = 1, Friction = 0.5, Restitution = 0.2 };
     }
+
+    public int[] GetSortedCharacterIds()
+    {
+        if (Characters.Count == 0)
+            return new[] { 1, 2, 3, 4, 5, 6, 7, 8 };
+        return Characters.Keys.OrderBy(id => id).ToArray();
+    }
+
+    public int ClampCharacterId(int candidate)
+    {
+        if (Characters.ContainsKey(candidate))
+            return candidate;
+        if (Characters.Count == 0)
+            return Math.Clamp(candidate, 1, 8);
+        return Characters.Keys.OrderBy(id => id).First();
+    }
+
+    public int AllocateNextCustomCharacterId()
+    {
+        int next = 9;
+        while (Characters.ContainsKey(next) && next < 255)
+            next++;
+        return next;
+    }
+
+    /// <summary>
+    /// Hot-reloads character definitions, loaded mod manifests, asset search roots, and ContentHash
+    /// from a freshly loaded registry so newly saved custom characters appear immediately without restart.
+    /// </summary>
+    public void ReplaceCharactersAndModStateFrom(GameContentRegistry fresh)
+    {
+        Characters.Clear();
+        foreach (var kv in fresh.Characters) Characters[kv.Key] = kv.Value;
+
+        CharactersByKey.Clear();
+        foreach (var kv in fresh.CharactersByKey) CharactersByKey[kv.Key] = kv.Value;
+
+        LoadedMods.Clear();
+        LoadedMods.AddRange(fresh.LoadedMods);
+
+        _assetSearchRoots.Clear();
+        _assetSearchRoots.AddRange(fresh._assetSearchRoots);
+
+        ContentHash = fresh.ContentHash;
+    }
 }

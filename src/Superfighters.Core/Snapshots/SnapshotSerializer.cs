@@ -61,7 +61,7 @@ public static class SnapshotSerializer
         bw.Write((byte)NetPacketType.Hello);
         bw.Write(ProtocolVersion);
         bw.Write(playerName ?? "Fighter");
-        bw.Write((byte)Math.Clamp(characterIndex, 1, 8));
+        bw.Write((byte)Math.Clamp(characterIndex, 1, 255));
         bw.Write(contentHash ?? string.Empty);
         return ms.ToArray();
     }
@@ -163,7 +163,7 @@ public static class SnapshotSerializer
         {
             int pid = br.ReadInt32();
             string name = ReadBoundedString(br, 32);
-            int charIdx = Math.Clamp((int)br.ReadByte(), 1, 8);
+            int charIdx = Math.Clamp((int)br.ReadByte(), 1, 255);
             int team = Math.Clamp((int)br.ReadByte(), 0, 4);
             byte roleFlags = br.ReadByte();
             int ping = br.ReadInt16();
@@ -187,7 +187,7 @@ public static class SnapshotSerializer
         var ms = RentStream(64);
         using var bw = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true);
         bw.Write((byte)NetPacketType.LobbyAction);
-        bw.Write((byte)Math.Clamp(characterIndex, 1, 8));
+        bw.Write((byte)Math.Clamp(characterIndex, 1, 255));
         bw.Write((byte)Math.Clamp(team, 0, 4));
         bw.Write(ready);
         bw.Write(name ?? "Fighter");
@@ -684,7 +684,7 @@ public static class SnapshotSerializer
             {
                 PlayerId = br.ReadInt32(),
                 Name = ReadBoundedString(br, 32),
-                CharacterIndex = Math.Clamp(br.ReadByte(), (byte)1, (byte)8),
+                CharacterIndex = Math.Clamp(br.ReadByte(), (byte)1, (byte)255),
                 Team = Math.Clamp(br.ReadByte(), (byte)0, (byte)4),
                 PosX = br.ReadSingle(),
                 PosY = br.ReadSingle(),

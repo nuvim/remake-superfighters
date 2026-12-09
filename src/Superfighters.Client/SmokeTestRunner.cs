@@ -240,7 +240,7 @@ public static class SmokeTestRunner
 
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
-        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.1");
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.2");
 
         try
         {
@@ -667,7 +667,8 @@ public static class SmokeTestRunner
                     demoMapLabel: demo.CurrentMapDisplayName,
                     demoModeLabel: demo.CurrentMatchSummary,
                     onNextDemoArena: () => { },
-                    muted: false, onToggleMute: () => { });
+                    muted: false, onToggleMute: () => { },
+                    onCustomizer: () => { });
             });
 
             var stLocal = new MenuState
@@ -771,6 +772,146 @@ public static class SmokeTestRunner
                     onRestartOrLobby: () => { }, onExitToMenu: () => { },
                     navState: stPause, showFocus: true);
             });
+
+            var stCust = new CharacterCustomizerState
+            {
+                CharacterId = 9,
+                Name = "Cyber Johnny",
+                BaseCharIndex = 1,
+                PunchMixIndex = 2,
+                RunMixIndex = 0,
+                AimMixIndex = 3,
+                PreviewAnimIndex = 0,
+                Palette = new Superfighters.Content.Models.CharacterPaletteDef
+                {
+                    Skin = "#D2996C", Hair = "#E63946", Shades = "#00F5D4",
+                    Torso = "#1D8CF8", Sleeves = "#1F2937", Gloves = "#09090B", Detail = "#FACC15"
+                }
+            };
+            CaptureMenu("audit_v062_customizer_screen.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.5, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawCharacterCustomizer(stMain, stCust, sw, sh,
+                    onSave: (_, _) => { }, onOpenWebStudio: () => { },
+                    onReloadMods: () => { }, onBack: () => { },
+                    hasLiveBackdrop: true,
+                    connectedGamepads: 1, activeBrand: GamepadBrand.Xbox,
+                    muted: false, onToggleMute: () => { });
+            });
+
+            // Scene 22 (v0.6.2): Side-by-side SFD semantic palette recolor, pose mix-and-match, gun preservation & .svg overlay (0 PNGs!)
+            string tmpSvgMod = Path.Combine(Path.GetTempPath(), $"sf_audit_svg_{Guid.NewGuid():N}");
+            try
+            {
+                string posesDir = Path.Combine(tmpSvgMod, "sprites", "characters", "svg_king", "poses");
+                Directory.CreateDirectory(posesDir);
+                // Crisp Pixel-Vector SVG golden crown + cyan visor overlay over pose_01 (IDLE) — ZERO PNGs!
+                File.WriteAllText(Path.Combine(posesDir, "pose_01.svg"),
+                    """
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="20" viewBox="0 0 16 20" data-mode="overlay" data-base="johnny">
+                      <g fill="#FFD700">
+                        <rect x="4" y="0" width="1" height="2"/>
+                        <rect x="7" y="0" width="2" height="2"/>
+                        <rect x="11" y="0" width="1" height="2"/>
+                        <rect x="4" y="2" width="8" height="1"/>
+                      </g>
+                      <g data-slot="shades" fill="#00E5FF">
+                        <rect x="7" y="5" width="5" height="2"/>
+                      </g>
+                    </svg>
+                    """);
+                var customChars = new[]
+                {
+                    new Superfighters.Content.Models.CharacterDef { Id = 1, Key = "JOHNNY", Name = "Johnny Original", SpriteKey = "player_johnny" },
+                    new Superfighters.Content.Models.CharacterDef
+                    {
+                        Id = 90, Key = "CYBER_J", Name = "SFD Cyber Johnny", SpriteKey = "custom_cyber_j",
+                        BaseCharacter = "player_johnny", IsCustom = true,
+                        Palette = new Superfighters.Content.Models.CharacterPaletteDef
+                        {
+                            Skin = "#B87A52", Hair = "#E63946", Gloves = "#DC2626", Shades = "#111827",
+                            Torso = "#1D8CF8", Sleeves = "#1F2937", Detail = "#FACC15"
+                        }
+                    },
+                    new Superfighters.Content.Models.CharacterDef
+                    {
+                        Id = 91, Key = "GREEN_MAC", Name = "SFD Mac (Shade)", SpriteKey = "custom_green_mac",
+                        BaseCharacter = "player_mac", IsCustom = true,
+                        Palette = new Superfighters.Content.Models.CharacterPaletteDef
+                        {
+                            Skin = "#F2C6A0", Hair = "#4B2E1E", Gloves = "#22D3EE", Torso = "#16A34A", Sleeves = "#15803D", Detail = "#FDE047"
+                        }
+                    },
+                    new Superfighters.Content.Models.CharacterDef
+                    {
+                        Id = 92, Key = "MIX_JB", Name = "Mix: Johnny+Boris", SpriteKey = "custom_mix_jb",
+                        BaseCharacter = "player_johnny", IsCustom = true,
+                        PoseBases = new Dictionary<string, string> { ["PUNCH_01"] = "player_boris" },
+                        Palette = new Superfighters.Content.Models.CharacterPaletteDef { Torso = "#F97316" }
+                    },
+                    new Superfighters.Content.Models.CharacterDef
+                    {
+                        Id = 93, Key = "SVG_KING", Name = "SVG Crown + Visor", SpriteKey = "svg_king",
+                        BaseCharacter = "player_johnny", IsCustom = true,
+                        Palette = new Superfighters.Content.Models.CharacterPaletteDef
+                        {
+                            Torso = "#7C3AED", Sleeves = "#312E81", Shades = "#00F5D4"
+                        }
+                    }
+                };
+                var prevContentChars = new List<int>();
+                var svgContent = ContentPaths.LoadRegistry(paths);
+                svgContent.AddAssetSearchRoot(tmpSvgMod);
+                foreach (var cc in customChars.Skip(1))
+                {
+                    svgContent.Characters[cc.Id] = cc;
+                    prevContentChars.Add(cc.Id);
+                }
+                using var customRenderer = new FlashSpriteRenderer(svgContent);
+                customRenderer.ReloadCustomCharacters();
+
+                CaptureMenu("audit_v062_custom_fighters.png", () =>
+                {
+                    Raylib.ClearBackground(new Color(10, 12, 17, 255));
+                    UiText.DrawTitle("v0.6.2 SFD PALETTE + POSE MIX + ZERO-PNG SVG AUDIT", 32, 24, 24, Color.White);
+                    UiText.Draw("Todos os lutadores #90-#93 abaixo usam 0 PNGs extras no disco (apenas JSON + .svg rasterizado em RAM)", 32, 56, 13, new Color(165, 175, 192, 255));
+
+                    var cards = new (int Id, string Title, string Sub, string Anim, int Frame)[]
+                    {
+                        (1,  "1. JOHNNY ORIG", "IDLE (Base)", "IDLE", 1),
+                        (1,  "1b. JOHNNY GUN", "AIM_SNIPER (Ref)", "AIM_SNIPER", 1),
+                        (90, "2. CYBER JOHNNY", "IDLE (Hair+Shades+Gloves)", "IDLE", 1),
+                        (90, "2b. CYBER GUN", "AIM_SNIPER (Arma intacta!)", "AIM_SNIPER", 1),
+                        (91, "3. MAC RECOLOR", "IDLE (Dobra sombreada)", "IDLE", 1),
+                        (92, "4a. MIX IDLE", "Pose IDLE = Johnny", "IDLE", 1),
+                        (92, "4b. MIX PUNCH", "Pose PUNCH_01 = Boris!", "PUNCH_01", 3),
+                        (93, "5. SVG OVERLAY", "Coroa + Visor data-slot", "IDLE", 1),
+                    };
+
+                    int cols = 4;
+                    int cw = 285, ch = 278, gap = 22;
+                    int sx0 = (sw - (cols * cw + (cols - 1) * gap)) / 2;
+                    int sy0 = 104;
+                    for (int i = 0; i < cards.Length; i++)
+                    {
+                        int r = i / cols, c = i % cols;
+                        int cx = sx0 + c * (cw + gap);
+                        int cy = sy0 + r * (ch + gap);
+                        Raylib.DrawRectangle(cx, cy, cw, ch, new Color(18, 22, 30, 255));
+                        Raylib.DrawRectangleLines(cx, cy, cw, ch, new Color(74, 84, 102, 255));
+                        var box = new Rectangle(cx + 32, cy + 20, cw - 64, 190);
+                        Raylib.DrawRectangleRec(box, new Color(196, 36, 20, 255));
+                        Raylib.DrawRectangleLinesEx(box, 2f, Color.White);
+                        customRenderer.DrawCharacterPortrait(cards[i].Id, box, 1.0, cards[i].Anim, cards[i].Frame, 1, zoom: 5.8f);
+                        UiText.DrawTitle(cards[i].Title, cx + 16, cy + 222, 15, Color.White, shadow: false);
+                        UiText.Draw(cards[i].Sub, cx + 16, cy + 246, 12, new Color(165, 178, 198, 255));
+                    }
+                });
+            }
+            finally
+            {
+                try { if (Directory.Exists(tmpSvgMod)) Directory.Delete(tmpSvgMod, true); } catch { }
+            }
         }
         finally
         {

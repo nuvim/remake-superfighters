@@ -1,0 +1,1609 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Superfighters Character Studio — v0.6.2 (Zero-PNG SVG)</title>
+<style>
+  :root {
+    --bg: #06070a;
+    --panel: #0c0f15;
+    --panel2: #121721;
+    --border: #2a3140;
+    --border-hi: #48546b;
+    --text: #eef1f6;
+    --muted: #8c96a8;
+    --red: #d82410;
+    --red-dim: #7f1d1d;
+    --gold: #f59e0b;
+    --green: #16a34a;
+    --cyan: #38bdf8;
+    --tile-red: #c82212;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body { height: 100%; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, sans-serif; font-size: 13px; overflow: hidden; }
+  input, select, button { font-family: inherit; color: var(--text); }
+  input[type="text"], input[type="number"], select {
+    background: #080a0f; border: 1px solid var(--border); padding: 5px 8px; font-size: 12px; outline: none; user-select: text;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--gold); }
+  button {
+    background: #171c26; border: 1px solid var(--border); padding: 5px 10px; font-size: 12px; cursor: pointer;
+    transition: background .1s, border-color .1s, transform .06s; white-space: nowrap;
+  }
+  button:hover { background: #212836; border-color: var(--border-hi); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: #14532d; border-color: #22c55e; font-weight: 700; color: #f0fdf4; }
+  button.primary:hover { background: #166534; }
+  button.accent { background: var(--red); border-color: #ff5b45; font-weight: 700; }
+  button.accent:hover { background: #ef2f19; }
+  button.danger { background: #3f1212; border-color: #b91c1c; color: #fecaca; }
+  button.danger:hover { background: #5c1919; }
+  button.active { background: #2c1614; border-color: var(--red); color: #fff; box-shadow: inset 2px 0 0 var(--gold); }
+  button.sm { padding: 3px 7px; font-size: 11px; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+
+  .app { display: grid; grid-template-rows: 58px 1fr 26px; height: 100vh; }
+
+  /* Top Noir Header */
+  header {
+    background: #050608; border-bottom: 2px solid var(--red);
+    box-shadow: inset 0 -3px 0 rgba(235,238,242,.55);
+    display: flex; align-items: center; gap: 12px; padding: 0 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand img { height: 34px; image-rendering: pixelated; }
+  .stamp {
+    background: var(--red); color: #fff; font-weight: 800; font-size: 10px; letter-spacing: .08em;
+    padding: 3px 7px; text-transform: uppercase;
+  }
+  .sub-stamp { font-size: 10px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  .spacer { flex: 1; }
+  .hdr-group { display: flex; align-items: center; gap: 6px; }
+  .hdr-group select { min-width: 175px; }
+
+  /* 3-Column Studio Body */
+  main { display: grid; grid-template-columns: 276px 1fr 316px; min-height: 0; }
+  aside {
+    background: var(--panel); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+  }
+  aside.right { border-right: none; border-left: 1px solid var(--border); overflow-y: auto; }
+
+  .sec-head {
+    background: #090b10; border-bottom: 1px solid var(--border); border-top: 2px solid var(--red);
+    padding: 7px 10px; font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sec-head.subtle { border-top: 1px solid var(--border); }
+  .sec-body { padding: 9px 10px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* Left: 77 Pose Grid */
+  .pose-filters { padding: 8px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--border); background: #0a0c12; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip {
+    font-size: 10px; padding: 2px 6px; background: #141923; border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+  }
+  .chip.active { background: var(--red); border-color: #ff624c; color: #fff; font-weight: 700; }
+  .pose-grid {
+    flex: 1; overflow-y: auto; padding: 8px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; align-content: start;
+  }
+  .pose-card {
+    background: #10141d; border: 1px solid var(--border); padding: 4px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative;
+  }
+  .pose-card:hover { border-color: var(--border-hi); background: #161c28; }
+  .pose-card.selected { border-color: var(--gold); background: #221712; box-shadow: 0 0 0 1px var(--gold); }
+  .pose-thumb-wrap {
+    width: 64px; height: 58px; display: flex; align-items: center; justify-content: center;
+    background: repeating-conic-gradient(#1b212e 0% 25%, #121620 0% 50%) 50% / 8px 8px;
+    border: 1px solid #232a38;
+  }
+  .pose-card.selected .pose-thumb-wrap { background: var(--tile-red); border-color: #fff; }
+  .pose-lbl { font-size: 9px; color: var(--muted); width: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pose-badge {
+    position: absolute; top: 3px; left: 3px; font-size: 8px; font-weight: 800; padding: 0 3px;
+    background: rgba(5,6,8,.85); color: #cbd5e1; border: 1px solid #334155;
+  }
+  .pose-badge.override { background: #7c2d12; color: #fde68a; border-color: var(--gold); }
+  .pose-dot {
+    position: absolute; top: 3px; right: 3px; width: 7px; height: 7px; background: var(--cyan); border: 1px solid #000;
+  }
+
+  /* Center: Workspace */
+  .workspace {
+    display: grid; grid-template-rows: auto auto 1fr auto; min-height: 0; background: #07090d;
+  }
+  .toolbar {
+    background: var(--panel2); border-bottom: 1px solid var(--border);
+    padding: 6px 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  }
+  .toolbar .sep { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+  .toolbar label { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+  .pose-title { font-weight: 800; font-size: 13px; letter-spacing: .04em; color: #fff; margin-right: 4px; }
+  .pose-meta { font-size: 11px; color: var(--cyan); font-family: Consolas, monospace; }
+
+  .canvas-stage {
+    position: relative; overflow: auto; display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(circle at center, #111622 0%, #07090d 72%);
+  }
+  #editorWrap {
+    position: relative; border: 2px solid #e2e8f0; box-shadow: 0 12px 40px rgba(0,0,0,.75);
+    cursor: crosshair;
+  }
+  #editorCanvas { display: block; }
+
+  .swatch-bar {
+    background: #0b0e14; border-top: 1px solid var(--border);
+    padding: 6px 10px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  .sw {
+    width: 19px; height: 19px; border: 1px solid #475569; cursor: pointer;
+  }
+  .sw.active { border: 2px solid #fff; box-shadow: 0 0 0 1px var(--gold); }
+  input[type="color"] { width: 28px; height: 24px; border: 1px solid var(--border); background: #000; padding: 0; cursor: pointer; }
+
+  /* Right Sidebar */
+  .field-row { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 6px; }
+  .field-row label { font-size: 11px; color: var(--muted); }
+  .field-row-2 { display: grid; grid-template-columns: 1fr 68px; gap: 6px; }
+
+  .preview-box {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  #animCanvas {
+    border: 2px solid #fff; background: var(--tile-red);
+    box-shadow: 0 4px 16px rgba(0,0,0,.5);
+  }
+  .anim-controls { display: flex; gap: 4px; width: 100%; align-items: center; flex-wrap: wrap; }
+  .anim-controls select { flex: 1; min-width: 110px; }
+
+  .pal-row {
+    display: grid; grid-template-columns: 102px 30px 1fr 26px; align-items: center; gap: 5px;
+  }
+  .pal-row .pname { font-size: 11px; color: #dbe2ee; }
+  .pal-row .phex { font-family: Consolas, monospace; font-size: 11px; color: var(--muted); background: #080a0f; border: 1px solid var(--border); padding: 3px 5px; text-align: center; }
+  .pal-row .phex.set { color: #fff; border-color: var(--border-hi); }
+
+  .preset-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  /* Footer */
+  footer {
+    background: #050608; border-top: 1px solid var(--border);
+    padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; color: var(--muted); font-family: Consolas, monospace;
+  }
+
+  .toast {
+    position: fixed; bottom: 38px; right: 18px; padding: 10px 14px;
+    background: #0f172a; border: 1px solid var(--green); border-left: 4px solid var(--green);
+    color: #f8fafc; font-size: 12px; font-weight: 600; box-shadow: 0 8px 28px rgba(0,0,0,.7);
+    opacity: 0; transform: translateY(10px); pointer-events: none; transition: .18s ease;
+    z-index: 99; max-width: 440px;
+  }
+  .toast.err { border-color: var(--red); }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: #080a0f; }
+  ::-webkit-scrollbar-thumb { background: #2b3446; }
+  ::-webkit-scrollbar-thumb:hover { background: #3e4a63; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <img src="/api/logo.png" alt="SUPERFIGHTERS" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block'">
+      <strong id="logoFallback" style="display:none;font-size:18px;letter-spacing:.12em">SUPERFIGHTERS</strong>
+      <div>
+        <div class="stamp">CHARACTER STUDIO v0.6.2</div>
+        <div class="sub-stamp">Zero-PNG • Pixel-Vector .SVG + Paleta SFD</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="hdr-group">
+      <label style="font-size:11px;color:var(--muted)">Lutador:</label>
+      <select id="charSelect"></select>
+      <button id="btnNew">+ Novo</button>
+      <button id="btnSave" class="primary">Salvar em mods/ (0 PNGs)</button>
+      <button id="btnDelete" class="danger" title="Excluir mod customizado atual">Excluir</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT: 77 POSES -->
+    <aside>
+      <div class="sec-head">
+        <span>Poses Únicas (<span id="poseCount">0</span>)</span>
+        <span id="editedCount" style="color:var(--cyan);font-size:10px">0 .svg</span>
+      </div>
+      <div class="pose-filters">
+        <input id="poseSearch" type="text" placeholder="Buscar pose ou animação (ex: PUNCH, AIM)...">
+        <div class="chip-row" id="catChips"></div>
+      </div>
+      <div class="pose-grid" id="poseGrid"></div>
+    </aside>
+
+    <!-- CENTER: PIXEL-VECTOR SVG EDITOR -->
+    <section class="workspace">
+      <div class="toolbar">
+        <span class="pose-title" id="curPoseTitle">POSE #01 — IDLE</span>
+        <span class="pose-meta" id="curPoseSize">16×20</span>
+        <div class="sep"></div>
+        <label>Base desta pose:
+          <select id="poseBaseSelect"></select>
+        </label>
+        <button id="btnApplyAnimBase" class="sm" title="Aplica a base escolhida em todas as poses usadas pela animação principal desta pose">Aplicar na anim.</button>
+        <label>Modo:
+          <select id="poseModeSelect">
+            <option value="overlay">Overlay (por cima)</option>
+            <option value="replace">Substituir base</option>
+          </select>
+        </label>
+        <div class="sep"></div>
+        <button id="btnUndo" class="sm" title="Desfazer (Ctrl+Z)">↶</button>
+        <button id="btnRedo" class="sm" title="Refazer (Ctrl+Y)">↷</button>
+        <button id="btnFlipH" class="sm" title="Espelhar overlay horizontalmente">⇄ Espelhar</button>
+        <button id="btnCopyPose" class="sm" title="Copiar overlay desta pose">Copiar</button>
+        <button id="btnPastePose" class="sm" title="Colar overlay copiado">Colar</button>
+        <button id="btnClearPose" class="sm danger" title="Limpar desenho .svg desta pose">Limpar</button>
+      </div>
+
+      <div class="toolbar">
+        <button class="tool active" data-tool="brush" title="Pincel (B)">[B] Pincel</button>
+        <button class="tool" data-tool="erase_ov" title="Apagar só seu desenho (E)">[E] Borracha</button>
+        <button class="tool" data-tool="cut_base" title="Cortar pixels do Johnny/Boris via data-slot=eraser (X)">[X] Cortar Base</button>
+        <button class="tool" data-tool="fill" title="Balde / Flood Fill (G)">[G] Balde</button>
+        <button class="tool" data-tool="line" title="Linha (L)">[L] Linha</button>
+        <button class="tool" data-tool="rect" title="Retângulo (R)">[R] Ret.</button>
+        <button class="tool" data-tool="pick" title="Conta-gotas (I)">[I] Cor</button>
+        <div class="sep"></div>
+        <label>Camada SVG:
+          <select id="brushSlot" title="Se escolher um canal semântico, o seu desenho .svg também muda de cor com a paleta SFD!">
+            <option value="none">Cor Fixa (#hex)</option>
+            <option value="skin">data-slot: Pele</option>
+            <option value="hair">data-slot: Cabelo</option>
+            <option value="shades">data-slot: Óculos</option>
+            <option value="torso">data-slot: Camisa</option>
+            <option value="sleeves">data-slot: Mangas</option>
+            <option value="gloves">data-slot: Luvas</option>
+            <option value="detail">data-slot: Detalhe</option>
+            <option value="outline">data-slot: Contorno</option>
+          </select>
+        </label>
+        <div class="sep"></div>
+        <label><input type="checkbox" id="chkGrid" checked> Grade</label>
+        <label><input type="checkbox" id="chkOnion"> Onion</label>
+        <label>Zoom:
+          <input type="range" id="zoomRange" min="8" max="28" value="18" style="width:74px">
+          <span id="zoomLabel" style="font-family:Consolas,monospace;width:28px">18×</span>
+        </label>
+        <div class="sep"></div>
+        <input type="file" id="svgFileInput" accept=".svg" style="display:none">
+        <button id="btnImportSvg" class="sm">Importar .SVG</button>
+        <button id="btnExportSvg" class="sm">Baixar .SVG</button>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <div id="editorWrap">
+          <canvas id="editorCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="swatch-bar">
+        <label style="font-size:11px;color:var(--muted)">Cor:</label>
+        <input type="color" id="brushColor" value="#ffd700">
+        <span id="brushHex" style="font-family:Consolas,monospace;font-size:11px;width:58px">#FFD700</span>
+        <div id="swatches" style="display:flex;gap:4px;flex-wrap:wrap"></div>
+        <div class="spacer"></div>
+        <span id="usedByHint" style="font-size:10px;color:var(--muted)"></span>
+      </div>
+    </section>
+
+    <!-- RIGHT: IDENTITY, 24 FPS PREVIEW & SFD PALETTE -->
+    <aside class="right">
+      <div class="sec-head"><span>Identidade &amp; Base</span></div>
+      <div class="sec-body">
+        <div class="field-row">
+          <label>Nome / ID</label>
+          <div class="field-row-2">
+            <input id="inpName" type="text" maxlength="24" placeholder="Cyber Johnny">
+            <input id="inpId" type="number" min="9" max="255" title="ID único do personagem (9..255)">
+          </div>
+        </div>
+        <div class="field-row">
+          <label>Autor</label>
+          <input id="inpAuthor" type="text" maxlength="24" placeholder="Seu nome">
+        </div>
+        <div class="field-row">
+          <label>Base padrão</label>
+          <select id="globalBaseSelect"></select>
+        </div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.35">
+          Dica: o padrão é o <b>Johnny (camisa branca)</b>. Para misturar (ex.: Pose 1 Johnny, Pose 2 Boris), troque <b>Base desta pose</b> na barra superior!
+        </div>
+      </div>
+
+      <div class="sec-head subtle">
+        <span>Preview Ao Vivo (24 FPS)</span>
+        <span id="animFrameLabel" style="font-family:Consolas,monospace;color:var(--gold)">1/1</span>
+      </div>
+      <div class="sec-body preview-box">
+        <canvas id="animCanvas" width="196" height="152"></canvas>
+        <div class="anim-controls">
+          <select id="animSelect"></select>
+          <button id="btnPlay" class="sm">⏸</button>
+          <button id="btnFlipPrev" class="sm" title="Virar lutador">⇄</button>
+          <select id="speedSelect" style="width:54px">
+            <option value="0.35">0.35×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="1.5">1.5×</option>
+          </select>
+          <button id="btnPrevBg" class="sm" title="Trocar fundo do preview">Fundo</button>
+        </div>
+        <div class="anim-controls">
+          <span style="font-size:10px;color:var(--muted)">Frame:</span>
+          <input id="frameScrub" type="range" min="0" max="0" value="0" style="flex:1">
+        </div>
+        <div class="anim-controls" id="pitchRow" style="display:none">
+          <span style="font-size:10px;color:var(--muted)">Mira:</span>
+          <input id="pitchRange" type="range" min="-55" max="55" value="0" style="flex:1">
+          <span id="pitchLbl" style="font-size:10px;font-family:Consolas,monospace;width:30px">0°</span>
+        </div>
+      </div>
+
+      <div class="sec-head subtle">
+        <span>Paleta SFD (0 PNGs!)</span>
+        <button id="btnResetPal" class="sm">Resetar</button>
+      </div>
+      <div class="sec-body">
+        <div class="preset-grid" id="presetGrid"></div>
+        <div id="paletteRows" style="display:flex;flex-direction:column;gap:5px;margin-top:2px"></div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.35">
+          Armas e sangue são protegidos automaticamente (nunca mudam de cor). No Johnny, definir <b>Cabelo</b>, <b>Óculos</b>, <b>Mangas</b> ou <b>Luvas</b> ativa esses detalhes nas 55 animações!
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span id="statusLeft">Carregando atlases locais...</span>
+    <span id="statusRight">Setas movem overlay • Botão dir. apaga • Scroll dá zoom • Ctrl+S salva</span>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const ATLAS_W = 600, ATLAS_H = 400;
+  const SLOT_NONE = 0, SLOT_WEAPON = 1, SLOT_OUTLINE = 2, SLOT_SKIN = 3, SLOT_SLEEVES = 4,
+        SLOT_TORSO = 5, SLOT_HAIR = 6, SLOT_GLOVES = 7, SLOT_SHADES = 8, SLOT_DETAIL = 9, SLOT_ERASER = 10;
+  const SLOT_NAMES = ['vazio','weapon_fx (protegido)','outline','skin','sleeves','torso','hair','gloves','shades','detail','eraser'];
+  const PAL_SLOTS = [
+    { key: 'skin',    label: 'Pele / Rosto',    def: '#ffc0a0' },
+    { key: 'hair',    label: 'Cabelo / Boné',   def: '#4a2b18' },
+    { key: 'shades',  label: 'Óculos / Visor',  def: '#111827' },
+    { key: 'torso',   label: 'Camisa / Tronco', def: '#1d8cf8' },
+    { key: 'sleeves', label: 'Mangas / Braços', def: '#1f2937' },
+    { key: 'gloves',  label: 'Luvas / Mãos',    def: '#18181b' },
+    { key: 'detail',  label: 'Detalhe / Grav.', def: '#facc15' },
+    { key: 'outline', label: 'Contorno / Calça',def: '#000000' },
+  ];
+  const SLOT_ID_BY_KEY = { none:0, outline:2, skin:3, sleeves:4, torso:5, hair:6, gloves:7, shades:8, detail:9 };
+  const KEY_BY_SLOT_ID = { 2:'outline', 3:'skin', 4:'sleeves', 5:'torso', 6:'hair', 7:'gloves', 8:'shades', 9:'detail' };
+  const QUICK_SWATCHES = [
+    '#000000','#ffffff','#ffc0a0','#d2996c','#a06040','#5c3824',
+    '#d82410','#ef4444','#f97316','#facc15','#22c55e','#15803d',
+    '#06b6d4','#1d8cf8','#1e3a8a','#7c3aed','#ec4899','#475569','#94a3b8'
+  ];
+  const SFD_PRESETS = [
+    { name: 'Original', pal: {} },
+    { name: 'Cyber Noir', pal: { skin:'#d2996c', hair:'#e63946', shades:'#00f5d4', torso:'#1d4ed8', sleeves:'#111827', gloves:'#0f172a', detail:'#38bdf8' } },
+    { name: 'SWAT', pal: { skin:'#f1c29b', hair:'#1e293b', shades:'#0f172a', torso:'#1e3a5f', sleeves:'#111827', gloves:'#09090b', detail:'#64748b' } },
+    { name: 'Hitman', pal: { skin:'#ffd1b3', shades:'#09090b', torso:'#141418', sleeves:'#141418', gloves:'#262626', detail:'#dc2626' } },
+    { name: 'Boxeador', pal: { skin:'#9c5a34', hair:'#1c1917', torso:'#fafafa', gloves:'#dc2626', detail:'#ef4444' } },
+    { name: 'Ninja', pal: { skin:'#f3c6a5', hair:'#0f172a', shades:'#991b1b', torso:'#18181b', sleeves:'#111827', gloves:'#7f1d1d', detail:'#ef4444' } },
+    { name: 'Aleatório', random: true }
+  ];
+
+  // App state
+  let boot = null;
+  let basePixels = {}; // 1..8 -> Uint8ClampedArray(600*400*4)
+  let semanticMask = null; // Uint8Array(600*400)
+  let thumbCanvases = {}; // poseIdx -> HTMLCanvasElement
+  let activeCategory = 'Todas';
+  let selectedPoseIdx = 1;
+  let tool = 'brush';
+  let brushHex = '#FFD700';
+  let brushSlotKey = 'none';
+  let zoom = 18;
+  let showGrid = true;
+  let showOnion = false;
+  let clipboardOverlay = null;
+  let hoverPt = null;
+  let dragStart = null;
+  let dragBtn = 0;
+  let isDrawing = false;
+  let strokeSnapshot = null;
+
+  // Animation preview state
+  let animPlaying = true;
+  let animName = 'IDLE';
+  let animFrameFloat = 0;
+  let animFlip = false;
+  let animSpeed = 1;
+  let animBgMode = 0; // 0=red2011, 1=night, 2=checker
+  let animPitchDeg = 0;
+  let lastRaf = performance.now();
+
+  // Current character draft
+  let draft = {
+    existingModFolder: null,
+    id: 9,
+    name: 'Novo Lutador',
+    author: 'Local Creator',
+    baseCharacter: 'player_johnny',
+    poseBases: {}, // pose_01 -> player_boris | none
+    palette: {},   // skin -> #RRGGBB
+    overlays: {}   // pose_01 -> { w, h, mode:'overlay'|'replace', rgba:Uint8ClampedArray, slots:Uint8Array, erase:Uint8Array }
+  };
+  let undoStack = [];
+  let redoStack = [];
+
+  const $ = id => document.getElementById(id);
+
+  function toast(msg, isErr = false) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isErr ? ' err' : '');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 3600);
+  }
+
+  function parseHex(h) {
+    if (!h) return null;
+    let s = String(h).trim().replace(/^#/, '');
+    if (s.length === 3) s = s[0]+s[0]+s[1]+s[1]+s[2]+s[2];
+    if (s.length !== 6 && s.length !== 8) return null;
+    const r = parseInt(s.slice(0,2),16), g = parseInt(s.slice(2,4),16), b = parseInt(s.slice(4,6),16);
+    const a = s.length === 8 ? parseInt(s.slice(6,8),16) : 255;
+    if ([r,g,b,a].some(Number.isNaN)) return null;
+    return [r,g,b,a];
+  }
+  function toHex(r,g,b) {
+    return '#' + [r,g,b].map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase();
+  }
+  function near(r,g,b, tr,tg,tb, tol) {
+    return Math.abs(r-tr)<=tol && Math.abs(g-tg)<=tol && Math.abs(b-tb)<=tol;
+  }
+
+  function builtInIdFromKey(k) {
+    const map = { player_johnny:1, player_boris:2, player_agent:3, player_billy:4, player_scott:5, player_funnyman:6, player_mac:7, player_jeff:8 };
+    return map[k] || 1;
+  }
+  function builtInTag(k) {
+    if (k === 'none') return '∅';
+    const b = boot?.builtInCharacters?.find(x => x.spriteKey === k);
+    return b ? b.tag : 'J';
+  }
+
+  // Exact 1:1 mirror of C# CharacterPaletteRules.ApplyPaletteToPixel!
+  function applyPalettePixel(baseId, r, g, b, a, slot, pal) {
+    if (a === 0 || !pal || slot === SLOT_NONE || slot === SLOT_WEAPON) return [r,g,b,a];
+    let shade = 1.0;
+    if (baseId === 7 && near(r,g,b, 0x60,0x10,0x10, 10)) shade = 0.76;
+    else if (baseId === 8 && near(r,g,b, 0xC0,0x80,0x60, 12)) shade = 0.84;
+
+    let hex = null;
+    switch (slot) {
+      case SLOT_OUTLINE: hex = pal.outline; break;
+      case SLOT_SKIN:    hex = pal.skin; break;
+      case SLOT_SLEEVES:
+        hex = pal.sleeves || ((baseId === 1 || baseId === 4) ? pal.skin : null);
+        break;
+      case SLOT_TORSO:   hex = pal.torso; break;
+      case SLOT_HAIR:
+        if (baseId !== 4 && near(r,g,b, 0,0,0, 6)) hex = pal.outline;
+        else if (pal.hair) hex = pal.hair;
+        else if (baseId !== 8 && !(baseId === 4 && near(r,g,b, 0,0x40,0, 10))) hex = pal.skin;
+        break;
+      case SLOT_GLOVES:
+        if (pal.gloves) hex = pal.gloves;
+        else if (baseId !== 2 && baseId !== 6) hex = pal.skin;
+        break;
+      case SLOT_SHADES:
+        if (pal.shades) hex = pal.shades;
+        else if (baseId === 4 && near(r,g,b, 0,0x40,0, 10)) hex = pal.hair;
+        else if ((baseId !== 3 && baseId !== 8) || !near(r,g,b, 0,0,0, 6)) hex = pal.skin;
+        break;
+      case SLOT_DETAIL:
+        if (baseId !== 3 && near(r,g,b, 0,0,0, 6)) hex = pal.outline;
+        else if (baseId !== 6 && (near(r,g,b, 0xFF,0xC0,0xA0, 8) || near(r,g,b, 0xA0,0x60,0x40, 12))) hex = pal.skin;
+        else if (pal.detail) hex = pal.detail;
+        else if (baseId === 1 || baseId === 2 || baseId === 4) hex = pal.torso;
+        else if (baseId === 6 && near(r,g,b, 0x80,0,0x80, 10)) hex = pal.torso;
+        break;
+    }
+    const col = parseHex(hex);
+    if (!col) return [r,g,b,a];
+    return [
+      Math.min(255, Math.round(col[0]*shade)),
+      Math.min(255, Math.round(col[1]*shade)),
+      Math.min(255, Math.round(col[2]*shade)),
+      a
+    ];
+  }
+
+  function getPose(idx) { return boot.poses[idx - 1]; }
+  function getEffectiveBaseKey(pose) {
+    return draft.poseBases[pose.id] || draft.baseCharacter || 'player_johnny';
+  }
+  function getOrCreateOverlay(pose) {
+    let ov = draft.overlays[pose.id];
+    if (!ov) {
+      ov = {
+        w: pose.srcW, h: pose.srcH, mode: 'overlay',
+        rgba: new Uint8ClampedArray(pose.srcW * pose.srcH * 4),
+        slots: new Uint8Array(pose.srcW * pose.srcH),
+        erase: new Uint8Array(pose.srcW * pose.srcH)
+      };
+      draft.overlays[pose.id] = ov;
+    }
+    return ov;
+  }
+  function isOverlayNonEmpty(ov) {
+    if (!ov) return false;
+    if (ov.mode === 'replace') return true;
+    for (let i = 0; i < ov.erase.length; i++) if (ov.erase[i]) return true;
+    for (let i = 3; i < ov.rgba.length; i += 4) if (ov.rgba[i]) return true;
+    return false;
+  }
+  function pruneOverlayIfEmpty(poseId) {
+    if (!isOverlayNonEmpty(draft.overlays[poseId])) delete draft.overlays[poseId];
+  }
+
+  function composePoseImageData(pose, forcedBaseKey = null) {
+    const w = pose.srcW, h = pose.srcH;
+    const out = new Uint8ClampedArray(w * h * 4);
+    const ov = draft.overlays[pose.id];
+    const baseKey = forcedBaseKey || getEffectiveBaseKey(pose);
+    const drawBase = baseKey !== 'none' && (!ov || ov.mode !== 'replace');
+
+    if (drawBase) {
+      const bid = builtInIdFromKey(baseKey);
+      const src = basePixels[bid] || basePixels[1];
+      if (src && semanticMask) {
+        for (let y = 0; y < h; y++) {
+          const sy = pose.srcY + y;
+          if (sy < 0 || sy >= ATLAS_H) continue;
+          for (let x = 0; x < w; x++) {
+            const sx = pose.srcX + x;
+            if (sx < 0 || sx >= ATLAS_W) continue;
+            const sp = sy * ATLAS_W + sx;
+            const so = sp * 4;
+            const a = src[so + 3];
+            if (!a) continue;
+            const [mr,mg,mb,ma] = applyPalettePixel(bid, src[so], src[so+1], src[so+2], a, semanticMask[sp], draft.palette);
+            const doff = (y * w + x) * 4;
+            out[doff] = mr; out[doff+1] = mg; out[doff+2] = mb; out[doff+3] = ma;
+          }
+        }
+      }
+    }
+
+    if (ov) {
+      for (let i = 0; i < w * h; i++) {
+        const o = i * 4;
+        if (ov.erase[i]) { out[o] = out[o+1] = out[o+2] = out[o+3] = 0; }
+        const sa = ov.rgba[o+3];
+        if (!sa) continue;
+        let r = ov.rgba[o], g = ov.rgba[o+1], b = ov.rgba[o+2];
+        const slotId = ov.slots[i];
+        if (slotId && KEY_BY_SLOT_ID[slotId]) {
+          const pcol = parseHex(draft.palette[KEY_BY_SLOT_ID[slotId]]);
+          if (pcol) { r = pcol[0]; g = pcol[1]; b = pcol[2]; }
+        }
+        if (sa === 255 || out[o+3] === 0) {
+          out[o] = r; out[o+1] = g; out[o+2] = b; out[o+3] = sa;
+        } else {
+          const fa = sa / 255, da = out[o+3] / 255, oa = fa + da*(1-fa);
+          out[o] = Math.round((r*fa + out[o]*da*(1-fa))/oa);
+          out[o+1] = Math.round((g*fa + out[o+1]*da*(1-fa))/oa);
+          out[o+2] = Math.round((b*fa + out[o+2]*da*(1-fa))/oa);
+          out[o+3] = Math.round(oa*255);
+        }
+      }
+    }
+    return new ImageData(out, w, h);
+  }
+
+  // Export horizontal run-length merged Pixel-Vector .svg matching C# SvgSpriteRasterizer 100%!
+  function exportOverlayToSvg(pose, ov) {
+    const w = pose.srcW, h = pose.srcH;
+    const groups = new Map();
+    const addRect = (key, slotId, fill, x, y, rw) => {
+      if (!groups.has(key)) groups.set(key, { slotId, fill, rects: [] });
+      groups.get(key).rects.push([x, y, rw, 1]);
+    };
+
+    for (let y = 0; y < h; y++) {
+      let x = 0;
+      while (x < w) {
+        if (!ov.erase[y*w+x]) { x++; continue; }
+        const s = x;
+        while (x < w && ov.erase[y*w+x]) x++;
+        addRect('__erase__', SLOT_ERASER, 'erase', s, y, x - s);
+      }
+    }
+    for (let y = 0; y < h; y++) {
+      let x = 0;
+      while (x < w) {
+        const p = y*w+x, o = p*4;
+        const a = ov.rgba[o+3];
+        if (!a) { x++; continue; }
+        const r = ov.rgba[o], g = ov.rgba[o+1], b = ov.rgba[o+2], sl = ov.slots[p];
+        const s = x++;
+        while (x < w) {
+          const np = y*w+x, no = np*4;
+          if (ov.rgba[no]!==r || ov.rgba[no+1]!==g || ov.rgba[no+2]!==b || ov.rgba[no+3]!==a || ov.slots[np]!==sl) break;
+          x++;
+        }
+        const fill = a === 255 ? toHex(r,g,b) : (toHex(r,g,b) + a.toString(16).padStart(2,'0').toUpperCase());
+        addRect(`${sl}|${fill}`, sl, fill, s, y, x - s);
+      }
+    }
+
+    const baseAttr = draft.poseBases[pose.id] ? ` data-base="${draft.poseBases[pose.id]}"` : '';
+    const modeAttr = ` data-mode="${ov.mode === 'replace' ? 'replace' : 'overlay'}"`;
+    const lines = [`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges"${modeAttr}${baseAttr}>`];
+    const sorted = [...groups.values()].sort((a,b) => (a.slotId===SLOT_ERASER?-1:a.slotId) - (b.slotId===SLOT_ERASER?-1:b.slotId) || a.fill.localeCompare(b.fill));
+    for (const grp of sorted) {
+      if (grp.slotId === SLOT_ERASER) {
+        lines.push('  <g id="eraser" data-slot="eraser" fill="erase">');
+      } else if (grp.slotId && KEY_BY_SLOT_ID[grp.slotId]) {
+        const sk = KEY_BY_SLOT_ID[grp.slotId];
+        lines.push(`  <g id="${sk}" data-slot="${sk}" fill="${grp.fill}">`);
+      } else {
+        lines.push(`  <g fill="${grp.fill}">`);
+      }
+      for (const [rx,ry,rw,rh] of grp.rects)
+        lines.push(`    <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}"/>`);
+      lines.push('  </g>');
+    }
+    lines.push('</svg>');
+    return lines.join('\n') + '\n';
+  }
+
+  // Parse saved Pixel-Vector .svg back into editable overlay (with server rasterizer fallback for complex SVGs!)
+  async function loadSvgIntoOverlay(pose, svgText) {
+    const ov = {
+      w: pose.srcW, h: pose.srcH, mode: 'overlay',
+      rgba: new Uint8ClampedArray(pose.srcW * pose.srcH * 4),
+      slots: new Uint8Array(pose.srcW * pose.srcH),
+      erase: new Uint8Array(pose.srcW * pose.srcH)
+    };
+    const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml');
+    const root = doc.querySelector('svg');
+    if (root && !doc.querySelector('parsererror')) {
+      const mode = (root.getAttribute('data-mode') || '').toLowerCase();
+      ov.mode = mode === 'replace' ? 'replace' : 'overlay';
+      const hasComplex = root.querySelector('path,polygon,polyline,circle,ellipse,line');
+      if (!hasComplex) {
+        const walk = (node, pFill, pSlot) => {
+          for (const el of node.children) {
+            const tag = el.tagName.toLowerCase();
+            const fill = el.getAttribute('fill') || pFill;
+            const ds = (el.getAttribute('data-slot') || (el.getAttribute('id')==='eraser'?'eraser':'') || pSlot || '').toLowerCase();
+            if (tag === 'g') { walk(el, fill, ds); continue; }
+            if (tag !== 'rect') continue;
+            const rx = Math.floor(parseFloat(el.getAttribute('x')||'0'));
+            const ry = Math.floor(parseFloat(el.getAttribute('y')||'0'));
+            const rw = Math.ceil(parseFloat(el.getAttribute('width')||'0'));
+            const rh = Math.ceil(parseFloat(el.getAttribute('height')||'0'));
+            const isEr = ds === 'eraser' || String(fill).toLowerCase() === 'erase';
+            const col = isEr ? null : parseHex(fill);
+            const sid = SLOT_ID_BY_KEY[ds] || 0;
+            for (let y = Math.max(0,ry); y < Math.min(pose.srcH, ry+rh); y++) {
+              for (let x = Math.max(0,rx); x < Math.min(pose.srcW, rx+rw); x++) {
+                const p = y*pose.srcW+x, o = p*4;
+                if (isEr) { ov.erase[p] = 1; ov.rgba[o]=ov.rgba[o+1]=ov.rgba[o+2]=ov.rgba[o+3]=0; }
+                else if (col) { ov.rgba[o]=col[0]; ov.rgba[o+1]=col[1]; ov.rgba[o+2]=col[2]; ov.rgba[o+3]=col[3]; ov.slots[p]=sid; }
+              }
+            }
+          }
+        };
+        walk(root, '#000000', '');
+        return ov;
+      }
+    }
+    // Complex SVG -> rasterize via exact C# SvgSpriteRasterizer API!
+    const res = await fetch('/api/import-svg', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ svg: svgText, width: pose.srcW, height: pose.srcH })
+    });
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'Falha ao importar SVG');
+    ov.mode = data.isOverlay ? 'overlay' : 'overlay';
+    ov.rgba.set(b64ToBytes(data.rgbaBase64));
+    ov.erase.set(b64ToBytes(data.eraseBase64));
+    return ov;
+  }
+
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function snapshotPose(poseId) {
+    const ov = draft.overlays[poseId];
+    return {
+      poseId,
+      base: draft.poseBases[poseId] ?? null,
+      ov: ov ? { w:ov.w, h:ov.h, mode:ov.mode, rgba:new Uint8ClampedArray(ov.rgba), slots:new Uint8Array(ov.slots), erase:new Uint8Array(ov.erase) } : null
+    };
+  }
+  function restoreSnapshot(snap) {
+    if (snap.base === null) delete draft.poseBases[snap.poseId];
+    else draft.poseBases[snap.poseId] = snap.base;
+    if (snap.ov === null) delete draft.overlays[snap.poseId];
+    else draft.overlays[snap.poseId] = { w:snap.ov.w, h:snap.ov.h, mode:snap.ov.mode, rgba:new Uint8ClampedArray(snap.ov.rgba), slots:new Uint8Array(snap.ov.slots), erase:new Uint8Array(snap.ov.erase) };
+    syncPoseControls();
+    updatePoseThumb(boot.poses.find(p => p.id === snap.poseId));
+    renderEditor();
+    updateEditedCounter();
+  }
+  function pushUndo(snap) {
+    undoStack.push(snap);
+    if (undoStack.length > 60) undoStack.shift();
+    redoStack.length = 0;
+  }
+
+  // Drawing primitives on active pose overlay
+  function applyPixel(ov, x, y, activeTool) {
+    if (x < 0 || y < 0 || x >= ov.w || y >= ov.h) return;
+    const p = y * ov.w + x, o = p * 4;
+    if (activeTool === 'erase_ov') {
+      ov.rgba[o]=ov.rgba[o+1]=ov.rgba[o+2]=ov.rgba[o+3]=0;
+      ov.slots[p] = 0;
+      ov.erase[p] = 0;
+    } else if (activeTool === 'cut_base') {
+      ov.rgba[o]=ov.rgba[o+1]=ov.rgba[o+2]=ov.rgba[o+3]=0;
+      ov.slots[p] = 0;
+      ov.erase[p] = 1;
+    } else {
+      const col = parseHex(brushHex) || [255,215,0,255];
+      ov.rgba[o]=col[0]; ov.rgba[o+1]=col[1]; ov.rgba[o+2]=col[2]; ov.rgba[o+3]=255;
+      ov.slots[p] = SLOT_ID_BY_KEY[brushSlotKey] || 0;
+      ov.erase[p] = 0;
+    }
+  }
+  function bresenham(ov, x0, y0, x1, y1, activeTool) {
+    let dx = Math.abs(x1-x0), dy = -Math.abs(y1-y0), sx = x0<x1?1:-1, sy = y0<y1?1:-1, err = dx+dy;
+    while (true) {
+      applyPixel(ov, x0, y0, activeTool);
+      if (x0===x1 && y0===y1) break;
+      const e2 = 2*err;
+      if (e2 >= dy) { err += dy; x0 += sx; }
+      if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+  }
+  function floodFill(pose, sx, sy) {
+    const comp = composePoseImageData(pose).data;
+    const w = pose.srcW, h = pose.srcH;
+    if (sx<0||sy<0||sx>=w||sy>=h) return;
+    const so = (sy*w+sx)*4;
+    const tr = comp[so], tg = comp[so+1], tb = comp[so+2], ta = comp[so+3];
+    const ov = getOrCreateOverlay(pose);
+    const seen = new Uint8Array(w*h);
+    const stack = [[sx,sy]];
+    while (stack.length) {
+      const [x,y] = stack.pop();
+      if (x<0||y<0||x>=w||y>=h) continue;
+      const p = y*w+x;
+      if (seen[p]) continue;
+      const o = p*4;
+      if (comp[o]!==tr||comp[o+1]!==tg||comp[o+2]!==tb||comp[o+3]!==ta) continue;
+      seen[p] = 1;
+      applyPixel(ov, x, y, 'brush');
+      stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+    }
+  }
+
+  function renderEditor(previewPts = null) {
+    if (!boot) return;
+    const pose = getPose(selectedPoseIdx);
+    const c = $('editorCanvas');
+    const w = pose.srcW * zoom, h = pose.srcH * zoom;
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+
+    // Checkerboard background
+    for (let y = 0; y < pose.srcH; y++) {
+      for (let x = 0; x < pose.srcW; x++) {
+        ctx.fillStyle = ((x+y)&1) ? '#1a202c' : '#11151f';
+        ctx.fillRect(x*zoom, y*zoom, zoom, zoom);
+      }
+    }
+
+    // Optional onion skin of previous pose
+    if (showOnion && selectedPoseIdx > 1) {
+      const prevPose = getPose(selectedPoseIdx - 1);
+      const tmp = document.createElement('canvas');
+      tmp.width = prevPose.srcW; tmp.height = prevPose.srcH;
+      tmp.getContext('2d').putImageData(composePoseImageData(prevPose), 0, 0);
+      ctx.save();
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(tmp, 0, 0, prevPose.srcW*zoom, prevPose.srcH*zoom);
+      ctx.restore();
+    }
+
+    // Composed active pose
+    const img = composePoseImageData(pose);
+    const tmp = document.createElement('canvas');
+    tmp.width = pose.srcW; tmp.height = pose.srcH;
+    tmp.getContext('2d').putImageData(img, 0, 0);
+    ctx.drawImage(tmp, 0, 0, w, h);
+
+    // Subtle red diagonal tint on pixels carved with data-slot="eraser"
+    const ov = draft.overlays[pose.id];
+    if (ov) {
+      ctx.fillStyle = 'rgba(220,38,38,0.28)';
+      for (let y = 0; y < pose.srcH; y++)
+        for (let x = 0; x < pose.srcW; x++)
+          if (ov.erase[y*pose.srcW+x]) ctx.fillRect(x*zoom+2, y*zoom+2, zoom-4, zoom-4);
+    }
+
+    // Live preview for line/rect drag
+    if (previewPts) {
+      ctx.fillStyle = brushHex;
+      ctx.globalAlpha = 0.72;
+      for (const [px,py] of previewPts)
+        ctx.fillRect(px*zoom, py*zoom, zoom, zoom);
+      ctx.globalAlpha = 1;
+    }
+
+    // Grid lines
+    if (showGrid && zoom >= 8) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 1; x < pose.srcW; x++) { ctx.moveTo(x*zoom+0.5, 0); ctx.lineTo(x*zoom+0.5, h); }
+      for (let y = 1; y < pose.srcH; y++) { ctx.moveTo(0, y*zoom+0.5); ctx.lineTo(w, y*zoom+0.5); }
+      ctx.stroke();
+    }
+
+    // Hover pixel outline
+    if (hoverPt && hoverPt[0]>=0 && hoverPt[1]>=0 && hoverPt[0]<pose.srcW && hoverPt[1]<pose.srcH) {
+      ctx.strokeStyle = tool === 'cut_base' ? '#ef4444' : '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(hoverPt[0]*zoom+1, hoverPt[1]*zoom+1, zoom-2, zoom-2);
+    }
+  }
+
+  function updatePoseThumb(pose) {
+    if (!pose) return;
+    const tc = thumbCanvases[pose.index];
+    if (!tc) return;
+    const scale = Math.min(58 / pose.srcW, 52 / pose.srcH);
+    const dw = Math.max(1, Math.floor(pose.srcW * Math.max(1, Math.floor(scale))));
+    const dh = Math.max(1, Math.floor(pose.srcH * Math.max(1, Math.floor(scale))));
+    tc.width = pose.srcW; tc.height = pose.srcH;
+    tc.style.width = dw + 'px'; tc.style.height = dh + 'px';
+    tc.getContext('2d').putImageData(composePoseImageData(pose), 0, 0);
+
+    const card = tc.closest('.pose-card');
+    if (card) {
+      const badge = card.querySelector('.pose-badge');
+      const isOv = !!draft.poseBases[pose.id];
+      badge.textContent = builtInTag(getEffectiveBaseKey(pose));
+      badge.className = 'pose-badge' + (isOv ? ' override' : '');
+      const dot = card.querySelector('.pose-dot');
+      dot.style.display = isOverlayNonEmpty(draft.overlays[pose.id]) ? 'block' : 'none';
+    }
+  }
+
+  function refreshAllThumbs() {
+    for (const p of boot.poses) updatePoseThumb(p);
+    updateEditedCounter();
+  }
+
+  function updateEditedCounter() {
+    const svgN = Object.values(draft.overlays).filter(isOverlayNonEmpty).length;
+    const mixN = Object.keys(draft.poseBases).length;
+    $('editedCount').textContent = `${svgN} .svg${mixN ? ' • ' + mixN + ' mix' : ''}`;
+  }
+
+  function buildPoseGrid() {
+    const grid = $('poseGrid');
+    grid.innerHTML = '';
+    thumbCanvases = {};
+    const q = $('poseSearch').value.trim().toLowerCase();
+    let shown = 0;
+
+    for (const pose of boot.poses) {
+      const hasOv = isOverlayNonEmpty(draft.overlays[pose.id]) || !!draft.poseBases[pose.id];
+      if (activeCategory === 'Editadas' && !hasOv) continue;
+      if (activeCategory !== 'Todas' && activeCategory !== 'Editadas' && pose.category !== activeCategory) continue;
+      if (q) {
+        const hay = `${pose.id} ${pose.primaryLabel} ${pose.usedByLabels.join(' ')}`.toLowerCase();
+        if (!hay.includes(q)) continue;
+      }
+
+      shown++;
+      const card = document.createElement('div');
+      card.className = 'pose-card' + (pose.index === selectedPoseIdx ? ' selected' : '');
+      card.innerHTML = `<span class="pose-badge"></span><span class="pose-dot" style="display:none"></span><div class="pose-thumb-wrap"></div><div class="pose-lbl">#${String(pose.index).padStart(2,'0')} ${pose.primaryLabel}</div>`;
+      const tc = document.createElement('canvas');
+      card.querySelector('.pose-thumb-wrap').appendChild(tc);
+      thumbCanvases[pose.index] = tc;
+      card.onclick = () => selectPose(pose.index);
+      grid.appendChild(card);
+      updatePoseThumb(pose);
+    }
+    $('poseCount').textContent = `${shown}/${boot.poses.length}`;
+  }
+
+  function selectPose(idx) {
+    selectedPoseIdx = Math.max(1, Math.min(boot.poses.length, idx));
+    document.querySelectorAll('.pose-card').forEach(el => el.classList.remove('selected'));
+    const tc = thumbCanvases[selectedPoseIdx];
+    if (tc) tc.closest('.pose-card')?.classList.add('selected');
+    syncPoseControls();
+    renderEditor();
+  }
+
+  function syncPoseControls() {
+    const pose = getPose(selectedPoseIdx);
+    $('curPoseTitle').textContent = `POSE #${String(pose.index).padStart(2,'0')} — ${pose.primaryLabel}`;
+    $('curPoseSize').textContent = `${pose.srcW}×${pose.srcH} px${pose.isWeaponLayer ? ' (ANIM_WPN)' : ''}`;
+    $('poseBaseSelect').value = draft.poseBases[pose.id] || '__inherit__';
+    $('poseModeSelect').value = draft.overlays[pose.id]?.mode || 'overlay';
+    $('usedByHint').textContent = `Usada em: ${pose.usedByLabels.slice(0,5).join(', ')}${pose.usedByLabels.length>5?' +':''}`;
+  }
+
+  function buildPaletteUI() {
+    const wrap = $('paletteRows');
+    wrap.innerHTML = '';
+    for (const s of PAL_SLOTS) {
+      const row = document.createElement('div');
+      row.className = 'pal-row';
+      const val = draft.palette[s.key] || '';
+      row.innerHTML = `
+        <span class="pname">${s.label}</span>
+        <input type="color" data-pal="${s.key}" value="${val || s.def}">
+        <span class="phex ${val?'set':''}" data-phex="${s.key}">${val || 'AUTO'}</span>
+        <button class="sm" data-pclr="${s.key}" title="Voltar para cor padrão da base">✕</button>
+      `;
+      row.querySelector('input').oninput = e => {
+        draft.palette[s.key] = e.target.value.toUpperCase();
+        const hx = row.querySelector(`[data-phex="${s.key}"]`);
+        hx.textContent = draft.palette[s.key];
+        hx.classList.add('set');
+        renderEditor();
+        refreshAllThumbs();
+      };
+      row.querySelector('button').onclick = () => {
+        delete draft.palette[s.key];
+        const hx = row.querySelector(`[data-phex="${s.key}"]`);
+        hx.textContent = 'AUTO';
+        hx.classList.remove('set');
+        renderEditor();
+        refreshAllThumbs();
+      };
+      wrap.appendChild(row);
+    }
+  }
+
+  function applyDraftToUi() {
+    $('inpName').value = draft.name;
+    $('inpId').value = draft.id;
+    $('inpAuthor').value = draft.author || '';
+    $('globalBaseSelect').value = draft.baseCharacter || 'player_johnny';
+    $('btnDelete').disabled = !draft.existingModFolder;
+    buildPaletteUI();
+    syncPoseControls();
+    buildPoseGrid();
+    renderEditor();
+  }
+
+  function startNewDraft() {
+    draft = {
+      existingModFolder: null,
+      id: boot.nextAvailableId || 9,
+      name: `Lutador ${boot.nextAvailableId || 9}`,
+      author: 'Local Creator',
+      baseCharacter: 'player_johnny',
+      poseBases: {},
+      palette: {},
+      overlays: {}
+    };
+    undoStack = []; redoStack = [];
+    $('charSelect').value = '__new__';
+    applyDraftToUi();
+    toast('Novo lutador iniciado a partir do Johnny (camisa branca)!');
+  }
+
+  async function loadCustomChar(modFolder) {
+    const found = boot.customCharacters.find(c => c.modFolder === modFolder);
+    if (!found) return;
+    draft = {
+      existingModFolder: found.modFolder,
+      id: found.id,
+      name: found.name,
+      author: found.author || 'Local Creator',
+      baseCharacter: found.baseCharacter || 'player_johnny',
+      poseBases: { ...(found.poseBases || {}) },
+      palette: {},
+      overlays: {}
+    };
+    if (found.palette) {
+      for (const s of PAL_SLOTS) {
+        if (found.palette[s.key]) draft.palette[s.key] = String(found.palette[s.key]).toUpperCase();
+      }
+    }
+    if (found.poseSvgs) {
+      for (const [pid, svgTxt] of Object.entries(found.poseSvgs)) {
+        const pose = boot.poses.find(p => p.id.toLowerCase() === pid.toLowerCase());
+        if (pose) {
+          try { draft.overlays[pose.id] = await loadSvgIntoOverlay(pose, svgTxt); }
+          catch (err) { console.warn('Failed loading SVG', pid, err); }
+        }
+      }
+    }
+    undoStack = []; redoStack = [];
+    applyDraftToUi();
+    toast(`Carregado: ${found.name} (#${found.id})`);
+  }
+
+  function rebuildCharSelector() {
+    const sel = $('charSelect');
+    const prev = draft.existingModFolder || '__new__';
+    sel.innerHTML = `<option value="__new__">+ Novo Lutador (#${boot.nextAvailableId})</option>`;
+    for (const c of boot.customCharacters) {
+      const opt = document.createElement('option');
+      opt.value = c.modFolder;
+      opt.textContent = `#${c.id} ${c.name} (${Object.keys(c.poseSvgs||{}).length} .svg)`;
+      sel.appendChild(opt);
+    }
+    sel.value = boot.customCharacters.some(c => c.modFolder === prev) ? prev : '__new__';
+  }
+
+  async function saveCharacter() {
+    draft.name = $('inpName').value.trim() || `Lutador ${draft.id}`;
+    draft.id = Math.max(9, Math.min(255, parseInt($('inpId').value, 10) || 9));
+    draft.author = $('inpAuthor').value.trim() || 'Local Creator';
+
+    const poseSvgs = {};
+    for (const [pid, ov] of Object.entries(draft.overlays)) {
+      if (!isOverlayNonEmpty(ov)) continue;
+      const pose = boot.poses.find(p => p.id === pid);
+      if (pose) poseSvgs[pid] = exportOverlayToSvg(pose, ov);
+    }
+
+    try {
+      const res = await fetch('/api/characters/save', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: draft.id,
+          name: draft.name,
+          author: draft.author,
+          baseCharacter: draft.baseCharacter,
+          existingModFolder: draft.existingModFolder,
+          poseBases: draft.poseBases,
+          palette: draft.palette,
+          poseSvgs
+        })
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'Erro ao salvar');
+      draft.existingModFolder = out.modFolder;
+      draft.id = out.id;
+      // Refresh custom character list
+      const bRes = await fetch('/api/bootstrap');
+      const fresh = await bRes.json();
+      boot.customCharacters = fresh.customCharacters;
+      boot.nextAvailableId = fresh.nextAvailableId;
+      rebuildCharSelector();
+      $('btnDelete').disabled = false;
+      toast(`Salvo em ${out.relativePath} (${out.svgCount} .svg, 0 PNGs)! Pronto no jogo.`);
+    } catch (err) {
+      toast(`Erro ao salvar: ${err.message}`, true);
+    }
+  }
+
+  async function deleteCharacter() {
+    if (!draft.existingModFolder) return;
+    if (!confirm(`Excluir permanentemente mods/${draft.existingModFolder}/ (${draft.name})?`)) return;
+    try {
+      const res = await fetch('/api/characters/delete', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modFolder: draft.existingModFolder })
+      });
+      const out = await res.json();
+      if (!out.ok) throw new Error(out.error || 'Falha ao excluir');
+      const bRes = await fetch('/api/bootstrap');
+      const fresh = await bRes.json();
+      boot.customCharacters = fresh.customCharacters;
+      boot.nextAvailableId = fresh.nextAvailableId;
+      startNewDraft();
+      rebuildCharSelector();
+      toast('Personagem customizado excluído.');
+    } catch (err) {
+      toast(err.message, true);
+    }
+  }
+
+  // Live 24 FPS Flash animation preview loop
+  const tmpSliceCanvas = document.createElement('canvas');
+  function drawAnimPreview(now) {
+    requestAnimationFrame(drawAnimPreview);
+    if (!boot || !boot.animations) return;
+    const dt = Math.min(0.1, (now - lastRaf) / 1000);
+    lastRaf = now;
+
+    const layers = boot.animations[animName];
+    if (!layers || layers.length === 0) return;
+    const maxFrames = Math.max(1, ...layers.map(l => l.isWeapon ? 1 : l.frames.length));
+    if (animPlaying && maxFrames > 1) {
+      animFrameFloat = (animFrameFloat + dt * 12 * animSpeed) % maxFrames; // crisp 12-24Hz viewing feel
+    }
+    const fIdx = Math.floor(animFrameFloat) % maxFrames;
+    $('frameScrub').max = String(Math.max(0, maxFrames - 1));
+    if (animPlaying) $('frameScrub').value = String(fIdx);
+    $('animFrameLabel').textContent = `${fIdx+1}/${maxFrames}`;
+    $('pitchRow').style.display = layers.some(l => l.isWeapon) ? 'flex' : 'none';
+
+    const c = $('animCanvas');
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    if (animBgMode === 0) {
+      ctx.fillStyle = '#c82212'; ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle = '#7c160c'; ctx.fillRect(0,c.height-28,c.width,28);
+    } else if (animBgMode === 1) {
+      ctx.fillStyle = '#000080'; ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle = '#1f2937'; ctx.fillRect(0,c.height-28,c.width,28);
+    } else {
+      for (let y=0;y<c.height;y+=12) for (let x=0;x<c.width;x+=12) {
+        ctx.fillStyle = (((x+y)/12)&1)?'#1e2430':'#121620';
+        ctx.fillRect(x,y,12,12);
+      }
+    }
+
+    const scale = 4.5;
+    const ox = c.width * 0.5, oy = c.height - 28;
+    const facing = animFlip ? -1 : 1;
+
+    for (const lay of layers) {
+      if (!lay.frames.length) continue;
+      const fr = lay.frames[lay.isWeapon ? 0 : (fIdx % lay.frames.length)];
+      if (!fr) continue;
+      for (const sl of fr) {
+        const pose = getPose(sl.poseIdx);
+        if (!pose) continue;
+        const img = composePoseImageData(pose);
+        tmpSliceCanvas.width = pose.srcW; tmpSliceCanvas.height = pose.srcH;
+        tmpSliceCanvas.getContext('2d').putImageData(img, 0, 0);
+
+        ctx.save();
+        if (lay.isWeapon) {
+          ctx.translate(ox + facing * lay.mx * scale, oy + lay.my * scale);
+          ctx.rotate((facing * animPitchDeg) * Math.PI / 180);
+          ctx.scale(facing * (sl.flipX ? -1 : 1), sl.flipY ? -1 : 1);
+          ctx.drawImage(tmpSliceCanvas, 0, 0, sl.dstW, sl.dstH, sl.dstX*scale, sl.dstY*scale, sl.dstW*scale, sl.dstH*scale);
+        } else {
+          ctx.translate(ox, oy);
+          ctx.scale(facing * (lay.sx < 0 ? -1 : 1) * (sl.flipX ? -1 : 1), sl.flipY ? -1 : 1);
+          ctx.drawImage(tmpSliceCanvas, 0, 0, sl.dstW, sl.dstH, (lay.mx+sl.dstX)*scale, (lay.my+sl.dstY)*scale, sl.dstW*scale, sl.dstH*scale);
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function canvasCoords(e) {
+    const rect = $('editorCanvas').getBoundingClientRect();
+    return [Math.floor((e.clientX - rect.left) / zoom), Math.floor((e.clientY - rect.top) / zoom)];
+  }
+  function computeShapePts(t, x0, y0, x1, y1) {
+    const pts = [];
+    if (t === 'line') {
+      let dx=Math.abs(x1-x0), dy=-Math.abs(y1-y0), sx=x0<x1?1:-1, sy=y0<y1?1:-1, err=dx+dy, cx=x0, cy=y0;
+      while (true) { pts.push([cx,cy]); if(cx===x1&&cy===y1)break; const e2=2*err; if(e2>=dy){err+=dy;cx+=sx;} if(e2<=dx){err+=dx;cy+=sy;} }
+    } else if (t === 'rect') {
+      for (let y=Math.min(y0,y1); y<=Math.max(y0,y1); y++)
+        for (let x=Math.min(x0,x1); x<=Math.max(x0,x1); x++) pts.push([x,y]);
+    }
+    return pts;
+  }
+
+  function wireEvents() {
+    const c = $('editorCanvas');
+    c.addEventListener('contextmenu', e => e.preventDefault());
+    c.addEventListener('mousedown', e => {
+      const pose = getPose(selectedPoseIdx);
+      const [x, y] = canvasCoords(e);
+      if (x<0||y<0||x>=pose.srcW||y>=pose.srcH) return;
+      const activeTool = e.button === 2 ? 'erase_ov' : tool;
+
+      if (activeTool === 'pick') {
+        const d = composePoseImageData(pose).data;
+        const o = (y*pose.srcW+x)*4;
+        if (d[o+3] > 0) setBrushColor(toHex(d[o], d[o+1], d[o+2]));
+        return;
+      }
+
+      strokeSnapshot = snapshotPose(pose.id);
+      if (activeTool === 'fill') {
+        floodFill(pose, x, y);
+        pushUndo(strokeSnapshot);
+        updatePoseThumb(pose); renderEditor(); updateEditedCounter();
+        return;
+      }
+
+      isDrawing = true;
+      dragStart = [x, y];
+      dragBtn = e.button;
+      if (activeTool === 'brush' || activeTool === 'erase_ov' || activeTool === 'cut_base') {
+        const ov = getOrCreateOverlay(pose);
+        applyPixel(ov, x, y, activeTool);
+        updatePoseThumb(pose); renderEditor();
+      }
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (!boot) return;
+      const pose = getPose(selectedPoseIdx);
+      const [x, y] = canvasCoords(e);
+      hoverPt = [x, y];
+      if (x>=0 && y>=0 && x<pose.srcW && y<pose.srcH && semanticMask) {
+        const sl = semanticMask[(pose.srcY+y)*ATLAS_W + (pose.srcX+x)];
+        $('statusLeft').textContent = `Pose #${pose.index} (${pose.id}) • Pixel (${x}, ${y}) • Canal base: ${SLOT_NAMES[sl]||sl} • Base: ${getEffectiveBaseKey(pose)}`;
+      }
+      if (!isDrawing) { if (e.target === c) renderEditor(); return; }
+      const activeTool = dragBtn === 2 ? 'erase_ov' : tool;
+      if (activeTool === 'brush' || activeTool === 'erase_ov' || activeTool === 'cut_base') {
+        const ov = getOrCreateOverlay(pose);
+        bresenham(ov, dragStart[0], dragStart[1], x, y, activeTool);
+        dragStart = [x, y];
+        renderEditor();
+      } else if (activeTool === 'line' || activeTool === 'rect') {
+        renderEditor(computeShapePts(activeTool, dragStart[0], dragStart[1], x, y));
+      }
+    });
+
+    window.addEventListener('mouseup', e => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      const pose = getPose(selectedPoseIdx);
+      const [x, y] = canvasCoords(e);
+      const activeTool = dragBtn === 2 ? 'erase_ov' : tool;
+      if (activeTool === 'line' || activeTool === 'rect') {
+        const ov = getOrCreateOverlay(pose);
+        for (const [px,py] of computeShapePts(activeTool, dragStart[0], dragStart[1], x, y))
+          applyPixel(ov, px, py, 'brush');
+      }
+      pruneOverlayIfEmpty(pose.id);
+      if (strokeSnapshot) pushUndo(strokeSnapshot);
+      strokeSnapshot = null;
+      updatePoseThumb(pose); renderEditor(); updateEditedCounter();
+    });
+
+    $('canvasStage').addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom = Math.max(8, Math.min(28, zoom + (e.deltaY < 0 ? 2 : -2)));
+      $('zoomRange').value = String(zoom);
+      $('zoomLabel').textContent = `${zoom}×`;
+      renderEditor();
+    }, { passive: false });
+
+    document.querySelectorAll('.tool').forEach(btn => {
+      btn.onclick = () => selectTool(btn.dataset.tool);
+    });
+    $('brushColor').oninput = e => setBrushColor(e.target.value.toUpperCase());
+    $('brushSlot').onchange = e => { brushSlotKey = e.target.value; };
+    $('chkGrid').onchange = e => { showGrid = e.target.checked; renderEditor(); };
+    $('chkOnion').onchange = e => { showOnion = e.target.checked; renderEditor(); };
+    $('zoomRange').oninput = e => { zoom = parseInt(e.target.value,10); $('zoomLabel').textContent = `${zoom}×`; renderEditor(); };
+    $('poseSearch').oninput = buildPoseGrid;
+
+    $('globalBaseSelect').onchange = e => {
+      draft.baseCharacter = e.target.value;
+      renderEditor(); refreshAllThumbs();
+    };
+    $('poseBaseSelect').onchange = e => {
+      const pose = getPose(selectedPoseIdx);
+      pushUndo(snapshotPose(pose.id));
+      if (e.target.value === '__inherit__') delete draft.poseBases[pose.id];
+      else draft.poseBases[pose.id] = e.target.value;
+      updatePoseThumb(pose); renderEditor(); updateEditedCounter();
+    };
+    $('btnApplyAnimBase').onclick = () => {
+      const pose = getPose(selectedPoseIdx);
+      const chosen = $('poseBaseSelect').value;
+      const lbl = pose.primaryLabel;
+      let count = 0;
+      for (const p of boot.poses) {
+        if (!p.usedByLabels.includes(lbl)) continue;
+        if (chosen === '__inherit__') delete draft.poseBases[p.id];
+        else draft.poseBases[p.id] = chosen;
+        updatePoseThumb(p);
+        count++;
+      }
+      renderEditor(); updateEditedCounter();
+      toast(`Base aplicada em ${count} pose(s) da animação ${lbl}!`);
+    };
+    $('poseModeSelect').onchange = e => {
+      const pose = getPose(selectedPoseIdx);
+      pushUndo(snapshotPose(pose.id));
+      const ov = getOrCreateOverlay(pose);
+      ov.mode = e.target.value;
+      pruneOverlayIfEmpty(pose.id);
+      updatePoseThumb(pose); renderEditor(); updateEditedCounter();
+    };
+
+    $('btnUndo').onclick = () => {
+      if (!undoStack.length) return;
+      const snap = undoStack.pop();
+      redoStack.push(snapshotPose(snap.poseId));
+      restoreSnapshot(snap);
+    };
+    $('btnRedo').onclick = () => {
+      if (!redoStack.length) return;
+      const snap = redoStack.pop();
+      undoStack.push(snapshotPose(snap.poseId));
+      restoreSnapshot(snap);
+    };
+    $('btnFlipH').onclick = () => {
+      const pose = getPose(selectedPoseIdx);
+      const ov = draft.overlays[pose.id];
+      if (!ov) return;
+      pushUndo(snapshotPose(pose.id));
+      const nr = new Uint8ClampedArray(ov.rgba.length), ns = new Uint8Array(ov.slots.length), ne = new Uint8Array(ov.erase.length);
+      for (let y=0;y<ov.h;y++) for (let x=0;x<ov.w;x++) {
+        const sp = y*ov.w+x, dp = y*ov.w+(ov.w-1-x);
+        ns[dp]=ov.slots[sp]; ne[dp]=ov.erase[sp];
+        nr[dp*4]=ov.rgba[sp*4]; nr[dp*4+1]=ov.rgba[sp*4+1]; nr[dp*4+2]=ov.rgba[sp*4+2]; nr[dp*4+3]=ov.rgba[sp*4+3];
+      }
+      ov.rgba=nr; ov.slots=ns; ov.erase=ne;
+      updatePoseThumb(pose); renderEditor();
+    };
+    $('btnCopyPose').onclick = () => {
+      const pose = getPose(selectedPoseIdx);
+      const ov = draft.overlays[pose.id];
+      if (!ov) { toast('Esta pose ainda não tem desenho overlay para copiar.'); return; }
+      clipboardOverlay = { w:ov.w, h:ov.h, mode:ov.mode, rgba:new Uint8ClampedArray(ov.rgba), slots:new Uint8Array(ov.slots), erase:new Uint8Array(ov.erase) };
+      toast(`Overlay da pose #${pose.index} copiado!`);
+    };
+    $('btnPastePose').onclick = () => {
+      if (!clipboardOverlay) { toast('Nada copiado ainda.'); return; }
+      const pose = getPose(selectedPoseIdx);
+      pushUndo(snapshotPose(pose.id));
+      const ov = getOrCreateOverlay(pose);
+      const cw = Math.min(ov.w, clipboardOverlay.w), ch = Math.min(ov.h, clipboardOverlay.h);
+      for (let y=0;y<ch;y++) for (let x=0;x<cw;x++) {
+        const sp = y*clipboardOverlay.w+x, dp = y*ov.w+x;
+        ov.erase[dp]=clipboardOverlay.erase[sp];
+        if (clipboardOverlay.rgba[sp*4+3]) {
+          ov.slots[dp]=clipboardOverlay.slots[sp];
+          ov.rgba[dp*4]=clipboardOverlay.rgba[sp*4]; ov.rgba[dp*4+1]=clipboardOverlay.rgba[sp*4+1];
+          ov.rgba[dp*4+2]=clipboardOverlay.rgba[sp*4+2]; ov.rgba[dp*4+3]=clipboardOverlay.rgba[sp*4+3];
+        }
+      }
+      updatePoseThumb(pose); renderEditor(); updateEditedCounter();
+      toast(`Overlay colado na pose #${pose.index}!`);
+    };
+    $('btnClearPose').onclick = () => {
+      const pose = getPose(selectedPoseIdx);
+      if (!draft.overlays[pose.id]) return;
+      pushUndo(snapshotPose(pose.id));
+      delete draft.overlays[pose.id];
+      syncPoseControls(); updatePoseThumb(pose); renderEditor(); updateEditedCounter();
+    };
+    $('btnImportSvg').onclick = () => $('svgFileInput').click();
+    $('svgFileInput').onchange = async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const txt = await f.text();
+      const pose = getPose(selectedPoseIdx);
+      try {
+        pushUndo(snapshotPose(pose.id));
+        draft.overlays[pose.id] = await loadSvgIntoOverlay(pose, txt);
+        syncPoseControls(); updatePoseThumb(pose); renderEditor(); updateEditedCounter();
+        toast(`SVG "${f.name}" importado na pose #${pose.index}!`);
+      } catch (err) { toast(err.message, true); }
+      e.target.value = '';
+    };
+    $('btnExportSvg').onclick = () => {
+      const pose = getPose(selectedPoseIdx);
+      const ov = draft.overlays[pose.id];
+      const svg = ov ? exportOverlayToSvg(pose, ov) : exportOverlayToSvg(pose, {
+        w:pose.srcW, h:pose.srcH, mode:'replace', rgba:composePoseImageData(pose).data,
+        slots:new Uint8Array(pose.srcW*pose.srcH), erase:new Uint8Array(pose.srcW*pose.srcH)
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+      a.download = `${pose.id}.svg`;
+      a.click();
+    };
+
+    $('charSelect').onchange = e => e.target.value === '__new__' ? startNewDraft() : loadCustomChar(e.target.value);
+    $('btnNew').onclick = startNewDraft;
+    $('btnSave').onclick = saveCharacter;
+    $('btnDelete').onclick = deleteCharacter;
+    $('btnResetPal').onclick = () => { draft.palette = {}; buildPaletteUI(); renderEditor(); refreshAllThumbs(); };
+
+    $('animSelect').onchange = e => { animName = e.target.value; animFrameFloat = 0; };
+    $('btnPlay').onclick = () => { animPlaying = !animPlaying; $('btnPlay').textContent = animPlaying ? '⏸' : '▶'; };
+    $('btnFlipPrev').onclick = () => { animFlip = !animFlip; };
+    $('speedSelect').onchange = e => { animSpeed = parseFloat(e.target.value) || 1; };
+    $('btnPrevBg').onclick = () => { animBgMode = (animBgMode + 1) % 3; };
+    $('frameScrub').oninput = e => { animPlaying = false; $('btnPlay').textContent = '▶'; animFrameFloat = parseInt(e.target.value,10) || 0; };
+    $('pitchRange').oninput = e => { animPitchDeg = parseInt(e.target.value,10)||0; $('pitchLbl').textContent = `${animPitchDeg}°`; };
+
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); saveCharacter(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); $('btnUndo').click(); return; }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); $('btnRedo').click(); return; }
+      const km = { b:'brush', e:'erase_ov', x:'cut_base', g:'fill', l:'line', r:'rect', i:'pick' };
+      if (km[e.key.toLowerCase()]) { selectTool(km[e.key.toLowerCase()]); return; }
+      // Arrow keys nudge active overlay by 1px!
+      const delta = { ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1] }[e.key];
+      if (delta) {
+        const pose = getPose(selectedPoseIdx);
+        const ov = draft.overlays[pose.id];
+        if (!ov) return;
+        e.preventDefault();
+        pushUndo(snapshotPose(pose.id));
+        const nr=new Uint8ClampedArray(ov.rgba.length), ns=new Uint8Array(ov.slots.length), ne=new Uint8Array(ov.erase.length);
+        for (let y=0;y<ov.h;y++) for (let x=0;x<ov.w;x++) {
+          const nx=x+delta[0], ny=y+delta[1];
+          if (nx<0||ny<0||nx>=ov.w||ny>=ov.h) continue;
+          const sp=y*ov.w+x, dp=ny*ov.w+nx;
+          ns[dp]=ov.slots[sp]; ne[dp]=ov.erase[sp];
+          nr[dp*4]=ov.rgba[sp*4]; nr[dp*4+1]=ov.rgba[sp*4+1]; nr[dp*4+2]=ov.rgba[sp*4+2]; nr[dp*4+3]=ov.rgba[sp*4+3];
+        }
+        ov.rgba=nr; ov.slots=ns; ov.erase=ne;
+        updatePoseThumb(pose); renderEditor();
+      }
+    });
+  }
+
+  function selectTool(t) {
+    tool = t;
+    document.querySelectorAll('.tool').forEach(b => b.classList.toggle('active', b.dataset.tool === t));
+  }
+  function setBrushColor(hex) {
+    brushHex = hex.toUpperCase();
+    $('brushColor').value = brushHex;
+    $('brushHex').textContent = brushHex;
+    document.querySelectorAll('.sw').forEach(s => s.classList.toggle('active', s.dataset.hex === brushHex));
+  }
+
+  async function loadImagePixels(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        resolve(ctx.getImageData(0, 0, img.width, img.height).data);
+      };
+      img.onerror = () => reject(new Error(`Falha ao carregar ${url}`));
+      img.src = url;
+    });
+  }
+
+  async function init() {
+    wireEvents();
+
+    // Swatches
+    const swWrap = $('swatches');
+    for (const hx of QUICK_SWATCHES) {
+      const d = document.createElement('div');
+      d.className = 'sw' + (hx.toUpperCase() === brushHex ? ' active' : '');
+      d.style.background = hx;
+      d.dataset.hex = hx.toUpperCase();
+      d.title = hx.toUpperCase();
+      d.onclick = () => setBrushColor(hx);
+      swWrap.appendChild(d);
+    }
+
+    // Presets
+    const pg = $('presetGrid');
+    for (const pr of SFD_PRESETS) {
+      const b = document.createElement('button');
+      b.className = 'sm';
+      b.textContent = pr.name;
+      b.onclick = () => {
+        if (pr.random) {
+          const rnd = arr => arr[Math.floor(Math.random()*arr.length)];
+          const skins = ['#ffd2b3','#ffc0a0','#d99b72','#a06040','#6e3f22'];
+          const cloths = ['#d82410','#1d8cf8','#16a34a','#facc15','#7c3aed','#f97316','#1e293b','#f8fafc','#06b6d4','#ec4899'];
+          draft.palette = { skin: rnd(skins), torso: rnd(cloths), sleeves: rnd(cloths), detail: rnd(cloths) };
+          if (Math.random() > 0.35) draft.palette.hair = rnd(['#1c1917','#5c3824','#e63946','#facc15','#e2e8f0','#15803d']);
+          if (Math.random() > 0.45) draft.palette.gloves = rnd(['#111827','#7f1d1d','#f8fafc','#1e3a8a']);
+          if (Math.random() > 0.5) draft.palette.shades = rnd(['#09090b','#00f5d4','#ef4444','#facc15']);
+        } else {
+          draft.palette = { ...pr.pal };
+        }
+        buildPaletteUI(); renderEditor(); refreshAllThumbs();
+      };
+      pg.appendChild(b);
+    }
+
+    const res = await fetch('/api/bootstrap');
+    boot = await res.json();
+
+    // Load 8 base atlases & semantic mask in parallel
+    const maskPromise = fetch('/api/semantic-mask.bin').then(r => r.ok ? r.arrayBuffer() : null);
+    const atlasPromises = boot.builtInCharacters.map(c =>
+      loadImagePixels(`/api/base-atlas/${c.id}`).then(px => { basePixels[c.id] = px; }).catch(() => {})
+    );
+    const [maskBuf] = await Promise.all([maskPromise, ...atlasPromises]);
+    if (maskBuf) semanticMask = new Uint8Array(maskBuf);
+
+    // Populate base dropdowns
+    const gSel = $('globalBaseSelect');
+    const pSel = $('poseBaseSelect');
+    gSel.innerHTML = '';
+    pSel.innerHTML = '<option value="__inherit__">Herdar Base Padrão</option>';
+    for (const c of boot.builtInCharacters) {
+      gSel.innerHTML += `<option value="${c.spriteKey}">${c.id}. ${c.name}</option>`;
+      pSel.innerHTML += `<option value="${c.spriteKey}">${c.id}. ${c.name} [${c.tag}]</option>`;
+    }
+    pSel.innerHTML += '<option value="none">∅ Vazio (desenhar do zero)</option>';
+
+    // Populate category chips
+    const cats = ['Todas','Movimento','Combate','Melee','Armas','Reacoes','Editadas'];
+    const labels = { Reacoes:'Reações' };
+    const cc = $('catChips');
+    for (const cat of cats) {
+      const ch = document.createElement('span');
+      ch.className = 'chip' + (cat === activeCategory ? ' active' : '');
+      ch.textContent = labels[cat] || cat;
+      ch.onclick = () => {
+        activeCategory = cat;
+        cc.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+        ch.classList.add('active');
+        buildPoseGrid();
+      };
+      cc.appendChild(ch);
+    }
+
+    // Populate 55 animations dropdown
+    const aSel = $('animSelect');
+    const keys = Object.keys(boot.animations);
+    const pref = ['IDLE','RUN','SPRINT','JUMP','PUNCH_01','PUNCH_02','PUNCH_03','KICK','JUMPKICK','AIM_PISTOL','AIM_SNIPER','ROLL','DIVE'];
+    const ordered = [...pref.filter(k => boot.animations[k]), ...keys.filter(k => !pref.includes(k))];
+    for (const k of ordered) {
+      const opt = document.createElement('option');
+      opt.value = k; opt.textContent = k;
+      aSel.appendChild(opt);
+    }
+    aSel.value = 'IDLE';
+
+    rebuildCharSelector();
+    startNewDraft();
+    $('statusLeft').textContent = `Pronto! ${boot.poses.length} poses únicas • ${keys.length} animações • Mods: ${boot.modsDir}`;
+    requestAnimationFrame(drawAnimPreview);
+  }
+
+  init().catch(err => {
+    $('statusLeft').textContent = 'Erro ao iniciar Studio: ' + err.message;
+    toast(err.message, true);
+  });
+})();
+</script>
+</body>
+</html>

@@ -309,6 +309,67 @@ public static class SpriteKitExporter
         }
     }
 
+    /// <summary>
+    /// Exports the 73 canonical unique poses per built-in fighter (1..8) as compact, human-readable
+    /// Pixel-Vector .svg files grouped by semantic body-part slot (&lt;g data-slot="skin|torso|sleeves|hair|..."&gt;).
+    /// Zero PNGs generated! Invoked via: Superfighters.exe --export-sprites --format svg [--out sprite_kit_svg]
+    /// </summary>
+    public static int ExportSvgPoses(GameContentRegistry content, string outputDir)
+    {
+        string outRoot = Path.GetFullPath(outputDir);
+        Directory.CreateDirectory(outRoot);
+        Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
+        Console.WriteLine($"[EXPORT-SPRITES] Exporting semantic Pixel-Vector SVG pose kit (77 unique poses/fighter) to: {outRoot}");
+
+        using var cache = new CustomCharacterAtlasCache(content);
+        if (!cache.EnsureBaseDataLoaded())
+        {
+            Console.Error.WriteLine("[EXPORT-SPRITES][ERROR] Could not locate base 600x400 character atlases under assets/images/.");
+            return 1;
+        }
+
+        var catalog = cache.Catalog;
+        int totalSvgs = 0;
+        for (int id = 1; id <= 8; id++)
+        {
+            string name = content.Characters.TryGetValue(id, out var ch) ? ch.Name : $"char_{id}";
+            string folder = SanitizeFolder(name);
+            string posesDir = Path.Combine(outRoot, "characters", folder, "poses");
+            Directory.CreateDirectory(posesDir);
+
+            foreach (var pose in catalog.Poses)
+            {
+                if (!cache.TryExtractBuiltInPose(id, pose, out byte[] rgba, out var slots))
+                    continue;
+                string svg = SvgSpriteRasterizer.ExportRgbaToPixelSvg(
+                    pose.SrcW, pose.SrcH, rgba, slots,
+                    isOverlay: false,
+                    baseCharacter: CharacterPoseCatalog.BuiltInSpriteKeys[id - 1]);
+                File.WriteAllText(Path.Combine(posesDir, $"{pose.Id}.svg"), svg);
+                totalSvgs++;
+            }
+        }
+
+        string indexJson = JsonSerializer.Serialize(catalog.Poses.Select(p => new
+        {
+            p.Index,
+            p.Id,
+            p.SrcX,
+            p.SrcY,
+            p.SrcW,
+            p.SrcH,
+            p.PrimaryLabel,
+            p.PrimaryFrame,
+            p.Category,
+            p.IsWeaponLayer,
+            p.UsedByLabels
+        }), PrettyJson);
+        File.WriteAllText(Path.Combine(outRoot, "poses_index.json"), indexJson);
+
+        Console.WriteLine($"[EXPORT-SPRITES][OK] Exported {totalSvgs} semantic .svg pose files ({catalog.Poses.Count} unique poses x 8 fighters) + poses_index.json.");
+        return 0;
+    }
+
     private static List<AtlasSliceDef>? GetSlices(SubSpriteDef sub, int frameNumber)
     {
         if (sub.Frames.Count == 0) return null;

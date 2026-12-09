@@ -574,7 +574,15 @@ public sealed partial class Player
         double sockX = fallbackDist;
         double sockY = fallbackPerp;
 
-        if (_sim.Content.SpriteDatabase.Characters.TryGetValue(CharacterKey, out var charSprite) &&
+        CharacterSpriteDef? charSprite = null;
+        if (!_sim.Content.SpriteDatabase.Characters.TryGetValue(CharacterKey, out charSprite))
+        {
+            string baseKey = _sim.Content.Characters.TryGetValue(CharacterIndex, out var cd)
+                ? cd.ResolveBaseSpriteKey(_sim.Content.SpriteDatabase)
+                : "player_johnny";
+            _sim.Content.SpriteDatabase.Characters.TryGetValue(baseKey, out charSprite);
+        }
+        if (charSprite != null &&
             charSprite.Labels.TryGetValue("AIM_" + animType, out var label))
         {
             var wpnLayer = label.Layers.FirstOrDefault(l =>

@@ -70,7 +70,7 @@ for (int b = 0; b < botCount; b++)
     server.AddBot();
 
 Console.WriteLine("==========================================================");
-Console.WriteLine($"  SUPERFIGHTERS DEDICATED SERVER (v0.6.1)");
+Console.WriteLine($"  SUPERFIGHTERS DEDICATED SERVER (v0.6.2)");
 Console.WriteLine($"  Room: {roomName} | Map: {mapId} | First to {rounds} | Bots: {botCount} ({botDifficulty}) | StartLoadout: {(startLoadout ? "PISTOL+3GREN" : "NONE")}");
 Console.WriteLine($"  UDP Port: {port} | ContentHash: {registry.ContentHash[..12]}");
 foreach (var ip in NetConfig.GetLocalIpv4Addresses())

@@ -61,11 +61,13 @@ public sealed class LooseSpriteAtlas : IDisposable
 
         // Build alias map so "boris", "BORIS", "player_boris", and "character_1" resolve uniformly
         var aliasToCanonical = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var paletteByCanonical = new Dictionary<string, CharacterPaletteDef?>(StringComparer.OrdinalIgnoreCase);
         foreach (var ch in content.Characters.Values)
         {
             string canon = NormalizeKey(ch.SpriteKey);
             if (string.IsNullOrEmpty(canon)) continue;
             aliasToCanonical[canon] = canon;
+            paletteByCanonical[canon] = ch.Palette;
             if (!string.IsNullOrWhiteSpace(ch.Key)) aliasToCanonical[NormalizeKey(ch.Key)] = canon;
             if (!string.IsNullOrWhiteSpace(ch.Name)) aliasToCanonical[NormalizeKey(ch.Name)] = canon;
             aliasToCanonical[$"character_{ch.Id}"] = canon;
@@ -102,7 +104,7 @@ public sealed class LooseSpriteAtlas : IDisposable
         if (discoveredCharFrames.Count == 0)
             return;
 
-        PackCharacterFramesToGpu(discoveredCharFrames, animFrameMax);
+        PackCharacterFramesToGpu(discoveredCharFrames, animFrameMax, paletteByCanonical);
     }
 
     public bool TryGetCharacterFrame(string spriteKey, string animationLabel, int frameNumber, out LoosePackedFrame frame)
@@ -160,12 +162,15 @@ public sealed class LooseSpriteAtlas : IDisposable
             foreach (string animDir in Directory.GetDirectories(charDir))
             {
                 string label = Path.GetFileName(animDir).Trim().ToUpperInvariant();
-                if (string.IsNullOrEmpty(label)) continue;
+                if (string.IsNullOrEmpty(label) || label == "POSES") continue; // poses/*.svg is baked directly into CustomCharacterAtlasCache
 
                 var manifest = LoadAnimManifest(Path.Combine(animDir, "anim.json"));
-                foreach (string png in Directory.GetFiles(animDir, "*.png"))
+                // Support both loose .png AND zero-PNG Pixel-Vector .svg animation frames (.svg rasterized in RAM!)
+                var files = Directory.GetFiles(animDir, "*.png")
+                    .Concat(Directory.GetFiles(animDir, "*.svg"));
+                foreach (string file in files)
                 {
-                    string stem = Path.GetFileNameWithoutExtension(png);
+                    string stem = Path.GetFileNameWithoutExtension(file);
                     if (!int.TryParse(stem, out int frameNum) || frameNum < 1)
                         continue;
 
@@ -178,7 +183,7 @@ public sealed class LooseSpriteAtlas : IDisposable
                         CharKey = canon,
                         Label = label,
                         Frame = frameNum,
-                        FilePath = png,
+                        FilePath = file,
                         Manifest = manifest
                     };
 
@@ -241,17 +246,28 @@ public sealed class LooseSpriteAtlas : IDisposable
 
     private void PackCharacterFramesToGpu(
         Dictionary<(string CharKey, string Label, int Frame), FrameSource> sources,
-        Dictionary<(string CharKey, string Label), int> frameMax)
+        Dictionary<(string CharKey, string Label), int> frameMax,
+        Dictionary<string, CharacterPaletteDef?> paletteByCanonical)
     {
-        var loaded = new List<(FrameSource Src, Image Img)>(sources.Count);
+        var loaded = new List<(FrameSource Src, Image Img, float? SvgAx, float? SvgAy, float? SvgScale)>(sources.Count);
         try
         {
             foreach (var src in sources.Values)
             {
+                if (src.FilePath.EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+                {
+                    paletteByCanonical.TryGetValue(src.CharKey, out var pal);
+                    var raster = SvgSpriteRasterizer.RasterizeFile(src.FilePath, pal);
+                    if (raster == null || raster.Width <= 0 || raster.Height <= 0) continue;
+                    Image svgImg = CustomCharacterAtlasCache.CreateRaylibImageFromRgba(raster.Rgba, raster.Width, raster.Height);
+                    loaded.Add((src, svgImg, raster.AnchorX, raster.AnchorY, raster.Scale));
+                    continue;
+                }
+
                 Image img = Raylib.LoadImage(src.FilePath);
                 if (img.Width <= 0 || img.Height <= 0) continue;
                 Raylib.ImageFormat(ref img, PixelFormat.UncompressedR8G8B8A8);
-                loaded.Add((src, img));
+                loaded.Add((src, img, null, null, null));
             }
 
             if (loaded.Count == 0) return;
@@ -261,11 +277,11 @@ public sealed class LooseSpriteAtlas : IDisposable
 
             const int pageSize = 1024;
             var packer = new SpriteAtlasShelfPacker(pageSize, padding: 1);
-            var placements = new List<(FrameSource Src, Image Img, PackedAtlasRect Rect)>(loaded.Count);
+            var placements = new List<(FrameSource Src, Image Img, PackedAtlasRect Rect, float? SvgAx, float? SvgAy, float? SvgScale)>(loaded.Count);
             foreach (var item in loaded)
             {
                 if (packer.TryPack(item.Img.Width, item.Img.Height, out var rect))
-                    placements.Add((item.Src, item.Img, rect));
+                    placements.Add((item.Src, item.Img, rect, item.SvgAx, item.SvgAy, item.SvgScale));
             }
 
             var pageImages = new Image[packer.PageCount];
@@ -301,9 +317,12 @@ public sealed class LooseSpriteAtlas : IDisposable
             {
                 var tex = _atlasPages[pl.Rect.PageIndex];
                 var m = pl.Src.Manifest;
-                float ax = m.NormalizedAnchor ? (float)(pl.Rect.Width * m.AnchorX) : (float)m.AnchorX;
-                float ay = m.NormalizedAnchor ? (float)(pl.Rect.Height * m.AnchorY) : (float)m.AnchorY;
-                float scale = (float)Math.Clamp(m.Scale <= 0 ? 1.0 : m.Scale, 0.05, 8.0);
+                double anchorXRaw = pl.SvgAx ?? m.AnchorX;
+                double anchorYRaw = pl.SvgAy ?? m.AnchorY;
+                float ax = m.NormalizedAnchor ? (float)(pl.Rect.Width * anchorXRaw) : (float)anchorXRaw;
+                float ay = m.NormalizedAnchor ? (float)(pl.Rect.Height * anchorYRaw) : (float)anchorYRaw;
+                double scaleRaw = pl.SvgScale ?? m.Scale;
+                float scale = (float)Math.Clamp(scaleRaw <= 0 ? 1.0 : scaleRaw, 0.05, 8.0);
                 int total = frameMax.GetValueOrDefault((pl.Src.CharKey, pl.Src.Label), pl.Src.Frame);
                 _charLabelFrameCounts[(pl.Src.CharKey, pl.Src.Label)] = total;
                 _charFrames[(pl.Src.CharKey, pl.Src.Label, pl.Src.Frame)] = new LoosePackedFrame(

@@ -4,8 +4,10 @@ using Superfighters.Client;
 using Superfighters.Client.Audio;
 using Superfighters.Client.Input;
 using Superfighters.Client.Rendering;
+using Superfighters.Client.Studio;
 using Superfighters.Client.Telemetry;
 using Superfighters.Client.UI;
+using Superfighters.Content;
 using Superfighters.Core.AI;
 using Superfighters.Core.Simulation;
 using Superfighters.Core.Snapshots;
@@ -27,15 +29,29 @@ var content = ContentPaths.LoadRegistry(paths);
 if (args.Any(a => a.Equals("--export-sprites", StringComparison.OrdinalIgnoreCase)))
 {
     string outDir = Path.Combine(paths.BaseRoot, "sprite_kit");
+    string format = "png";
     for (int i = 0; i < args.Length - 1; i++)
     {
         if (args[i].Equals("--out", StringComparison.OrdinalIgnoreCase))
-        {
             outDir = Path.GetFullPath(args[i + 1]);
-            break;
-        }
+        else if (args[i].Equals("--format", StringComparison.OrdinalIgnoreCase))
+            format = args[i + 1].Trim().ToLowerInvariant();
     }
-    return SpriteKitExporter.Export(content, outDir);
+    return format == "svg"
+        ? SpriteKitExporter.ExportSvgPoses(content, outDir)
+        : SpriteKitExporter.Export(content, outDir);
+}
+
+if (args.Any(a => a.Equals("--studio", StringComparison.OrdinalIgnoreCase)))
+{
+    int studioPort = 5179;
+    bool openBrowser = !args.Any(a => a.Equals("--no-browser", StringComparison.OrdinalIgnoreCase));
+    for (int i = 0; i < args.Length - 1; i++)
+    {
+        if (args[i].Equals("--port", StringComparison.OrdinalIgnoreCase) && int.TryParse(args[i + 1], out int sp))
+            studioPort = Math.Clamp(sp, 1024, 65535);
+    }
+    return CharacterStudioServer.RunStandalone(paths, content, studioPort, openBrowser);
 }
 
 string? customSessionDir = null;
@@ -221,6 +237,29 @@ if (!content.Maps.ContainsKey(menuState.SelectedMapId) && content.Maps.Count > 0
 var menuUi = new MenuSystem(content, groupKey => audio.PlayGroup(groupKey));
 menuUi.AttachRenderer(renderer);
 var menuDemo = new MenuDemoController(content) { Enabled = inputMgr.EnableMenuDemo };
+var customizerState = new CharacterCustomizerState();
+customizerState.ResetNew(content.AllocateNextCustomCharacterId());
+var cachedCustomMods = CharacterModWriter.ListCustomCharacters(paths.ModsDir);
+CharacterStudioServer? studioServer = null;
+string? pendingStudioReloadMsg = null;
+var studioSyncLock = new object();
+
+void ReloadCustomCharactersInPlace(string? bannerMsg = null, int? selectAsPlayer1Id = null)
+{
+    var fresh = ContentPaths.LoadRegistry(paths);
+    content.ReplaceCharactersAndModStateFrom(fresh);
+    cachedCustomMods = CharacterModWriter.ListCustomCharacters(paths.ModsDir);
+    renderer.ReloadCustomCharacters();
+    menuState.Player1Char = selectAsPlayer1Id.HasValue && content.Characters.ContainsKey(selectAsPlayer1Id.Value)
+        ? selectAsPlayer1Id.Value
+        : content.ClampCharacterId(menuState.Player1Char);
+    menuState.Player2Char = content.ClampCharacterId(menuState.Player2Char);
+    menuState.Player3Char = content.ClampCharacterId(menuState.Player3Char);
+    menuState.Player4Char = content.ClampCharacterId(menuState.Player4Char);
+    if (!string.IsNullOrWhiteSpace(bannerMsg))
+        SetBanner(bannerMsg, isInfo: true, seconds: 4.0);
+}
+
 var renderState = new RenderWorldState();
 var camCtrl = new CameraController();
 var hud = new HudRenderer();
@@ -537,7 +576,19 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     haptics.Intensity = inputMgr.Pad.RumbleIntensity;
     haptics.Update(dt);
 
-    bool editingText = menuState.EditingName || menuState.EditingRoomName || menuState.EditingIp || !string.IsNullOrEmpty(menuState.RemappingGamepadAction);
+    string? studioNotice = null;
+    lock (studioSyncLock)
+    {
+        if (pendingStudioReloadMsg != null)
+        {
+            studioNotice = pendingStudioReloadMsg;
+            pendingStudioReloadMsg = null;
+        }
+    }
+    if (studioNotice != null)
+        ReloadCustomCharactersInPlace(studioNotice);
+
+    bool editingText = menuState.EditingName || menuState.EditingRoomName || menuState.EditingIp || customizerState.EditingName || !string.IsNullOrEmpty(menuState.RemappingGamepadAction);
     MenuNavInput menuNav = (!inMatch || menuState.IsPaused)
         ? inputMgr.PollMenuNavigation(dt, blockTextEditing: editingText)
         : default;
@@ -820,6 +871,69 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 demoMapLabel: menuDemo.IsActive ? menuDemo.CurrentMapDisplayName : null,
                 demoModeLabel: menuDemo.IsActive ? menuDemo.CurrentMatchSummary : null,
                 onNextDemoArena: menuDemo.Enabled ? () => menuDemo.NextArena(renderer) : null,
+                muted: inputMgr.Muted,
+                onToggleMute: toggleMuteAction,
+                onCustomizer: () =>
+                {
+                    cachedCustomMods = CharacterModWriter.ListCustomCharacters(paths.ModsDir);
+                    if (customizerState.EditingModFolder == null)
+                        customizerState.CharacterId = content.AllocateNextCustomCharacterId();
+                    menuState.Screen = AppScreen.CharacterCustomizer;
+                });
+            break;
+
+        case AppScreen.CharacterCustomizer:
+            menuUi.DrawCharacterCustomizer(menuState, customizerState, sw, sh,
+                onSave: (draftDef, existingFolder) =>
+                {
+                    try
+                    {
+                        // Preserve any existing .svg pose overlays when updating colors/mix inside the in-game customizer!
+                        Dictionary<string, string>? keepSvgs = null;
+                        if (!string.IsNullOrWhiteSpace(existingFolder))
+                            keepSvgs = cachedCustomMods.FirstOrDefault(m => m.ModFolderName == existingFolder)?.PoseSvgs;
+
+                        var saved = CharacterModWriter.SaveCustomCharacter(paths.ModsDir, draftDef, keepSvgs, existingFolder);
+                        customizerState.EditingModFolder = saved.ModFolderName;
+                        customizerState.CharacterId = saved.Character.Id;
+                        ReloadCustomCharactersInPlace(
+                            $"Lutador '{saved.Character.Name}' (#{saved.Character.Id}) salvo em mods/{saved.ModFolderName}/ (0 PNGs)!",
+                            selectAsPlayer1Id: saved.Character.Id);
+                    }
+                    catch (Exception ex)
+                    {
+                        SetBanner($"Erro ao salvar lutador: {ex.Message}", isInfo: false, seconds: 4.0);
+                    }
+                },
+                onOpenWebStudio: () =>
+                {
+                    studioServer ??= new CharacterStudioServer(paths, content, msg =>
+                    {
+                        lock (studioSyncLock) { pendingStudioReloadMsg = msg; }
+                    });
+                    if (studioServer.Start(5179))
+                    {
+                        studioServer.OpenInBrowser();
+                        SetBanner($"Character Studio .SVG aberto em {studioServer.Url}", isInfo: true, seconds: 4.5);
+                    }
+                    else
+                    {
+                        SetBanner("Não foi possível abrir porta local do Character Studio.", isInfo: false, seconds: 4.0);
+                    }
+                },
+                onReloadMods: () => ReloadCustomCharactersInPlace($"Mods recarregados ({content.Characters.Count} lutadores no elenco)."),
+                onBack: () => { customizerState.EditingName = false; menuState.Screen = AppScreen.MainMenu; },
+                onDeleteExisting: folder =>
+                {
+                    if (CharacterModWriter.DeleteCustomCharacterMod(paths.ModsDir, folder))
+                        ReloadCustomCharactersInPlace($"Lutador removido: mods/{folder}/");
+                },
+                existingMods: cachedCustomMods,
+                activeStudioUrl: studioServer is { IsRunning: true } ? studioServer.Url : null,
+                nav: menuNav,
+                connectedGamepads: inputMgr.ConnectedGamepads.Count,
+                activeBrand: inputMgr.LastActiveBrand,
+                hasLiveBackdrop: true,
                 muted: inputMgr.Muted,
                 onToggleMute: toggleMuteAction);
             break;
@@ -1162,6 +1276,7 @@ else if (netClient != null)
 }
 
 CleanupSessions();
+studioServer?.Dispose();
 videoRecorder?.Dispose();
 FinalizeSessionTelemetry(includeVideoManifest: true);
 UiText.Unload();

@@ -21,20 +21,34 @@ public sealed class FlashSpriteRenderer : IDisposable
     private readonly Dictionary<string, Texture2D?> _cleanWeaponCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, SubSpriteDef> _subSpritesById = new();
     private readonly LooseSpriteAtlas _looseAtlas = new();
+    private readonly CustomCharacterAtlasCache _customAtlasCache;
+    private Texture2D? _activeAtlasOverride;
     private readonly HashSet<int> _highlightedWeapons = new();
     private readonly HashSet<string> _reportedMissing = new(StringComparer.OrdinalIgnoreCase);
     private bool _looseAtlasBuilt;
 
     public int LoadedTextureCount => _textures.Values.Count(t => t.HasValue && t.Value.Id > 0);
-    public int LoadedAtlasCount => _atlasTextures.Values.Count(t => t.HasValue && t.Value.Id > 0) + _looseAtlas.DynamicAtlasPageCount;
+    public int LoadedAtlasCount => _atlasTextures.Values.Count(t => t.HasValue && t.Value.Id > 0) + _looseAtlas.DynamicAtlasPageCount + _customAtlasCache.BakedAtlasCount;
     public int LooseOverrideFrameCount => _looseAtlas.PackedCharacterFrames;
     public int MissingSpriteCount => _reportedMissing.Count;
+    public CustomCharacterAtlasCache CustomAtlasCache => _customAtlasCache;
 
     public FlashSpriteRenderer(GameContentRegistry content, TelemetryLogger? telemetry = null)
     {
         _content = content;
         _telemetry = telemetry;
+        _customAtlasCache = new CustomCharacterAtlasCache(content);
         RebuildSubSpriteIndex();
+    }
+
+    /// <summary>
+    /// Refreshes loose (.png/.svg) and custom character baked atlases after saving/editing a fighter mod.
+    /// </summary>
+    public void ReloadCustomCharacters()
+    {
+        _customAtlasCache.InvalidateAllCustomTextures();
+        _looseAtlas.Build(_content);
+        _looseAtlasBuilt = true;
     }
 
     private void RebuildSubSpriteIndex()
@@ -104,7 +118,7 @@ public sealed class FlashSpriteRenderer : IDisposable
         for (int i = 0; i < slices.Count; i++)
         {
             var s = slices[i];
-            var atlasTex = GetOrLoadAtlasTexture(s.BitmapId);
+            var atlasTex = _activeAtlasOverride ?? GetOrLoadAtlasTexture(s.BitmapId);
             if (!atlasTex.HasValue) return false;
 
             bool sliceFlipX = flipX ^ s.FlipX;
@@ -142,7 +156,7 @@ public sealed class FlashSpriteRenderer : IDisposable
         for (int i = 0; i < slices.Count; i++)
         {
             var s = slices[i];
-            var atlasTex = GetOrLoadAtlasTexture(s.BitmapId);
+            var atlasTex = _activeAtlasOverride ?? GetOrLoadAtlasTexture(s.BitmapId);
             if (!atlasTex.HasValue) return false;
 
             bool sliceFlipX = flipX ^ s.FlipX;
@@ -521,6 +535,70 @@ public sealed class FlashSpriteRenderer : IDisposable
     }
 
     /// <summary>
+    /// Live preview renderer for an unsaved CharacterDef inside the in-game SFD quick customizer.
+    /// Reuses a single GPU texture with zero disk writes.
+    /// </summary>
+    public void DrawCharacterPreviewPortrait(
+        CharacterDef draftDef,
+        Rectangle box,
+        double timeSeconds,
+        string animation = "IDLE",
+        int animFrame = 1,
+        int facing = 1,
+        float zoom = 2.6f,
+        string? explicitSignature = null)
+    {
+        if (box.Width < 4 || box.Height < 4) return;
+        if (!_content.SpriteDatabase.Characters.TryGetValue("player_johnny", out var templateSprite))
+            return;
+
+        var previewAtlas = _customAtlasCache.GetOrUpdatePreviewAtlas(draftDef, explicitSignature);
+        _portraitScratch.CharacterIndex = draftDef.Id;
+        _portraitScratch.CharacterKey = draftDef.SpriteKey;
+        _portraitScratch.PosX = 0;
+        _portraitScratch.PosY = 0;
+        _portraitScratch.Facing = facing >= 0 ? 1 : -1;
+        _portraitScratch.Animation = string.IsNullOrWhiteSpace(animation) ? "IDLE" : animation;
+        _portraitScratch.AnimFrame = Math.Max(1, animFrame);
+        _portraitScratch.WeaponFrameNr = 1;
+        _portraitScratch.CurrentAimPitch = 0;
+        _portraitScratch.Alpha = 1.0;
+        _portraitScratch.Burned = false;
+        _portraitScratch.BurnState = 0;
+        _portraitScratch.BloodVisible = false;
+        _portraitScratch.IgnoreMe = false;
+        _portraitScratch.Gone = false;
+        _portraitScratch.HelpRotation = 0;
+
+        int sx = Math.Max(0, (int)MathF.Floor(box.X));
+        int sy = Math.Max(0, (int)MathF.Floor(box.Y));
+        int sw = Math.Max(1, (int)MathF.Ceiling(box.Width));
+        int sh = Math.Max(1, (int)MathF.Ceiling(box.Height));
+        var cam = new Camera2D
+        {
+            Offset = new Vector2(box.X + box.Width * 0.5f, box.Y + box.Height * 0.86f),
+            Target = Vector2.Zero,
+            Rotation = 0f,
+            Zoom = zoom
+        };
+
+        Raylib.BeginScissorMode(sx, sy, sw, sh);
+        Raylib.BeginMode2D(cam);
+        var prevOv = _activeAtlasOverride;
+        _activeAtlasOverride = previewAtlas;
+        try
+        {
+            DrawCharacterSprite(_portraitScratch, templateSprite, Color.White);
+        }
+        finally
+        {
+            _activeAtlasOverride = prevOv;
+        }
+        Raylib.EndMode2D();
+        Raylib.EndScissorMode();
+    }
+
+    /// <summary>
     /// Preloads all textures needed for a match (map background, all characters/frames, all clean weapons,
     /// map objects + debris/wrecks, and all VFX frames in effects.json) so mid-match GPU uploads never stall.
     /// </summary>
@@ -549,8 +627,18 @@ public sealed class FlashSpriteRenderer : IDisposable
             if (GetOrLoadTexture(map.ForegroundImage, reportMissing: false).HasValue) verified++;
         }
 
-        // 2. All 8 characters + player_burnt + player_blood overlays × every mapped animation layer (+ inner HELPMC/DOLL)
-        var spriteKeysToPreload = _content.Characters.Values.Select(c => c.SpriteKey).ToList();
+        // 2. All registered characters (resolving custom #9..#255 fighters through their built-in base atlas!) + burnt/blood overlays
+        var spriteKeysToPreload = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var ch in _content.Characters.Values)
+        {
+            if (_content.SpriteDatabase.Characters.ContainsKey(ch.SpriteKey))
+                spriteKeysToPreload.Add(ch.SpriteKey);
+            else
+                spriteKeysToPreload.Add(ch.ResolveBaseSpriteKey(_content.SpriteDatabase));
+
+            if (_customAtlasCache.NeedsCustomAtlas(ch))
+                _customAtlasCache.TryGetAtlasForDraw(ch, "IDLE", 1);
+        }
         if (_content.SpriteDatabase.Characters.ContainsKey("player_burnt")) spriteKeysToPreload.Add("player_burnt");
         if (_content.SpriteDatabase.Characters.ContainsKey("player_blood")) spriteKeysToPreload.Add("player_blood");
 
@@ -1062,10 +1150,37 @@ public sealed class FlashSpriteRenderer : IDisposable
             return;
         }
 
-        if (!_content.SpriteDatabase.Characters.TryGetValue(activeKey, out var charSprite))
+        CharacterDef? charDef = null;
+        if (!useBurntSprite)
+        {
+            _content.Characters.TryGetValue(p.CharacterIndex, out charDef);
+            if (charDef == null && !string.IsNullOrWhiteSpace(p.CharacterKey))
+                charDef = _content.Characters.Values.FirstOrDefault(c => c.SpriteKey.Equals(p.CharacterKey, StringComparison.OrdinalIgnoreCase));
+        }
+
+        Texture2D? customAtlas = null;
+        if (charDef != null && _customAtlasCache.NeedsCustomAtlas(charDef))
+            customAtlas = _customAtlasCache.TryGetAtlasForDraw(charDef, p.Animation, p.AnimFrame);
+
+        string templateKey = activeKey;
+        if (customAtlas.HasValue && _content.SpriteDatabase.Characters.ContainsKey("player_johnny"))
+            templateKey = "player_johnny"; // Superset slice geometry (covers AIM_FLAMETHROWER#1 25x13 for all 8 bases!)
+        else if (!_content.SpriteDatabase.Characters.ContainsKey(templateKey) && charDef != null)
+            templateKey = charDef.ResolveBaseSpriteKey(_content.SpriteDatabase);
+
+        if (!_content.SpriteDatabase.Characters.TryGetValue(templateKey, out var charSprite))
             return;
 
-        DrawCharacterSprite(p, charSprite, tint);
+        var prevOverride = _activeAtlasOverride;
+        _activeAtlasOverride = customAtlas;
+        try
+        {
+            DrawCharacterSprite(p, charSprite, tint);
+        }
+        finally
+        {
+            _activeAtlasOverride = prevOverride;
+        }
 
         // Original Flash player_blood overlay when Hp <= 25 && !Burned (PlayerAnimation.as:86)
         if (p.BloodVisible && !p.Burned &&
@@ -1078,7 +1193,15 @@ public sealed class FlashSpriteRenderer : IDisposable
         if (p.FlashEffect)
         {
             Raylib.BeginBlendMode(BlendMode.Additive);
-            DrawCharacterSprite(p, charSprite, new Color((byte)255, (byte)255, (byte)255, (byte)175));
+            _activeAtlasOverride = customAtlas;
+            try
+            {
+                DrawCharacterSprite(p, charSprite, new Color((byte)255, (byte)255, (byte)255, (byte)175));
+            }
+            finally
+            {
+                _activeAtlasOverride = prevOverride;
+            }
             Raylib.EndBlendMode();
         }
     }
@@ -1411,6 +1534,7 @@ public sealed class FlashSpriteRenderer : IDisposable
 
     public void Dispose()
     {
+        _customAtlasCache.Dispose();
         _looseAtlas.Dispose();
         foreach (var tex in _textures.Values)
         {

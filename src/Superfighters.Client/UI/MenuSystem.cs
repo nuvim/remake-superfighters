@@ -14,6 +14,7 @@ public enum AppScreen
     JoinBrowser,
     HostLobby,
     ClientLobby,
+    CharacterCustomizer,
     ControlsAndMods,
     LocalMatch,
     SandboxMatch,
@@ -71,7 +72,7 @@ public sealed class MenuState
 /// </summary>
 public sealed partial class MenuSystem
 {
-    public const string DisplayVersion = "v0.6.1";
+    public const string DisplayVersion = "v0.6.2";
 
     // Authentic 2011 Noir Arcade color tokens
     private static readonly Color BgDark = new(6, 7, 10, 255);
@@ -91,6 +92,7 @@ public sealed partial class MenuSystem
         "Crie uma sala autoritativa 24 Hz via LAN, Radmin VPN ou IP direto com até 8 lutadores.",
         "Conecte em salas detectadas automaticamente na LAN / Radmin VPN ou por IP:Porta.",
         "Arena livre para testar todas as 18 armas, barris explosivos e caixas (TAB / B / C).",
+        "Crie novos lutadores (cores SFD, mix de poses Johnny/Boris e editor .SVG — 0 PNGs!).",
         "Configure teclado, gamepad, vibração XInput, testador ao vivo, áudio, demo e mods.",
         "Encerrar o jogo e gerar automaticamente o relatório telemetria_ultima_sessao.txt."
     };
@@ -115,6 +117,23 @@ public sealed partial class MenuSystem
 
     public string GetCharName(int idx) =>
         _content.Characters.TryGetValue(idx, out var c) ? c.Name : $"Fighter {idx}";
+
+    public int CycleCharacter(int currentId, int delta)
+    {
+        int[] ids = _content.GetSortedCharacterIds();
+        if (ids.Length == 0) return Math.Clamp(currentId, 1, 8);
+        int pos = Array.IndexOf(ids, currentId);
+        if (pos < 0) pos = 0;
+        pos = (pos + delta % ids.Length + ids.Length) % ids.Length;
+        return ids[pos];
+    }
+
+    private string GetCharacterPositionTag(int currentId)
+    {
+        int[] ids = _content.GetSortedCharacterIds();
+        int pos = Array.IndexOf(ids, currentId);
+        return pos >= 0 ? $"{pos + 1}/{ids.Length}" : $"{currentId}/{ids.Length}";
+    }
 
     private string CycleMap(string current, int delta)
     {
@@ -264,7 +283,8 @@ public sealed partial class MenuSystem
         string? demoModeLabel = null,
         Action? onNextDemoArena = null,
         bool muted = false,
-        Action? onToggleMute = null)
+        Action? onToggleMute = null,
+        Action? onCustomizer = null)
     {
         if (!hasLiveBackdrop)
             Raylib.ClearBackground(BgDark);
@@ -279,44 +299,58 @@ public sealed partial class MenuSystem
         Raylib.DrawLine(slide + railW - 1, railTop, slide + railW - 1, railTop + railH, new Color(84, 92, 108, 220));
         Raylib.DrawLine(slide + railW - 4, railTop, slide + railW - 4, railTop + railH, new Color(255, 255, 255, 16));
 
+        var itemList = new List<(string Title, string Tag, bool Primary, bool Danger, Action Handler, int DescIdx)>
+        {
+            ("JOGAR LOCAL", "1-4P / BOTS", true, false, onLocal, 0),
+            ("CRIAR SALA", "HOST", false, false, onHost, 1),
+            ("ENTRAR NA SALA", "LAN / IP", false, false, onJoin, 2),
+            ("PRÁTICA / SANDBOX", "ARMAS", false, false, onSandbox, 3),
+        };
+        if (onCustomizer != null)
+            itemList.Add(("CRIAR LUTADOR", "SFD / .SVG", false, false, onCustomizer, 4));
+        itemList.Add(("CONTROLES & MODS", "PAD / SOM", false, false, onControls, 5));
+        itemList.Add(("SAIR", "ESC", false, true, onExit, 6));
+        int itemCount = itemList.Count;
+
         // Keyboard / Gamepad navigation
         if (!st.EditingName)
         {
             if (nav.Up || Raylib.IsKeyPressed(KeyboardKey.Up))
             {
-                st.SelectedMenuIndex = (st.SelectedMenuIndex + 5) % 6;
+                st.SelectedMenuIndex = (st.SelectedMenuIndex + itemCount - 1) % itemCount;
                 PlayClick();
             }
             if (nav.Down || Raylib.IsKeyPressed(KeyboardKey.Down))
             {
-                st.SelectedMenuIndex = (st.SelectedMenuIndex + 1) % 6;
+                st.SelectedMenuIndex = (st.SelectedMenuIndex + 1) % itemCount;
                 PlayClick();
             }
         }
-        int sel = Math.Clamp(st.SelectedMenuIndex, 0, 5);
+        int sel = Math.Clamp(st.SelectedMenuIndex, 0, itemCount - 1);
 
-        int itemH = railH >= 520 ? 50 : 44;
-        int itemGap = railH >= 520 ? 8 : 5;
-        int blockH = 6 * itemH + 5 * itemGap;
-        int startY = railTop + Math.Max(22, (railH - blockH - 86) / 2);
+        int itemH = itemCount >= 7 ? (railH >= 540 ? 45 : 40) : (railH >= 520 ? 50 : 44);
+        int itemGap = itemCount >= 7 ? (railH >= 540 ? 6 : 4) : (railH >= 520 ? 8 : 5);
+        int blockH = itemCount * itemH + (itemCount - 1) * itemGap;
+        int startY = railTop + Math.Max(22, (railH - blockH - 84) / 2);
 
         // Mouse hover smoothly guides selection marker
         var mouse = Raylib.GetMousePosition();
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < itemCount; i++)
         {
             var probe = new Rectangle(slide, startY + i * (itemH + itemGap), railW - 2, itemH);
             if (Raylib.CheckCollisionPointRec(mouse, probe))
                 st.SelectedMenuIndex = sel = i;
         }
 
-        // Smooth interpolated retro marker_0..5 (Flash Sprite_2011 throwback!)
+        // Smooth interpolated retro marker_0..6 (Flash Sprite_2011 throwback!)
         float targetMarkerY = startY + sel * (itemH + itemGap) + itemH * 0.5f;
         if (_railMarkerY < 0f) _railMarkerY = targetMarkerY;
         else _railMarkerY += (targetMarkerY - _railMarkerY) * MathF.Min(1f, 0.28f);
 
         // Active crimson edge bar & pulsing gold chevron
         float pulse = MathF.Sin((float)(_uiTime * 7.5)) * 2.2f;
-        Color markCol = sel == 5 ? AccentRed : AccentGold;
+        bool isExitSel = itemList[sel].Danger;
+        Color markCol = isExitSel ? AccentRed : AccentGold;
         Raylib.DrawRectangle(slide, (int)(_railMarkerY - itemH * 0.42f), 4, (int)(itemH * 0.84f), AccentRed);
         Raylib.DrawRectangle(slide + railW - 3, (int)(_railMarkerY - 12), 3, 24, markCol);
         var chevA = new System.Numerics.Vector2(slide + 14 + pulse, _railMarkerY - 6);
@@ -329,20 +363,10 @@ public sealed partial class MenuSystem
         Raylib.DrawLine(slide + 24, startY - 6, slide + railW - 22, startY - 6, new Color(72, 80, 96, 160));
 
         bool confirm = !st.EditingName && (nav.Confirm || Raylib.IsKeyPressed(KeyboardKey.Enter));
-        (string Title, string Tag, bool Primary, bool Danger, Action Handler)[] items =
-        {
-            ("JOGAR LOCAL", "1-4P / BOTS", true, false, onLocal),
-            ("CRIAR SALA", "HOST", false, false, onHost),
-            ("ENTRAR NA SALA", "LAN / IP", false, false, onJoin),
-            ("PRÁTICA / SANDBOX", "ARMAS", false, false, onSandbox),
-            ("CONTROLES & MODS", "PAD / SOM", false, false, onControls),
-            ("SAIR", "ESC", false, true, onExit),
-        };
-
-        for (int i = 0; i < items.Length; i++)
+        for (int i = 0; i < itemCount; i++)
         {
             var r = new Rectangle(slide, startY + i * (itemH + itemGap), railW - 2, itemH);
-            var it = items[i];
+            var it = itemList[i];
             if (DrawRailItem(r, it.Title, it.Tag, sel == i, danger: it.Danger, primary: it.Primary) || (confirm && sel == i))
             {
                 PlayClick(it.Danger);
@@ -355,17 +379,18 @@ public sealed partial class MenuSystem
         if (descY > startY + blockH + 10)
         {
             Raylib.DrawLine(slide + 20, descY - 8, slide + railW - 20, descY - 8, new Color(64, 72, 86, 180));
-            DrawWrappedText(MainMenuDescriptions[sel], slide + 22, descY, railW - 42, 12, MutedSteel);
+            DrawWrappedText(MainMenuDescriptions[itemList[sel].DescIdx], slide + 22, descY, railW - 42, 12, MutedSteel);
         }
 
-        // Hotkeys 1..5 & R (switch live background arena)
+        // Hotkeys 1..6 & R (switch live background arena)
         if (!st.EditingName)
         {
             if (Raylib.IsKeyPressed(KeyboardKey.One)) { PlayClick(); onLocal(); }
             else if (Raylib.IsKeyPressed(KeyboardKey.Two)) { PlayClick(); onHost(); }
             else if (Raylib.IsKeyPressed(KeyboardKey.Three)) { PlayClick(); onJoin(); }
             else if (Raylib.IsKeyPressed(KeyboardKey.Four)) { PlayClick(); onSandbox(); }
-            else if (Raylib.IsKeyPressed(KeyboardKey.Five)) { PlayClick(); onControls(); }
+            else if (onCustomizer != null && Raylib.IsKeyPressed(KeyboardKey.Five)) { PlayClick(); onCustomizer(); }
+            else if (Raylib.IsKeyPressed(onCustomizer != null ? KeyboardKey.Six : KeyboardKey.Five)) { PlayClick(); onControls(); }
             else if (onNextDemoArena != null && Raylib.IsKeyPressed(KeyboardKey.R))
             {
                 PlayClick();
@@ -519,8 +544,8 @@ public sealed partial class MenuSystem
 
         if (showFocus && rowSel == 2)
         {
-            if (nav.Left) { PlayClick(); st.Player1Char = st.Player1Char <= 1 ? 8 : st.Player1Char - 1; TriggerPortraitPose(0); }
-            if (nav.Right) { PlayClick(); st.Player1Char = st.Player1Char >= 8 ? 1 : st.Player1Char + 1; TriggerPortraitPose(0); }
+            if (nav.Left) { PlayClick(); st.Player1Char = CycleCharacter(st.Player1Char, -1); TriggerPortraitPose(0); }
+            if (nav.Right) { PlayClick(); st.Player1Char = CycleCharacter(st.Player1Char, +1); TriggerPortraitPose(0); }
         }
 
         int p1c = st.Player1Char;
@@ -574,7 +599,8 @@ public sealed partial class MenuSystem
                 int bx0 = lx + 178;
                 for (int b = 0; b < st.LocalExtraBots && bx0 + 28 <= lx + leftW; b++)
                 {
-                    int bChar = ((st.Player2Char + (st.LocalHumanCount == 1 ? b + 1 : b)) % 8) + 1;
+                    int[] roster = _content.GetSortedCharacterIds();
+                int bChar = roster[(Math.Abs(st.Player2Char) + (st.LocalHumanCount == 1 ? b + 1 : b)) % roster.Length];
                     DrawFighterPortraitTile(bx0, extraPreviewY, 28, bChar, team: 0);
                     bx0 += 33;
                 }
@@ -721,16 +747,16 @@ public sealed partial class MenuSystem
         if (DrawButton(new Rectangle(tx, btnY, btnW, 24), "<", fontSize: 13))
         {
             PlayClick();
-            charIdx = charIdx <= 1 ? 8 : charIdx - 1;
+            charIdx = CycleCharacter(charIdx, -1);
             changed = true;
         }
         if (DrawButton(new Rectangle(tx + btnW + 6, btnY, btnW, 24), ">", fontSize: 13))
         {
             PlayClick();
-            charIdx = charIdx >= 8 ? 1 : charIdx + 1;
+            charIdx = CycleCharacter(charIdx, +1);
             changed = true;
         }
-        UiText.Draw($"{charIdx}/8", tx + btnW * 2 + 12, btnY + 6, 10, MutedSteel);
+        UiText.Draw(GetCharacterPositionTag(charIdx), tx + btnW * 2 + 12, btnY + 6, 10, MutedSteel);
         return changed;
     }
 
@@ -1143,7 +1169,7 @@ public sealed partial class MenuSystem
         {
             PlayClick();
             TriggerPortraitPose(8);
-            onUpdateMySlot(curChar <= 1 ? 8 : curChar - 1, curTeam, curReady);
+            onUpdateMySlot(CycleCharacter(curChar, -1), curTeam, curReady);
         }
         Raylib.DrawRectangle(px + 100, cy + 2, 146, 42, new Color(10, 12, 17, 250));
         Raylib.DrawRectangleLines(px + 100, cy + 2, 146, 42, PanelBorder);
@@ -1153,7 +1179,7 @@ public sealed partial class MenuSystem
         {
             PlayClick();
             TriggerPortraitPose(8);
-            onUpdateMySlot(curChar >= 8 ? 1 : curChar + 1, curTeam, curReady);
+            onUpdateMySlot(CycleCharacter(curChar, +1), curTeam, curReady);
         }
 
         string teamLabel = curTeam == 0 ? "Time: SOLO" : $"Time: {curTeam}";

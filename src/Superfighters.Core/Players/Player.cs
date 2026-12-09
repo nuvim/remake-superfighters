@@ -135,9 +135,13 @@ public sealed partial class Player
         _sim = sim;
         PlayerNr = playerNr;
         Name = name;
-        CharacterIndex = Math.Clamp(characterIndex, 1, 8);
-        CharacterKey = sim.Content.Characters.Values
-            .FirstOrDefault(c => c.Id == CharacterIndex)?.SpriteKey
+        CharacterIndex = sim.Content.Characters.ContainsKey(characterIndex)
+            ? characterIndex
+            : Math.Clamp(characterIndex, 1, 255);
+        CharacterDef? charDef = sim.Content.Characters.TryGetValue(CharacterIndex, out var foundChar)
+            ? foundChar
+            : sim.Content.Characters.Values.FirstOrDefault(c => c.Id == CharacterIndex);
+        CharacterKey = charDef?.SpriteKey
             ?? CharacterIndex switch
             {
                 1 => "player_johnny",
@@ -150,6 +154,7 @@ public sealed partial class Player
                 8 => "player_jeff",
                 _ => "player_johnny"
             };
+        string animSpriteKey = charDef != null ? charDef.ResolveBaseSpriteKey(spriteDb) : CharacterKey;
 
         State = new PlayerState
         {
@@ -157,7 +162,7 @@ public sealed partial class Player
             Team = team,
             StopStaggerCallback = StopStaggerFunc
         };
-        Animation = new PlayerAnimation(State, spriteDb, CharacterKey);
+        Animation = new PlayerAnimation(State, spriteDb, animSpriteKey);
 
         if (sim.Content.Weapons.TryGetValue("FISTS", out var fistDef) ||
             sim.Content.Weapons.TryGetValue("FIST", out fistDef))
