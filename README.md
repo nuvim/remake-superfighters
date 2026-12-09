@@ -1,6 +1,6 @@
-# Superfighters Remake (`v0.6.2`)
+# Superfighters Remake (`v0.6.3`)
 
-An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, featuring a **modernized 2011 Noir Arcade menu** with a live AI demo skirmish backdrop, an **unlimited custom character roster (`1..255`) with embedded zero-PNG `.svg` Character Studio (`--studio`) & SFD-style quick customizer**, faithful gameplay parity, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, **console-grade controller/gamepad support**, **Flash 1:1 `PathGrid` bot AI**, a **hybrid loose-folder sprite modding pipeline (`.png` & `.svg`)**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
+An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, featuring a **classic 2011 8-slot Match Organizer** (with clickable `[+]` bot slots, per-bot individual difficulty & team controls, and the official **12-stage `Stage Mode`** co-op campaign with Boss Funnyman), a **modernized 2011 Noir Arcade menu** with a live AI demo skirmish backdrop, an **unlimited custom character roster (`1..255`) with embedded zero-PNG `.svg` Character Studio (`--studio`) & SFD-style quick customizer**, faithful gameplay parity, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, **console-grade controller/gamepad support**, **Flash 1:1 `PathGrid` bot AI**, a **hybrid loose-folder sprite modding pipeline (`.png` & `.svg`)**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
 
 > **AI Assistance Disclosure:** This project is developed with the assistance of **Artificial Intelligence** (architecture, code authoring/refactoring, automated tests, performance optimization, and telemetry analysis) under human direction, curation, and playtesting. No AI tool configurations, prompts, or internal agent planning files are committed to this repository.
 
@@ -10,7 +10,7 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 
 ## Permanent Versioning Policy
 
-- **`0.x.y` (Current: `v0.6.2`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.5.1`, `0.6.0`, `0.6.1`, `0.6.2`, `0.7.0`).
+- **`0.x.y` (Current: `v0.6.3`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.6.0`, `0.6.1`, `0.6.2`, `0.6.3`, `0.6.4`, `0.7.0`).
 - **`1.0.0`** — Reserved **exclusively** for the definitive release with **all 8 original maps**, all weapons, menus, game modes (`Stage`, `Survival`, `Tutorial`, `VS`), and classic mechanics **100% functional and optimized**.
 - **`2.0.0+`** — Modern expansions beyond the original game (new weapons, *Superfighters Deluxe*-inspired mechanics such as ledge grab, weapon throwing, and persistent dropped items — foundational schemas already built in and disabled by default under `ClassicFlash`).
 
@@ -38,7 +38,7 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 | `src/Superfighters.Client` | Raylib-cs desktop client (600×400 GPU character atlases + hybrid `LooseSpriteAtlas`, 1–4P local / 2–8P online, gamepad/XInput rumble, audio, menus, `F3` PathGrid & `F9` bug marker) |
 | `src/Superfighters.Tools` | Headless C# utilities (`BotArena` multi-core benchmark/soak runner) |
 | `content/base/` | JSON metadata for maps (`storage`, `rooftops`, `policestation`, `backstreets` with Flash `PathGrid`), weapons, characters, materials, premade objects, effects, and sounds |
-| `tests/` | `xUnit` suite (`140` tests: physics, determinism, combat, parity, gamepad math, sprite packer, custom characters & SVG rasterizer, maps, bot AI, soak, and real UDP multiplayer) |
+| `tests/` | `xUnit` suite (`147` tests: physics, determinism, combat, parity, gamepad math, sprite packer, custom characters & SVG rasterizer, per-bot AI difficulty, 12-stage campaign, maps, bot AI, soak, and real UDP multiplayer) |
 | `scripts/` | PowerShell verification/publish (`verify-v01.ps1`), recording, and bot arena scripts |
 | `mods/` | Community mods directory (JSON overrides & loose sprite folders — see [`mods/README.md`](mods/README.md)) |
 
@@ -67,7 +67,12 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 ```powershell
 .\scripts\verify-v01.ps1
 ```
-Outputs a self-contained folder at `publish\Superfighters-v0.6.2-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
+Outputs a self-contained folder at `publish\Superfighters-v0.6.3-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
+
+### Classic 2011 Match Organizer, Per-Bot Difficulty & Stage Mode (`v0.6.3`)
+- **8-Slot Classic Match Organizer (`MODO VS`):** Choose **`1P / 2P / 3P / 4P`** local humans and click any open **`[ + ]`** card to add up to 8 total fighters. Every single slot has its own **`< >` fighter selector** (including **`? ALEATÓRIO`** and custom fighters `#1..#255`), individual **Team (`SOLO` or `TEAM 1..4`)**, and every bot has its own **individual AI Difficulty (`Easy`, `Normal`, `Hard`, `Insane`)** plus a quick `[×]` remove button and instant `FFA` / `2v2` presets!
+- **Official 12-Stage `Stage Mode` (`1–4P` Local Co-op):** Faithfully reproduces all 12 classic *Superfighters* stages (culminating in **Stage 12 Boss: Funnyman + escort squad**), supports **1–4P local co-op** (Team 1 vs Team 2), shows a live enemy squad & arena preview for every stage, persists cleared stages (`★`) in `stage_progress.json`, and advances straight to the next stage on victory. *(Stages 4, 8, and 12 target `hazardous` and automatically use `backstreets` until `hazardous.json` lands in `v0.7.0`.)*
+- **Per-Bot Controls in Multiplayer Lobby (`Protocol v4` preserved):** Hosts can edit each individual `[BOT]` row inline (`< >` character, Team pill, individual Difficulty pill, and `[×]` remove) and click the inline `[+]` empty slot row — all packed into unused `roleFlags` bits so `v0.6.0`–`v0.6.3` clients stay 100% wire-compatible!
 
 ### Character Creation & Embedded Zero-PNG `.svg` Studio (`v0.6.2`)
 - **Unlimited Roster (`1..255`):** Create brand-new fighters beyond the 8 classic characters while keeping **`Protocol v4`** intact.
@@ -88,7 +93,7 @@ Outputs a self-contained folder at `publish\Superfighters-v0.6.2-win-x64\` (giti
 
 Supports **2 to 8 fighters** (humans + server-driven `PathGrid` AI bots with 4 difficulty tiers: `Easy`, `Normal`, `Hard`, `Insane`), **4 teams + Solo (FFA)**, **automatic late-join spectator mode**, clean disconnects, and an `ESC`/`Start` pause menu that does not freeze the room.
 
-> **Protocol `v4`:** Vanilla clients are compatible across **`v0.6.0`, `v0.6.1`, and `v0.6.2`** (`CharacterIndex` already uses `byte` `1..255`). Custom `.svg`/character mods update the SHA-256 `ContentHash` automatically so rooms stay in sync.
+> **Protocol `v4`:** Vanilla clients remain wire-compatible across **`v0.6.0`, `v0.6.1`, `v0.6.2`, and `v0.6.3`** (`CharacterIndex` uses `byte` `1..255` and per-bot lobby difficulty packs into reserved `roleFlags` bits). Custom `.svg`/character mods update the SHA-256 `ContentHash` automatically so rooms stay in sync.
 
 1. **Radmin VPN or LAN:** Connect all players to the same local network or Radmin VPN room.
 2. **Host:**

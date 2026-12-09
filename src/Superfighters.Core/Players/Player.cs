@@ -19,6 +19,7 @@ public sealed partial class Player
     public int CharacterIndex { get; set; }
     public string CharacterKey { get; }
     public bool IsBot { get; set; }
+    public BotDifficultyPreset? BotDifficulty { get; set; }
     public bool Activated { get; set; } = true;
     public bool RemoveFromList { get; set; }
     public int Kills { get; set; }

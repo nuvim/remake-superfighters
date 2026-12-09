@@ -214,6 +214,8 @@ public static class UiText
                 '←' => '<',
                 '↑' => '^',
                 '↓' => 'v',
+                '★' => '*',
+                '×' => 'x',
                 _ => '?'
             });
         }
@@ -235,6 +237,7 @@ public static class UiText
         list.Add(0x2192); // →
         list.Add(0x2193); // ↓
         list.Add(0x25B8); // ▸
+        list.Add(0x2605); // ★
         return list.ToArray();
     }
 }

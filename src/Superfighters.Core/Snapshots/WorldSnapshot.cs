@@ -29,6 +29,7 @@ public sealed class LobbyPlayerInfo
     public bool Ready { get; set; }
     public bool IsHost { get; set; }
     public bool IsBot { get; set; }
+    public BotDifficultyPreset BotDifficulty { get; set; } = BotDifficultyPreset.Normal;
     public int PingMs { get; set; }
 }
 

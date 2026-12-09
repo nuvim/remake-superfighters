@@ -136,7 +136,12 @@ public static class SnapshotSerializer
             byte roleFlags = 0;
             if (p.Ready) roleFlags |= 1 << 0;
             if (p.IsHost) roleFlags |= 1 << 1;
-            if (p.IsBot) roleFlags |= 1 << 2;
+            if (p.IsBot)
+            {
+                roleFlags |= 1 << 2;
+                roleFlags |= 1 << 3; // Per-bot individual difficulty packed in bits 4..5 (Protocol v4 compatible)
+                roleFlags |= (byte)(((int)p.BotDifficulty & 0x3) << 4);
+            }
             bw.Write(roleFlags);
             bw.Write((short)Math.Clamp(p.PingMs, 0, short.MaxValue));
         }
@@ -167,6 +172,10 @@ public static class SnapshotSerializer
             int team = Math.Clamp((int)br.ReadByte(), 0, 4);
             byte roleFlags = br.ReadByte();
             int ping = br.ReadInt16();
+            bool isBot = (roleFlags & (1 << 2)) != 0;
+            BotDifficultyPreset botDiff = (roleFlags & (1 << 3)) != 0
+                ? (BotDifficultyPreset)((roleFlags >> 4) & 0x3)
+                : lobby.BotDifficulty;
             lobby.Players.Add(new LobbyPlayerInfo
             {
                 PlayerId = pid,
@@ -175,7 +184,8 @@ public static class SnapshotSerializer
                 Team = team,
                 Ready = (roleFlags & (1 << 0)) != 0,
                 IsHost = (roleFlags & (1 << 1)) != 0,
-                IsBot = (roleFlags & (1 << 2)) != 0,
+                IsBot = isBot,
+                BotDifficulty = botDiff,
                 PingMs = ping
             });
         }

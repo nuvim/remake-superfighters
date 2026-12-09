@@ -79,6 +79,47 @@ public sealed partial class MenuSystem
 
     private int GetSlideOffsetPx(int distance = 18) => (int)MathF.Round((1f - EaseOutCubic(_screenAnim)) * distance);
 
+    public static Color GetBotDifficultyColor(BotDifficultyPreset diff) => diff switch
+    {
+        BotDifficultyPreset.Easy => new Color(74, 206, 126, 255),
+        BotDifficultyPreset.Normal => AccentCyan,
+        BotDifficultyPreset.Hard => AccentGold,
+        BotDifficultyPreset.Insane => AccentRed,
+        _ => AccentCyan
+    };
+
+    public static string GetBotDifficultyShortLabel(BotDifficultyPreset diff) => diff switch
+    {
+        BotDifficultyPreset.Easy => "FÁCIL",
+        BotDifficultyPreset.Normal => "NORMAL",
+        BotDifficultyPreset.Hard => "DIFÍCIL",
+        BotDifficultyPreset.Insane => "INSANO",
+        _ => "NORMAL"
+    };
+
+    /// <summary>
+    /// Draws a compact color-coded pill button (Team selector, Bot difficulty, Mode badge).
+    /// </summary>
+    private static bool DrawPillButton(Rectangle rect, string label, Color accent, int fontSize = 11, bool clickable = true, bool active = false)
+    {
+        var mouse = Raylib.GetMousePosition();
+        bool hovered = clickable && Raylib.CheckCollisionPointRec(mouse, rect);
+        bool clicked = hovered && Raylib.IsMouseButtonPressed(MouseButton.Left);
+
+        float mul = active ? 0.50f : (hovered ? 0.42f : 0.24f);
+        var bg = new Color(
+            (byte)Math.Clamp(accent.R * mul + 8, 0, 255),
+            (byte)Math.Clamp(accent.G * mul + 8, 0, 255),
+            (byte)Math.Clamp(accent.B * mul + 10, 0, 255),
+            (byte)238);
+        Raylib.DrawRectangleRec(rect, bg);
+        Raylib.DrawRectangleLinesEx(rect, (hovered || active) ? 1.5f : 1.0f, (hovered || active) ? AccentGold : accent);
+
+        int tw = UiText.Measure(label, fontSize);
+        UiText.Draw(label, (int)(rect.X + (rect.Width - tw) * 0.5f), (int)(rect.Y + (rect.Height - fontSize) * 0.5f), fontSize, ChalkWhite);
+        return clicked;
+    }
+
     public static Color GetTeamTileColor(int team) => team switch
     {
         1 => new Color(30, 96, 206, 255),   // Blue squad
@@ -157,8 +198,14 @@ public sealed partial class MenuSystem
         Raylib.DrawRectangle(x + 1, y + size - c, c - 1, c - 1, rim);
         Raylib.DrawRectangle(x + size - c, y + size - c, c - 1, c - 1, rim);
 
-        // Render live animated fighter sprite inside!
-        if (_renderer != null)
+        // Render live animated fighter sprite inside (or crisp gold '?' when charIdx == 0 = Random)!
+        if (charIdx <= 0)
+        {
+            int qSize = Math.Max(14, (int)(size * 0.52f));
+            int qw = UiText.MeasureTitle("?", qSize);
+            UiText.DrawTitle("?", x + (size - qw) / 2, y + (size - qSize) / 2 - 1, qSize, AccentGold);
+        }
+        else if (_renderer != null)
         {
             string anim = "IDLE";
             int frame = 1 + ((int)(_uiTime * 6.0) % 4);

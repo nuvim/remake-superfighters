@@ -179,7 +179,7 @@ public sealed class HostServer : IDisposable
     /// <summary>
     /// Adds an authoritative server-controlled AI Bot to the lobby (up to NetConfig.MaxPlayers).
     /// </summary>
-    public int AddBot(string? name = null, int? characterIndex = null, int team = 0)
+    public int AddBot(string? name = null, int? characterIndex = null, int team = 0, BotDifficultyPreset? difficulty = null)
     {
         if (TotalPlayerCount >= NetConfig.MaxPlayers)
             return -1;
@@ -196,10 +196,29 @@ public sealed class HostServer : IDisposable
             Team = Math.Clamp(team, 0, 4),
             Ready = true,
             IsHost = false,
-            IsBot = true
+            IsBot = true,
+            BotDifficulty = difficulty ?? BotDifficulty
         });
         MarkLobbyDirtyAndBroadcast();
         return id;
+    }
+
+    /// <summary>
+    /// Updates an individual lobby bot's character, team, and individual AI difficulty preset.
+    /// </summary>
+    public bool UpdateBotSlot(int playerId, int characterIndex, int team, BotDifficultyPreset difficulty)
+    {
+        for (int i = 0; i < _botPlayers.Count; i++)
+        {
+            var bp = _botPlayers[i];
+            if (bp.PlayerId != playerId) continue;
+            bp.CharacterIndex = _content.ClampCharacterId(characterIndex);
+            bp.Team = Math.Clamp(team, 0, 4);
+            bp.BotDifficulty = difficulty;
+            MarkLobbyDirtyAndBroadcast();
+            return true;
+        }
+        return false;
     }
 
     public bool RemoveLastBot()
@@ -296,6 +315,7 @@ public sealed class HostServer : IDisposable
                 Ready = true,
                 IsHost = false,
                 IsBot = true,
+                BotDifficulty = bp.BotDifficulty,
                 PingMs = 0
             });
         }
@@ -348,7 +368,8 @@ public sealed class HostServer : IDisposable
             Name = p.Name,
             CharacterIndex = p.CharacterIndex,
             Team = p.Team,
-            IsBot = p.IsBot
+            IsBot = p.IsBot,
+            BotDifficulty = p.IsBot ? p.BotDifficulty : null
         }), startWithCountdown: startWithCountdown);
 
         MatchRunning = true;

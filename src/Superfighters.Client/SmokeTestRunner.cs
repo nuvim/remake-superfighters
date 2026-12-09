@@ -240,7 +240,7 @@ public static class SmokeTestRunner
 
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
-        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.2");
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.3");
 
         try
         {
@@ -912,6 +912,95 @@ public static class SmokeTestRunner
             {
                 try { if (Directory.Exists(tmpSvgMod)) Directory.Delete(tmpSvgMod, true); } catch { }
             }
+            // Scene 23-25 (v0.6.3): Classic 2011 8-slot VS organizer, 12-stage Stage Mode, & per-bot Multiplayer Lobby
+            var stOrgVs = new MenuState
+            {
+                PlayerName = "Luiz",
+                LocalMode = LocalSetupMode.Versus,
+                LocalHumanCount = 2,
+                SelectedMapId = "policestation",
+                RoundsToWin = 5,
+                BotDifficulty = BotDifficultyPreset.Hard,
+                GiveDefaultStartLoadout = true
+            };
+            stOrgVs.SyncLocalSlotsWithHumanCount();
+            stOrgVs.LocalSlots[0].CharacterIndex = 1; stOrgVs.LocalSlots[0].Team = 1;
+            stOrgVs.LocalSlots[1].CharacterIndex = 0; stOrgVs.LocalSlots[1].Team = 1; // ? Random
+            stOrgVs.LocalSlots[2].IsActive = true; stOrgVs.LocalSlots[2].IsBot = true; stOrgVs.LocalSlots[2].CharacterIndex = 3; stOrgVs.LocalSlots[2].Team = 2; stOrgVs.LocalSlots[2].Difficulty = BotDifficultyPreset.Easy;
+            stOrgVs.LocalSlots[3].IsActive = true; stOrgVs.LocalSlots[3].IsBot = true; stOrgVs.LocalSlots[3].CharacterIndex = 6; stOrgVs.LocalSlots[3].Team = 2; stOrgVs.LocalSlots[3].Difficulty = BotDifficultyPreset.Hard;
+            stOrgVs.LocalSlots[4].IsActive = true; stOrgVs.LocalSlots[4].IsBot = true; stOrgVs.LocalSlots[4].CharacterIndex = 8; stOrgVs.LocalSlots[4].Team = 0; stOrgVs.LocalSlots[4].Difficulty = BotDifficultyPreset.Insane;
+            CaptureMenu("audit_v063_organizer_vs.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.3, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawLocalSetup(stOrgVs, sw, sh,
+                    classicFlashControls: true,
+                    onStartLocal: () => { }, onBack: () => { },
+                    getMapPreview: mid => content.Maps.TryGetValue(mid, out var md) ? menuRenderer.GetOrLoadMapPreview(md) : null,
+                    inputMgr: auditInput,
+                    hasLiveBackdrop: true,
+                    muted: false, onToggleMute: () => { },
+                    onStartStage: _ => { });
+            });
+
+            var stOrgStage = new MenuState
+            {
+                PlayerName = "Luiz",
+                LocalMode = LocalSetupMode.Stage,
+                LocalHumanCount = 2,
+                SelectedStageNumber = 12
+            };
+            stOrgStage.SyncLocalSlotsWithHumanCount();
+            stOrgStage.LocalSlots[0].CharacterIndex = 1;
+            stOrgStage.LocalSlots[1].CharacterIndex = 2;
+            for (int cl = 1; cl <= 5; cl++) stOrgStage.ClearedStages.Add(cl);
+            CaptureMenu("audit_v063_organizer_stage.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.35, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawLocalSetup(stOrgStage, sw, sh,
+                    classicFlashControls: true,
+                    onStartLocal: () => { }, onBack: () => { },
+                    getMapPreview: mid => content.Maps.TryGetValue(mid, out var md) ? menuRenderer.GetOrLoadMapPreview(md) : null,
+                    inputMgr: auditInput,
+                    hasLiveBackdrop: true,
+                    muted: false, onToggleMute: () => { },
+                    onStartStage: _ => { });
+            });
+
+            var lobbyV063 = new LobbyStateSnapshot
+            {
+                RoomName = "Arena dos Amigos",
+                MapId = "rooftops",
+                RoundsToWin = 5,
+                GiveDefaultStartLoadout = true,
+                BotDifficulty = BotDifficultyPreset.Normal
+            };
+            lobbyV063.Players.Add(new LobbyPlayerInfo { PlayerId = 0, Name = "Luiz", CharacterIndex = 1, Team = 1, Ready = true, IsHost = true, PingMs = 0 });
+            lobbyV063.Players.Add(new LobbyPlayerInfo { PlayerId = 1, Name = "João Kauê", CharacterIndex = 2, Team = 1, Ready = true, PingMs = 24 });
+            lobbyV063.Players.Add(new LobbyPlayerInfo { PlayerId = 2, Name = "Bot 1", CharacterIndex = 3, Team = 2, Ready = true, IsBot = true, BotDifficulty = BotDifficultyPreset.Easy });
+            lobbyV063.Players.Add(new LobbyPlayerInfo { PlayerId = 3, Name = "Bot 2", CharacterIndex = 6, Team = 2, Ready = true, IsBot = true, BotDifficulty = BotDifficultyPreset.Hard });
+            lobbyV063.Players.Add(new LobbyPlayerInfo { PlayerId = 4, Name = "Bot 3", CharacterIndex = 8, Team = 0, Ready = true, IsBot = true, BotDifficulty = BotDifficultyPreset.Insane });
+            CaptureMenu("audit_v063_lobby_bots.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.45, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawLobby(stLobby, sw, sh, lobbyV063,
+                    isHost: true, myPlayerId: 0, hostPort: 7777,
+                    onUpdateMySlot: (_, _, _) => { },
+                    onChangeRounds: _ => { },
+                    onStartMatch: () => { },
+                    onLeave: () => { },
+                    onChangeRoomName: _ => { },
+                    onChangeMap: _ => { },
+                    onAddBot: () => { },
+                    onRemoveBot: () => { },
+                    onCopyIp: _ => { },
+                    onToggleStartLoadout: _ => { },
+                    onChangeBotDifficulty: _ => { },
+                    hasLiveBackdrop: true,
+                    connectedGamepads: 1, activeBrand: GamepadBrand.PlayStation,
+                    muted: false, onToggleMute: () => { },
+                    onUpdateBotSlot: (_, _, _, _) => { },
+                    onRemoveBotById: _ => { });
+            });
         }
         finally
         {

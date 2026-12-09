@@ -94,6 +94,8 @@ public sealed class CombatBotDriver : IBotController
                 continue;
             }
 
+            BotDifficultyPreset botDiff = p.BotDifficulty ?? _difficulty;
+
             if (!_brains.TryGetValue(p.PlayerNr, out var brain))
             {
                 ulong botSeed = _baseSeed ^ ((ulong)(p.PlayerNr + 1) * 0x9E3779B97F4A7C15UL);
@@ -103,11 +105,11 @@ public sealed class CombatBotDriver : IBotController
                     LastY = p.PosY,
                     ReplanTimer = i % 4 // Stagger initial replans across ticks
                 };
-                brain.RandomizeStyle(_difficulty);
+                brain.RandomizeStyle(botDiff);
                 _brains[p.PlayerNr] = brain;
             }
 
-            var buttons = DecideButtons(sim, _grid!, p, brain, _difficulty);
+            var buttons = DecideButtons(sim, _grid!, p, brain, botDiff);
             frames[i] = new InputFrame(sim.Tick, p.PlayerNr, buttons);
         }
 

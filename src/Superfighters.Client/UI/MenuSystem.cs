@@ -22,6 +22,23 @@ public enum AppScreen
     ClientMatch
 }
 
+public enum LocalSetupMode
+{
+    Versus = 0,
+    Stage = 1
+}
+
+public sealed class LocalFighterSlot
+{
+    public bool IsActive { get; set; }
+    public bool IsBot { get; set; }
+    /// <summary>0 = Random (? ALEATÓRIO), 1..255 = specific character ID.</summary>
+    public int CharacterIndex { get; set; } = 1;
+    /// <summary>0 = SOLO (FFA), 1..4 = Team 1..4.</summary>
+    public int Team { get; set; }
+    public BotDifficultyPreset Difficulty { get; set; } = BotDifficultyPreset.Normal;
+}
+
 public sealed class MenuState
 {
     public AppScreen Screen { get; set; } = AppScreen.MainMenu;
@@ -31,7 +48,7 @@ public sealed class MenuState
     public int Player2Char { get; set; } = 2;
     public int Player3Char { get; set; } = 3;
     public int Player4Char { get; set; } = 4;
-    /// <summary>1..4 human players on the same PC (1 = Solo vs Bot, 2 = 1v1, 3-4 = Couch Multiplayer with gamepads).</summary>
+    /// <summary>1..4 human players on the same PC (1 = Solo vs Bots, 2 = 1v1/Co-op, 3-4 = Couch Multiplayer with gamepads).</summary>
     public int LocalHumanCount { get; set; } = 2;
     public bool LocalVsBot
     {
@@ -40,6 +57,70 @@ public sealed class MenuState
     }
     public int LocalExtraBots { get; set; }
     public BotDifficultyPreset BotDifficulty { get; set; } = BotDifficultyPreset.Normal;
+    public LocalSetupMode LocalMode { get; set; } = LocalSetupMode.Versus;
+    public int SelectedStageNumber { get; set; } = 1;
+    public HashSet<int> ClearedStages { get; } = new();
+    public LocalFighterSlot[] LocalSlots { get; } = CreateDefaultLocalSlots();
+
+    public static LocalFighterSlot[] CreateDefaultLocalSlots() => new[]
+    {
+        new LocalFighterSlot { IsActive = true, IsBot = false, CharacterIndex = 1, Team = 1, Difficulty = BotDifficultyPreset.Normal },
+        new LocalFighterSlot { IsActive = true, IsBot = false, CharacterIndex = 2, Team = 2, Difficulty = BotDifficultyPreset.Normal },
+        new LocalFighterSlot { IsActive = false, IsBot = true, CharacterIndex = 3, Team = 0, Difficulty = BotDifficultyPreset.Normal },
+        new LocalFighterSlot { IsActive = false, IsBot = true, CharacterIndex = 4, Team = 0, Difficulty = BotDifficultyPreset.Normal },
+        new LocalFighterSlot { IsActive = false, IsBot = true, CharacterIndex = 5, Team = 0, Difficulty = BotDifficultyPreset.Normal },
+        new LocalFighterSlot { IsActive = false, IsBot = true, CharacterIndex = 6, Team = 0, Difficulty = BotDifficultyPreset.Normal },
+        new LocalFighterSlot { IsActive = false, IsBot = true, CharacterIndex = 7, Team = 0, Difficulty = BotDifficultyPreset.Normal },
+        new LocalFighterSlot { IsActive = false, IsBot = true, CharacterIndex = 8, Team = 0, Difficulty = BotDifficultyPreset.Normal }
+    };
+
+    /// <summary>
+    /// Synchronizes slots 0..(LocalHumanCount-1) as active human fighters and remaining slots as bots/empty [+],
+    /// keeping individual bot difficulty, team, and character customizations intact.
+    /// </summary>
+    public void SyncLocalSlotsWithHumanCount()
+    {
+        LocalHumanCount = Math.Clamp(LocalHumanCount, 1, 4);
+        for (int i = 0; i < LocalSlots.Length; i++)
+        {
+            if (i < LocalHumanCount)
+            {
+                LocalSlots[i].IsActive = true;
+                LocalSlots[i].IsBot = false;
+            }
+            else
+            {
+                LocalSlots[i].IsBot = true;
+            }
+        }
+
+        // In 1P mode, guarantee at least 1 opponent bot active so the player can start immediately
+        if (LocalHumanCount == 1 && CountActiveLocalSlots() < 2)
+        {
+            LocalSlots[1].IsActive = true;
+            LocalSlots[1].IsBot = true;
+            if (LocalSlots[1].Team == LocalSlots[0].Team && LocalSlots[0].Team != 0)
+                LocalSlots[1].Team = LocalSlots[0].Team == 1 ? 2 : 1;
+        }
+
+        SyncLegacyPlayerChars();
+    }
+
+    public void SyncLegacyPlayerChars()
+    {
+        if (LocalSlots[0].CharacterIndex > 0) Player1Char = LocalSlots[0].CharacterIndex;
+        if (LocalSlots[1].CharacterIndex > 0) Player2Char = LocalSlots[1].CharacterIndex;
+        if (LocalSlots[2].CharacterIndex > 0) Player3Char = LocalSlots[2].CharacterIndex;
+        if (LocalSlots[3].CharacterIndex > 0) Player4Char = LocalSlots[3].CharacterIndex;
+    }
+
+    public int CountActiveLocalSlots()
+    {
+        int count = 0;
+        for (int i = 0; i < LocalSlots.Length; i++)
+            if (LocalSlots[i].IsActive) count++;
+        return count;
+    }
     public string SelectedMapId { get; set; } = "storage";
     public int LocalTeam { get; set; }
     public int RoundsToWin { get; set; } = 5;
@@ -72,7 +153,7 @@ public sealed class MenuState
 /// </summary>
 public sealed partial class MenuSystem
 {
-    public const string DisplayVersion = "v0.6.2";
+    public const string DisplayVersion = "v0.6.3";
 
     // Authentic 2011 Noir Arcade color tokens
     private static readonly Color BgDark = new(6, 7, 10, 255);
@@ -88,7 +169,7 @@ public sealed partial class MenuSystem
 
     private static readonly string[] MainMenuDescriptions =
     {
-        "Até 4 jogadores no mesmo PC (teclado + controles) ou contra a nova IA PathGrid.",
+        "Organizador clássico de 8 slots (VS com dificuldade por bot + Stage Mode 12 fases co-op 1-4P).",
         "Crie uma sala autoritativa 24 Hz via LAN, Radmin VPN ou IP direto com até 8 lutadores.",
         "Conecte em salas detectadas automaticamente na LAN / Radmin VPN ou por IP:Porta.",
         "Arena livre para testar todas as 18 armas, barris explosivos e caixas (TAB / B / C).",
@@ -115,8 +196,11 @@ public sealed partial class MenuSystem
 
     public int ComputeMainRailWidth(int screenWidth) => Math.Clamp((int)(screenWidth * 0.30f), 288, 360);
 
-    public string GetCharName(int idx) =>
-        _content.Characters.TryGetValue(idx, out var c) ? c.Name : $"Fighter {idx}";
+    public string GetCharName(int idx)
+    {
+        if (idx <= 0) return "ALEATÓRIO";
+        return _content.Characters.TryGetValue(idx, out var c) ? c.Name : $"Fighter {idx}";
+    }
 
     public int CycleCharacter(int currentId, int delta)
     {
@@ -126,6 +210,16 @@ public sealed partial class MenuSystem
         if (pos < 0) pos = 0;
         pos = (pos + delta % ids.Length + ids.Length) % ids.Length;
         return ids[pos];
+    }
+
+    public int CycleCharacterWithRandom(int currentId, int delta)
+    {
+        int[] ids = _content.GetSortedCharacterIds();
+        int total = ids.Length + 1; // index 0 = Random (0), 1..ids.Length = ids[pos-1]
+        int pos = currentId <= 0 ? 0 : (Array.IndexOf(ids, currentId) + 1);
+        if (pos < 0) pos = 0;
+        pos = (pos + delta % total + total) % total;
+        return pos == 0 ? 0 : ids[pos - 1];
     }
 
     private string GetCharacterPositionTag(int currentId)
@@ -301,7 +395,7 @@ public sealed partial class MenuSystem
 
         var itemList = new List<(string Title, string Tag, bool Primary, bool Danger, Action Handler, int DescIdx)>
         {
-            ("JOGAR LOCAL", "1-4P / BOTS", true, false, onLocal, 0),
+            ("JOGAR LOCAL", "VS / STAGE", true, false, onLocal, 0),
             ("CRIAR SALA", "HOST", false, false, onHost, 1),
             ("ENTRAR NA SALA", "LAN / IP", false, false, onJoin, 2),
             ("PRÁTICA / SANDBOX", "ARMAS", false, false, onSandbox, 3),
@@ -432,346 +526,12 @@ public sealed partial class MenuSystem
         DrawNoirFooter(sw, sh,
             connectedGamepads > 0
                 ? $"Stick/D-Pad Navegar  •  {GamepadMath.GetGlyph(activeBrand, "South")} Confirmar  •  [R] Trocar Arena Demo"
-                : "Setas/Mouse Navegar  •  ENTER Confirmar  •  1-5 Atalhos  •  R Trocar Arena",
+                : "Setas/Mouse Navegar  •  ENTER Confirmar  •  1-6 Atalhos  •  R Trocar Arena",
             connectedGamepads, activeBrand);
         DrawStatusBanner(st, sw, sh);
     }
 
-    // =========================================================================
-    //  2. LOCAL SETUP (1–4P / vs BOTS) — Live 2011 Animated Fighter Portraits!
-    // =========================================================================
-    public void DrawLocalSetup(
-        MenuState st,
-        int sw,
-        int sh,
-        bool classicFlashControls,
-        Action onStartLocal,
-        Action onBack,
-        MenuNavInput nav = default,
-        Func<string, Texture2D?>? getMapPreview = null,
-        InputManager? inputMgr = null,
-        bool hasLiveBackdrop = false,
-        bool muted = false,
-        Action? onToggleMute = null)
-    {
-        if (!hasLiveBackdrop)
-            Raylib.ClearBackground(BgDark);
-
-        int padCount = inputMgr?.ConnectedGamepads.Count ?? 0;
-        var brand = inputMgr?.LastActiveBrand ?? GamepadBrand.Xbox;
-
-        st.LocalHumanCount = Math.Clamp(st.LocalHumanCount, 1, 4);
-        int maxExtraBots = Math.Max(0, 8 - Math.Max(2, st.LocalHumanCount));
-        st.LocalExtraBots = Math.Clamp(st.LocalExtraBots, 0, maxExtraBots);
-
-        // Gamepad row navigation (0=Map, 1=Humans, 2=P1 char, 3=ExtraBots, 4=BotDiff, 5=Rounds, 6=Loadout, 7=Start)
-        if (nav.Up) st.LocalNavIndex = (st.LocalNavIndex + 7) % 8;
-        if (nav.Down) st.LocalNavIndex = (st.LocalNavIndex + 1) % 8;
-        int rowSel = Math.Clamp(st.LocalNavIndex, 0, 7);
-        bool showFocus = inputMgr?.LastInputWasGamepad == true;
-
-        int slide = GetSlideOffsetPx(18);
-        int availH = sh - HeaderHeight - FooterHeight;
-        int pw = Math.Min(sw - 32, 960);
-        int ph = Math.Min(availH - 18, 520);
-        int px = (sw - pw) / 2 + slide;
-        int py = HeaderHeight + Math.Max(8, (availH - ph) / 2);
-
-        DrawNoirPanel(px, py, pw, ph, topRedAccent: true, bgAlpha: 232);
-
-        int pad = 20;
-        int rightW = Math.Clamp((int)(pw * 0.40f), 290, 368);
-        int leftW = pw - pad * 3 - rightW;
-        int lx = px + pad;
-        int rx = lx + leftW + pad;
-        int topY = py + 16;
-
-        // ---- LEFT COLUMN: Humans + Animated Chamfered 2011 Portrait Cards ----
-        UiText.DrawTitle("LUTADORES", lx, topY, 17, ChalkWhite);
-        int totalFighters = Math.Max(2, st.LocalHumanCount) + st.LocalExtraBots;
-        string countBadge = $"TOTAL {totalFighters}/8";
-        int cbw = UiText.Measure(countBadge, 11) + 12;
-        Raylib.DrawRectangle(lx + leftW - cbw, topY + 2, cbw, 18, new Color(28, 34, 44, 240));
-        Raylib.DrawRectangleLines(lx + leftW - cbw, topY + 2, cbw, 18, PanelBorder);
-        UiText.Draw(countBadge, lx + leftW - cbw + 6, topY + 5, 11, AccentGold);
-        Raylib.DrawLine(lx, topY + 25, lx + leftW, topY + 25, new Color(72, 80, 96, 175));
-
-        int ly = topY + 34;
-        if (showFocus && rowSel == 1)
-            Raylib.DrawRectangle(lx - 4, ly - 3, leftW + 8, 36, new Color(245, 186, 48, 28));
-        string humanDesc = st.LocalHumanCount switch
-        {
-            1 => "1P  •  Solo vs Bot",
-            2 => "2P  •  Mesmo PC",
-            3 => "3P  •  Tecl. + Controles",
-            _ => "4P  •  Couch Multiplayer"
-        };
-        UiText.Draw("Humanos:", lx, ly + 7, 14, MutedSteel);
-        UiText.DrawTitle(humanDesc, lx + 78, ly + 6, 15, ChalkWhite, shadow: false);
-        if (DrawButton(new Rectangle(lx + leftW - 86, ly, 38, 30), "-", fontSize: 16) || (rowSel == 1 && nav.Left))
-        {
-            PlayClick();
-            st.LocalHumanCount = Math.Max(1, st.LocalHumanCount - 1);
-        }
-        if (DrawButton(new Rectangle(lx + leftW - 42, ly, 38, 30), "+", fontSize: 16) || (rowSel == 1 && nav.Right))
-        {
-            PlayClick();
-            st.LocalHumanCount = Math.Min(4, st.LocalHumanCount + 1);
-        }
-        ly += 38;
-
-        if (inputMgr != null && st.LocalHumanCount >= 2 && padCount > 0)
-        {
-            string padAssign = inputMgr.SharePad0WithP1 ? "Pad #1 → P1" : "Pad #1 → P2 (1 Tecl. + 1 Pad)";
-            if (DrawButton(new Rectangle(lx, ly, 248, 24), padAssign, primary: !inputMgr.SharePad0WithP1, fontSize: 11))
-            {
-                PlayClick();
-                inputMgr.SharePad0WithP1 = !inputMgr.SharePad0WithP1;
-            }
-            UiText.Draw($"{padCount} controle(s) conectado(s)", lx + 258, ly + 5, 11, AccentGreen);
-            ly += 31;
-        }
-        else
-        {
-            ly += 6;
-        }
-
-        // 2x2 Animated Character Portrait Cards (mirroring Flash Sprite_2145 + images/2141.png!)
-        bool isFfa = st.LocalHumanCount > 2 || st.LocalExtraBots > 0;
-        int cardGap = 12;
-        int cardW = (leftW - cardGap) / 2;
-        int cardH = ph >= 490 ? 112 : 96;
-
-        if (showFocus && rowSel == 2)
-        {
-            if (nav.Left) { PlayClick(); st.Player1Char = CycleCharacter(st.Player1Char, -1); TriggerPortraitPose(0); }
-            if (nav.Right) { PlayClick(); st.Player1Char = CycleCharacter(st.Player1Char, +1); TriggerPortraitPose(0); }
-        }
-
-        int p1c = st.Player1Char;
-        string p1Sub = classicFlashControls ? "Setas + N / M" : "WASD + F / G";
-        if (DrawPortraitPickerCard(lx, ly, cardW, cardH, "PLAYER 1", p1Sub, ref p1c, isFfa ? 0 : 1, poseSlot: 0, focused: showFocus && rowSel == 2, isBot: false))
-            TriggerPortraitPose(0);
-        st.Player1Char = p1c;
-
-        int p2c = st.Player2Char;
-        bool p2IsBot = st.LocalHumanCount == 1;
-        string p2Title = p2IsBot ? "BOT 1" : "PLAYER 2";
-        string p2Sub = p2IsBot ? $"IA {st.BotDifficulty.ToDisplayLabel()}" : (classicFlashControls ? "WASD + 1 / 2" : "Setas + Num");
-        if (DrawPortraitPickerCard(lx + cardW + cardGap, ly, cardW, cardH, p2Title, p2Sub, ref p2c, isFfa ? 0 : 2, poseSlot: 1, focused: false, isBot: p2IsBot))
-            TriggerPortraitPose(1);
-        st.Player2Char = p2c;
-
-        int row2Y = ly + cardH + cardGap;
-        if (st.LocalHumanCount >= 3)
-        {
-            int p3c = st.Player3Char;
-            int pad3 = inputMgr?.GetAssignedGamepadIndex(2) ?? 2;
-            if (DrawPortraitPickerCard(lx, row2Y, cardW, cardH, "PLAYER 3", $"Gamepad #{pad3 + 1}", ref p3c, 0, poseSlot: 2, focused: false, isBot: false))
-                TriggerPortraitPose(2);
-            st.Player3Char = p3c;
-        }
-        else
-        {
-            DrawEmptySlotCard(lx, row2Y, cardW, cardH, "SLOT 3", "Aumente Humanos p/ 3P\nou adicione Bots Extras");
-        }
-
-        if (st.LocalHumanCount >= 4)
-        {
-            int p4c = st.Player4Char;
-            int pad4 = inputMgr?.GetAssignedGamepadIndex(3) ?? 3;
-            if (DrawPortraitPickerCard(lx + cardW + cardGap, row2Y, cardW, cardH, "PLAYER 4", $"Gamepad #{pad4 + 1}", ref p4c, 0, poseSlot: 3, focused: false, isBot: false))
-                TriggerPortraitPose(3);
-            st.Player4Char = p4c;
-        }
-        else
-        {
-            DrawEmptySlotCard(lx + cardW + cardGap, row2Y, cardW, cardH, "SLOT 4", "Suporta até 4 humanos\nno mesmo computador");
-        }
-
-        // Mini preview bar of Extra Bots at bottom of left column
-        int extraPreviewY = row2Y + cardH + 14;
-        if (extraPreviewY + 34 < py + ph - 62)
-        {
-            if (st.LocalExtraBots > 0)
-            {
-                UiText.Draw($"Bots Extras ({st.LocalExtraBots}x {st.BotDifficulty.ToDisplayLabel()}):", lx, extraPreviewY + 9, 12, MutedSteel);
-                int bx0 = lx + 178;
-                for (int b = 0; b < st.LocalExtraBots && bx0 + 28 <= lx + leftW; b++)
-                {
-                    int[] roster = _content.GetSortedCharacterIds();
-                int bChar = roster[(Math.Abs(st.Player2Char) + (st.LocalHumanCount == 1 ? b + 1 : b)) % roster.Length];
-                    DrawFighterPortraitTile(bx0, extraPreviewY, 28, bChar, team: 0);
-                    bx0 += 33;
-                }
-            }
-            else
-            {
-                UiText.Draw(isFfa ? "Modo: Todos contra Todos (FFA)" : "Modo: Duelo 1 vs 1 (Time 1 vs Time 2)", lx, extraPreviewY + 8, 12, MutedSteel);
-            }
-        }
-
-        // ---- RIGHT COLUMN: Map Carousel Preview + Match Rules ----
-        UiText.DrawTitle("ARENA & REGRAS", rx, topY, 17, ChalkWhite);
-        Raylib.DrawLine(rx, topY + 25, rx + rightW, topY + 25, new Color(72, 80, 96, 175));
-
-        int mapH = ph >= 490 ? 156 : 126;
-        var mapRect = new Rectangle(rx, topY + 34, rightW, mapH);
-        if (showFocus && rowSel == 0)
-            Raylib.DrawRectangleLinesEx(new Rectangle(mapRect.X - 3, mapRect.Y - 3, mapRect.Width + 6, mapRect.Height + 6), 2f, AccentGold);
-
-        DrawMapPreviewCard(st.SelectedMapId, mapRect);
-
-        // Dark overlay ribbon at bottom of map card with map name & < > carousel buttons
-        int ribH = 34;
-        int ribY = (int)(mapRect.Y + mapRect.Height - ribH);
-        Raylib.DrawRectangle((int)mapRect.X + 2, ribY, (int)mapRect.Width - 4, ribH - 2, new Color(5, 6, 9, 222));
-        Raylib.DrawLine((int)mapRect.X + 2, ribY, (int)(mapRect.X + mapRect.Width - 2), ribY, new Color(255, 255, 255, 35));
-
-        string mapLabel = GetMapDisplayName(st.SelectedMapId);
-        int mlw = UiText.MeasureTitle(mapLabel, 15);
-        UiText.DrawTitle(mapLabel, (int)(mapRect.X + (mapRect.Width - mlw) * 0.5f), ribY + 8, 15,
-            st.SelectedMapId.Equals("random", StringComparison.OrdinalIgnoreCase) ? AccentGold : ChalkWhite);
-
-        if (_mapIds.Length > 1)
-        {
-            if (DrawButton(new Rectangle(mapRect.X + 6, ribY + 4, 34, 24), "<", fontSize: 14) || (rowSel == 0 && nav.Left))
-            {
-                PlayClick();
-                st.SelectedMapId = CycleMapWithRandom(st.SelectedMapId, -1);
-            }
-            if (DrawButton(new Rectangle(mapRect.X + mapRect.Width - 40, ribY + 4, 34, 24), ">", fontSize: 14) || (rowSel == 0 && nav.Right))
-            {
-                PlayClick();
-                st.SelectedMapId = CycleMapWithRandom(st.SelectedMapId, 1);
-            }
-        }
-
-        // Top-left map counter chip
-        int curMapIdx = st.SelectedMapId.Equals("random", StringComparison.OrdinalIgnoreCase)
-            ? _mapIds.Length + 1
-            : Math.Max(1, Array.FindIndex(_mapIds, m => m.Equals(st.SelectedMapId, StringComparison.OrdinalIgnoreCase)) + 1);
-        string chipTxt = $"{curMapIdx}/{_mapIds.Length + (_mapIds.Length > 1 ? 1 : 0)}";
-        Raylib.DrawRectangle((int)mapRect.X + 6, (int)mapRect.Y + 6, 36, 17, new Color(5, 6, 9, 210));
-        UiText.Draw(chipTxt, (int)mapRect.X + 12, (int)mapRect.Y + 9, 10, AccentGold);
-
-        // Match rule rows
-        int ry = (int)(mapRect.Y + mapRect.Height) + 14;
-        int rowStep = ph >= 490 ? 40 : 35;
-
-        // Extra bots
-        if (showFocus && rowSel == 3) Raylib.DrawRectangle(rx - 4, ry - 2, rightW + 8, 34, new Color(245, 186, 48, 28));
-        UiText.Draw($"Bots Extras:  {st.LocalExtraBots}", rx, ry + 7, 14, ChalkWhite);
-        if (DrawButton(new Rectangle(rx + rightW - 86, ry, 38, 29), "-", fontSize: 15) || (rowSel == 3 && nav.Left)) { PlayClick(); st.LocalExtraBots = Math.Max(0, st.LocalExtraBots - 1); }
-        if (DrawButton(new Rectangle(rx + rightW - 42, ry, 38, 29), "+", fontSize: 15) || (rowSel == 3 && nav.Right)) { PlayClick(); st.LocalExtraBots = Math.Min(maxExtraBots, st.LocalExtraBots + 1); }
-        ry += rowStep;
-
-        // Bot difficulty
-        if (showFocus && rowSel == 4) Raylib.DrawRectangle(rx - 4, ry - 2, rightW + 8, 34, new Color(245, 186, 48, 28));
-        UiText.Draw("Dificuldade IA:", rx, ry + 7, 14, ChalkWhite);
-        if (DrawButton(new Rectangle(rx + rightW - 154, ry, 150, 29), st.BotDifficulty.ToDisplayLabel(), primary: st.BotDifficulty >= BotDifficultyPreset.Hard, fontSize: 12) || (rowSel == 4 && (nav.Right || nav.Confirm)))
-        {
-            PlayClick();
-            st.BotDifficulty = (BotDifficultyPreset)(((int)st.BotDifficulty + 1) % 4);
-        }
-        else if (rowSel == 4 && nav.Left)
-        {
-            PlayClick();
-            st.BotDifficulty = (BotDifficultyPreset)(((int)st.BotDifficulty + 3) % 4);
-        }
-        ry += rowStep;
-
-        // Rounds to win
-        if (showFocus && rowSel == 5) Raylib.DrawRectangle(rx - 4, ry - 2, rightW + 8, 34, new Color(245, 186, 48, 28));
-        UiText.Draw($"Rounds (FT):  {st.RoundsToWin}", rx, ry + 7, 14, ChalkWhite);
-        if (DrawButton(new Rectangle(rx + rightW - 86, ry, 38, 29), "-", fontSize: 15) || (rowSel == 5 && nav.Left)) { PlayClick(); st.RoundsToWin = Math.Max(1, st.RoundsToWin - 1); }
-        if (DrawButton(new Rectangle(rx + rightW - 42, ry, 38, 29), "+", fontSize: 15) || (rowSel == 5 && nav.Right)) { PlayClick(); st.RoundsToWin = Math.Min(15, st.RoundsToWin + 1); }
-        ry += rowStep;
-
-        // Starter loadout toggle
-        if (showFocus && rowSel == 6) Raylib.DrawRectangle(rx - 4, ry - 2, rightW + 8, 34, new Color(245, 186, 48, 28));
-        UiText.Draw("Equip. inicial:", rx, ry + 7, 14, ChalkWhite);
-        string loadoutTxt = st.GiveDefaultStartLoadout ? "PISTOLA + 3 GRAN." : "SEM ARMAS";
-        if (DrawButton(new Rectangle(rx + rightW - 154, ry, 150, 29), loadoutTxt, primary: st.GiveDefaultStartLoadout, fontSize: 11) || (rowSel == 6 && (nav.Left || nav.Right || nav.Confirm)))
-        {
-            PlayClick();
-            st.GiveDefaultStartLoadout = !st.GiveDefaultStartLoadout;
-        }
-
-        // ---- BOTTOM ACTION BAR ----
-        int botY = py + ph - 54;
-        Raylib.DrawLine(px + 16, botY - 9, px + pw - 16, botY - 9, new Color(64, 72, 86, 175));
-        int actW = Math.Min(360, (pw - 56) / 2);
-        bool startTrigger = Raylib.IsKeyPressed(KeyboardKey.Enter) || (nav.Confirm && rowSel == 7) || nav.Pause;
-        if (DrawButton(new Rectangle(px + 20, botY, actW, 40), "INICIAR PARTIDA", primary: true, fontSize: 16, focused: showFocus && rowSel == 7) || startTrigger)
-        {
-            PlayClick();
-            onStartLocal();
-        }
-        if (DrawButton(new Rectangle(px + pw - actW - 20, botY, actW, 40), "VOLTAR (ESC)", fontSize: 15) || Raylib.IsKeyPressed(KeyboardKey.Escape) || nav.Cancel)
-        {
-            PlayClick(true);
-            onBack();
-        }
-
-        DrawNoirHeader(st, sw, "PARTIDA LOCAL (1-4P / BOTS)", padCount, brand, muted, onToggleMute);
-        DrawNoirFooter(sw, sh, "Dica: clique em < > nos retratos para ver os lutadores em ação  •  ENTER Iniciar  •  ESC Voltar", padCount, brand);
-        DrawStatusBanner(st, sw, sh);
-    }
-
-    private bool DrawPortraitPickerCard(
-        int x, int y, int w, int h,
-        string slotLabel, string subHint,
-        ref int charIdx, int team, int poseSlot, bool focused, bool isBot)
-    {
-        bool changed = false;
-        Color bg = focused ? new Color(24, 28, 38, 245) : new Color(14, 17, 23, 238);
-        Raylib.DrawRectangle(x, y, w, h, bg);
-        Raylib.DrawRectangleLinesEx(new Rectangle(x, y, w, h), focused ? 2f : 1f, focused ? AccentGold : PanelBorder);
-        Raylib.DrawRectangle(x, y, 3, h, isBot ? AccentCyan : GetTeamTileColor(team));
-
-        int pSize = Math.Clamp(h - 20, 52, 74);
-        int px = x + 11;
-        int py = y + (h - pSize) / 2;
-        DrawFighterPortraitTile(px, py, pSize, charIdx, team, poseSlot, highlighted: focused);
-
-        int tx = px + pSize + 11;
-        int tw = w - (tx - x) - 10;
-        UiText.Draw(slotLabel, tx, y + 10, 11, isBot ? AccentCyan : AccentGold);
-        string name = GetCharName(charIdx).ToUpperInvariant();
-        UiText.DrawTitle(name, tx, y + 25, h >= 105 ? 17 : 15, ChalkWhite, shadow: false);
-        UiText.Draw(subHint, tx, y + (h >= 105 ? 47 : 43), 11, MutedSteel);
-
-        int btnY = y + h - 32;
-        int btnW = Math.Clamp((tw - 6) / 2, 28, 44);
-        if (DrawButton(new Rectangle(tx, btnY, btnW, 24), "<", fontSize: 13))
-        {
-            PlayClick();
-            charIdx = CycleCharacter(charIdx, -1);
-            changed = true;
-        }
-        if (DrawButton(new Rectangle(tx + btnW + 6, btnY, btnW, 24), ">", fontSize: 13))
-        {
-            PlayClick();
-            charIdx = CycleCharacter(charIdx, +1);
-            changed = true;
-        }
-        UiText.Draw(GetCharacterPositionTag(charIdx), tx + btnW * 2 + 12, btnY + 6, 10, MutedSteel);
-        return changed;
-    }
-
-    private static void DrawEmptySlotCard(int x, int y, int w, int h, string title, string note)
-    {
-        Raylib.DrawRectangle(x, y, w, h, new Color(10, 12, 16, 155));
-        Raylib.DrawRectangleLines(x, y, w, h, new Color(48, 54, 66, 150));
-        UiText.Draw(title, x + 14, y + 14, 11, new Color(96, 104, 118, 210));
-        int ly = y + 36;
-        foreach (string line in note.Split('\n'))
-        {
-            UiText.Draw(line, x + 14, ly, 11, new Color(110, 118, 132, 185));
-            ly += 16;
-        }
-    }
+    // DrawLocalSetup (Classic 2011 8-slot VS + 12-stage Stage Mode organizer) lives in MenuSystem.LocalSetup.cs
 
     // =========================================================================
     //  3. JOIN BROWSER (LAN / Radmin VPN / Direct IP)
@@ -954,7 +714,9 @@ public sealed partial class MenuSystem
         int connectedGamepads = 0,
         GamepadBrand activeBrand = GamepadBrand.Xbox,
         bool muted = false,
-        Action? onToggleMute = null)
+        Action? onToggleMute = null,
+        Action<int, int, int, BotDifficultyPreset>? onUpdateBotSlot = null,
+        Action<int>? onRemoveBotById = null)
     {
         if (!hasLiveBackdrop)
             Raylib.ClearBackground(BgDark);
@@ -989,7 +751,7 @@ public sealed partial class MenuSystem
         int availH = sh - HeaderHeight - FooterHeight;
         int pw = Math.Min(sw - 32, 920);
         int topH = 104;
-        int listH = Math.Min(276, Math.Max(238, availH - topH - 96));
+        int listH = Math.Min(292, Math.Max(246, availH - topH - 96));
         int totalH = topH + 10 + listH + 12 + 52;
         int px = (sw - pw) / 2 + slide;
         int py = HeaderHeight + Math.Max(8, (availH - totalH) / 2);
@@ -1096,8 +858,8 @@ public sealed partial class MenuSystem
             bool hasBots = lobby.Players.Any(p => p.IsBot);
             if (onChangeBotDifficulty != null)
             {
-                string iaLbl = $"IA: {lobby.BotDifficulty.ToDisplayLabel()}";
-                if (DrawButton(new Rectangle(px + pw - 356, ly + 6, 146, 26), iaLbl, primary: lobby.BotDifficulty >= BotDifficultyPreset.Hard, fontSize: 11))
+                string iaLbl = $"IA PADRÃO: {GetBotDifficultyShortLabel(lobby.BotDifficulty)}";
+                if (DrawButton(new Rectangle(px + pw - 372, ly + 6, 162, 26), iaLbl, primary: lobby.BotDifficulty >= BotDifficultyPreset.Hard, fontSize: 11))
                 {
                     PlayClick();
                     onChangeBotDifficulty((BotDifficultyPreset)(((int)lobby.BotDifficulty + 1) % 4));
@@ -1116,18 +878,21 @@ public sealed partial class MenuSystem
         }
         Raylib.DrawLine(px + 14, ly + 37, px + pw - 14, ly + 37, new Color(64, 72, 86, 175));
 
-        int rowH = Math.Clamp((listH - 46) / NetConfig.MaxPlayers, 24, 29);
+        int rowH = Math.Clamp((listH - 46) / NetConfig.MaxPlayers, 25, 30);
         int rowY = ly + 42;
         for (int i = 0; i < lobby.Players.Count && i < NetConfig.MaxPlayers; i++)
         {
             var p = lobby.Players[i];
             bool isMe = p.PlayerId == myPlayerId;
+            bool canEditBot = isHost && p.IsBot && onUpdateBotSlot != null;
             Color rowBg = isMe
                 ? new Color(34, 42, 56, 240)
-                : (p.IsBot ? new Color(16, 24, 24, 220) : new Color(14, 17, 23, 220));
+                : (p.IsBot ? new Color(16, 24, 26, 224) : new Color(14, 17, 23, 220));
             Raylib.DrawRectangle(px + 14, rowY, pw - 28, rowH - 2, rowBg);
             if (isMe)
                 Raylib.DrawRectangle(px + 14, rowY, 3, rowH - 2, AccentGold);
+            else if (p.IsBot)
+                Raylib.DrawRectangle(px + 14, rowY, 3, rowH - 2, GetBotDifficultyColor(p.BotDifficulty));
 
             // Live animated mini chamfered portrait tile (color-coded by team!)
             int miniSize = rowH - 4;
@@ -1135,21 +900,97 @@ public sealed partial class MenuSystem
 
             string role = p.IsHost ? "[HOST]" : p.IsBot ? "[BOT]" : $"#{p.PlayerId}";
             Color nameCol = isMe ? AccentGold : (p.IsBot ? new Color(148, 232, 192, 255) : ChalkWhite);
-            int textY = rowY + (rowH - 15) / 2;
-            UiText.Draw($"{role} {p.Name}", px + 32 + miniSize, textY, 13, nameCol);
-            UiText.Draw(GetCharName(p.CharacterIndex).ToUpperInvariant(), px + 320, textY, 12, AccentCyan);
+            int textY = rowY + (rowH - 14) / 2;
+            string nameDisplay = $"{role} {p.Name}";
+            if (nameDisplay.Length > 22) nameDisplay = nameDisplay[..22];
+            UiText.Draw(nameDisplay, px + 32 + miniSize, textY, 13, nameCol);
 
-            // Team pill
+            // Character column (editable < > for Host Bots!)
+            int charColX = px + 266;
+            string charLabel = GetCharName(p.CharacterIndex).ToUpperInvariant();
+            if (charLabel.Length > 14) charLabel = charLabel[..14];
+            if (canEditBot)
+            {
+                int btnH = rowH - 6;
+                int btnY = rowY + 2;
+                if (DrawButton(new Rectangle(charColX, btnY, 22, btnH), "<", fontSize: 11))
+                {
+                    PlayClick();
+                    onUpdateBotSlot!(p.PlayerId, CycleCharacter(p.CharacterIndex, -1), p.Team, p.BotDifficulty);
+                }
+                int cnw = UiText.Measure(charLabel, 12);
+                UiText.Draw(charLabel, charColX + 24 + (142 - cnw) / 2, textY, 12, AccentCyan);
+                if (DrawButton(new Rectangle(charColX + 168, btnY, 22, btnH), ">", fontSize: 11))
+                {
+                    PlayClick();
+                    onUpdateBotSlot!(p.PlayerId, CycleCharacter(p.CharacterIndex, +1), p.Team, p.BotDifficulty);
+                }
+            }
+            else
+            {
+                UiText.Draw(charLabel, charColX + 4, textY, 12, AccentCyan);
+            }
+
+            // Team pill (clickable for Host Bots!)
             string teamStr = p.Team == 0 ? "SOLO" : $"TIME {p.Team}";
             Color tCol = GetTeamTileColor(p.Team);
-            Raylib.DrawRectangle(px + 485, rowY + 3, 66, rowH - 8, new Color((byte)(tCol.R / 2), (byte)(tCol.G / 2), (byte)(tCol.B / 2), (byte)210));
-            Raylib.DrawRectangleLines(px + 485, rowY + 3, 66, rowH - 8, tCol);
-            int tsw = UiText.Measure(teamStr, 10);
-            UiText.Draw(teamStr, px + 485 + (66 - tsw) / 2, rowY + (rowH - 12) / 2, 10, ChalkWhite);
+            var teamRect = new Rectangle(px + 474, rowY + 2, 74, rowH - 6);
+            if (DrawPillButton(teamRect, teamStr, tCol, fontSize: 10, clickable: canEditBot))
+            {
+                PlayClick();
+                onUpdateBotSlot!(p.PlayerId, p.CharacterIndex, (p.Team + 1) % 5, p.BotDifficulty);
+            }
 
-            UiText.Draw(p.IsBot ? "PathGrid IA" : $"{p.PingMs} ms", px + 590, textY, 12, MutedSteel);
-            UiText.DrawTitle(p.Ready ? "PRONTO" : "AGUARDANDO", px + pw - 132, textY, 12, p.Ready ? AccentGreen : AccentGold, shadow: false);
+            // Per-Bot Difficulty pill (clickable for Host, synced read-only badge for Clients!) or Ping for humans
+            if (p.IsBot)
+            {
+                string diffStr = $"IA: {GetBotDifficultyShortLabel(p.BotDifficulty)}";
+                Color dCol = GetBotDifficultyColor(p.BotDifficulty);
+                var diffRect = new Rectangle(px + 562, rowY + 2, 114, rowH - 6);
+                if (DrawPillButton(diffRect, diffStr, dCol, fontSize: 10, clickable: canEditBot))
+                {
+                    PlayClick();
+                    var nextDiff = (BotDifficultyPreset)(((int)p.BotDifficulty + 1) % 4);
+                    onUpdateBotSlot!(p.PlayerId, p.CharacterIndex, p.Team, nextDiff);
+                }
+            }
+            else
+            {
+                UiText.Draw($"{p.PingMs} ms", px + 568, textY, 12, MutedSteel);
+            }
+
+            // Ready status + individual [×] remove button for Host Bots
+            if (isHost && p.IsBot && onRemoveBotById != null)
+            {
+                UiText.DrawTitle("PRONTO", px + pw - 144, textY, 12, AccentGreen, shadow: false);
+                if (DrawButton(new Rectangle(px + pw - 44, rowY + 2, 26, rowH - 6), "×", danger: true, fontSize: 13))
+                {
+                    PlayClick(true);
+                    onRemoveBotById(p.PlayerId);
+                }
+            }
+            else
+            {
+                UiText.DrawTitle(p.Ready ? "PRONTO" : "AGUARDANDO", px + pw - 134, textY, 12, p.Ready ? AccentGreen : AccentGold, shadow: false);
+            }
             rowY += rowH;
+        }
+
+        // Classic 2011 inline [ + ] empty-slot bot button when Host has open slots
+        if (isHost && onAddBot != null && lobby.Players.Count < NetConfig.MaxPlayers && rowY + rowH - 2 <= ly + listH - 4)
+        {
+            var addRowRect = new Rectangle(px + 14, rowY + 1, pw - 28, rowH - 3);
+            bool hovAdd = Raylib.CheckCollisionPointRec(Raylib.GetMousePosition(), addRowRect);
+            Raylib.DrawRectangleRec(addRowRect, hovAdd ? new Color(24, 34, 30, 225) : new Color(10, 13, 18, 175));
+            Raylib.DrawRectangleLinesEx(addRowRect, 1f, hovAdd ? AccentGold : new Color(56, 66, 80, 170));
+            string addTxt = $"+   ADICIONAR BOT NESTE SLOT   (IA PADRÃO: {GetBotDifficultyShortLabel(lobby.BotDifficulty)}  •  clique no bot para editar individualmente)";
+            int atw = UiText.Measure(addTxt, 11);
+            UiText.Draw(addTxt, (int)(addRowRect.X + (addRowRect.Width - atw) * 0.5f), (int)addRowRect.Y + (rowH - 15) / 2, 11, hovAdd ? AccentGold : MutedSteel);
+            if (hovAdd && Raylib.IsMouseButtonPressed(MouseButton.Left))
+            {
+                PlayClick();
+                onAddBot();
+            }
         }
 
         // ---- BOTTOM PERSONAL FIGHTER BAR (w/ enlarged animated portrait!) ----

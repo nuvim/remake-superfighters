@@ -234,6 +234,15 @@ var menuState = new MenuState();
 if (!content.Maps.ContainsKey(menuState.SelectedMapId) && content.Maps.Count > 0)
     menuState.SelectedMapId = content.Maps.Keys.First();
 
+string stageProgressPath = Path.Combine(
+    Path.GetDirectoryName(paths.ConfigPath) ?? AppContext.BaseDirectory,
+    "stage_progress.json");
+var loadedStageProgress = StageProgressStore.Load(stageProgressPath);
+foreach (int clearedStage in loadedStageProgress.ClearedStages)
+    menuState.ClearedStages.Add(clearedStage);
+menuState.SelectedStageNumber = loadedStageProgress.LastSelectedStage;
+menuState.SyncLocalSlotsWithHumanCount();
+
 var menuUi = new MenuSystem(content, groupKey => audio.PlayGroup(groupKey));
 menuUi.AttachRenderer(renderer);
 var menuDemo = new MenuDemoController(content) { Enabled = inputMgr.EnableMenuDemo };
@@ -256,6 +265,13 @@ void ReloadCustomCharactersInPlace(string? bannerMsg = null, int? selectAsPlayer
     menuState.Player2Char = content.ClampCharacterId(menuState.Player2Char);
     menuState.Player3Char = content.ClampCharacterId(menuState.Player3Char);
     menuState.Player4Char = content.ClampCharacterId(menuState.Player4Char);
+    if (selectAsPlayer1Id.HasValue && content.Characters.ContainsKey(selectAsPlayer1Id.Value))
+        menuState.LocalSlots[0].CharacterIndex = selectAsPlayer1Id.Value;
+    for (int i = 0; i < menuState.LocalSlots.Length; i++)
+    {
+        if (menuState.LocalSlots[i].CharacterIndex > 0)
+            menuState.LocalSlots[i].CharacterIndex = content.ClampCharacterId(menuState.LocalSlots[i].CharacterIndex);
+    }
     if (!string.IsNullOrWhiteSpace(bannerMsg))
         SetBanner(bannerMsg, isInfo: true, seconds: 4.0);
 }
@@ -273,6 +289,8 @@ GameClient? netClient = null;
 LanRoomBrowser? lanBrowser = null;
 int hostLocalPlayerId = 0;
 int lastRenderRound = -1;
+int activeStageNumber = 0;
+bool activeStageProgressRecorded = false;
 
 var localInputScratch = new List<InputFrame>(8);
 var eventScratch = new List<SimEvent>(64);
@@ -315,91 +333,149 @@ void CleanupSessions()
     lanBrowser = null;
     simAccumulator = 0;
     lastRenderRound = -1;
+    activeStageNumber = 0;
+    activeStageProgressRecorded = false;
     menuState.IsPaused = false;
     renderState.ClearParticles();
     inputMgr.ResetLatches();
     camCtrl.Reset();
 }
 
-void StartLocalMatch(bool sandbox)
+void StartLocalMatch(bool sandbox, int? stageNumber = null)
 {
     CleanupSessions();
-    string mapId;
-    if (string.Equals(menuState.SelectedMapId, "random", StringComparison.OrdinalIgnoreCase) && content.Maps.Count > 0)
-    {
-        var keys = content.Maps.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToArray();
-        mapId = keys[Random.Shared.Next(keys.Length)];
-    }
-    else
-    {
-        mapId = content.Maps.ContainsKey(menuState.SelectedMapId) ? menuState.SelectedMapId : content.Maps.Keys.First();
-    }
     ulong seed = (ulong)Environment.TickCount64;
     int humanCount = sandbox ? 1 : Math.Clamp(menuState.LocalHumanCount, 1, InputManager.MaxLocalPlayers);
-    telemetry.ModeLabel = sandbox ? "sandbox" : (humanCount == 1 || menuState.LocalExtraBots > 0 ? $"local-{humanCount}p-bots" : $"local-{humanCount}p");
-    localSim = new GameSimulation(content, mapId, seed: seed, telemetry: telemetry)
-    {
-        Replay = new ReplayRecorder(),
-        AutoManageRounds = !sandbox,
-        RoundsToWin = menuState.RoundsToWin,
-        GiveDefaultStartLoadout = !sandbox && menuState.GiveDefaultStartLoadout,
-        JumpKickMode = inputMgr.JumpKickMode
-    };
-    localSim.Rules.BotDifficulty = menuState.BotDifficulty;
 
-    if (sandbox)
+    string mapId;
+    if (!sandbox && stageNumber.HasValue)
     {
-        localSim.ConfigurePlayers(new[]
+        var stageDef = StageCampaignCatalog.GetStage(stageNumber.Value);
+        activeStageNumber = stageDef.Number;
+        activeStageProgressRecorded = false;
+        menuState.SelectedStageNumber = stageDef.Number;
+        StageProgressStore.Save(stageProgressPath, menuState.ClearedStages, menuState.SelectedStageNumber);
+
+        mapId = StageCampaignCatalog.ResolveMapId(stageDef, content, out _);
+        telemetry.ModeLabel = $"stage-{stageDef.Number:00}-{humanCount}p";
+        localSim = new GameSimulation(content, mapId, seed: seed, telemetry: telemetry)
         {
-            new PlayerSpawnConfig { PlayerId = 0, Name = menuState.PlayerName, CharacterIndex = menuState.Player1Char, Team = 1, SpawnX = 185, SpawnY = 272 },
-            new PlayerSpawnConfig { PlayerId = 1, Name = "Dummy", CharacterIndex = menuState.Player2Char, Team = 2, SpawnX = 255, SpawnY = 272 }
-        }, startWithCountdown: false);
-        localSim.GetPlayer(0)!.GiveWeapon("PISTOL");
-        localSim.GetPlayer(0)!.GiveWeapon("SWORD");
-        localSim.GetPlayer(0)!.GiveWeapon("GRENADE");
-        menuState.Screen = AppScreen.SandboxMatch;
+            Replay = new ReplayRecorder(),
+            AutoManageRounds = true,
+            RoundsToWin = 1,
+            GiveDefaultStartLoadout = true,
+            JumpKickMode = inputMgr.JumpKickMode
+        };
+        localSim.Rules.BotDifficulty = BotDifficultyPreset.Normal;
+
+        menuState.SyncLocalSlotsWithHumanCount();
+        var humanEntries = new List<(int PlayerId, string Name, int CharacterIndex)>(humanCount);
+        for (int hi = 0; hi < humanCount; hi++)
+        {
+            humanEntries.Add((
+                PlayerId: hi,
+                Name: hi == 0 ? menuState.PlayerName : $"Player {hi + 1}",
+                CharacterIndex: menuState.LocalSlots[hi].CharacterIndex));
+        }
+
+        var spawns = StageCampaignCatalog.BuildSpawnConfigs(stageDef, humanEntries, content, seed);
+        localBotDriver = new CombatBotDriver(seed ^ 0x517CC1B727220A95UL, BotDifficultyPreset.Normal);
+        localSim.ConfigurePlayers(spawns, startWithCountdown: true);
+        menuState.Screen = AppScreen.LocalMatch;
     }
     else
     {
-        int[] charChoices = { menuState.Player1Char, menuState.Player2Char, menuState.Player3Char, menuState.Player4Char };
-        bool isFfa = humanCount > 2 || menuState.LocalExtraBots > 0;
-        var spawns = new List<PlayerSpawnConfig>(Math.Max(2, humanCount) + menuState.LocalExtraBots);
-
-        for (int hi = 0; hi < humanCount; hi++)
+        if (string.Equals(menuState.SelectedMapId, "random", StringComparison.OrdinalIgnoreCase) && content.Maps.Count > 0)
         {
-            spawns.Add(new PlayerSpawnConfig
-            {
-                PlayerId = hi,
-                Name = hi == 0 ? menuState.PlayerName : $"Player {hi + 1}",
-                CharacterIndex = charChoices[hi],
-                Team = isFfa ? 0 : (hi + 1),
-                IsBot = false
-            });
+            var keys = content.Maps.Keys.OrderBy(k => k, StringComparer.OrdinalIgnoreCase).ToArray();
+            mapId = keys[Random.Shared.Next(keys.Length)];
+        }
+        else
+        {
+            mapId = content.Maps.ContainsKey(menuState.SelectedMapId) ? menuState.SelectedMapId : content.Maps.Keys.First();
         }
 
-        int botCount = (humanCount == 1 ? 1 : 0) + menuState.LocalExtraBots;
-        for (int b = 0; b < botCount; b++)
+        localSim = new GameSimulation(content, mapId, seed: seed, telemetry: telemetry)
         {
-            int pid = humanCount + b;
-            int charIdx = (humanCount == 1 && b == 0)
-                ? menuState.Player2Char
-                : ((menuState.Player2Char + b) % 8) + 1;
-            spawns.Add(new PlayerSpawnConfig
-            {
-                PlayerId = pid,
-                Name = $"Bot {b + 1}",
-                CharacterIndex = charIdx,
-                Team = isFfa ? 0 : 2,
-                IsBot = true
-            });
-        }
-
+            Replay = new ReplayRecorder(),
+            AutoManageRounds = !sandbox,
+            RoundsToWin = menuState.RoundsToWin,
+            GiveDefaultStartLoadout = !sandbox && menuState.GiveDefaultStartLoadout,
+            JumpKickMode = inputMgr.JumpKickMode
+        };
         localSim.Rules.BotDifficulty = menuState.BotDifficulty;
-        if (botCount > 0)
-            localBotDriver = new CombatBotDriver(seed ^ 0x517CC1B727220A95UL, menuState.BotDifficulty);
 
-        localSim.ConfigurePlayers(spawns, startWithCountdown: true);
-        menuState.Screen = AppScreen.LocalMatch;
+        if (sandbox)
+        {
+            telemetry.ModeLabel = "sandbox";
+            int p1c = menuState.LocalSlots[0].CharacterIndex > 0 ? content.ClampCharacterId(menuState.LocalSlots[0].CharacterIndex) : content.ClampCharacterId(menuState.Player1Char);
+            int p2c = menuState.LocalSlots[1].CharacterIndex > 0 ? content.ClampCharacterId(menuState.LocalSlots[1].CharacterIndex) : content.ClampCharacterId(menuState.Player2Char);
+            localSim.ConfigurePlayers(new[]
+            {
+                new PlayerSpawnConfig { PlayerId = 0, Name = menuState.PlayerName, CharacterIndex = p1c, Team = 1, SpawnX = 185, SpawnY = 272 },
+                new PlayerSpawnConfig { PlayerId = 1, Name = "Dummy", CharacterIndex = p2c, Team = 2, SpawnX = 255, SpawnY = 272 }
+            }, startWithCountdown: false);
+            localSim.GetPlayer(0)!.GiveWeapon("PISTOL");
+            localSim.GetPlayer(0)!.GiveWeapon("SWORD");
+            localSim.GetPlayer(0)!.GiveWeapon("GRENADE");
+            menuState.Screen = AppScreen.SandboxMatch;
+        }
+        else
+        {
+            menuState.SyncLocalSlotsWithHumanCount();
+            int[] roster = content.GetSortedCharacterIds();
+            var usedRandomChars = new HashSet<int>();
+            var spawns = new List<PlayerSpawnConfig>(8);
+            int botCounter = 0;
+
+            for (int i = 0; i < menuState.LocalSlots.Length; i++)
+            {
+                var slot = menuState.LocalSlots[i];
+                if (!slot.IsActive) continue;
+
+                int resolvedChar;
+                if (slot.CharacterIndex <= 0)
+                {
+                    int pick = roster[Random.Shared.Next(roster.Length)];
+                    for (int attempt = 0; attempt < roster.Length && usedRandomChars.Contains(pick); attempt++)
+                        pick = roster[(Array.IndexOf(roster, pick) + 1) % roster.Length];
+                    resolvedChar = pick;
+                }
+                else
+                {
+                    resolvedChar = content.ClampCharacterId(slot.CharacterIndex);
+                }
+                usedRandomChars.Add(resolvedChar);
+
+                string fighterName;
+                if (!slot.IsBot)
+                {
+                    fighterName = i == 0 ? menuState.PlayerName : $"Player {i + 1}";
+                }
+                else
+                {
+                    botCounter++;
+                    fighterName = $"Bot {botCounter}";
+                }
+
+                spawns.Add(new PlayerSpawnConfig
+                {
+                    PlayerId = i,
+                    Name = fighterName,
+                    CharacterIndex = resolvedChar,
+                    Team = Math.Clamp(slot.Team, 0, 4),
+                    IsBot = slot.IsBot,
+                    BotDifficulty = slot.IsBot ? slot.Difficulty : null
+                });
+            }
+
+            telemetry.ModeLabel = botCounter > 0 ? $"local-{humanCount}p-{botCounter}bots" : $"local-{humanCount}p";
+            if (botCounter > 0)
+                localBotDriver = new CombatBotDriver(seed ^ 0x517CC1B727220A95UL, menuState.BotDifficulty);
+
+            localSim.ConfigurePlayers(spawns, startWithCountdown: true);
+            menuState.Screen = AppScreen.LocalMatch;
+        }
     }
 
     lastRenderRound = localSim.RoundNumber;
@@ -645,10 +721,44 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     if (p0 != null) localSim.MapRuntime.SpawnPremadeObject("CRATE", (p0.PosX + p0.Facing * 28) / 30.0, (p0.PosY - 12) / 30.0);
                 }
             }
-            else if (localSim.Phase == RoundPhase.MatchOver && (Raylib.IsKeyPressed(KeyboardKey.Enter) || (inputMgr.ConnectedGamepads.Count > 0 && Raylib.IsGamepadButtonPressed(inputMgr.ConnectedGamepads[0].Index, GamepadButton.RightFaceDown))))
+            else if (localSim.Phase == RoundPhase.MatchOver)
             {
-                StartLocalMatch(sandbox: false);
-                continue;
+                if (activeStageNumber > 0 && !activeStageProgressRecorded)
+                {
+                    activeStageProgressRecorded = true;
+                    if (localSim.LastWinnerTeam == 1)
+                    {
+                        menuState.ClearedStages.Add(activeStageNumber);
+                        int nextSelect = Math.Min(StageCampaignCatalog.TotalStages, activeStageNumber + 1);
+                        menuState.SelectedStageNumber = nextSelect;
+                        StageProgressStore.Save(stageProgressPath, menuState.ClearedStages, nextSelect);
+                    }
+                }
+
+                if (Raylib.IsKeyPressed(KeyboardKey.Enter) || (inputMgr.ConnectedGamepads.Count > 0 && Raylib.IsGamepadButtonPressed(inputMgr.ConnectedGamepads[0].Index, GamepadButton.RightFaceDown)))
+                {
+                    if (activeStageNumber > 0)
+                    {
+                        bool stageWon = localSim.LastWinnerTeam == 1;
+                        if (stageWon && activeStageNumber < StageCampaignCatalog.TotalStages)
+                        {
+                            StartLocalMatch(sandbox: false, stageNumber: activeStageNumber + 1);
+                            continue;
+                        }
+                        if (stageWon && activeStageNumber >= StageCampaignCatalog.TotalStages)
+                        {
+                            CleanupSessions();
+                            menuState.LocalMode = LocalSetupMode.Stage;
+                            menuState.Screen = AppScreen.LocalSetup;
+                            SetBanner("PARABÉNS! CAMPANHA STAGE MODE 12/12 CONCLUÍDA!", isInfo: true, seconds: 5.5);
+                            continue;
+                        }
+                        StartLocalMatch(sandbox: false, stageNumber: activeStageNumber);
+                        continue;
+                    }
+                    StartLocalMatch(sandbox: false);
+                    continue;
+                }
             }
 
             int activeHumans = isSandbox ? 1 : Math.Clamp(menuState.LocalHumanCount, 1, InputManager.MaxLocalPlayers);
@@ -948,7 +1058,8 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 inputMgr: inputMgr,
                 hasLiveBackdrop: true,
                 muted: inputMgr.Muted,
-                onToggleMute: toggleMuteAction);
+                onToggleMute: toggleMuteAction,
+                onStartStage: stageNum => pendingPostFrameAction = () => StartLocalMatch(sandbox: false, stageNumber: stageNum));
             break;
 
         case AppScreen.JoinBrowser:
@@ -1047,7 +1158,12 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     connectedGamepads: inputMgr.ConnectedGamepads.Count,
                     activeBrand: inputMgr.LastActiveBrand,
                     muted: inputMgr.Muted,
-                    onToggleMute: toggleMuteAction);
+                    onToggleMute: toggleMuteAction,
+                    onUpdateBotSlot: (pid, charIdx, team, diff) =>
+                    {
+                        hostServer.UpdateBotSlot(pid, charIdx, team, diff);
+                    },
+                    onRemoveBotById: pid => hostServer.RemoveBot(pid));
             }
             break;
 
@@ -1155,12 +1271,35 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 AppScreen.SandboxMatch => "SANDBOX (TAB: Arma | B: Barril | C: Caixa)",
                 AppScreen.HostMatch => $"HOST :{hostServer?.Port} ({hostServer?.ConnectedClientCount ?? 0}cli/{hostServer?.BotCount ?? 0}bot)",
                 AppScreen.ClientMatch => netClient?.IsSpectating == true ? "ESPECTADOR" : "ONLINE",
-                _ => localBotDriver != null ? "LOCAL vs BOT" : "LOCAL 1v1"
+                _ => activeStageNumber > 0
+                    ? (activeStageNumber == StageCampaignCatalog.TotalStages ? "BOSS 12/12 - FUNNYMAN" : $"STAGE {activeStageNumber:00}/12")
+                    : (localBotDriver != null ? "LOCAL VS + BOTS" : "LOCAL VS")
             };
             double ping = menuState.Screen == AppScreen.ClientMatch ? (netClient?.PingMs ?? 0) : 0;
             bool canRematch = menuState.Screen != AppScreen.ClientMatch;
             bool isSpec = menuState.Screen == AppScreen.ClientMatch && (netClient?.IsSpectating ?? false);
             string? noticeTxt = menuState.StatusBannerTimer > 0 ? menuState.StatusBanner : null;
+
+            string? stageOverHeader = null;
+            string? stageOverHint = null;
+            if (menuState.Screen == AppScreen.LocalMatch && activeStageNumber > 0 && renderState.Phase == RoundPhase.MatchOver)
+            {
+                bool stageWon = renderState.LastWinnerTeam == 1;
+                if (stageWon)
+                {
+                    stageOverHeader = activeStageNumber >= StageCampaignCatalog.TotalStages
+                        ? "CAMPANHA 12/12 CONCLUÍDA! (BOSS DERROTADO)"
+                        : $"FASE {activeStageNumber:00}/12 CONCLUÍDA!";
+                    stageOverHint = activeStageNumber >= StageCampaignCatalog.TotalStages
+                        ? "ENTER: Voltar ao Seletor de Fases  |  ESC: Pausa / Menu"
+                        : $"ENTER: Avançar para Fase {activeStageNumber + 1:00}/12  |  ESC: Pausa / Menu";
+                }
+                else
+                {
+                    stageOverHeader = $"DERROTA NA FASE {activeStageNumber:00}/12";
+                    stageOverHint = "ENTER: Tentar Fase Novamente  |  ESC: Pausa / Menu";
+                }
+            }
 
             string? padPrompt = inputMgr.LastInputWasGamepad && inputMgr.ConnectedGamepads.Count > 0
                 ? GamepadMath.BuildHudPrompt(inputMgr.LastActiveBrand, inputMgr.Pad.Preset)
@@ -1170,7 +1309,9 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                 canRematch: canRematch,
                 isSpectating: isSpec,
                 noticeBanner: noticeTxt,
-                gamepadFooterPrompt: padPrompt);
+                gamepadFooterPrompt: padPrompt,
+                customMatchOverHeader: stageOverHeader,
+                customMatchOverHint: stageOverHint);
 
             if (debug.Enabled || bugMarker.ForceDebugOverlayForCapture)
             {
@@ -1189,7 +1330,7 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                         renderState.ClearParticles();
                         menuState.Screen = AppScreen.HostLobby;
                     },
-                    AppScreen.LocalMatch => () => pendingPostFrameAction = () => StartLocalMatch(sandbox: false),
+                    AppScreen.LocalMatch => () => pendingPostFrameAction = () => StartLocalMatch(sandbox: false, stageNumber: activeStageNumber > 0 ? activeStageNumber : null),
                     AppScreen.SandboxMatch => () => pendingPostFrameAction = () => StartLocalMatch(sandbox: true),
                     _ => null
                 };

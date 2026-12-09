@@ -15,6 +15,7 @@ public sealed class PlayerSpawnConfig
     public int CharacterIndex { get; set; } = 1;
     public int Team { get; set; }
     public bool IsBot { get; set; }
+    public BotDifficultyPreset? BotDifficulty { get; set; }
     public double? SpawnX { get; set; }
     public double? SpawnY { get; set; }
 }
@@ -176,7 +177,8 @@ public sealed partial class GameSimulation
             var player = new Player(this, cfg.PlayerId, cfg.Name, cfg.CharacterIndex, cfg.Team, sx, sy, Content.SpriteDatabase)
             {
                 Activated = !startWithCountdown,
-                IsBot = cfg.IsBot
+                IsBot = cfg.IsBot,
+                BotDifficulty = cfg.BotDifficulty
             };
             if (GiveDefaultStartLoadout)
             {

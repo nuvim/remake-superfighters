@@ -72,7 +72,9 @@ public sealed class HudRenderer
         bool canRematch = true,
         bool isSpectating = false,
         string? noticeBanner = null,
-        string? gamepadFooterPrompt = null)
+        string? gamepadFooterPrompt = null,
+        string? customMatchOverHeader = null,
+        string? customMatchOverHint = null)
     {
         // AS3 Slowmotion.as:61-86 — full-screen bright pulse tint while slowmo is active
         if (world.SlowmoBrightness > 0.005)
@@ -228,19 +230,20 @@ public sealed class HudRenderer
             }
 
             string header = world.Phase == RoundPhase.MatchOver
-                ? $"FIM DE JOGO - {winnerName}"
+                ? (!string.IsNullOrWhiteSpace(customMatchOverHeader) ? customMatchOverHeader : $"FIM DE JOGO - {winnerName}")
                 : $"ROUND {world.RoundNumber} - {winnerName}";
             int hw = UiText.Measure(header, 28);
-            int boxW = Math.Max(hw + 56, 380);
+            string hint = world.Phase == RoundPhase.MatchOver
+                ? (!string.IsNullOrWhiteSpace(customMatchOverHint)
+                    ? customMatchOverHint
+                    : (canRematch ? "ENTER: Revanche  |  ESC: Pausa / Menu" : "Aguardando Host iniciar revanche... (ESC: Menu)"))
+                : "Próximo round iniciando...";
+            int hintW = UiText.Measure(hint, 14);
+            int boxW = Math.Max(Math.Max(hw, hintW) + 56, 380);
             Raylib.DrawRectangle(screenWidth / 2 - boxW / 2, screenHeight / 2 - 40, boxW, 78, new Color(12, 14, 20, 228));
             Raylib.DrawRectangleLines(screenWidth / 2 - boxW / 2, screenHeight / 2 - 40, boxW, 78, new Color(255, 205, 65, 255));
             UiText.Draw(header, (screenWidth - hw) / 2, screenHeight / 2 - 24, 28, new Color(255, 220, 80, 255));
-
-            string hint = world.Phase == RoundPhase.MatchOver
-                ? (canRematch ? "ENTER: Revanche  |  ESC: Pausa / Menu" : "Aguardando Host iniciar revanche... (ESC: Menu)")
-                : "Proximo round iniciando...";
-            int hintW = Raylib.MeasureText(hint, 14);
-            Raylib.DrawText(hint, (screenWidth - hintW) / 2, screenHeight / 2 + 14, 14, Color.LightGray);
+            UiText.Draw(hint, (screenWidth - hintW) / 2, screenHeight / 2 + 14, 14, Color.LightGray);
         }
 
         // Transient server/sandbox notice banner above footer
