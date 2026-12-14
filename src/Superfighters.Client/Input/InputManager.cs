@@ -177,10 +177,18 @@ public sealed class InputConfigFile
     // Must default to 0 so legacy schema-less keybindings.json files trigger clean migration.
     public int SchemaVersion { get; set; }
     public ControlPreset Preset { get; set; } = ControlPreset.ClassicFlash;
+    public bool CustomKeyboardBindings { get; set; }
     public JumpKickMode JumpKickMode { get; set; } = JumpKickMode.RemakeEnhanced;
     public float MasterVolume { get; set; } = 0.7f;
     public bool Muted { get; set; }
     public bool EnableMenuDemo { get; set; } = true;
+    public bool Fullscreen { get; set; }
+    public int WindowWidth { get; set; } = 1280;
+    public int WindowHeight { get; set; } = 720;
+    public int TargetFps { get; set; } = 60;
+    public bool ShowFpsCounter { get; set; }
+    public bool EnableScreenShake { get; set; } = true;
+    public string DefaultPlayerName { get; set; } = string.Empty;
     public PlayerKeyBindings? Player1 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings? Player2 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer2();
     public GamepadBindings? Gamepad { get; set; } = GamepadBindings.SfdPro();
@@ -250,10 +258,18 @@ public sealed class InputManager
     private string? _configPath;
 
     public ControlPreset ActivePreset { get; private set; } = ControlPreset.ClassicFlash;
+    public bool CustomKeyboardBindings { get; private set; }
     public JumpKickMode JumpKickMode { get; private set; } = JumpKickMode.RemakeEnhanced;
     public float MasterVolume { get; private set; } = 0.7f;
     public bool Muted { get; private set; }
     public bool EnableMenuDemo { get; private set; } = true;
+    public bool Fullscreen { get; private set; }
+    public int WindowWidth { get; private set; } = 1280;
+    public int WindowHeight { get; private set; } = 720;
+    public int TargetFps { get; private set; } = 60;
+    public bool ShowFpsCounter { get; private set; }
+    public bool EnableScreenShake { get; private set; } = true;
+    public string DefaultPlayerName { get; private set; } = string.Empty;
     public PlayerKeyBindings P1 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings P2 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer2();
     public GamepadBindings Pad { get; private set; } = GamepadBindings.SfdPro();
@@ -278,10 +294,19 @@ public sealed class InputManager
                 if (loaded != null && loaded.SchemaVersion >= 3)
                 {
                     ActivePreset = loaded.Preset;
+                    CustomKeyboardBindings = loaded.CustomKeyboardBindings;
                     JumpKickMode = loaded.JumpKickMode;
                     MasterVolume = Math.Clamp(loaded.MasterVolume, 0f, 1f);
                     Muted = loaded.Muted;
                     EnableMenuDemo = loaded.EnableMenuDemo;
+                    Fullscreen = loaded.Fullscreen;
+                    WindowWidth = Math.Clamp(loaded.WindowWidth > 0 ? loaded.WindowWidth : 1280, 800, 3840);
+                    WindowHeight = Math.Clamp(loaded.WindowHeight > 0 ? loaded.WindowHeight : 720, 480, 2160);
+                    TargetFps = loaded.TargetFps is 0 or 60 or 120 or 144 ? loaded.TargetFps : 60;
+                    ShowFpsCounter = loaded.ShowFpsCounter;
+                    EnableScreenShake = loaded.EnableScreenShake;
+                    DefaultPlayerName = (loaded.DefaultPlayerName ?? string.Empty).Trim();
+                    if (DefaultPlayerName.Length > 14) DefaultPlayerName = DefaultPlayerName[..14];
                     bool isModern = ActivePreset == ControlPreset.ModernWasd;
                     P1 = loaded.Player1 ?? (isModern ? PlayerKeyBindings.ModernWasdPlayer1() : PlayerKeyBindings.ClassicFlashPlayer1());
                     P2 = loaded.Player2 ?? (isModern ? PlayerKeyBindings.ModernWasdPlayer2() : PlayerKeyBindings.ClassicFlashPlayer2());
@@ -339,6 +364,224 @@ public sealed class InputManager
             Save(_configPath);
     }
 
+    public void SetVideoSettings(bool fullscreen, int windowWidth, int windowHeight, int targetFps, bool save = true)
+    {
+        Fullscreen = fullscreen;
+        WindowWidth = Math.Clamp(windowWidth, 800, 3840);
+        WindowHeight = Math.Clamp(windowHeight, 480, 2160);
+        TargetFps = targetFps is 0 or 60 or 120 or 144 ? targetFps : 60;
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    public void SetShowFpsCounter(bool show, bool save = true)
+    {
+        ShowFpsCounter = show;
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    public void SetEnableScreenShake(bool enabled, bool save = true)
+    {
+        EnableScreenShake = enabled;
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    public void SetDefaultPlayerName(string name, bool save = true)
+    {
+        string clean = (name ?? string.Empty).Trim();
+        if (clean.Length > 14) clean = clean[..14];
+        if (string.Equals(DefaultPlayerName, clean, StringComparison.Ordinal)) return;
+        DefaultPlayerName = clean;
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    public void ResetAllSettingsToDefaults(bool save = true)
+    {
+        MasterVolume = 0.7f;
+        Muted = false;
+        EnableMenuDemo = true;
+        Fullscreen = false;
+        WindowWidth = 1280;
+        WindowHeight = 720;
+        TargetFps = 60;
+        ShowFpsCounter = false;
+        EnableScreenShake = true;
+        JumpKickMode = JumpKickMode.RemakeEnhanced;
+        Pad = GamepadBindings.SfdPro();
+        SharePad0WithP1 = true;
+        ApplyPreset(ControlPreset.ClassicFlash, save: save);
+    }
+
+    public void ResetPlayerKeys(int playerSlot, bool save = true)
+    {
+        bool modern = ActivePreset == ControlPreset.ModernWasd;
+        if (playerSlot == 0)
+            P1 = modern ? PlayerKeyBindings.ModernWasdPlayer1() : PlayerKeyBindings.ClassicFlashPlayer1();
+        else
+            P2 = modern ? PlayerKeyBindings.ModernWasdPlayer2() : PlayerKeyBindings.ClassicFlashPlayer2();
+        ResetLatches();
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    public KeyboardKey GetKeyBinding(int playerSlot, string actionKey)
+    {
+        var k = playerSlot == 0 ? P1 : P2;
+        return actionKey switch
+        {
+            "Left" => k.Left,
+            "Right" => k.Right,
+            "Up" => k.Up,
+            "Down" => k.Down,
+            "Jump" => k.Jump,
+            "Kneel" => k.Kneel,
+            "Sprint" => k.Sprint,
+            "Melee" => k.Melee,
+            "Fire" => k.Fire,
+            "Throw" => k.Throw,
+            "Pickup" => k.Pickup,
+            "Drop" => k.Drop,
+            "Powerup" => k.Powerup,
+            _ => KeyboardKey.Null
+        };
+    }
+
+    public void SetKeyBinding(int playerSlot, string actionKey, KeyboardKey key, bool save = true)
+    {
+        var k = playerSlot == 0 ? P1 : P2;
+        switch (actionKey)
+        {
+            case "Left": k.Left = key; break;
+            case "Right": k.Right = key; break;
+            case "Up": k.Up = key; break;
+            case "Down": k.Down = key; break;
+            case "Jump": k.Jump = key; break;
+            case "Kneel": k.Kneel = key; break;
+            case "Sprint": k.Sprint = key; break;
+            case "Melee": k.Melee = key; break;
+            case "Fire": k.Fire = key; break;
+            case "Throw": k.Throw = key; break;
+            case "Pickup": k.Pickup = key; break;
+            case "Drop": k.Drop = key; break;
+            case "Powerup": k.Powerup = key; break;
+            default: return;
+        }
+        CustomKeyboardBindings = true;
+        ResetLatches();
+        if (save && !string.IsNullOrWhiteSpace(_configPath))
+            Save(_configPath);
+    }
+
+    private static readonly KeyboardKey[] RemappableKeys =
+    {
+        KeyboardKey.A, KeyboardKey.B, KeyboardKey.C, KeyboardKey.D, KeyboardKey.E, KeyboardKey.F, KeyboardKey.G,
+        KeyboardKey.H, KeyboardKey.I, KeyboardKey.J, KeyboardKey.K, KeyboardKey.L, KeyboardKey.M, KeyboardKey.N,
+        KeyboardKey.O, KeyboardKey.P, KeyboardKey.Q, KeyboardKey.R, KeyboardKey.S, KeyboardKey.T, KeyboardKey.U,
+        KeyboardKey.V, KeyboardKey.W, KeyboardKey.X, KeyboardKey.Y, KeyboardKey.Z,
+        KeyboardKey.Zero, KeyboardKey.One, KeyboardKey.Two, KeyboardKey.Three, KeyboardKey.Four,
+        KeyboardKey.Five, KeyboardKey.Six, KeyboardKey.Seven, KeyboardKey.Eight, KeyboardKey.Nine,
+        KeyboardKey.Left, KeyboardKey.Right, KeyboardKey.Up, KeyboardKey.Down,
+        KeyboardKey.Space, KeyboardKey.Enter, KeyboardKey.Tab,
+        KeyboardKey.LeftShift, KeyboardKey.RightShift, KeyboardKey.LeftControl, KeyboardKey.RightControl,
+        KeyboardKey.LeftAlt, KeyboardKey.RightAlt,
+        KeyboardKey.Comma, KeyboardKey.Period, KeyboardKey.Slash, KeyboardKey.Semicolon, KeyboardKey.Apostrophe,
+        KeyboardKey.LeftBracket, KeyboardKey.RightBracket, KeyboardKey.Backslash, KeyboardKey.Minus, KeyboardKey.Equal,
+        KeyboardKey.Grave,
+        KeyboardKey.Kp0, KeyboardKey.Kp1, KeyboardKey.Kp2, KeyboardKey.Kp3, KeyboardKey.Kp4,
+        KeyboardKey.Kp5, KeyboardKey.Kp6, KeyboardKey.Kp7, KeyboardKey.Kp8, KeyboardKey.Kp9,
+        KeyboardKey.KpDecimal, KeyboardKey.KpDivide, KeyboardKey.KpMultiply, KeyboardKey.KpSubtract, KeyboardKey.KpAdd, KeyboardKey.KpEnter,
+        KeyboardKey.Insert, KeyboardKey.Home, KeyboardKey.End, KeyboardKey.PageUp, KeyboardKey.PageDown
+    };
+
+    public bool TryCaptureRemapKey(out KeyboardKey captured, out bool clearRequested, out bool cancelled)
+    {
+        captured = KeyboardKey.Null;
+        clearRequested = false;
+        cancelled = false;
+
+        if (Raylib.IsKeyPressed(KeyboardKey.Escape))
+        {
+            cancelled = true;
+            return true;
+        }
+        if (Raylib.IsKeyPressed(KeyboardKey.Delete) || Raylib.IsKeyPressed(KeyboardKey.Backspace))
+        {
+            clearRequested = true;
+            return true;
+        }
+        for (int i = 0; i < RemappableKeys.Length; i++)
+        {
+            var key = RemappableKeys[i];
+            if (Raylib.IsKeyPressed(key))
+            {
+                captured = key;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static string FormatKeyboardKey(KeyboardKey key) => key switch
+    {
+        KeyboardKey.Null => "---",
+        KeyboardKey.Left => "ESQ",
+        KeyboardKey.Right => "DIR",
+        KeyboardKey.Up => "CIMA",
+        KeyboardKey.Down => "BAIXO",
+        KeyboardKey.Space => "ESPAÇO",
+        KeyboardKey.Enter => "ENTER",
+        KeyboardKey.Tab => "TAB",
+        KeyboardKey.LeftShift => "LShift",
+        KeyboardKey.RightShift => "RShift",
+        KeyboardKey.LeftControl => "LCtrl",
+        KeyboardKey.RightControl => "RCtrl",
+        KeyboardKey.LeftAlt => "LAlt",
+        KeyboardKey.RightAlt => "RAlt",
+        KeyboardKey.Zero => "0",
+        KeyboardKey.One => "1",
+        KeyboardKey.Two => "2",
+        KeyboardKey.Three => "3",
+        KeyboardKey.Four => "4",
+        KeyboardKey.Five => "5",
+        KeyboardKey.Six => "6",
+        KeyboardKey.Seven => "7",
+        KeyboardKey.Eight => "8",
+        KeyboardKey.Nine => "9",
+        KeyboardKey.Comma => ",",
+        KeyboardKey.Period => ".",
+        KeyboardKey.Slash => "/",
+        KeyboardKey.Semicolon => ";",
+        KeyboardKey.Apostrophe => "'",
+        KeyboardKey.LeftBracket => "[",
+        KeyboardKey.RightBracket => "]",
+        KeyboardKey.Backslash => "\\",
+        KeyboardKey.Minus => "-",
+        KeyboardKey.Equal => "=",
+        KeyboardKey.Grave => "`",
+        KeyboardKey.Kp0 => "Num0",
+        KeyboardKey.Kp1 => "Num1",
+        KeyboardKey.Kp2 => "Num2",
+        KeyboardKey.Kp3 => "Num3",
+        KeyboardKey.Kp4 => "Num4",
+        KeyboardKey.Kp5 => "Num5",
+        KeyboardKey.Kp6 => "Num6",
+        KeyboardKey.Kp7 => "Num7",
+        KeyboardKey.Kp8 => "Num8",
+        KeyboardKey.Kp9 => "Num9",
+        KeyboardKey.KpDecimal => "Num.",
+        KeyboardKey.KpDivide => "Num/",
+        KeyboardKey.KpMultiply => "Num*",
+        KeyboardKey.KpSubtract => "Num-",
+        KeyboardKey.KpAdd => "Num+",
+        KeyboardKey.KpEnter => "NumEnt",
+        KeyboardKey.PageUp => "PgUp",
+        KeyboardKey.PageDown => "PgDn",
+        _ => key.ToString().ToUpperInvariant()
+    };
+
     public void ApplyGamepadPreset(GamepadPreset preset, bool save = true)
     {
         float dz = Pad.Deadzone;
@@ -371,6 +614,7 @@ public sealed class InputManager
     public void ApplyPreset(ControlPreset preset, bool save = true)
     {
         ActivePreset = preset;
+        CustomKeyboardBindings = false;
         if (preset == ControlPreset.ModernWasd)
         {
             P1 = PlayerKeyBindings.ModernWasdPlayer1();
@@ -395,10 +639,18 @@ public sealed class InputManager
             {
                 SchemaVersion = InputConfigFile.CurrentSchemaVersion,
                 Preset = ActivePreset,
+                CustomKeyboardBindings = CustomKeyboardBindings,
                 JumpKickMode = JumpKickMode,
                 MasterVolume = MasterVolume,
                 Muted = Muted,
                 EnableMenuDemo = EnableMenuDemo,
+                Fullscreen = Fullscreen,
+                WindowWidth = WindowWidth,
+                WindowHeight = WindowHeight,
+                TargetFps = TargetFps,
+                ShowFpsCounter = ShowFpsCounter,
+                EnableScreenShake = EnableScreenShake,
+                DefaultPlayerName = DefaultPlayerName,
                 Player1 = P1,
                 Player2 = P2,
                 Gamepad = Pad
@@ -676,7 +928,7 @@ public sealed class InputManager
     private InputButtons ReadLivePlayer1(bool allowSinglePlayerFallback)
     {
         var kb = SampleKeyboard(P1);
-        if (allowSinglePlayerFallback)
+        if (allowSinglePlayerFallback && !CustomKeyboardBindings)
         {
             if (ActivePreset == ControlPreset.ModernWasd)
             {
@@ -703,7 +955,7 @@ public sealed class InputManager
     private InputButtons ReadLivePlayer2()
     {
         var kb = SampleKeyboard(P2);
-        if (ActivePreset == ControlPreset.ModernWasd)
+        if (ActivePreset == ControlPreset.ModernWasd && !CustomKeyboardBindings)
         {
             if (Raylib.IsKeyDown(KeyboardKey.J)) kb |= InputButtons.Melee;
             if (Raylib.IsKeyDown(KeyboardKey.K)) kb |= InputButtons.Fire;

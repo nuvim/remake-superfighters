@@ -211,10 +211,15 @@ AppDomain.CurrentDomain.ProcessExit += (_, _) =>
     FinalizeSessionTelemetry(includeVideoManifest: false);
 };
 
+var inputMgr = new InputManager();
+inputMgr.LoadOrCreate(paths.ConfigPath);
+
 // Avoid combining VSyncHint + SetTargetFPS(60) which causes double-pacing 30Hz stalls on Intel integrated GPUs
 Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-Raylib.InitWindow(1280, 720, content.Brand.FormatWindowTitle(MenuSystem.DisplayVersion));
-Raylib.SetTargetFPS(60);
+Raylib.InitWindow(inputMgr.WindowWidth, inputMgr.WindowHeight, content.Brand.FormatWindowTitle(MenuSystem.DisplayVersion));
+if (inputMgr.Fullscreen && !Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode))
+    Raylib.ToggleBorderlessWindowed();
+Raylib.SetTargetFPS(inputMgr.TargetFps);
 Raylib.SetExitKey(KeyboardKey.Null); // ESC opens Pause overlay in match or navigates back in menus
 UiText.Initialize();
 
@@ -222,8 +227,6 @@ using var renderer = new FlashSpriteRenderer(content, telemetry);
 using var audio = new AudioManager(content, telemetry);
 audio.Initialize();
 
-var inputMgr = new InputManager();
-inputMgr.LoadOrCreate(paths.ConfigPath);
 using var haptics = new GamepadHaptics
 {
     Enabled = inputMgr.Pad.EnableRumble,
@@ -233,6 +236,8 @@ audio.MasterVolume = inputMgr.MasterVolume;
 audio.Muted = inputMgr.Muted;
 
 var menuState = new MenuState();
+if (!string.IsNullOrWhiteSpace(inputMgr.DefaultPlayerName))
+    menuState.PlayerName = inputMgr.DefaultPlayerName;
 if (!content.Maps.ContainsKey(menuState.SelectedMapId) && content.Maps.Count > 0)
     menuState.SelectedMapId = content.Maps.Keys.First();
 
@@ -320,6 +325,27 @@ void ApplyAudioSettings(float volume, bool muted)
     inputMgr.SetAudioSettings(volume, muted, save: true);
     audio.MasterVolume = inputMgr.MasterVolume;
     audio.Muted = inputMgr.Muted;
+}
+
+void ApplyVideoSettings(bool fullscreen, int width, int height, int targetFps, bool save = true)
+{
+    bool currentlyFs = Raylib.IsWindowState(ConfigFlags.BorderlessWindowMode);
+    if (fullscreen != currentlyFs)
+    {
+        Raylib.ToggleBorderlessWindowed();
+    }
+    if (!fullscreen)
+    {
+        int mon = Raylib.GetCurrentMonitor();
+        int mw = Math.Max(800, Raylib.GetMonitorWidth(mon));
+        int mh = Math.Max(480, Raylib.GetMonitorHeight(mon));
+        int clampedW = Math.Clamp(width, 800, mw);
+        int clampedH = Math.Clamp(height, 480, mh);
+        Raylib.SetWindowSize(clampedW, clampedH);
+        Raylib.SetWindowPosition(Math.Max(0, (mw - clampedW) / 2), Math.Max(24, (mh - clampedH) / 2));
+    }
+    Raylib.SetTargetFPS(targetFps);
+    inputMgr.SetVideoSettings(fullscreen, width, height, targetFps, save);
 }
 
 void CleanupSessions()
@@ -667,10 +693,21 @@ while (!shouldExit && !Raylib.WindowShouldClose())
     if (studioNotice != null)
         ReloadCustomCharactersInPlace(studioNotice);
 
-    bool editingText = menuState.EditingName || menuState.EditingRoomName || menuState.EditingIp || customizerState.EditingName || !string.IsNullOrEmpty(menuState.RemappingGamepadAction);
+    bool editingText = menuState.EditingName || menuState.EditingRoomName || menuState.EditingIp || customizerState.EditingName ||
+                       !string.IsNullOrEmpty(menuState.RemappingGamepadAction) || !string.IsNullOrEmpty(menuState.RemappingKeyboardAction);
+    if (!menuState.EditingName && !string.IsNullOrWhiteSpace(menuState.PlayerName))
+        inputMgr.SetDefaultPlayerName(menuState.PlayerName, save: true);
+    camCtrl.EnableScreenShake = inputMgr.EnableScreenShake;
+
     MenuNavInput menuNav = (!inMatch || menuState.IsPaused)
         ? inputMgr.PollMenuNavigation(dt, blockTextEditing: editingText)
         : default;
+
+    if (!editingText && Raylib.IsKeyPressed(KeyboardKey.F11))
+    {
+        ApplyVideoSettings(!inputMgr.Fullscreen, inputMgr.WindowWidth, inputMgr.WindowHeight, inputMgr.TargetFps, save: true);
+        SetBanner(inputMgr.Fullscreen ? "Modo: TELA CHEIA (F11)" : $"Modo: JANELA {inputMgr.WindowWidth}x{inputMgr.WindowHeight}", isInfo: true, seconds: 2.0);
+    }
 
     if (Raylib.IsKeyPressed(KeyboardKey.F8))
         recordWatermark = !recordWatermark;
@@ -1248,6 +1285,21 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     else
                         menuDemo.Stop();
                     SetBanner(on ? "Demo ao vivo no menu: ATIVADA" : "Demo ao vivo no menu: DESATIVADA", isInfo: true, seconds: 2.5);
+                },
+                onApplyVideo: (fs, vw, vh, fps) =>
+                {
+                    ApplyVideoSettings(fs, vw, vh, fps, save: true);
+                    string fpsTxt = fps == 0 ? "LIVRE" : $"{fps} FPS";
+                    SetBanner(fs ? $"Vídeo: TELA CHEIA • {fpsTxt}" : $"Vídeo: {vw}x{vh} • {fpsTxt}", isInfo: true, seconds: 2.5);
+                },
+                onResetAllSettings: () =>
+                {
+                    inputMgr.ResetAllSettingsToDefaults(save: true);
+                    ApplyAudioSettings(inputMgr.MasterVolume, inputMgr.Muted);
+                    ApplyVideoSettings(inputMgr.Fullscreen, inputMgr.WindowWidth, inputMgr.WindowHeight, inputMgr.TargetFps, save: false);
+                    menuDemo.Enabled = inputMgr.EnableMenuDemo;
+                    if (menuDemo.Enabled) menuDemo.NextArena(renderer);
+                    SetBanner("Todas as configurações e controles restaurados ao padrão!", isInfo: true, seconds: 3.0);
                 });
             break;
 
@@ -1364,7 +1416,9 @@ while (!shouldExit && !Raylib.WindowShouldClose())
                     onExitToMenu: () => { CleanupSessions(); menuState.Screen = AppScreen.MainMenu; },
                     navState: menuState,
                     nav: menuNav,
-                    showFocus: inputMgr.LastInputWasGamepad);
+                    showFocus: inputMgr.LastInputWasGamepad,
+                    isFullscreen: inputMgr.Fullscreen,
+                    onToggleFullscreen: () => ApplyVideoSettings(!inputMgr.Fullscreen, inputMgr.WindowWidth, inputMgr.WindowHeight, inputMgr.TargetFps, save: true));
             }
 
             uiMs = clock.Elapsed.TotalMilliseconds - tWorldDone;
@@ -1387,6 +1441,16 @@ while (!shouldExit && !Raylib.WindowShouldClose())
         Raylib.DrawRectangle(4, wy, wmW + 10, 18, new Color(10, 14, 20, 220));
         Raylib.DrawRectangleLines(4, wy, wmW + 10, 18, new Color(0, 255, 136, 255));
         Raylib.DrawText(wm, 9, wy + 3, 12, new Color(0, 255, 136, 255));
+    }
+    else if (inputMgr.ShowFpsCounter)
+    {
+        string fpsTag = $"{Raylib.GetFPS():D2} FPS";
+        int fw = UiText.Measure(fpsTag, 11) + 12;
+        int fx = sw - fw - 8;
+        int fy = inMatch ? hud.GetTopBarHeight(renderState.Players.Count) + 4 : MenuSystem.HeaderHeight + 6;
+        Raylib.DrawRectangle(fx, fy, fw, 18, new Color(8, 10, 14, 205));
+        Raylib.DrawRectangleLines(fx, fy, fw, 18, new Color(78, 86, 100, 200));
+        UiText.Draw(fpsTag, fx + 6, fy + 3, 11, new Color(54, 201, 100, 255));
     }
 
     bugMarker.CapturePendingScreenshotBeforeEndDrawing();

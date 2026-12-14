@@ -471,6 +471,32 @@ public sealed class FlashSpriteRenderer : IDisposable
                 new Rectangle(0, 0, bg.Value.Width, bg.Value.Height),
                 new Rectangle(ox, oy, drawW, drawH),
                 Vector2.Zero, 0f, Color.White);
+
+            if (!string.IsNullOrWhiteSpace(map.BottomFillHex) && TryParseHexColor(map.BottomFillHex, out var botCol))
+            {
+                float fillTop = oy + (float)(map.BottomFillStartY - (1.0 + map.BackgroundOffsetY)) * scale;
+                if (fillTop < dst.Y + dst.Height)
+                    Raylib.DrawRectangleRec(new Rectangle(dst.X, fillTop, dst.Width, (dst.Y + dst.Height) - fillTop), botCol);
+            }
+
+            if (map.ForegroundRects.Count > 0)
+            {
+                float bgOffX = (float)(1.0 + map.BackgroundOffsetX);
+                float bgOffY = (float)(1.0 + map.BackgroundOffsetY);
+                for (int i = 0; i < map.ForegroundRects.Count; i++)
+                {
+                    var fr = map.ForegroundRects[i];
+                    if (string.IsNullOrWhiteSpace(fr.ColorHex) || !TryParseHexColor(fr.ColorHex, out var fgCol))
+                        continue;
+                    Raylib.DrawRectangleRec(
+                        new Rectangle(
+                            ox + (float)(fr.X - bgOffX) * scale,
+                            oy + (float)(fr.Y - bgOffY) * scale,
+                            (float)fr.Width * scale,
+                            (float)fr.Height * scale),
+                        fgCol);
+                }
+            }
         }
         Raylib.EndScissorMode();
     }
@@ -626,6 +652,20 @@ public sealed class FlashSpriteRenderer : IDisposable
         {
             if (GetOrLoadTexture(map.ForegroundImage, reportMissing: false).HasValue) verified++;
         }
+        foreach (var prop in map.AmbientProps)
+        {
+            foreach (string imgPath in prop.ImagePaths)
+            {
+                if (!string.IsNullOrWhiteSpace(imgPath) && GetOrLoadTexture(imgPath).HasValue)
+                    verified++;
+            }
+        }
+        foreach (var btn in map.Buttons)
+        {
+            if (string.IsNullOrWhiteSpace(btn.SpriteFolder)) continue;
+            if (GetOrLoadFolderFrame(btn.SpriteFolder, 1, reportMissing: true).HasValue) verified++;
+            if (GetOrLoadFolderFrame(btn.SpriteFolder, 2, reportMissing: true).HasValue) verified++;
+        }
 
         // 2. All registered characters (resolving custom #9..#255 fighters through their built-in base atlas!) + burnt/blood overlays
         var spriteKeysToPreload = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -779,7 +819,10 @@ public sealed class FlashSpriteRenderer : IDisposable
 
     public void DrawWorld(RenderWorldState world, double timeSeconds)
     {
-        // 1. Optional Flash sky fill & far skyline backdrop + primary BackgroundImage (1:1 aligned at +1, +1)
+        // 1. Optional Flash sky fill, bottom hazard fill, clouds, far skyline backdrop + primary BackgroundImage (1:1 aligned at +1, +1)
+        Texture2D? mapBgTex = null;
+        float mapBgX = 1f;
+        float mapBgY = 1f;
         if (world.Map != null)
         {
             if (!string.IsNullOrWhiteSpace(world.Map.SkyColorHex) && TryParseHexColor(world.Map.SkyColorHex, out var skyCol))
@@ -790,6 +833,19 @@ public sealed class FlashSpriteRenderer : IDisposable
                     (int)(ma.Width + 840), (int)(ma.Height + 640),
                     skyCol);
             }
+            if (!string.IsNullOrWhiteSpace(world.Map.BottomFillHex) && TryParseHexColor(world.Map.BottomFillHex, out var botCol))
+            {
+                var ma = world.Map.MapArea;
+                int fillY = (int)Math.Floor(world.Map.BottomFillStartY);
+                Raylib.DrawRectangle(
+                    (int)(ma.X - 420), fillY,
+                    (int)(ma.Width + 840), 420,
+                    botCol);
+            }
+            // Background clouds (e.g. Rooftops images/2217.png) scroll behind skyline backdrop & foreground buildings
+            if (world.Map.AmbientProps.Count > 0)
+                DrawAmbientProps(world.Map, timeSeconds, behindBackdrop: true);
+
             if (!string.IsNullOrWhiteSpace(world.Map.BackdropImage))
             {
                 var bdTex = GetOrLoadTexture(world.Map.BackdropImage, reportMissing: false);
@@ -804,14 +860,20 @@ public sealed class FlashSpriteRenderer : IDisposable
             }
             if (!string.IsNullOrWhiteSpace(world.Map.BackgroundImage))
             {
-                var bg = GetOrLoadTexture(world.Map.BackgroundImage);
-                if (bg.HasValue)
+                mapBgTex = GetOrLoadTexture(world.Map.BackgroundImage);
+                if (mapBgTex.HasValue)
                 {
-                    float bx = (float)(1.0 + world.Map.BackgroundOffsetX);
-                    float by = (float)(1.0 + world.Map.BackgroundOffsetY);
-                    Raylib.DrawTexture(bg.Value, (int)bx, (int)by, Color.White);
+                    mapBgX = (float)Math.Floor(1.0 + world.Map.BackgroundOffsetX);
+                    mapBgY = (float)Math.Floor(1.0 + world.Map.BackgroundOffsetY);
+                    Raylib.DrawTexture(mapBgTex.Value, (int)mapBgX, (int)mapBgY, Color.White);
                 }
             }
+
+            // Mid-layer ambient props (spinning industrial fans, pouring acid streams) & interactive wall buttons
+            if (world.Map.AmbientProps.Count > 0)
+                DrawAmbientProps(world.Map, timeSeconds, behindBackdrop: false);
+            if (world.Map.Buttons.Count > 0)
+                DrawMapButtons(world);
         }
 
         // 2. Hanging Ropes (lamps & hanging crates)
@@ -935,15 +997,126 @@ public sealed class FlashSpriteRenderer : IDisposable
             DrawParticle(world.Particles[i]);
         }
 
-        // 9. Optional map foreground layer (Flash levels_front drawn above fighters/objects)
-        if (world.Map != null && !string.IsNullOrWhiteSpace(world.Map.ForegroundImage))
+        // 9. Optional map foreground layer (Flash levels_front drawn above fighters/objects/particles)
+        if (world.Map != null)
         {
-            var fg = GetOrLoadTexture(world.Map.ForegroundImage, reportMissing: false);
-            if (fg.HasValue)
+            if (!string.IsNullOrWhiteSpace(world.Map.ForegroundImage))
             {
-                float fx = (float)(1.0 + world.Map.BackgroundOffsetX);
-                float fy = (float)(1.0 + world.Map.BackgroundOffsetY);
-                Raylib.DrawTexture(fg.Value, (int)fx, (int)fy, Color.White);
+                var fg = GetOrLoadTexture(world.Map.ForegroundImage, reportMissing: false);
+                if (fg.HasValue)
+                {
+                    Raylib.DrawTexture(fg.Value, (int)mapBgX, (int)mapBgY, Color.White);
+                }
+            }
+            if (world.Map.ForegroundRects.Count > 0)
+            {
+                DrawForegroundRects(world.Map, mapBgTex, mapBgX, mapBgY);
+            }
+        }
+    }
+
+    private void DrawAmbientProps(MapDef map, double timeSeconds, bool behindBackdrop)
+    {
+        var props = map.AmbientProps;
+        for (int i = 0; i < props.Count; i++)
+        {
+            var prop = props[i];
+            if (prop.ImagePaths.Count == 0) continue;
+
+            bool isClouds = string.Equals(prop.Kind, "CLOUDS", StringComparison.OrdinalIgnoreCase);
+            if (isClouds != behindBackdrop) continue;
+
+            if (isClouds)
+            {
+                var tex = GetOrLoadTexture(prop.ImagePaths[0], reportMissing: false);
+                if (!tex.HasValue || tex.Value.Width <= 0) continue;
+                var t = tex.Value;
+                float scroll = (float)((timeSeconds * prop.Speed) % t.Width);
+                if (scroll < 0f) scroll += t.Width;
+                float startX = (float)(map.MapArea.X - 320.0) - t.Width + scroll;
+                float endX = (float)(map.MapArea.X + map.MapArea.Width + 320.0);
+                float y = (float)prop.Y;
+                for (float x = startX; x < endX; x += t.Width)
+                    Raylib.DrawTexture(t, (int)MathF.Floor(x), (int)MathF.Floor(y), Color.White);
+            }
+            else if (string.Equals(prop.Kind, "FAN", StringComparison.OrdinalIgnoreCase))
+            {
+                var tex = GetOrLoadTexture(prop.ImagePaths[0], reportMissing: false);
+                if (!tex.HasValue) continue;
+                var t = tex.Value;
+                float deg = (float)((timeSeconds * prop.Speed * 30.0) % 360.0);
+                var src = new Rectangle(0, 0, t.Width, t.Height);
+                var dst = new Rectangle((float)(prop.X + 1.0 + map.BackgroundOffsetX), (float)(prop.Y + 1.0 + map.BackgroundOffsetY), t.Width, t.Height);
+                var origin = new Vector2(t.Width * 0.5f, t.Height * 0.5f);
+                Raylib.DrawTexturePro(t, src, dst, origin, deg, Color.White);
+            }
+            else if (string.Equals(prop.Kind, "POURING", StringComparison.OrdinalIgnoreCase))
+            {
+                int frameCount = prop.ImagePaths.Count;
+                int idx = Math.Abs((int)Math.Floor(timeSeconds * Math.Max(1.0, prop.Speed))) % frameCount;
+                var tex = GetOrLoadTexture(prop.ImagePaths[idx], reportMissing: false);
+                if (!tex.HasValue || tex.Value.Height <= 0) continue;
+                var t = tex.Value;
+                float x = (float)prop.X;
+                float topY = (float)prop.Y;
+                float botY = (float)(prop.Y + Math.Max(t.Height, prop.Height));
+                for (float y = topY; y < botY; y += t.Height)
+                {
+                    float sliceH = MathF.Min(t.Height, botY - y);
+                    var src = new Rectangle(0, 0, t.Width, sliceH);
+                    var dst = new Rectangle(x, y, t.Width, sliceH);
+                    Raylib.DrawTexturePro(t, src, dst, Vector2.Zero, 0f, Color.White);
+                }
+            }
+        }
+    }
+
+    private void DrawMapButtons(RenderWorldState world)
+    {
+        var buttons = world.Map!.Buttons;
+        for (int i = 0; i < buttons.Count; i++)
+        {
+            var btn = buttons[i];
+            if (string.IsNullOrWhiteSpace(btn.SpriteFolder)) continue;
+            bool activated = world.ActivatedButtons.Contains(btn.Id);
+            int frame = activated ? 2 : 1;
+            var tex = GetOrLoadFolderFrame(btn.SpriteFolder, frame, reportMissing: false)
+                      ?? GetOrLoadFolderFrame(btn.SpriteFolder, 1, reportMissing: false);
+            if (!tex.HasValue) continue;
+            var t = tex.Value;
+            float cx = (float)(btn.VisualX ?? (btn.X * 30.0));
+            float cy = (float)(btn.VisualY ?? (btn.Y * 30.0));
+            var src = new Rectangle(0, 0, btn.FlipX ? -t.Width : t.Width, btn.FlipY ? -t.Height : t.Height);
+            var dst = new Rectangle(cx, cy, t.Width, t.Height);
+            var origin = new Vector2(t.Width * 0.5f, t.Height * 0.5f);
+            Raylib.DrawTexturePro(t, src, dst, origin, 0f, Color.White);
+        }
+    }
+
+    private static void DrawForegroundRects(MapDef map, Texture2D? bgTex, float bgDrawX, float bgDrawY)
+    {
+        var rects = map.ForegroundRects;
+        for (int i = 0; i < rects.Count; i++)
+        {
+            var fr = rects[i];
+            if (!string.IsNullOrWhiteSpace(fr.ColorHex) && TryParseHexColor(fr.ColorHex, out var solidCol))
+            {
+                Raylib.DrawRectangleRec(
+                    new Rectangle((float)fr.X, (float)fr.Y, (float)fr.Width, (float)fr.Height),
+                    solidCol);
+            }
+            else if (bgTex.HasValue)
+            {
+                var bg = bgTex.Value;
+                float srcX = Math.Clamp((float)(fr.X - bgDrawX), 0f, bg.Width);
+                float srcY = Math.Clamp((float)(fr.Y - bgDrawY), 0f, bg.Height);
+                float srcW = Math.Clamp((float)(fr.X + fr.Width - bgDrawX) - srcX, 0f, bg.Width - srcX);
+                float srcH = Math.Clamp((float)(fr.Y + fr.Height - bgDrawY) - srcY, 0f, bg.Height - srcY);
+                if (srcW <= 0f || srcH <= 0f) continue;
+
+                var src = new Rectangle(srcX, srcY, srcW, srcH);
+                var dst = new Rectangle(bgDrawX + srcX, bgDrawY + srcY, srcW, srcH);
+                Raylib.DrawTexturePro(bg, src, dst, Vector2.Zero, 0f, Color.White);
             }
         }
     }

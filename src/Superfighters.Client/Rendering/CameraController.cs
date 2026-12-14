@@ -21,6 +21,7 @@ public sealed class CameraController
     private bool _initialized;
 
     public bool ShowAll { get; set; }
+    public bool EnableScreenShake { get; set; } = true;
 
     public void Reset()
     {
@@ -127,10 +128,12 @@ public sealed class CameraController
             _curZoom += (desiredZoom - _curZoom) * blend;
         }
 
+        double sx = EnableScreenShake ? world.ShakeX : 0.0;
+        double sy = EnableScreenShake ? world.ShakeY : 0.0;
         return new Camera2D
         {
             Offset = new Vector2(screenWidth * 0.5f, screenHeight * 0.5f),
-            Target = new Vector2((float)(_curCenterX + world.ShakeX), (float)(_curCenterY + world.ShakeY)),
+            Target = new Vector2((float)(_curCenterX + sx), (float)(_curCenterY + sy)),
             Rotation = 0f,
             Zoom = (float)Math.Clamp(_curZoom, 0.5, 6.0)
         };

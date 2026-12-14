@@ -154,6 +154,23 @@ public sealed class HitMask2D
         }
     }
 
+    /// <summary>
+    /// Removes all static hitmask shapes associated with a destroyed static body
+    /// (e.g. TestingFloor hatch_left / hatch_right trapdoors when opened by BUTTON_01).
+    /// </summary>
+    public int RemoveStaticBody(B2Body body)
+    {
+        int removed = 0;
+        removed += _worldBoxes.RemoveAll(b => ReferenceEquals(b.Body, body));
+        removed += _cloudBoxes.RemoveAll(b => ReferenceEquals(b.Body, body));
+        removed += _ladderBoxes.RemoveAll(b => ReferenceEquals(b.Body, body));
+        removed += _worldPolys.RemoveAll(p => ReferenceEquals(p.Body, body));
+        removed += _cloudPolys.RemoveAll(p => ReferenceEquals(p.Body, body));
+        removed += _ladderPolys.RemoveAll(p => ReferenceEquals(p.Body, body));
+        removed += _worldCircles.RemoveAll(c => ReferenceEquals(c.Body, body));
+        return removed;
+    }
+
     public bool HitTestWorldOnly(double xPx, double yPx)
     {
         double pad = StrokeHalfWidthPx;

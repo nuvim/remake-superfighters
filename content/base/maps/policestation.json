@@ -10,81 +10,81 @@
   "BackdropOffsetY": 10.3,
   "SkyColorHex": "#000080",
   "MapArea": {
-    "X": 105.0,
-    "Y": -81.0,
-    "Width": 800.0,
-    "Height": 600.0
+    "X": 105,
+    "Y": -81,
+    "Width": 800,
+    "Height": 600
   },
   "PlayerSpawns": [
     {
-      "X": 184.0,
-      "Y": 369.0
+      "X": 184,
+      "Y": 369
     },
     {
-      "X": 272.0,
-      "Y": 370.0
+      "X": 272,
+      "Y": 370
     },
     {
-      "X": 368.0,
-      "Y": 370.0
+      "X": 368,
+      "Y": 370
     },
     {
-      "X": 443.0,
-      "Y": 370.0
+      "X": 443,
+      "Y": 370
     },
     {
-      "X": 502.0,
-      "Y": 356.0
+      "X": 502,
+      "Y": 356
     },
     {
-      "X": 571.0,
-      "Y": 357.0
+      "X": 571,
+      "Y": 357
     },
     {
-      "X": 690.0,
-      "Y": 358.0
+      "X": 690,
+      "Y": 358
     },
     {
-      "X": 750.0,
-      "Y": 376.0
+      "X": 750,
+      "Y": 376
     },
     {
-      "X": 821.0,
-      "Y": 375.0
+      "X": 821,
+      "Y": 375
     },
     {
-      "X": 828.0,
-      "Y": 250.0
+      "X": 828,
+      "Y": 250
     },
     {
-      "X": 675.0,
-      "Y": 251.0
+      "X": 675,
+      "Y": 251
     },
     {
-      "X": 738.0,
-      "Y": 249.0
+      "X": 738,
+      "Y": 249
     },
     {
-      "X": 588.0,
-      "Y": 250.0
+      "X": 588,
+      "Y": 250
     },
     {
-      "X": 600.0,
-      "Y": 159.0
+      "X": 600,
+      "Y": 159
     },
     {
-      "X": 672.0,
-      "Y": 160.0
+      "X": 672,
+      "Y": 160
     },
     {
-      "X": 782.0,
-      "Y": 158.0
+      "X": 782,
+      "Y": 158
     }
   ],
   "WeaponSpawns": [
     {
-      "X": 235.0,
-      "Y": 266.0,
+      "X": 235,
+      "Y": 266,
       "Chances": [
         1,
         1,
@@ -119,8 +119,8 @@
       ]
     },
     {
-      "X": 193.0,
-      "Y": 373.0,
+      "X": 193,
+      "Y": 373,
       "Chances": [
         1,
         1,
@@ -155,8 +155,8 @@
       ]
     },
     {
-      "X": 517.0,
-      "Y": 361.0,
+      "X": 517,
+      "Y": 361,
       "Chances": [
         1,
         1,
@@ -191,8 +191,8 @@
       ]
     },
     {
-      "X": 803.0,
-      "Y": 379.0,
+      "X": 803,
+      "Y": 379,
       "Chances": [
         1,
         1,
@@ -227,8 +227,8 @@
       ]
     },
     {
-      "X": 643.0,
-      "Y": 253.0,
+      "X": 643,
+      "Y": 253,
       "Chances": [
         1,
         1,
@@ -263,8 +263,8 @@
       ]
     },
     {
-      "X": 619.0,
-      "Y": 163.0,
+      "X": 619,
+      "Y": 163,
       "Chances": [
         1,
         1,
@@ -302,20 +302,20 @@
   "Portals": [
     {
       "Rect1": {
-        "X": 848.0,
-        "Y": 234.0,
-        "Width": 20.0,
-        "Height": 24.0
+        "X": 848,
+        "Y": 234,
+        "Width": 20,
+        "Height": 24
       },
       "Rect2": {
-        "X": 848.0,
-        "Y": 360.0,
-        "Width": 20.0,
-        "Height": 24.0
+        "X": 848,
+        "Y": 360,
+        "Width": 20,
+        "Height": 24
       },
       "Dir": {
-        "X": 1.0,
-        "Y": 0.0
+        "X": 1,
+        "Y": 0
       },
       "InverseX": true,
       "InverseY": false,
@@ -324,20 +324,20 @@
     },
     {
       "Rect1": {
-        "X": 848.0,
-        "Y": 360.0,
-        "Width": 20.0,
-        "Height": 24.0
+        "X": 848,
+        "Y": 360,
+        "Width": 20,
+        "Height": 24
       },
       "Rect2": {
-        "X": 848.0,
-        "Y": 234.0,
-        "Width": 20.0,
-        "Height": 24.0
+        "X": 848,
+        "Y": 234,
+        "Width": 20,
+        "Height": 24
       },
       "Dir": {
-        "X": 1.0,
-        "Y": 0.0
+        "X": 1,
+        "Y": 0
       },
       "InverseX": true,
       "InverseY": false,
@@ -351,7 +351,7 @@
       "Material": "Ground",
       "X": 10.083333333333334,
       "Y": 13.766666666666667,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 12.3,
       "RawHeight": 2.3333333333333335,
       "WidthExpanded": 12.316666666666668,
@@ -366,7 +366,7 @@
       "Material": "Ground",
       "X": 19.666666666666668,
       "Y": 13.566666666666666,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 7.666666666666667,
       "RawHeight": 2.7333333333333334,
       "WidthExpanded": 7.683333333333334,
@@ -381,7 +381,7 @@
       "Material": "Ground",
       "X": 27.283333333333335,
       "Y": 13.866666666666667,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 5.7,
       "RawHeight": 2.1333333333333333,
       "WidthExpanded": 5.716666666666667,
@@ -396,7 +396,7 @@
       "Material": "Ground",
       "X": 29.533333333333335,
       "Y": 12.4,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.2,
       "RawHeight": 0.8,
       "WidthExpanded": 1.2166666666666666,
@@ -411,7 +411,7 @@
       "Material": "Ground",
       "X": 29.2,
       "Y": 10.3,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.8666666666666667,
       "RawHeight": 3.4,
       "WidthExpanded": 1.8833333333333333,
@@ -426,7 +426,7 @@
       "Material": "Ground",
       "X": 29.2,
       "Y": 3.9166666666666665,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.8666666666666667,
       "RawHeight": 7.766666666666667,
       "WidthExpanded": 1.8833333333333333,
@@ -441,7 +441,7 @@
       "Material": "Ground",
       "X": 29.533333333333335,
       "Y": 8.2,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.2,
       "RawHeight": 0.8,
       "WidthExpanded": 1.2166666666666666,
@@ -456,7 +456,7 @@
       "Material": "Ground",
       "X": 27.4,
       "Y": 5.433333333333334,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.7333333333333334,
       "RawHeight": 1.1333333333333333,
       "WidthExpanded": 1.75,
@@ -471,7 +471,7 @@
       "Material": "Ground",
       "X": 25.9,
       "Y": 5.8,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.2666666666666666,
       "RawHeight": 0.4,
       "WidthExpanded": 1.2833333333333332,
@@ -486,7 +486,7 @@
       "Material": "Ground",
       "X": 21.25,
       "Y": 5.8,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 5.7,
       "RawHeight": 0.4,
       "WidthExpanded": 5.716666666666667,
@@ -501,7 +501,7 @@
       "Material": "Ground",
       "X": 23.883333333333333,
       "Y": 6.666666666666667,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.43333333333333335,
       "RawHeight": 1.3333333333333333,
       "WidthExpanded": 0.45,
@@ -516,7 +516,7 @@
       "Material": "Ground",
       "X": 18.616666666666667,
       "Y": 6.7,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.43333333333333335,
       "RawHeight": 1.4,
       "WidthExpanded": 0.45,
@@ -531,7 +531,7 @@
       "Material": "Metal",
       "X": 24.433333333333334,
       "Y": 6.4,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.6666666666666666,
       "RawHeight": 0.06666666666666667,
       "WidthExpanded": 0.6833333333333333,
@@ -546,7 +546,7 @@
       "Material": "Metal",
       "X": 24.983333333333334,
       "Y": 7.166666666666667,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.5,
       "RawHeight": 0.06666666666666667,
       "WidthExpanded": 1.5166666666666666,
@@ -561,7 +561,7 @@
       "Material": "Metal",
       "X": 24.983333333333334,
       "Y": 7.9,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.5,
       "RawHeight": 0.06666666666666667,
       "WidthExpanded": 1.5166666666666666,
@@ -576,7 +576,7 @@
       "Material": "Ground",
       "X": 20.966666666666665,
       "Y": 9.2,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 5.133333333333334,
       "RawHeight": 1.2,
       "WidthExpanded": 5.15,
@@ -591,7 +591,7 @@
       "Material": "Ground",
       "X": 25.9,
       "Y": 9.4,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 4.733333333333333,
       "RawHeight": 1.6,
       "WidthExpanded": 4.75,
@@ -606,7 +606,7 @@
       "Material": "Ground",
       "X": 18.616666666666667,
       "Y": 10.4,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.43333333333333335,
       "RawHeight": 1.2,
       "WidthExpanded": 0.45,
@@ -621,9 +621,9 @@
       "Material": "Ground",
       "X": 23.75,
       "Y": 10.7,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.43333333333333335,
-      "RawHeight": 1.0,
+      "RawHeight": 1,
       "WidthExpanded": 0.45,
       "HeightExpanded": 1.0166666666666666,
       "Tags": [
@@ -636,7 +636,7 @@
       "Material": "Ground",
       "X": 4.166666666666667,
       "Y": 11.383333333333333,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.4666666666666667,
       "RawHeight": 2.433333333333333,
       "WidthExpanded": 0.48333333333333334,
@@ -651,7 +651,7 @@
       "Material": "Metal",
       "X": 8.266666666666667,
       "Y": 9.1,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.2666666666666666,
       "RawHeight": 0.13333333333333333,
       "WidthExpanded": 1.2833333333333332,
@@ -666,7 +666,7 @@
       "Material": "Metal",
       "X": 9.966666666666667,
       "Y": 9.1,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.2666666666666666,
       "RawHeight": 0.13333333333333333,
       "WidthExpanded": 1.2833333333333332,
@@ -681,7 +681,7 @@
       "Material": "Metal",
       "X": 9.116666666666667,
       "Y": 10.033333333333333,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.43333333333333335,
       "RawHeight": 3.933333333333333,
       "WidthExpanded": 0.45,
@@ -696,7 +696,7 @@
       "Material": "Ground",
       "X": 22.1,
       "Y": 10.083333333333334,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.26666666666666666,
       "RawHeight": 0.5666666666666667,
       "WidthExpanded": 0.2833333333333333,
@@ -711,7 +711,7 @@
       "Material": "Ground",
       "X": 22.083333333333332,
       "Y": 11.983333333333333,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 0.5,
       "RawHeight": 0.43333333333333335,
       "WidthExpanded": 0.5166666666666667,
@@ -727,7 +727,7 @@
       "Material": "Ground",
       "X": 29.233333333333334,
       "Y": -1.45,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.9333333333333333,
       "RawHeight": 2.966666666666667,
       "WidthExpanded": 1.95,
@@ -742,7 +742,7 @@
       "Material": "Metal",
       "X": 7.933333333333334,
       "Y": 10.566666666666666,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawWidth": 1.9333333333333333,
       "RawHeight": 0.13333333333333333,
       "WidthExpanded": 1.95,
@@ -759,7 +759,7 @@
       "Material": "Ground",
       "X": 23.966666666666665,
       "Y": 13.633333333333333,
-      "Angle": 0.0,
+      "Angle": 0,
       "RawVertices": [
         [
           -0.4666666666666667,
@@ -833,8 +833,8 @@
       ],
       "X": 17.9,
       "Y": 12.1,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -849,8 +849,8 @@
       ],
       "X": 20.933333333333334,
       "Y": 11.933333333333334,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -866,8 +866,8 @@
       ],
       "X": 21.6,
       "Y": 12.066666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -883,8 +883,8 @@
       ],
       "X": 20.416666666666668,
       "Y": 11.883333333333333,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -899,8 +899,8 @@
       ],
       "X": 20.466666666666665,
       "Y": 8.383333333333333,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -915,8 +915,8 @@
       ],
       "X": 20.116666666666667,
       "Y": 8.483333333333333,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -931,8 +931,8 @@
       ],
       "X": 20.116666666666667,
       "Y": 8.216666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -947,8 +947,8 @@
       ],
       "X": 19.85,
       "Y": 8.483333333333333,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -963,8 +963,8 @@
       ],
       "X": 20.566666666666666,
       "Y": 7.75,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -979,8 +979,8 @@
       ],
       "X": 20.483333333333334,
       "Y": 8.016666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -995,8 +995,8 @@
       ],
       "X": 20.916666666666668,
       "Y": 8.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1011,8 +1011,8 @@
       ],
       "X": 20.9,
       "Y": 7.883333333333334,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1027,8 +1027,8 @@
       ],
       "X": 20.85,
       "Y": 7.516666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1043,8 +1043,8 @@
       ],
       "X": 20.333333333333332,
       "Y": 8.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1060,8 +1060,8 @@
       ],
       "X": 20.833333333333332,
       "Y": 8.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1076,8 +1076,8 @@
       ],
       "X": 20.366666666666667,
       "Y": 7.866666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1092,8 +1092,8 @@
       ],
       "X": 20.866666666666667,
       "Y": 7.866666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1109,8 +1109,8 @@
       ],
       "X": 12.933333333333334,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1125,8 +1125,8 @@
       ],
       "X": 13.466666666666667,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1141,8 +1141,8 @@
       ],
       "X": 13.233333333333333,
       "Y": 11.866666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1158,8 +1158,8 @@
       ],
       "X": 14.3,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1176,8 +1176,8 @@
       ],
       "X": 14.066666666666666,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1193,8 +1193,8 @@
       ],
       "X": 13.433333333333334,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1209,10 +1209,10 @@
         "BARREL_EXPLOSIVE",
         "NONE"
       ],
-      "X": 13.0,
+      "X": 13,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1227,8 +1227,8 @@
       ],
       "X": 15.2,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1245,8 +1245,8 @@
       ],
       "X": 10.266666666666667,
       "Y": 8.8,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1261,8 +1261,8 @@
       ],
       "X": 9.133333333333333,
       "Y": 6.366666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1279,8 +1279,8 @@
       ],
       "X": 26.2,
       "Y": 12.633333333333333,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1295,8 +1295,8 @@
       ],
       "X": 22.566666666666666,
       "Y": 12.05,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1312,8 +1312,8 @@
       ],
       "X": 19.9,
       "Y": 11.933333333333334,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1328,8 +1328,8 @@
       ],
       "X": 20.433333333333334,
       "Y": 12.116666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1344,8 +1344,8 @@
       ],
       "X": 19.433333333333334,
       "Y": 12.116666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1360,8 +1360,8 @@
       ],
       "X": 7.3,
       "Y": 10.266666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1378,8 +1378,8 @@
       ],
       "X": 7.8,
       "Y": 10.266666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1396,8 +1396,8 @@
       ],
       "X": 7.6,
       "Y": 9.766666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1413,8 +1413,8 @@
       ],
       "X": 8.366666666666667,
       "Y": 8.8,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1430,8 +1430,8 @@
       ],
       "X": 9.733333333333333,
       "Y": 8.8,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1446,10 +1446,10 @@
         "BARREL",
         "BARREL_EXPLOSIVE"
       ],
-      "X": 22.0,
+      "X": 22,
       "Y": 8.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1465,8 +1465,8 @@
       ],
       "X": 19.233333333333334,
       "Y": 8.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1482,8 +1482,8 @@
       ],
       "X": 19.233333333333334,
       "Y": 7.983333333333333,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1498,10 +1498,10 @@
         "BARREL",
         "NONE"
       ],
-      "X": 23.0,
+      "X": 23,
       "Y": 8.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1517,8 +1517,8 @@
       ],
       "X": 23.566666666666666,
       "Y": 8.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1535,8 +1535,8 @@
       ],
       "X": 25.566666666666666,
       "Y": 7.633333333333334,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1555,8 +1555,8 @@
       ],
       "X": 25.55,
       "Y": 6.9,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1574,8 +1574,8 @@
       ],
       "X": 26.8,
       "Y": 8.433333333333334,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1590,8 +1590,8 @@
       ],
       "X": 19.4,
       "Y": 9.916666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": true,
@@ -1606,8 +1606,8 @@
       ],
       "X": 20.4,
       "Y": 9.916666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": true,
@@ -1622,8 +1622,8 @@
       ],
       "X": 21.366666666666667,
       "Y": 9.916666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": true,
@@ -1638,8 +1638,8 @@
       ],
       "X": 22.866666666666667,
       "Y": 9.916666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": true,
@@ -1655,8 +1655,8 @@
       ],
       "X": 26.933333333333334,
       "Y": 4.633333333333334,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1673,8 +1673,8 @@
       ],
       "X": 27.733333333333334,
       "Y": 4.633333333333334,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1692,8 +1692,8 @@
       ],
       "X": 23.466666666666665,
       "Y": 5.366666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1709,8 +1709,8 @@
       ],
       "X": 22.933333333333334,
       "Y": 5.366666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1727,8 +1727,8 @@
       ],
       "X": 18.833333333333332,
       "Y": 5.366666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1744,8 +1744,8 @@
       ],
       "X": 19.366666666666667,
       "Y": 5.366666666666666,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1762,8 +1762,8 @@
       ],
       "X": 21.233333333333334,
       "Y": 5.416666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1779,8 +1779,8 @@
       ],
       "X": 24.4,
       "Y": 6.9,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1796,8 +1796,8 @@
       ],
       "X": 16.633333333333333,
       "Y": 11.966666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1813,8 +1813,8 @@
       ],
       "X": 4.633333333333334,
       "Y": 12.383333333333333,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1829,8 +1829,8 @@
       ],
       "X": 5.133333333333334,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1846,8 +1846,8 @@
       ],
       "X": 4.733333333333333,
       "Y": 11.9,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1863,8 +1863,8 @@
       ],
       "X": 5.566666666666666,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1880,8 +1880,8 @@
       ],
       "X": 5.166666666666667,
       "Y": 11.9,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1898,8 +1898,8 @@
       ],
       "X": 10.133333333333333,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1915,8 +1915,8 @@
       ],
       "X": 11.033333333333333,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1932,8 +1932,8 @@
       ],
       "X": 7.3,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1950,8 +1950,8 @@
       ],
       "X": 7.9,
       "Y": 12.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1968,8 +1968,8 @@
       ],
       "X": 10.583333333333334,
       "Y": 12.383333333333333,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1987,8 +1987,8 @@
       ],
       "X": 8.533333333333333,
       "Y": 10.366666666666667,
-      "Angle": 0.0,
-      "AngularVelocity": 0.0,
+      "Angle": 0,
+      "AngularVelocity": 0,
       "PixelWidth": 20,
       "PixelHeight": 20,
       "IsFixedLamp": false,
@@ -1997,49 +1997,49 @@
   ],
   "HangingLamps": [
     {
-      "CeilX": 588.0,
-      "CeilY": 180.0,
-      "LineLength": 20.0
+      "CeilX": 588,
+      "CeilY": 180,
+      "LineLength": 20
     },
     {
-      "CeilX": 635.0,
-      "CeilY": 180.0,
-      "LineLength": 20.0
+      "CeilX": 635,
+      "CeilY": 180,
+      "LineLength": 20
     },
     {
-      "CeilX": 686.0,
-      "CeilY": 180.0,
-      "LineLength": 20.0
+      "CeilX": 686,
+      "CeilY": 180,
+      "LineLength": 20
     },
     {
-      "CeilX": 795.0,
-      "CeilY": 180.0,
-      "LineLength": 20.0
+      "CeilX": 795,
+      "CeilY": 180,
+      "LineLength": 20
     },
     {
-      "CeilX": 823.0,
-      "CeilY": 180.0,
-      "LineLength": 20.0
+      "CeilX": 823,
+      "CeilY": 180,
+      "LineLength": 20
     },
     {
-      "CeilX": 739.0,
-      "CeilY": 306.0,
-      "LineLength": 20.0
+      "CeilX": 739,
+      "CeilY": 306,
+      "LineLength": 20
     },
     {
-      "CeilX": 767.0,
-      "CeilY": 306.0,
-      "LineLength": 20.0
+      "CeilX": 767,
+      "CeilY": 306,
+      "LineLength": 20
     },
     {
-      "CeilX": 796.0,
-      "CeilY": 306.0,
-      "LineLength": 20.0
+      "CeilX": 796,
+      "CeilY": 306,
+      "LineLength": 20
     },
     {
-      "CeilX": 825.0,
-      "CeilY": 306.0,
-      "LineLength": 20.0
+      "CeilX": 825,
+      "CeilY": 306,
+      "LineLength": 20
     }
   ],
   "HangingCrates": [],
@@ -2060,7 +2060,7 @@
   "Elevators": [
     {
       "ObjectVarName": "lift",
-      "TravelPixels": 183.0,
+      "TravelPixels": 183,
       "Speed": 0.6,
       "IsHorizontal": false
     }
@@ -2068,524 +2068,524 @@
   "RevoluteProps": [
     {
       "ObjectVarName": "propeller",
-      "AnchorX": 0.0,
-      "AnchorY": 0.0,
+      "AnchorX": 0,
+      "AnchorY": 0,
       "EnableMotor": false,
-      "MotorSpeed": 0.0,
-      "MaxMotorTorque": 0.0,
-      "AngularVelocity": 0.0
+      "MotorSpeed": 0,
+      "MaxMotorTorque": 0,
+      "AngularVelocity": 0
     }
   ],
   "PathGrid": {
     "Nodes": [
       {
         "Id": 0,
-        "X": 139.0,
-        "Y": 374.0,
+        "X": 139,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 1,
-        "X": 165.0,
-        "Y": 374.0,
+        "X": 165,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 2,
-        "X": 193.0,
-        "Y": 374.0,
+        "X": 193,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 3,
-        "X": 220.0,
-        "Y": 374.0,
+        "X": 220,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 4,
-        "X": 246.0,
-        "Y": 374.0,
+        "X": 246,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 5,
-        "X": 274.0,
-        "Y": 374.0,
+        "X": 274,
+        "Y": 374,
         "Kind": "LADDER",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 6,
-        "X": 305.0,
-        "Y": 374.0,
+        "X": 305,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 7,
-        "X": 336.0,
-        "Y": 374.0,
+        "X": 336,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 8,
-        "X": 368.0,
-        "Y": 374.0,
+        "X": 368,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 9,
-        "X": 403.0,
-        "Y": 374.0,
+        "X": 403,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 10,
-        "X": 438.0,
-        "Y": 374.0,
+        "X": 438,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 11,
-        "X": 469.0,
-        "Y": 374.0,
+        "X": 469,
+        "Y": 374,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 12,
-        "X": 483.0,
-        "Y": 362.0,
+        "X": 483,
+        "Y": 362,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 13,
-        "X": 517.0,
-        "Y": 362.0,
+        "X": 517,
+        "Y": 362,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 14,
-        "X": 555.0,
-        "Y": 362.0,
+        "X": 555,
+        "Y": 362,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 15,
-        "X": 586.0,
-        "Y": 362.0,
+        "X": 586,
+        "Y": 362,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 16,
-        "X": 617.0,
-        "Y": 362.0,
+        "X": 617,
+        "Y": 362,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 17,
-        "X": 647.0,
-        "Y": 362.0,
+        "X": 647,
+        "Y": 362,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 18,
-        "X": 677.0,
-        "Y": 362.0,
+        "X": 677,
+        "Y": 362,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 19,
-        "X": 710.0,
-        "Y": 362.0,
+        "X": 710,
+        "Y": 362,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 20,
-        "X": 735.0,
-        "Y": 380.0,
+        "X": 735,
+        "Y": 380,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 21,
-        "X": 767.0,
-        "Y": 380.0,
+        "X": 767,
+        "Y": 380,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 22,
-        "X": 803.0,
-        "Y": 380.0,
+        "X": 803,
+        "Y": 380,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 23,
-        "X": 844.0,
-        "Y": 380.0,
+        "X": 844,
+        "Y": 380,
         "Kind": "PORTAL",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 24,
-        "X": 844.0,
-        "Y": 254.0,
+        "X": 844,
+        "Y": 254,
         "Kind": "PORTAL",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 25,
-        "X": 810.0,
-        "Y": 254.0,
+        "X": 810,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 26,
-        "X": 925.0,
-        "Y": 254.0,
+        "X": 925,
+        "Y": 254,
         "Kind": "PORTAL",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 27,
-        "X": 925.0,
-        "Y": 380.0,
+        "X": 925,
+        "Y": 380,
         "Kind": "PORTAL",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 28,
-        "X": 788.0,
-        "Y": 254.0,
+        "X": 788,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 29,
-        "X": 767.0,
-        "Y": 254.0,
+        "X": 767,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 30,
-        "X": 749.0,
-        "Y": 254.0,
+        "X": 749,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 31,
-        "X": 731.0,
-        "Y": 254.0,
+        "X": 731,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 32,
-        "X": 709.0,
-        "Y": 254.0,
+        "X": 709,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 33,
-        "X": 731.0,
-        "Y": 232.0,
+        "X": 731,
+        "Y": 232,
         "Kind": "CLOUD",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 34,
-        "X": 749.0,
-        "Y": 232.0,
+        "X": 749,
+        "Y": 232,
         "Kind": "CLOUD",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 35,
-        "X": 768.0,
-        "Y": 232.0,
+        "X": 768,
+        "Y": 232,
         "Kind": "CLOUD",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 36,
-        "X": 731.0,
-        "Y": 210.0,
+        "X": 731,
+        "Y": 210,
         "Kind": "CLOUD",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 37,
-        "X": 750.0,
-        "Y": 210.0,
+        "X": 750,
+        "Y": 210,
         "Kind": "CLOUD",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 38,
-        "X": 767.0,
-        "Y": 210.0,
+        "X": 767,
+        "Y": 210,
         "Kind": "CLOUD",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 39,
-        "X": 737.0,
-        "Y": 187.0,
+        "X": 737,
+        "Y": 187,
         "Kind": "CLOUD",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 40,
-        "X": 717.0,
-        "Y": 164.0,
+        "X": 717,
+        "Y": 164,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 41,
-        "X": 764.0,
-        "Y": 164.0,
+        "X": 764,
+        "Y": 164,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 42,
-        "X": 684.0,
-        "Y": 164.0,
+        "X": 684,
+        "Y": 164,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 43,
-        "X": 651.0,
-        "Y": 164.0,
+        "X": 651,
+        "Y": 164,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 44,
-        "X": 619.0,
-        "Y": 164.0,
+        "X": 619,
+        "Y": 164,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 45,
-        "X": 586.0,
-        "Y": 164.0,
+        "X": 586,
+        "Y": 164,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 46,
-        "X": 559.0,
-        "Y": 164.0,
+        "X": 559,
+        "Y": 164,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 47,
-        "X": 788.0,
-        "Y": 164.0,
+        "X": 788,
+        "Y": 164,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 48,
-        "X": 806.0,
-        "Y": 142.0,
+        "X": 806,
+        "Y": 142,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 49,
-        "X": 841.0,
-        "Y": 142.0,
+        "X": 841,
+        "Y": 142,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 50,
-        "X": 676.0,
-        "Y": 254.0,
+        "X": 676,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 51,
-        "X": 643.0,
-        "Y": 254.0,
+        "X": 643,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 52,
-        "X": 613.0,
-        "Y": 254.0,
+        "X": 613,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 53,
-        "X": 585.0,
-        "Y": 254.0,
+        "X": 585,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 54,
-        "X": 559.0,
-        "Y": 254.0,
+        "X": 559,
+        "Y": 254,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 55,
-        "X": 260.0,
-        "Y": 267.0,
+        "X": 260,
+        "Y": 267,
         "Kind": "LADDER",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 56,
-        "X": 287.0,
-        "Y": 267.0,
+        "X": 287,
+        "Y": 267,
         "Kind": "LADDER",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 57,
-        "X": 312.0,
-        "Y": 267.0,
+        "X": 312,
+        "Y": 267,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 58,
-        "X": 235.0,
-        "Y": 267.0,
+        "X": 235,
+        "Y": 267,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 59,
-        "X": 662.0,
-        "Y": 348.0,
+        "X": 662,
+        "Y": 348,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 60,
-        "X": 259.0,
-        "Y": 311.0,
+        "X": 259,
+        "Y": 311,
         "Kind": "LADDER",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 61,
-        "X": 216.0,
-        "Y": 311.0,
+        "X": 216,
+        "Y": 311,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 62,
-        "X": 238.0,
-        "Y": 311.0,
+        "X": 238,
+        "Y": 311,
         "Kind": "GROUND",
         "Tag": null,
         "ParentVarName": null
       },
       {
         "Id": 63,
-        "X": 537.0,
-        "Y": 355.0,
+        "X": 537,
+        "Y": 355,
         "Kind": "ELEVATOR",
         "Tag": null,
         "ParentVarName": "lift"
@@ -2597,7 +2597,7 @@
         "ToId": 13,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 38.0,
+        "Cost": 38,
         "Bidirectional": false
       },
       {
@@ -2605,7 +2605,7 @@
         "ToId": 12,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 34.0,
+        "Cost": 34,
         "Bidirectional": false
       },
       {
@@ -2621,7 +2621,7 @@
         "ToId": 10,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2629,7 +2629,7 @@
         "ToId": 9,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 35.0,
+        "Cost": 35,
         "Bidirectional": false
       },
       {
@@ -2637,7 +2637,7 @@
         "ToId": 8,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 35.0,
+        "Cost": 35,
         "Bidirectional": false
       },
       {
@@ -2645,7 +2645,7 @@
         "ToId": 7,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 32.0,
+        "Cost": 32,
         "Bidirectional": false
       },
       {
@@ -2653,7 +2653,7 @@
         "ToId": 6,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2661,7 +2661,7 @@
         "ToId": 5,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2669,7 +2669,7 @@
         "ToId": 4,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 28.0,
+        "Cost": 28,
         "Bidirectional": false
       },
       {
@@ -2677,7 +2677,7 @@
         "ToId": 3,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 26.0,
+        "Cost": 26,
         "Bidirectional": false
       },
       {
@@ -2685,7 +2685,7 @@
         "ToId": 2,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 27.0,
+        "Cost": 27,
         "Bidirectional": false
       },
       {
@@ -2693,7 +2693,7 @@
         "ToId": 1,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 28.0,
+        "Cost": 28,
         "Bidirectional": false
       },
       {
@@ -2701,7 +2701,7 @@
         "ToId": 0,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 26.0,
+        "Cost": 26,
         "Bidirectional": false
       },
       {
@@ -2709,7 +2709,7 @@
         "ToId": 1,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 26.0,
+        "Cost": 26,
         "Bidirectional": false
       },
       {
@@ -2717,7 +2717,7 @@
         "ToId": 2,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 28.0,
+        "Cost": 28,
         "Bidirectional": false
       },
       {
@@ -2725,7 +2725,7 @@
         "ToId": 3,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 27.0,
+        "Cost": 27,
         "Bidirectional": false
       },
       {
@@ -2733,7 +2733,7 @@
         "ToId": 4,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 26.0,
+        "Cost": 26,
         "Bidirectional": false
       },
       {
@@ -2741,7 +2741,7 @@
         "ToId": 5,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 28.0,
+        "Cost": 28,
         "Bidirectional": false
       },
       {
@@ -2749,7 +2749,7 @@
         "ToId": 6,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2757,7 +2757,7 @@
         "ToId": 7,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2765,7 +2765,7 @@
         "ToId": 8,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 32.0,
+        "Cost": 32,
         "Bidirectional": false
       },
       {
@@ -2773,7 +2773,7 @@
         "ToId": 9,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 35.0,
+        "Cost": 35,
         "Bidirectional": false
       },
       {
@@ -2781,7 +2781,7 @@
         "ToId": 10,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 35.0,
+        "Cost": 35,
         "Bidirectional": false
       },
       {
@@ -2789,7 +2789,7 @@
         "ToId": 11,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2805,7 +2805,7 @@
         "ToId": 13,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 34.0,
+        "Cost": 34,
         "Bidirectional": false
       },
       {
@@ -2813,7 +2813,7 @@
         "ToId": 14,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 38.0,
+        "Cost": 38,
         "Bidirectional": false
       },
       {
@@ -2821,7 +2821,7 @@
         "ToId": 22,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 41.0,
+        "Cost": 41,
         "Bidirectional": false
       },
       {
@@ -2829,7 +2829,7 @@
         "ToId": 21,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 36.0,
+        "Cost": 36,
         "Bidirectional": false
       },
       {
@@ -2837,7 +2837,7 @@
         "ToId": 20,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 32.0,
+        "Cost": 32,
         "Bidirectional": false
       },
       {
@@ -2853,7 +2853,7 @@
         "ToId": 18,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -2861,7 +2861,7 @@
         "ToId": 16,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 30.0,
+        "Cost": 30,
         "Bidirectional": false
       },
       {
@@ -2869,7 +2869,7 @@
         "ToId": 15,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2877,7 +2877,7 @@
         "ToId": 14,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2885,7 +2885,7 @@
         "ToId": 15,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2893,7 +2893,7 @@
         "ToId": 16,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 31.0,
+        "Cost": 31,
         "Bidirectional": false
       },
       {
@@ -2901,7 +2901,7 @@
         "ToId": 17,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 30.0,
+        "Cost": 30,
         "Bidirectional": false
       },
       {
@@ -2909,7 +2909,7 @@
         "ToId": 19,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -2925,7 +2925,7 @@
         "ToId": 21,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 32.0,
+        "Cost": 32,
         "Bidirectional": false
       },
       {
@@ -2933,7 +2933,7 @@
         "ToId": 22,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 36.0,
+        "Cost": 36,
         "Bidirectional": false
       },
       {
@@ -2941,7 +2941,7 @@
         "ToId": 23,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 41.0,
+        "Cost": 41,
         "Bidirectional": false
       },
       {
@@ -2949,7 +2949,7 @@
         "ToId": 24,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 34.0,
+        "Cost": 34,
         "Bidirectional": false
       },
       {
@@ -2957,7 +2957,7 @@
         "ToId": 25,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 34.0,
+        "Cost": 34,
         "Bidirectional": false
       },
       {
@@ -2965,7 +2965,7 @@
         "ToId": 27,
         "Kind": "PORTAL",
         "IsDynamic": false,
-        "Cost": 15.0,
+        "Cost": 15,
         "Bidirectional": false
       },
       {
@@ -2973,7 +2973,7 @@
         "ToId": 24,
         "Kind": "PORTAL",
         "IsDynamic": false,
-        "Cost": 15.0,
+        "Cost": 15,
         "Bidirectional": false
       },
       {
@@ -2981,7 +2981,7 @@
         "ToId": 26,
         "Kind": "PORTAL",
         "IsDynamic": false,
-        "Cost": 15.0,
+        "Cost": 15,
         "Bidirectional": false
       },
       {
@@ -2989,7 +2989,7 @@
         "ToId": 23,
         "Kind": "PORTAL",
         "IsDynamic": false,
-        "Cost": 15.0,
+        "Cost": 15,
         "Bidirectional": false
       },
       {
@@ -2997,7 +2997,7 @@
         "ToId": 31,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3005,7 +3005,7 @@
         "ToId": 30,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 18.0,
+        "Cost": 18,
         "Bidirectional": false
       },
       {
@@ -3013,7 +3013,7 @@
         "ToId": 29,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 18.0,
+        "Cost": 18,
         "Bidirectional": false
       },
       {
@@ -3021,7 +3021,7 @@
         "ToId": 28,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 21.0,
+        "Cost": 21,
         "Bidirectional": false
       },
       {
@@ -3029,7 +3029,7 @@
         "ToId": 25,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3037,7 +3037,7 @@
         "ToId": 28,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3045,7 +3045,7 @@
         "ToId": 29,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 21.0,
+        "Cost": 21,
         "Bidirectional": false
       },
       {
@@ -3053,7 +3053,7 @@
         "ToId": 30,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 18.0,
+        "Cost": 18,
         "Bidirectional": false
       },
       {
@@ -3061,7 +3061,7 @@
         "ToId": 31,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 18.0,
+        "Cost": 18,
         "Bidirectional": false
       },
       {
@@ -3069,7 +3069,7 @@
         "ToId": 32,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3085,7 +3085,7 @@
         "ToId": 34,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 18.0,
+        "Cost": 18,
         "Bidirectional": false
       },
       {
@@ -3093,7 +3093,7 @@
         "ToId": 34,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 19.0,
+        "Cost": 19,
         "Bidirectional": false
       },
       {
@@ -3101,7 +3101,7 @@
         "ToId": 35,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 19.0,
+        "Cost": 19,
         "Bidirectional": false
       },
       {
@@ -3109,7 +3109,7 @@
         "ToId": 33,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 18.0,
+        "Cost": 18,
         "Bidirectional": false
       },
       {
@@ -3125,7 +3125,7 @@
         "ToId": 34,
         "Kind": "JUMP",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3141,7 +3141,7 @@
         "ToId": 33,
         "Kind": "JUMP",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3181,7 +3181,7 @@
         "ToId": 30,
         "Kind": "CLOUDDOWN",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3197,7 +3197,7 @@
         "ToId": 31,
         "Kind": "CLOUDDOWN",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3221,7 +3221,7 @@
         "ToId": 36,
         "Kind": "JUMP",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3261,7 +3261,7 @@
         "ToId": 33,
         "Kind": "CLOUDDOWN",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3285,7 +3285,7 @@
         "ToId": 37,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 19.0,
+        "Cost": 19,
         "Bidirectional": false
       },
       {
@@ -3293,7 +3293,7 @@
         "ToId": 38,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 17.0,
+        "Cost": 17,
         "Bidirectional": false
       },
       {
@@ -3301,7 +3301,7 @@
         "ToId": 37,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 17.0,
+        "Cost": 17,
         "Bidirectional": false
       },
       {
@@ -3309,7 +3309,7 @@
         "ToId": 36,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 19.0,
+        "Cost": 19,
         "Bidirectional": false
       },
       {
@@ -3373,7 +3373,7 @@
         "ToId": 45,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 27.0,
+        "Cost": 27,
         "Bidirectional": false
       },
       {
@@ -3381,7 +3381,7 @@
         "ToId": 44,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3389,7 +3389,7 @@
         "ToId": 43,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 32.0,
+        "Cost": 32,
         "Bidirectional": false
       },
       {
@@ -3397,7 +3397,7 @@
         "ToId": 43,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3405,7 +3405,7 @@
         "ToId": 40,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3413,7 +3413,7 @@
         "ToId": 42,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3421,7 +3421,7 @@
         "ToId": 42,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3429,7 +3429,7 @@
         "ToId": 44,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 32.0,
+        "Cost": 32,
         "Bidirectional": false
       },
       {
@@ -3437,7 +3437,7 @@
         "ToId": 45,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3445,7 +3445,7 @@
         "ToId": 46,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 27.0,
+        "Cost": 27,
         "Bidirectional": false
       },
       {
@@ -3461,7 +3461,7 @@
         "ToId": 41,
         "Kind": "SPRINTJUMP",
         "IsDynamic": false,
-        "Cost": 47.0,
+        "Cost": 47,
         "Bidirectional": false
       },
       {
@@ -3469,7 +3469,7 @@
         "ToId": 40,
         "Kind": "SPRINTJUMP",
         "IsDynamic": false,
-        "Cost": 47.0,
+        "Cost": 47,
         "Bidirectional": false
       },
       {
@@ -3493,7 +3493,7 @@
         "ToId": 49,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 35.0,
+        "Cost": 35,
         "Bidirectional": false
       },
       {
@@ -3501,7 +3501,7 @@
         "ToId": 48,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 35.0,
+        "Cost": 35,
         "Bidirectional": false
       },
       {
@@ -3509,7 +3509,7 @@
         "ToId": 41,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 24.0,
+        "Cost": 24,
         "Bidirectional": false
       },
       {
@@ -3517,7 +3517,7 @@
         "ToId": 47,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 24.0,
+        "Cost": 24,
         "Bidirectional": false
       },
       {
@@ -3525,7 +3525,7 @@
         "ToId": 53,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 26.0,
+        "Cost": 26,
         "Bidirectional": false
       },
       {
@@ -3533,7 +3533,7 @@
         "ToId": 52,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 28.0,
+        "Cost": 28,
         "Bidirectional": false
       },
       {
@@ -3541,7 +3541,7 @@
         "ToId": 51,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 30.0,
+        "Cost": 30,
         "Bidirectional": false
       },
       {
@@ -3549,7 +3549,7 @@
         "ToId": 50,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3557,7 +3557,7 @@
         "ToId": 32,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3565,7 +3565,7 @@
         "ToId": 50,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3573,7 +3573,7 @@
         "ToId": 51,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 33.0,
+        "Cost": 33,
         "Bidirectional": false
       },
       {
@@ -3581,7 +3581,7 @@
         "ToId": 52,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 30.0,
+        "Cost": 30,
         "Bidirectional": false
       },
       {
@@ -3589,7 +3589,7 @@
         "ToId": 53,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 28.0,
+        "Cost": 28,
         "Bidirectional": false
       },
       {
@@ -3597,7 +3597,7 @@
         "ToId": 54,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 26.0,
+        "Cost": 26,
         "Bidirectional": false
       },
       {
@@ -3613,7 +3613,7 @@
         "ToId": 55,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 25.0,
+        "Cost": 25,
         "Bidirectional": false
       },
       {
@@ -3621,7 +3621,7 @@
         "ToId": 58,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 25.0,
+        "Cost": 25,
         "Bidirectional": false
       },
       {
@@ -3629,7 +3629,7 @@
         "ToId": 57,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 25.0,
+        "Cost": 25,
         "Bidirectional": false
       },
       {
@@ -3637,7 +3637,7 @@
         "ToId": 56,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 25.0,
+        "Cost": 25,
         "Bidirectional": false
       },
       {
@@ -3677,7 +3677,7 @@
         "ToId": 56,
         "Kind": "SPRINTJUMP",
         "IsDynamic": false,
-        "Cost": 27.0,
+        "Cost": 27,
         "Bidirectional": false
       },
       {
@@ -3685,7 +3685,7 @@
         "ToId": 55,
         "Kind": "SPRINTJUMP",
         "IsDynamic": false,
-        "Cost": 27.0,
+        "Cost": 27,
         "Bidirectional": false
       },
       {
@@ -3765,7 +3765,7 @@
         "ToId": 62,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3773,7 +3773,7 @@
         "ToId": 60,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 21.0,
+        "Cost": 21,
         "Bidirectional": false
       },
       {
@@ -3781,7 +3781,7 @@
         "ToId": 62,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 21.0,
+        "Cost": 21,
         "Bidirectional": false
       },
       {
@@ -3789,7 +3789,7 @@
         "ToId": 61,
         "Kind": "ROAD",
         "IsDynamic": false,
-        "Cost": 22.0,
+        "Cost": 22,
         "Bidirectional": false
       },
       {
@@ -3913,5 +3913,51 @@
         "Bidirectional": false
       }
     ]
-  }
+  },
+  "AmbientProps": [
+    {
+      "Kind": "FAN",
+      "X": 581.95,
+      "Y": 314,
+      "Width": 11,
+      "Height": 11,
+      "Speed": 12,
+      "ImagePaths": [
+        "images/2212.png"
+      ]
+    },
+    {
+      "Kind": "FAN",
+      "X": 615.95,
+      "Y": 314,
+      "Width": 11,
+      "Height": 11,
+      "Speed": 12,
+      "ImagePaths": [
+        "images/2212.png"
+      ]
+    },
+    {
+      "Kind": "FAN",
+      "X": 649.95,
+      "Y": 314,
+      "Width": 11,
+      "Height": 11,
+      "Speed": 12,
+      "ImagePaths": [
+        "images/2212.png"
+      ]
+    },
+    {
+      "Kind": "FAN",
+      "X": 683.95,
+      "Y": 314,
+      "Width": 11,
+      "Height": 11,
+      "Speed": 12,
+      "ImagePaths": [
+        "images/2212.png"
+      ]
+    }
+  ]
 }

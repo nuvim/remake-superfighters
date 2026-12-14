@@ -202,21 +202,18 @@ public sealed partial class Player
 
     private bool ButtonInMeleeRange()
     {
-        var buttons = World.ButtonList;
-        double range = State.MeleeWeaponRange;
+        var buttons = _sim.MapRuntime.Buttons;
+        double range = Math.Max(14.0, State.MeleeWeaponRange + 2.0);
         int dir = State.LastDirX;
         for (int i = 0; i < buttons.Count; i++)
         {
-            var b = buttons[i];
-            if (b.IsDestroyed) continue;
-            for (double dx = 0; dx <= range; dx += 4.0)
-            {
-                for (double dy = 0; dy <= 16.0; dy += 4.0)
-                {
-                    if (HitMask.PointInDynamicBody(b, _thisX + dir * dx, _thisY - dy))
-                        return true;
-                }
-            }
+            var br = buttons[i];
+            if (!br.Enabled || br.Body.IsDestroyed) continue;
+            double bx = br.Body.GetPosition().X * B2Settings.PixelsPerMeter;
+            double by = br.Body.GetPosition().Y * B2Settings.PixelsPerMeter;
+            double dxSigned = (bx - MidPosX) * dir;
+            if (dxSigned >= -6.0 && dxSigned <= range + 6.0 && Math.Abs(by - MidPosY) <= 16.0)
+                return true;
         }
         return false;
     }
@@ -336,20 +333,33 @@ public sealed partial class Player
             }
         }
 
-        // 2. Activate any map buttons in range (AS3 Player.as:7034-7039, 7131-7161)
+        // 2. Activate any enabled map buttons in melee range (AS3 Player.as:7034-7039, 7131-7161)
         bool hitButton = false;
-        var buttons = World.ButtonList;
-        for (int i = 0; i < buttons.Count; i++)
+        if (!hitEnemy)
         {
-            var b = buttons[i];
-            if (b.IsDestroyed) continue;
-            if (Math.Abs(b.GetPosition().X * B2Settings.PixelsPerMeter - MidPosX) <= range + 6.0 &&
-                Math.Abs(b.GetPosition().Y * B2Settings.PixelsPerMeter - MidPosY) <= 16.0)
+            var mapButtons = _sim.MapRuntime.Buttons;
+            for (int i = 0; i < mapButtons.Count; i++)
             {
-                hitButton = true;
-                if (b.UserData?.Payload is BodyData bbd)
-                    bbd.OnDestruction?.Invoke(b);
-                _sim.EmitSound("MELEE_HIT", MidPosX + dir * 6, MidPosY);
+                var br = mapButtons[i];
+                if (!br.Enabled || br.Body.IsDestroyed) continue;
+                double bx = br.Body.GetPosition().X * B2Settings.PixelsPerMeter;
+                double by = br.Body.GetPosition().Y * B2Settings.PixelsPerMeter;
+                double dxSigned = (bx - MidPosX) * dir;
+                if (dxSigned >= -6.0 && dxSigned <= range + 8.0 && Math.Abs(by - MidPosY) <= 16.0)
+                {
+                    if (_sim.MapRuntime.TryActivateButton(br.Body, out var activated) && activated != null)
+                    {
+                        hitButton = true;
+                        string btnSnd = string.IsNullOrWhiteSpace(activated.Def.ActivationSound)
+                            ? "NOAMMO_LIGHT"
+                            : activated.Def.ActivationSound;
+                        _sim.EmitSound(btnSnd, bx, by);
+                        _sim.EmitEvent(SimEventKind.MapButtonActivated, activated.Id, bx, by, actorId: PlayerNr);
+                        _sim.Telemetry?.Log(_sim.Tick, "map", "button_activated", TelemetrySeverity.Info, PlayerNr, bx, by,
+                            new Dictionary<string, object?> { ["buttonId"] = activated.Id, ["target"] = activated.Def.TargetVarName });
+                        break;
+                    }
+                }
             }
         }
 

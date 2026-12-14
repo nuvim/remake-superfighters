@@ -11,7 +11,8 @@ public enum SimEventKind : byte
     RoundStarted = 7,
     RoundEnded = 8,
     PortalTeleport = 9,
-    BulletDeflected = 10
+    BulletDeflected = 10,
+    MapButtonActivated = 11
 }
 
 /// <summary>

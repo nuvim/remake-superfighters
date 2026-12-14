@@ -392,6 +392,35 @@ public sealed class CombatBotDriver : IBotController
             }
         }
 
+        // Opportunistic trapdoor button activation (TestingFloor: Normal+ bots drop barrels on enemies below!)
+        if (diff >= BotDifficultyPreset.Normal && b.MeleeCooldown <= 0 && p.State.OnGround && target != null && sim.MapRuntime.Buttons.Count > 0)
+        {
+            var buttons = sim.MapRuntime.Buttons;
+            for (int bi = 0; bi < buttons.Count; bi++)
+            {
+                var br = buttons[bi];
+                if (!br.Enabled || br.Body.IsDestroyed) continue;
+                double bx = br.Body.GetPosition().X * B2Settings.PixelsPerMeter;
+                double by = br.Body.GetPosition().Y * B2Settings.PixelsPerMeter;
+                if (Math.Abs(bx - p.MidPosX) <= 15.0 && Math.Abs(by - p.MidPosY) <= 12.0)
+                {
+                    if (!string.IsNullOrWhiteSpace(br.Def.TargetVarName) &&
+                        sim.MapRuntime.NamedBodies.TryGetValue(br.Def.TargetVarName, out var hatch) &&
+                        !hatch.IsDestroyed)
+                    {
+                        double hx = hatch.GetPosition().X * B2Settings.PixelsPerMeter;
+                        double hy = hatch.GetPosition().Y * B2Settings.PixelsPerMeter;
+                        if (Math.Abs(target.PosX - hx) <= 68.0 && target.PosY > hy + 12.0)
+                        {
+                            b.MeleeCooldown = 14;
+                            var faceBtn = bx >= p.MidPosX ? InputButtons.Right : InputButtons.Left;
+                            return extra | faceBtn | InputButtons.Melee;
+                        }
+                    }
+                }
+            }
+        }
+
         // 10. Follow active Flash PathGrid route
         if (b.HasActiveStep)
         {

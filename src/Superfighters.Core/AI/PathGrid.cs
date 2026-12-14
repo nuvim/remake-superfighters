@@ -28,10 +28,12 @@ public sealed class PathGridNode
     public double SpeedY { get; set; }
     public B2Body? ParentBody { get; init; }
     public B2Vec2 ParentLocalMeters { get; init; }
+    public string? Tag { get; init; }
+    public bool Disabled { get; set; }
     public bool IsEndNode { get; set; } = true;
     public bool InFire { get; set; }
     public bool IsHazard { get; set; }
-    public bool Avoid => InFire || IsHazard;
+    public bool Avoid => InFire || IsHazard || Disabled;
     public List<PathGridBind> Outgoing { get; } = new();
 }
 
@@ -143,7 +145,8 @@ public sealed class PathGrid
                 PosX = nd.X,
                 PosY = nd.Y,
                 ParentBody = parent,
-                ParentLocalMeters = local
+                ParentLocalMeters = local,
+                Tag = nd.Tag
             };
             _nodes.Add(node);
             if (parent != null) _dynamicNodes.Add(node);
@@ -298,7 +301,13 @@ public sealed class PathGrid
             {
                 var n = _dynamicNodes[i];
                 var pb = n.ParentBody;
-                if (pb == null || pb.IsDestroyed) continue;
+                if (pb == null || pb.IsDestroyed ||
+                    (!string.IsNullOrEmpty(n.Tag) && sim.MapRuntime.RemovedPathTags.Contains(n.Tag)))
+                {
+                    n.Disabled = true;
+                    n.IsHazard = true;
+                    continue;
+                }
                 var pos = pb.GetPosition();
                 double nx = (pos.X + n.ParentLocalMeters.X) * B2Settings.PixelsPerMeter;
                 double ny = (pos.Y + n.ParentLocalMeters.Y) * B2Settings.PixelsPerMeter;
@@ -322,7 +331,20 @@ public sealed class PathGrid
         for (int i = 0; i < _nodes.Count; i++)
         {
             _nodes[i].InFire = false;
-            _nodes[i].IsHazard = false;
+            _nodes[i].IsHazard = _nodes[i].Disabled;
+        }
+
+        // Mark nodes inside lethal environmental hazards (e.g. Hazardous acid pit)
+        var hazards = sim.MapRuntime.Map.Hazards;
+        for (int h = 0; h < hazards.Count; h++)
+        {
+            var hz = hazards[h];
+            if (!hz.InstantKill || hz.KillYThreshold <= 0) continue;
+            for (int i = 0; i < _nodes.Count; i++)
+            {
+                if (_nodes[i].PosY >= hz.BubbleY - 6.0)
+                    _nodes[i].IsHazard = true;
+            }
         }
 
         // Mark nodes inside active ground/object fires
@@ -374,6 +396,7 @@ public sealed class PathGrid
         for (int i = 0; i < _nodes.Count; i++)
         {
             var n = _nodes[i];
+            if (n.Disabled) continue;
             if (requireEndNode && !n.IsEndNode) continue;
             if (yPx > n.PosY + 24.0) continue; // Flash: param2 < node.PosY + 20
             double dx = n.PosX - xPx;
@@ -393,6 +416,7 @@ public sealed class PathGrid
         for (int i = 0; i < _nodes.Count; i++)
         {
             var n = _nodes[i];
+            if (n.Disabled) continue;
             if (requireEndNode && !n.IsEndNode) continue;
             double dx = n.PosX - xPx;
             double dy = n.PosY - yPx;
@@ -477,6 +501,7 @@ public sealed class PathGrid
                 if (_closed[nextIdx]) continue;
 
                 var next = bind.Target;
+                if (next.Disabled) continue;
                 double stepCost = bind.BaseCost;
                 if (bind.IsDynamic) stepCost += 22.0; // slight preference for direct stairs/ladders when equal
                 if (next.Avoid)

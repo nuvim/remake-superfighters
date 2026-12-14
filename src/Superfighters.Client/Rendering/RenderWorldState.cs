@@ -183,6 +183,7 @@ public sealed class RenderWorldState
     public List<RenderFireState> Fires { get; } = new(64);
     public List<RenderRopeState> Ropes { get; } = new(16);
     public List<VisualParticle> Particles { get; } = new(MaxActiveParticles);
+    public HashSet<string> ActivatedButtons { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     private readonly List<RenderPlayerState> _playerPool = new(8);
     private readonly List<RenderBodyState> _bodyPool = new(128);
@@ -262,6 +263,7 @@ public sealed class RenderWorldState
         for (int i = 0; i < Particles.Count; i++)
             ReturnParticle(Particles[i]);
         Particles.Clear();
+        ActivatedButtons.Clear();
     }
 
     public void CapturePreviousBodies(GameSimulation sim)
@@ -471,6 +473,14 @@ public sealed class RenderWorldState
             rr.Y2 = p2.Y;
             Ropes.Add(rr);
         }
+
+        ActivatedButtons.Clear();
+        var simButtons = sim.MapRuntime.Buttons;
+        for (int i = 0; i < simButtons.Count; i++)
+        {
+            if (!simButtons[i].Enabled)
+                ActivatedButtons.Add(simButtons[i].Id);
+        }
     }
 
     /// <summary>
@@ -485,6 +495,8 @@ public sealed class RenderWorldState
         }
 
         alpha = Math.Clamp(alpha, 0.0, 1.0);
+        if (!ReferenceEquals(Map, map) || RoundNumber != curr.RoundNumber)
+            ActivatedButtons.Clear();
         Map = map;
         Tick = curr.Tick;
         RoundNumber = curr.RoundNumber;
@@ -781,6 +793,7 @@ public sealed class RenderWorldState
                         : upper.StartsWith("TRACE_", StringComparison.Ordinal) ? 3.0 / 24.0
                         : upper is "BULLET_IMPACT" or "BULLET_WHITE_SQUARE" or "DIVE_IMPACT" or "KICK_IMPACT" or "FIST_IMPACT" or "CRIT_HIT" or "GIB" ? 3.0 / 24.0
                         : upper == "PAPER_HIT" ? 12.0 / 24.0
+                        : upper == "BUBBLE" ? 12.0 / 24.0
                         : upper == "BLOOD" ? 0.32
                         : 0.18;
 
@@ -789,7 +802,7 @@ public sealed class RenderWorldState
                     fx.X = ev.X;
                     fx.Y = ev.Y;
                     fx.Vx = ev.VelX * 16.0;
-                    fx.Vy = ev.VelY * 16.0;
+                    fx.Vy = upper == "BUBBLE" ? -6.0 : ev.VelY * 16.0;
                     fx.AngleDeg = (upper == "BLOOD" || upper == "BULLET_HITMETAL") ? Hash01(seq * 13) * 360.0 : 0.0;
                     fx.ScaleX = (upper == "PAPER_HIT" && (seq % 2) == 1) ? -1.0 : 1.0;
                     fx.VariantIndex = seq;
@@ -851,6 +864,15 @@ public sealed class RenderWorldState
 
                 case SimEventKind.PortalTeleport:
                     PortalFastSnapRequested = true;
+                    break;
+
+                case SimEventKind.RoundStarted:
+                    ActivatedButtons.Clear();
+                    break;
+
+                case SimEventKind.MapButtonActivated:
+                    if (!string.IsNullOrWhiteSpace(ev.Name))
+                        ActivatedButtons.Add(ev.Name);
                     break;
 
                 case SimEventKind.BulletDeflected:

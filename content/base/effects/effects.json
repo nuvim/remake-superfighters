@@ -566,5 +566,6 @@
   { "Key": "BULLET_TRACE_SLOMO", "VariantFolders": ["sprites/DefineSprite_191_bullet_trace_slomo"], "FrameCount": 11, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.85, "Loop": false, "FadeOut": true },
   { "Key": "WOOD", "VariantFolders": ["sprites/DefineSprite_97_Code.Particles.particle_impact_wood"], "FrameCount": 1, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.95, "Loop": false, "FadeOut": true },
   { "Key": "METAL", "VariantFolders": ["sprites/DefineSprite_118_Code.Particles.particle_impact_metal"], "FrameCount": 1, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.95, "Loop": false, "FadeOut": true },
-  { "Key": "SMOKE_FIRE", "VariantFolders": ["sprites/DefineSprite_94_smoke_trace_01"], "FrameCount": 1, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.75, "Loop": false, "FadeOut": true }
+  { "Key": "SMOKE_FIRE", "VariantFolders": ["sprites/DefineSprite_94_smoke_trace_01"], "FrameCount": 1, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 0.75, "Loop": false, "FadeOut": true },
+  { "Key": "BUBBLE", "VariantFolders": ["sprites/DefineSprite_1981_bubble"], "FrameCount": 12, "StartFrame": 1, "Fps": 24, "Scale": 1.0, "Alpha": 1.0, "Loop": false, "FadeOut": false }
 ]

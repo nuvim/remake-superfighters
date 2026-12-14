@@ -27,6 +27,14 @@ public sealed class ElevatorRuntime
     public double Phase { get; set; }
 }
 
+public sealed class ButtonRuntime
+{
+    public string Id { get; init; } = string.Empty;
+    public ButtonTriggerDef Def { get; init; } = null!;
+    public B2Body Body { get; init; } = null!;
+    public bool Enabled { get; set; } = true;
+}
+
 /// <summary>
 /// Runtime level loader: converts MapDef + PremadeObjectDef + MaterialDef into live
 /// Box2DFlash 2.0 bodies, joints, HitMask2D layers, elevators, hanging ropes, and spawns.
@@ -44,6 +52,8 @@ public sealed class MapRuntime
     public DroppedItemPolicy ItemPolicy { get; set; } = DroppedItemPolicy.ClassicFlash();
     public List<RopeVisual> Ropes { get; } = new();
     public List<ElevatorRuntime> Elevators { get; } = new();
+    public List<ButtonRuntime> Buttons { get; } = new();
+    public HashSet<string> RemovedPathTags { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, B2Body> NamedBodies { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     public MapRuntime(MapDef map, GameContentRegistry content, Action<B2Body> queueDestroy)
@@ -64,6 +74,8 @@ public sealed class MapRuntime
     {
         Ropes.Clear();
         Elevators.Clear();
+        Buttons.Clear();
+        RemovedPathTags.Clear();
         NamedBodies.Clear();
 
         // 1. Static GroundBoxes (Maps.as / MapPremadeItems.as:AddGroundBox)
@@ -372,7 +384,7 @@ public sealed class MapRuntime
             }
         }
 
-        // 5. Hanging Crates (Maps.as: AddHangingCrate)
+        // 5. Hanging Crates (Maps.as: AddHangingCrate + CRATE_1..3 PathGrid removal on destruction)
         foreach (var hc in Map.HangingCrates)
         {
             if (!NamedBodies.TryGetValue(hc.CrateVarName, out var crate)) continue;
@@ -382,6 +394,16 @@ public sealed class MapRuntime
             dj.Initialize(pin, crate, new B2Vec2(pos.X, hc.CeilY), new B2Vec2(pos.X, pos.Y - 0.25));
             var joint = World.CreateJoint(dj);
             Ropes.Add(new RopeVisual { Body1 = pin, Body2 = crate, LocalAnchor1 = dj.LocalAnchor1, LocalAnchor2 = dj.LocalAnchor2, Joint = joint });
+            if (!string.IsNullOrWhiteSpace(hc.PathTag) && crate.UserData?.Payload is BodyData cbd)
+            {
+                string tagToRemove = hc.PathTag;
+                var prevCb = cbd.OnDestruction;
+                cbd.OnDestruction = b =>
+                {
+                    RemovedPathTags.Add(tagToRemove);
+                    prevCb?.Invoke(b);
+                };
+            }
         }
 
         // 6. Glass Walls (Maps.as / MapPremadeItems.as:579-685 — SOLID_GLASS_01: h=3, HP=5, Res=(10,0.05,10,10), 2 revolute joints, IsThrowableFragile=true)
@@ -503,6 +525,117 @@ public sealed class MapRuntime
             if (Math.Abs(rp.AngularVelocity) > 1e-6)
                 propBody.SetAngularVelocity(rp.AngularVelocity);
         }
+
+        // 9. Interactive Map Buttons (Maps.as:3241-3258, MapPremadeItems.as:630-646 — TestingFloor hatch triggers)
+        foreach (var btnDef in Map.Buttons)
+        {
+            var bDef = new B2BodyDef
+            {
+                Position = new B2Vec2(btnDef.X, btnDef.Y),
+                FixedRotation = true
+            };
+            var btnBody = World.CreateBody(bDef);
+            var sDef = new B2PolygonDef
+            {
+                Density = 0.0,
+                Friction = 0.5,
+                Restitution = 0.1
+            };
+            sDef.SetAsBox(4.0 / (2.0 * B2Settings.PixelsPerMeter), 4.0 / (2.0 * B2Settings.PixelsPerMeter));
+            sDef.Filter.CategoryBits = 2;
+            sDef.Filter.MaskBits = 1;
+            btnBody.CreateShape(sDef);
+            btnBody.SetMassFromShapes();
+
+            var data = new BodyData(40, indestructible: true)
+            {
+                Body = btnBody,
+                PremadeType = "BUTTON_01",
+                MaterialType = "METAL",
+                BulletTransparent = true,
+                LaserTransparent = true,
+                AimTransparent = true,
+                DrawHitBox = false,
+                DrawShapeMC = false
+            };
+
+            btnBody.UserData = new PhysicsBodyTag
+            {
+                IdNumber = AllocateBodyId(),
+                IsButton = true,
+                WidthPx = 8,
+                HeightPx = 8,
+                MaterialType = "METAL",
+                Payload = data
+            };
+            World.AddObjectToLists(btnBody);
+
+            var runtimeBtn = new ButtonRuntime
+            {
+                Id = btnDef.Id,
+                Def = btnDef,
+                Body = btnBody,
+                Enabled = true
+            };
+            Buttons.Add(runtimeBtn);
+            if (!string.IsNullOrWhiteSpace(btnDef.Id))
+                NamedBodies[btnDef.Id] = btnBody;
+        }
+    }
+
+    /// <summary>
+    /// Activates an enabled map button (e.g. TestingFloor btn_left / btn_right -> destroys hatch_left / hatch_right
+    /// in both Box2D and HitMask2D, then wakes all stacked barrels/crates above the hatch so they drop immediately).
+    /// </summary>
+    public bool TryActivateButton(B2Body buttonBody, out ButtonRuntime? activated)
+    {
+        activated = null;
+        ButtonRuntime? match = null;
+        for (int i = 0; i < Buttons.Count; i++)
+        {
+            if (ReferenceEquals(Buttons[i].Body, buttonBody))
+            {
+                match = Buttons[i];
+                break;
+            }
+        }
+        if (match == null || !match.Enabled)
+            return false;
+
+        match.Enabled = false;
+        activated = match;
+
+        if (string.Equals(match.Def.Action, "DESTROY_BODY", StringComparison.OrdinalIgnoreCase) &&
+            !string.IsNullOrWhiteSpace(match.Def.TargetVarName) &&
+            NamedBodies.TryGetValue(match.Def.TargetVarName, out var target) &&
+            !target.IsDestroyed)
+        {
+            var tPos = target.GetPosition();
+            double halfW = ((target.UserData?.WidthPx ?? 68.0) * 0.5) / B2Settings.PixelsPerMeter;
+            double halfH = ((target.UserData?.HeightPx ?? 14.0) * 0.5) / B2Settings.PixelsPerMeter;
+
+            HitMask.RemoveStaticBody(target);
+            World.DestroyBody(target);
+
+            // Wake all sleeping dynamic props sitting on or stacked above the opened hatch
+            var dynList = World.AllDynamicObjectList;
+            for (int i = 0; i < dynList.Count; i++)
+            {
+                var db = dynList[i];
+                if (db.IsDestroyed || !db.IsDynamic()) continue;
+                var dp = db.GetPosition();
+                if (Math.Abs(dp.X - tPos.X) <= halfW + 1.4 &&
+                    dp.Y <= tPos.Y + halfH + 0.5 &&
+                    dp.Y >= tPos.Y - 4.5)
+                {
+                    db.WakeUp();
+                    if (Math.Abs(db.GetLinearVelocity().Y) < 0.05)
+                        db.SetLinearVelocity(new B2Vec2(db.GetLinearVelocity().X, 0.15));
+                }
+            }
+        }
+
+        return true;
     }
 
     public void UpdateElevators(double gameSpeed)

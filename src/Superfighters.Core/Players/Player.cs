@@ -711,6 +711,27 @@ public sealed partial class Player
         DropGrabbedPlayer();
     }
 
+    /// <summary>
+    /// Exact 1:1 port of Hazardous acid pit elimination (Maps.as:1750-1762 + Player.as:7835-7860):
+    /// drops any grabbed victim, triggers last-man slowmo, plays GIB sound, and marks IgnoreMe.
+    /// </summary>
+    public void KillByHazard(string hazardKind, string soundName)
+    {
+        if (State.IgnoreMe || State.Gone) return;
+        bool wasAlive = State.Hp > 0;
+        double sx = MidPosX;
+        double sy = MidPosY;
+        if (wasAlive && _sim.CanActivateDeathSlowmo(PlayerNr))
+        {
+            _sim.Slowmo.AddSlowmotion(new SlowmoData(0, 48, 24, 0.2));
+        }
+        IgnorePlayer();
+        if (!string.IsNullOrWhiteSpace(soundName))
+            _sim.EmitSound(soundName, sx, sy);
+        if (wasAlive)
+            OnKilled(LastDamagerId, string.IsNullOrWhiteSpace(hazardKind) ? "HAZARD" : hazardKind);
+    }
+
     // AS3: Player.as:7807-7833 + MapPremadeItems.as:1166-1261 — spawns 5 Box2D CHAR_GIB_01..05 bodies with blood trails
     public void GibPlayer()
     {

@@ -220,7 +220,30 @@ public static class SmokeTestRunner
                         mgrV3.EnableMenuDemo &&
                         File.ReadAllText(tmpFile).Contains("\"SchemaVersion\": 5");
 
-            return legacyOk && v3Ok;
+            // Verify v0.7.0 Settings + P1/P2 custom keyboard remapping persistence & reset round-trip
+            mgrV3.SetVideoSettings(fullscreen: true, windowWidth: 1600, windowHeight: 900, targetFps: 144, save: true);
+            mgrV3.SetShowFpsCounter(true, save: true);
+            mgrV3.SetEnableScreenShake(false, save: true);
+            mgrV3.SetDefaultPlayerName("LuizTest", save: true);
+            mgrV3.SetKeyBinding(0, "Melee", KeyboardKey.J, save: true);
+            mgrV3.SetKeyBinding(0, "Fire", KeyboardKey.K, save: true);
+            mgrV3.SetKeyBinding(1, "Jump", KeyboardKey.I, save: true);
+
+            var mgrReload = new Superfighters.Client.Input.InputManager();
+            mgrReload.LoadOrCreate(tmpFile);
+            bool v070SettingsOk = mgrReload.Fullscreen &&
+                                  mgrReload.WindowWidth == 1600 &&
+                                  mgrReload.WindowHeight == 900 &&
+                                  mgrReload.TargetFps == 144 &&
+                                  mgrReload.ShowFpsCounter &&
+                                  !mgrReload.EnableScreenShake &&
+                                  mgrReload.DefaultPlayerName == "LuizTest" &&
+                                  mgrReload.CustomKeyboardBindings &&
+                                  mgrReload.GetKeyBinding(0, "Melee") == KeyboardKey.J &&
+                                  mgrReload.GetKeyBinding(0, "Fire") == KeyboardKey.K &&
+                                  mgrReload.GetKeyBinding(1, "Jump") == KeyboardKey.I;
+
+            return legacyOk && v3Ok && v070SettingsOk;
         }
         finally
         {
@@ -241,7 +264,7 @@ public static class SmokeTestRunner
 
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
-        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.4");
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.7.0");
 
         try
         {
@@ -614,6 +637,67 @@ public static class SmokeTestRunner
                 Console.WriteLine($"[VISUAL-AUDIT] Scene v0.6.0 {mid}: bodies={rs.Bodies.Count}, missing={renderer.MissingSpriteCount}, grid={showGrid}");
                 CaptureScene(rs, fx, fy, zoom, 1.0, fname, drawPathGrid: showGrid);
             }
+
+            // Scenes 16b-16e (v0.7.0): Hazardous (Acid pit, bubbles, pouring acid, horizontal lifts, PathGrid) & TestingFloor (BUTTON_01 trapdoors & levels_front masks)
+            if (content.Maps.TryGetValue("hazardous", out var hazMap))
+            {
+                renderer.PreloadMatchAssets(hazMap, allCharacterFrames: false);
+                var sim = new GameSimulation(content, "hazardous", seed: 7001UL, spawnDynamicObjects: true) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 0, IsBot = true },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 0, IsBot = true },
+                    new PlayerSpawnConfig { PlayerId = 2, Name = "Jeff", CharacterIndex = 3, Team = 0, IsBot = true },
+                    new PlayerSpawnConfig { PlayerId = 3, Name = "Billy", CharacterIndex = 4, Team = 0, IsBot = true }
+                }, startWithCountdown: false);
+                var botDrv = new Superfighters.Core.AI.CombatBotDriver(7001UL, BotDifficultyPreset.Normal);
+                var rs = new RenderWorldState();
+                for (int t = 0; t < 36; t++)
+                {
+                    sim.Step(botDrv.ComputeInputs(sim));
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                }
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene v0.7.0 hazardous: bodies={rs.Bodies.Count}, bubbles={rs.Particles.Count(p => p.Kind == "BUBBLE")}, missing={renderer.MissingSpriteCount}");
+                CaptureScene(rs, 309.0, 212.0, 1.0f, 1.5, "audit_v070_hazardous.png", drawPathGrid: false);
+                CaptureScene(rs, 309.0, 212.0, 1.0f, 1.5, "audit_v070_hazardous_pathgrid.png", drawPathGrid: true);
+            }
+
+            if (content.Maps.TryGetValue("testingfloor", out var tfMap))
+            {
+                renderer.PreloadMatchAssets(tfMap, allCharacterFrames: false);
+                var sim = new GameSimulation(content, "testingfloor", seed: 7002UL, spawnDynamicObjects: true) { AutoManageRounds = false };
+                sim.ConfigurePlayers(new[]
+                {
+                    new PlayerSpawnConfig { PlayerId = 0, Name = "Johnny", CharacterIndex = 1, Team = 1, SpawnX = 294, SpawnY = 166 },
+                    new PlayerSpawnConfig { PlayerId = 1, Name = "Boris", CharacterIndex = 2, Team = 2, SpawnX = 213, SpawnY = 221 }
+                }, startWithCountdown: false);
+                var rs = new RenderWorldState();
+                // Settle barrels behind the black ceiling masks and face Johnny left toward btn_left; capture CLOSED state
+                for (int t = 0; t < 8; t++)
+                {
+                    var btn0 = t is 4 or 5 ? InputButtons.Left : InputButtons.None;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btn0), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                }
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene v0.7.0 testingfloor_closed: bodies={rs.Bodies.Count}, activatedBtns={rs.ActivatedButtons.Count}, missing={renderer.MissingSpriteCount}");
+                CaptureScene(rs, 320.0, 145.0, 1.0f, 1.0, "audit_v070_testingfloor_closed.png", drawPathGrid: false);
+
+                // Punch btn_left with Melee to shatter hatch_left and drop the 5 overhead barrels/crates into the arena!
+                for (int t = 0; t < 20; t++)
+                {
+                    var btn0 = t < 3 ? InputButtons.Melee : InputButtons.None;
+                    sim.Step(new[] { new InputFrame(sim.Tick, 0, btn0), new InputFrame(sim.Tick, 1, InputButtons.None) });
+                    rs.IngestSimEvents(sim.LastTickEvents);
+                    rs.UpdateParticles(1.0 / 24.0);
+                }
+                rs.SyncFromSimulation(sim, 1.0);
+                Console.WriteLine($"[VISUAL-AUDIT] Scene v0.7.0 testingfloor_triggered: activatedBtns={string.Join(",", rs.ActivatedButtons)}, missing={renderer.MissingSpriteCount}");
+                CaptureScene(rs, 320.0, 145.0, 1.0f, 1.8, "audit_v070_testingfloor_triggered.png", drawPathGrid: false);
+            }
         }
         finally
         {
@@ -696,6 +780,30 @@ public static class SmokeTestRunner
                     inputMgr: auditInput,
                     hasLiveBackdrop: true,
                     muted: false, onToggleMute: () => { });
+            });
+
+            var stSettingsGen = new MenuState { PlayerName = "Luiz", ControlsTab = 0 };
+            CaptureMenu("audit_v070_settings_general.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.2, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawControlsAndMods(stSettingsGen, sw, sh,
+                    ControlPreset.ClassicFlash, _ => { },
+                    JumpKickMode.RemakeEnhanced, _ => { },
+                    onBack: () => { },
+                    masterVolume: 0.7f, muted: false, onChangeAudio: (_, _) => { },
+                    inputMgr: auditInput, hasLiveBackdrop: true, enableMenuDemo: true);
+            });
+
+            var stSettingsKb = new MenuState { PlayerName = "Luiz", ControlsTab = 1 };
+            CaptureMenu("audit_v070_settings_keyboard.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.2, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawControlsAndMods(stSettingsKb, sw, sh,
+                    ControlPreset.ClassicFlash, _ => { },
+                    JumpKickMode.RemakeEnhanced, _ => { },
+                    onBack: () => { },
+                    masterVolume: 0.7f, muted: false, onChangeAudio: (_, _) => { },
+                    inputMgr: auditInput, hasLiveBackdrop: true, enableMenuDemo: true);
             });
 
             var stLobby = new MenuState

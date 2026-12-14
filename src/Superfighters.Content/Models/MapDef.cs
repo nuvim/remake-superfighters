@@ -80,6 +80,8 @@ public sealed class HangingCrateDef
 {
     public string CrateVarName { get; set; } = string.Empty;
     public double CeilY { get; set; }
+    /// <summary>Optional PathGrid node tag removed when the crate holder breaks (e.g. CRATE_1..CRATE_3).</summary>
+    public string? PathTag { get; set; }
 }
 
 public sealed class GlassWallDef
@@ -114,26 +116,68 @@ public sealed class RevolutePropDef
 }
 
 /// <summary>
-/// Interactive map button / trapdoor trigger schema (ready for TestingFloor & Survival01 in v0.7+).
+/// Interactive map button / trapdoor trigger matching Flash Code/Data/ButtonData.as (TestingFloor &amp; Survival01).
 /// </summary>
 public sealed class ButtonTriggerDef
 {
     public string Id { get; set; } = string.Empty;
     public double X { get; set; }
     public double Y { get; set; }
-    public string Action { get; set; } = string.Empty;
+    public double? VisualX { get; set; }
+    public double? VisualY { get; set; }
+    public bool FlipX { get; set; }
+    public bool FlipY { get; set; }
+    public string Action { get; set; } = "DESTROY_BODY";
     public string TargetVarName { get; set; } = string.Empty;
+    public string ActivationSound { get; set; } = "NOAMMO_LIGHT";
+    public string SpriteFolder { get; set; } = "sprites/DefineSprite_160_button_01";
     public double CooldownTicks { get; set; }
 }
 
 /// <summary>
-/// Environmental hazard region schema (ready for Hazardous acid pit in v0.7+).
+/// Environmental hazard region (e.g. Hazardous acid pit — Maps.as:1738-1762).
 /// </summary>
 public sealed class HazardZoneDef
 {
     public string Kind { get; set; } = "ACID";
     public RectDef Bounds { get; set; } = new();
     public double DamagePerTick { get; set; } = 10.0;
+    public bool InstantKill { get; set; } = true;
+    public double KillYThreshold { get; set; } = 325.0;
+    public double ObjectDestroyY { get; set; } = 395.0;
+    public string KillSound { get; set; } = "GIB";
+    public double BubbleY { get; set; } = 312.0;
+    public int BubbleIntervalTicks { get; set; } = 2;
+    public List<double[]> BubbleRangesX { get; set; } = new();
+}
+
+/// <summary>
+/// Lightweight ambient map animation matching Flash Code/Data/MapGraphic.as (spinning fans, acid pour, drifting clouds).
+/// </summary>
+public sealed class AmbientPropDef
+{
+    /// <summary>FAN (rotating propeller) | POURING (cycling liquid frames) | CLOUDS (scrolling sky backdrop)</summary>
+    public string Kind { get; set; } = "FAN";
+    public double X { get; set; }
+    public double Y { get; set; }
+    public double Width { get; set; }
+    public double Height { get; set; }
+    public double Speed { get; set; } = 1.0;
+    public List<string> ImagePaths { get; set; } = new();
+}
+
+/// <summary>
+/// Foreground occlusion strip mirroring Flash levels_front (DefineSprite_2564):
+/// - If ColorHex is set, draws a solid mask (e.g. TestingFloor black roof wells hiding barrels above hatches).
+/// - If ColorHex is empty, crops that exact world rect from Map.BackgroundImage on top of players/objects (e.g. Hazardous acid immersion &amp; portal arches).
+/// </summary>
+public sealed class ForegroundRectDef
+{
+    public double X { get; set; }
+    public double Y { get; set; }
+    public double Width { get; set; }
+    public double Height { get; set; }
+    public string? ColorHex { get; set; }
 }
 
 /// <summary>
@@ -214,6 +258,9 @@ public sealed class MapDef
     public double BackdropOffsetY { get; set; }
     /// <summary>Optional solid Flash sky fill hex behind BackdropImage (e.g. "#000080" for Rooftops night sky).</summary>
     public string? SkyColorHex { get; set; }
+    /// <summary>Optional solid fill below the bottom edge of BackgroundImage (e.g. "#80FF40" for Hazardous acid tank).</summary>
+    public string? BottomFillHex { get; set; }
+    public double BottomFillStartY { get; set; }
     public string? ForegroundImage { get; set; }
     public string? ThumbnailImage { get; set; }
     public RectDef MapArea { get; set; } = new();
@@ -231,6 +278,8 @@ public sealed class MapDef
     public List<RevolutePropDef> RevoluteProps { get; set; } = new();
     public List<ButtonTriggerDef> Buttons { get; set; } = new();
     public List<HazardZoneDef> Hazards { get; set; } = new();
+    public List<AmbientPropDef> AmbientProps { get; set; } = new();
+    public List<ForegroundRectDef> ForegroundRects { get; set; } = new();
     public PathGridDef? PathGrid { get; set; }
     public List<LedgeAnchorDef> LedgeAnchors { get; set; } = new();
 }

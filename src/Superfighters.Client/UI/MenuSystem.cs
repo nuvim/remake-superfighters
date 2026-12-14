@@ -125,8 +125,10 @@ public sealed class MenuState
     public int LocalTeam { get; set; }
     public int RoundsToWin { get; set; } = 5;
     public bool GiveDefaultStartLoadout { get; set; } = true;
-    public int ControlsTab { get; set; } // 0 = Teclado & Geral, 1 = Controles / Gamepad
+    public int ControlsTab { get; set; } // 0 = Geral/Vídeo/Áudio, 1 = Teclado (P1 & P2), 2 = Controle / Gamepad
     public string? RemappingGamepadAction { get; set; }
+    public int RemappingKeyboardSlot { get; set; } = -1;
+    public string? RemappingKeyboardAction { get; set; }
     public int PauseNavIndex { get; set; }
     public int LocalNavIndex { get; set; }
     public string RoomName { get; set; } = "Sala Superfighters";
@@ -153,7 +155,7 @@ public sealed class MenuState
 /// </summary>
 public sealed partial class MenuSystem
 {
-    public const string DisplayVersion = "v0.6.4";
+    public const string DisplayVersion = "v0.7.0";
 
     // Authentic 2011 Noir Arcade color tokens
     private static readonly Color BgDark = new(6, 7, 10, 255);
@@ -174,7 +176,7 @@ public sealed partial class MenuSystem
         "Conecte em salas detectadas automaticamente na LAN / Radmin VPN ou por IP:Porta.",
         "Arena livre para testar todas as 18 armas, barris explosivos e caixas (TAB / B / C).",
         "Crie novos lutadores (cores SFD, mix de poses Johnny/Boris e editor .SVG — 0 PNGs!).",
-        "Configure teclado, gamepad, vibração XInput, testador ao vivo, áudio, demo e mods.",
+        "Configure vídeo (tela cheia/FPS), áudio, remapeamento livre de teclado (P1/P2), gamepad e mods.",
         "Encerrar o jogo e gerar automaticamente o relatório telemetria_ultima_sessao.txt."
     };
 
@@ -402,7 +404,7 @@ public sealed partial class MenuSystem
         };
         if (onCustomizer != null)
             itemList.Add(("CRIAR LUTADOR", "SFD / .SVG", false, false, onCustomizer, 4));
-        itemList.Add(("CONTROLES & MODS", "PAD / SOM", false, false, onControls, 5));
+        itemList.Add(("CONFIGURAÇÕES", "TECL / SOM", false, false, onControls, 5));
         itemList.Add(("SAIR", "ESC", false, true, onExit, 6));
         int itemCount = itemList.Count;
 
@@ -1073,7 +1075,7 @@ public sealed partial class MenuSystem
     }
 
     // =========================================================================
-    //  5. CONTROLS, GAMEPAD, AUDIO, DEMO & MODS
+    //  5. SETTINGS, KEYBOARD REMAPPING (P1/P2), GAMEPAD & MODS
     // =========================================================================
     public void DrawControlsAndMods(
         MenuState st,
@@ -1092,157 +1094,102 @@ public sealed partial class MenuSystem
         MenuNavInput nav = default,
         bool hasLiveBackdrop = false,
         bool enableMenuDemo = true,
-        Action<bool>? onToggleMenuDemo = null)
+        Action<bool>? onToggleMenuDemo = null,
+        Action<bool, int, int, int>? onApplyVideo = null,
+        Action? onResetAllSettings = null)
     {
         if (!hasLiveBackdrop)
             Raylib.ClearBackground(BgDark);
 
         int padCount = inputMgr?.ConnectedGamepads.Count ?? 0;
         var brand = inputMgr?.LastActiveBrand ?? GamepadBrand.Xbox;
+        st.ControlsTab = Math.Clamp(st.ControlsTab, 0, 2);
 
-        if (string.IsNullOrEmpty(st.RemappingGamepadAction))
+        bool remappingAny = !string.IsNullOrEmpty(st.RemappingGamepadAction) || !string.IsNullOrEmpty(st.RemappingKeyboardAction);
+        if (!remappingAny)
         {
-            if (nav.PrevTab) { PlayClick(); st.ControlsTab = 0; }
-            if (nav.NextTab) { PlayClick(); st.ControlsTab = 1; }
+            if (nav.PrevTab) { PlayClick(); st.ControlsTab = (st.ControlsTab + 2) % 3; }
+            if (nav.NextTab) { PlayClick(); st.ControlsTab = (st.ControlsTab + 1) % 3; }
         }
 
         int slide = GetSlideOffsetPx(18);
         int availH = sh - HeaderHeight - FooterHeight;
-        int pw = Math.Min(sw - 32, 896);
-        int ph = Math.Min(availH - 14, 566);
+        int pw = Math.Min(sw - 32, 940);
+        int ph = Math.Min(availH - 14, 578);
         int px = (sw - pw) / 2 + slide;
         int py = HeaderHeight + Math.Max(6, (availH - ph) / 2);
 
         DrawNoirPanel(px, py, pw, ph, topRedAccent: true, bgAlpha: 238);
 
-        int halfTab = (pw - 52) / 2;
-        if (DrawButton(new Rectangle(px + 18, py + 12, halfTab, 32), "TECLADO, ÁUDIO, DEMO & MODS", primary: st.ControlsTab == 0, fontSize: 13))
+        int tabGap = 10;
+        int tabW = (pw - 36 - tabGap * 2) / 3;
+        if (DrawButton(new Rectangle(px + 18, py + 12, tabW, 32), "GERAL, VÍDEO & ÁUDIO", primary: st.ControlsTab == 0, fontSize: 12))
         {
             PlayClick();
             st.ControlsTab = 0;
             st.RemappingGamepadAction = null;
+            st.RemappingKeyboardAction = null;
+            st.RemappingKeyboardSlot = -1;
         }
-        if (DrawButton(new Rectangle(px + 34 + halfTab, py + 12, halfTab, 32), $"CONTROLES / GAMEPAD ({padCount} ativo)", primary: st.ControlsTab == 1, fontSize: 13))
+        if (DrawButton(new Rectangle(px + 18 + (tabW + tabGap), py + 12, tabW, 32), "TECLADO (P1 & P2)", primary: st.ControlsTab == 1, fontSize: 12))
         {
             PlayClick();
             st.ControlsTab = 1;
+            st.RemappingGamepadAction = null;
+        }
+        if (DrawButton(new Rectangle(px + 18 + (tabW + tabGap) * 2, py + 12, tabW, 32), $"CONTROLE / GAMEPAD ({padCount})", primary: st.ControlsTab == 2, fontSize: 12))
+        {
+            PlayClick();
+            st.ControlsTab = 2;
+            st.RemappingKeyboardAction = null;
+            st.RemappingKeyboardSlot = -1;
         }
 
-        if (st.ControlsTab == 1 && inputMgr != null)
+        if (st.ControlsTab == 0)
+        {
+            DrawGeneralSettingsTab(
+                st, px, py, pw, ph,
+                activePreset, onSelectPreset,
+                jumpKickMode, onSelectJumpKickMode,
+                masterVolume, muted, onChangeAudio,
+                inputMgr, enableMenuDemo, onToggleMenuDemo,
+                onApplyVideo, onResetAllSettings);
+        }
+        else if (st.ControlsTab == 1 && inputMgr != null)
+        {
+            DrawKeyboardRemapTab(st, px, py, pw, ph, activePreset, onSelectPreset, inputMgr);
+        }
+        else if (inputMgr != null)
         {
             DrawGamepadTab(st, px, py, pw, ph, inputMgr, onTestRumble);
-            bool backAllowed = string.IsNullOrEmpty(st.RemappingGamepadAction);
-            if (DrawButton(new Rectangle((sw - 220) / 2, py + ph - 48, 220, 38), "VOLTAR (ESC)", fontSize: 14) ||
-                (backAllowed && (Raylib.IsKeyPressed(KeyboardKey.Escape) || nav.Cancel)))
-            {
-                st.RemappingGamepadAction = null;
-                PlayClick(true);
-                onBack();
-            }
-            DrawNoirHeader(st, sw, "CONTROLES & GAMEPAD", padCount, brand, muted);
-            DrawNoirFooter(sw, sh, "LB/RB Alternar Aba  •  Clique numa ação para remapear  •  ESC Voltar", padCount, brand);
-            DrawStatusBanner(st, sw, sh);
-            return;
         }
 
-        int y = py + 54;
-        int rightCol = px + 400;
-        int btnHalf = Math.Min(220, (pw - 432) / 2);
-
-        UiText.Draw("Preset de Controles (keybindings.json):", px + 22, y + 6, 14, AccentCyan);
-        bool isClassic = activePreset == ControlPreset.ClassicFlash;
-        if (DrawButton(new Rectangle(rightCol, y, btnHalf, 29), isClassic ? "[ATIVO] CLÁSSICO FLASH" : "CLÁSSICO FLASH", primary: isClassic, fontSize: 12))
-        {
-            PlayClick();
-            onSelectPreset(ControlPreset.ClassicFlash);
-        }
-        if (DrawButton(new Rectangle(rightCol + btnHalf + 10, y, btnHalf, 29), !isClassic ? "[ATIVO] MODERNO WASD" : "MODERNO WASD", primary: !isClassic, fontSize: 12))
-        {
-            PlayClick();
-            onSelectPreset(ControlPreset.ModernWasd);
-        }
-        y += 35;
-
-        UiText.Draw("Mecânica da Voadora (Jump-Kick):", px + 22, y + 6, 14, AccentCyan);
-        bool isRemakeKick = jumpKickMode == JumpKickMode.RemakeEnhanced;
-        if (DrawButton(new Rectangle(rightCol, y, btnHalf, 29), isRemakeKick ? "[ATIVO] REMAKE (Recuo)" : "REMAKE (Recuo)", primary: isRemakeKick, fontSize: 12))
-        {
-            PlayClick();
-            onSelectJumpKickMode(JumpKickMode.RemakeEnhanced);
-        }
-        if (DrawButton(new Rectangle(rightCol + btnHalf + 10, y, btnHalf, 29), !isRemakeKick ? "[ATIVO] FLASH CLÁSSICO" : "FLASH CLÁSSICO", primary: !isRemakeKick, fontSize: 12))
-        {
-            PlayClick();
-            onSelectJumpKickMode(JumpKickMode.ClassicFlash);
-        }
-        y += 35;
-
-        if (onChangeAudio != null)
-        {
-            int volPct = (int)Math.Round(masterVolume * 100f);
-            UiText.Draw($"Volume Geral:  {(muted ? "MUDO" : $"{volPct}%")}", px + 22, y + 6, 14, AccentCyan);
-            if (DrawButton(new Rectangle(rightCol, y, 50, 29), "-10", fontSize: 13))
-                onChangeAudio(Math.Clamp(masterVolume - 0.1f, 0f, 1f), false);
-            if (DrawButton(new Rectangle(rightCol + 56, y, 50, 29), "+10", fontSize: 13))
-                onChangeAudio(Math.Clamp(masterVolume + 0.1f, 0f, 1f), false);
-            if (DrawButton(new Rectangle(rightCol + 114, y, 106, 29), muted ? "ATIVAR SOM" : "MUTAR", danger: muted, fontSize: 12))
-                onChangeAudio(masterVolume, !muted);
-        }
-
-        if (onToggleMenuDemo != null)
-        {
-            int dx = onChangeAudio != null ? rightCol + 230 : rightCol;
-            int dw = Math.Max(180, px + pw - 22 - dx);
-            string demoTxt = enableMenuDemo ? "DEMO MENU: AO VIVO" : "DEMO MENU: OFF";
-            if (DrawButton(new Rectangle(dx, y, dw, 29), demoTxt, primary: enableMenuDemo, fontSize: 11))
-            {
-                PlayClick();
-                onToggleMenuDemo(!enableMenuDemo);
-            }
-        }
-        y += 40;
-        Raylib.DrawLine(px + 20, y - 6, px + pw - 20, y - 6, new Color(64, 72, 86, 165));
-
-        if (isClassic)
-        {
-            UiText.DrawTitle("PLAYER 1 — CLÁSSICO FLASH (ORIGINAL / GAMEPAD 1)", px + 22, y, 14, AccentGold, shadow: false); y += 20;
-            UiText.Draw("Mover: Setas Esq/Dir   •   Pular / Escada: Seta Cima   •   Agachar / Rolar / Mergulhar: Seta Baixo (2x desce)", px + 22, y, 13, ChalkWhite); y += 18;
-            UiText.Draw("Correr (Sprint): Duplo toque Esq/Dir ou RShift   •   Mergulho (Dive): Correndo + Baixo", px + 22, y, 13, AccentGreen); y += 18;
-            UiText.Draw("Melee / Chute / Defletir: N   •   Mirar/Atirar: M   •   Granada/Molotov: ,   •   Powerup: .   •   Pegar/Trocar: Baixo + N", px + 22, y, 13, ChalkWhite); y += 26;
-
-            UiText.DrawTitle("PLAYER 2 — CLÁSSICO FLASH (LOCAL / GAMEPAD 2)", px + 22, y, 14, AccentGold, shadow: false); y += 20;
-            UiText.Draw("Mover: A / D   •   Pular: W   •   Agachar/Rolar: S   •   Sprint: Duplo A/D ou LShift   •   Melee: 1   •   Atirar: 2   •   Gran: 3   •   Pow: 4", px + 22, y, 13, ChalkWhite); y += 26;
-        }
-        else
-        {
-            UiText.DrawTitle("PLAYER 1 — MODERNO WASD (TECLADO / GAMEPAD 1)", px + 22, y, 14, AccentGold, shadow: false); y += 20;
-            UiText.Draw("Mover: A / D   •   Mirar / Escada: W / S   •   Pular: Espaço   •   Correr: LShift (ou duplo A/D)", px + 22, y, 13, ChalkWhite); y += 18;
-            UiText.Draw("Agachar/Rolar/Mergulhar: S   •   Melee: F   •   Mirar/Atirar: G   •   Arremessar: H   •   Pegar: E   •   Largar: Q   •   Pow: R", px + 22, y, 13, ChalkWhite); y += 26;
-
-            UiText.DrawTitle("PLAYER 2 — MODERNO (LOCAL / GAMEPAD 2)", px + 22, y, 14, AccentGold, shadow: false); y += 20;
-            UiText.Draw("Mover: Setas   •   Pular: RShift/Enter   •   Correr: RCtrl   •   Melee: Num1   •   Atirar: Num2   •   Gran: Num3   •   Pegar: Num5", px + 22, y, 13, ChalkWhite); y += 26;
-        }
-
-        UiText.DrawTitle("ATALHOS DE DEBUG, IA & TELEMETRIA", px + 22, y, 14, AccentCyan, shadow: false); y += 20;
-        UiText.Draw("F1: Hitboxes Box2D + FPS/Ping/Watchdog   •   F2: Câmera Mapa Inteiro   •   F3: Grafo PathGrid da IA   •   F9: Bug Marker", px + 22, y, 13, ChalkWhite); y += 26;
-
-        UiText.DrawTitle($"MODS CARREGADOS ({_content.LoadedMods.Count})  —  mods/ & --export-sprites", px + 22, y, 14, AccentGold, shadow: false); y += 20;
-        foreach (var mod in _content.LoadedMods.Take(3))
-        {
-            UiText.Draw($"•  {mod.Name} ({mod.Id} v{mod.Version}) — {mod.Author}", px + 28, y, 12, MutedSteel);
-            y += 17;
-        }
-        UiText.Draw($"Arsenal: {_content.Weapons.Count} armas   •   Mapas: {string.Join(", ", _content.Maps.Keys)}   •   Personagens: {_content.Characters.Count}", px + 22, y + 6, 12, AccentCyan);
-
+        bool backAllowed = string.IsNullOrEmpty(st.RemappingGamepadAction) && string.IsNullOrEmpty(st.RemappingKeyboardAction);
         if (DrawButton(new Rectangle((sw - 220) / 2, py + ph - 48, 220, 38), "VOLTAR (ESC)", fontSize: 14) ||
-            Raylib.IsKeyPressed(KeyboardKey.Escape) || nav.Cancel)
+            (backAllowed && (Raylib.IsKeyPressed(KeyboardKey.Escape) || nav.Cancel)))
         {
+            st.RemappingGamepadAction = null;
+            st.RemappingKeyboardAction = null;
+            st.RemappingKeyboardSlot = -1;
             PlayClick(true);
             onBack();
         }
 
-        DrawNoirHeader(st, sw, "CONTROLES, ÁUDIO, DEMO & MODS", padCount, brand, muted);
-        DrawNoirFooter(sw, sh, "LB/RB Alternar Aba  •  Configurações salvas em keybindings.json  •  ESC Voltar", padCount, brand);
+        string hdrTitle = st.ControlsTab switch
+        {
+            1 => "CONFIGURAÇÕES — TECLADO (P1 & P2)",
+            2 => "CONFIGURAÇÕES — CONTROLE / GAMEPAD",
+            _ => "CONFIGURAÇÕES — VÍDEO, ÁUDIO & GERAL"
+        };
+        string footerTxt = st.ControlsTab switch
+        {
+            1 => "LB/RB Alternar Aba  •  Clique em qualquer tecla para personalizar (DEL limpa, ESC cancela)  •  Salvo em keybindings.json",
+            2 => "LB/RB Alternar Aba  •  Clique numa ação para remapear no controle  •  ESC Voltar",
+            _ => "LB/RB Alternar Aba  •  F11 Tela Cheia  •  Alterações salvas automaticamente em keybindings.json"
+        };
+
+        DrawNoirHeader(st, sw, hdrTitle, padCount, brand, muted);
+        DrawNoirFooter(sw, sh, footerTxt, padCount, brand);
         DrawStatusBanner(st, sw, sh);
     }
 
@@ -1265,10 +1212,12 @@ public sealed partial class MenuSystem
         Action onExitToMenu,
         MenuState? navState = null,
         MenuNavInput nav = default,
-        bool showFocus = false)
+        bool showFocus = false,
+        bool isFullscreen = false,
+        Action? onToggleFullscreen = null)
     {
         bool isOnline = screen is AppScreen.HostMatch or AppScreen.ClientMatch;
-        int maxIdx = onRestartOrLobby != null ? 5 : 4;
+        int maxIdx = (onRestartOrLobby != null ? 5 : 4) + (onToggleFullscreen != null ? 1 : 0);
         if (navState != null)
         {
             if (nav.Up || Raylib.IsKeyPressed(KeyboardKey.Up))
@@ -1355,16 +1304,30 @@ public sealed partial class MenuSystem
             PlayClick();
             onToggleJumpKick();
         }
-        y += 52;
+        y += 46;
+
+        int nextIdx = 4;
+        if (onToggleFullscreen != null)
+        {
+            string fsLabel = isFullscreen ? "Tela: TELA CHEIA (F11)" : "Tela: JANELA (F11)";
+            if (DrawButton(new Rectangle(bx, y, bw, 38), fsLabel, fontSize: 13, focused: showFocus && pSel == nextIdx) || (pSel == nextIdx && (nav.Confirm || nav.Left || nav.Right)))
+            {
+                PlayClick();
+                onToggleFullscreen();
+            }
+            y += 46;
+            nextIdx++;
+        }
+        y += 6;
 
         Raylib.DrawLine(bx, y - 10, bx + bw, y - 10, new Color(64, 72, 86, 160));
 
-        int exitIdx = 4;
+        int exitIdx = nextIdx;
         if (onRestartOrLobby != null)
         {
-            exitIdx = 5;
+            exitIdx = nextIdx + 1;
             string midLabel = screen == AppScreen.HostMatch ? "VOLTAR AO LOBBY (Todos)" : "REINICIAR PARTIDA";
-            if (DrawButton(new Rectangle(bx, y, bw, 38), midLabel, fontSize: 13, focused: showFocus && pSel == 4) || (pSel == 4 && nav.Confirm))
+            if (DrawButton(new Rectangle(bx, y, bw, 38), midLabel, fontSize: 13, focused: showFocus && pSel == nextIdx) || (pSel == nextIdx && nav.Confirm))
             {
                 PlayClick();
                 onRestartOrLobby();

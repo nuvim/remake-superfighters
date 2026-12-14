@@ -1,6 +1,6 @@
-# Superfighters Remake (`v0.6.4`)
+# Superfighters Remake (`v0.7.0`)
 
-An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, featuring **rebalanced 1:1 fire physics & distinct Bot AI difficulty tiers (`Easy`/`Normal`/`Hard`/`Insane`)**, **native `SFD Pro` gamepad controls (`L2/LT` Aim, `R2/RT` Fire, `RB/R1` 1-tap Dive, `Y/△` Direct Pickup, Auto-Sprint)**, **live modular SFD cosmetics** (mix-and-match caps, hats, shades, jackets, coats, sleeves, and gloves directly from the 8 aligned atlases with **zero PNGs**), a **silent `WinExe` desktop build** (zero terminal popup on launch), a **classic 2011 8-slot Match Organizer** with clickable `[+]` bot slots & the official **12-stage `Stage Mode`** co-op campaign, an **unlimited custom character roster (`1..255`) with embedded `.svg` Character Studio (`--studio`)**, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, a **data-driven `brand.json` contingency layer**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
+An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, now featuring **6 classic Flash arenas (`Storage`, `Rooftops`, `PoliceStation`, `Backstreets`, `Hazardous`, `TestingFloor`) + `RANDOM`**, **12/12 real official `Stage Mode` stages (zero fallbacks — Stages 4, 8, and Stage 12 Boss Funnyman now run natively on `Hazardous`!)**, **interactive `BUTTON_01` ceiling trapdoors**, **toxic acid pit physics & bubbling immersion layers**, **ambient animated fans, pouring acid streams & drifting clouds**, **rebalanced 1:1 fire physics & distinct Bot AI difficulty tiers (`Easy`/`Normal`/`Hard`/`Insane`)**, **native `SFD Pro` gamepad controls (`L2/LT` Aim, `R2/RT` Fire, `RB/R1` 1-tap Dive, `Y/△` Direct Pickup, Auto-Sprint)**, **live modular SFD cosmetics** (mix-and-match accessories directly from the 8 aligned atlases with **zero PNGs**), a **silent `WinExe` desktop build** (zero terminal popup on launch), a **classic 2011 8-slot Match Organizer**, an **unlimited custom character roster (`1..255`) with embedded `.svg` Character Studio (`--studio`)**, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, a **data-driven `brand.json` contingency layer**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
 
 > **AI Assistance Disclosure:** This project is developed with the assistance of **Artificial Intelligence** (architecture, code authoring/refactoring, automated tests, performance optimization, and telemetry analysis) under human direction, curation, and playtesting. No AI tool configurations, prompts, or internal agent planning files are committed to this repository.
 
@@ -10,18 +10,20 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 
 ## Permanent Versioning Policy
 
-- **`0.x.y` (Current: `v0.6.4`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.6.0`, `0.6.1`, `0.6.2`, `0.6.3`, `0.6.4`, `0.7.0`).
+- **`0.x.y` (Current: `v0.7.0`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.6.0`, `0.6.1`, `0.6.2`, `0.6.3`, `0.6.4`, `0.7.0`).
 - **`1.0.0`** — Reserved **exclusively** for the definitive release with **all 8 original maps**, all weapons, menus, game modes (`Stage`, `Survival`, `Tutorial`, `VS`), and classic mechanics **100% functional and optimized**.
 - **`2.0.0+`** — Modern expansions beyond the original game (new weapons, *Superfighters Deluxe*-inspired mechanics such as ledge grab, weapon throwing, and persistent dropped items — foundational schemas already built in and disabled by default under `ClassicFlash`).
 
 ---
 
-## Playable Maps (`4` Classic Arenas + `RANDOM`)
+## Playable Maps (`6` Classic Arenas + `RANDOM`)
 
 - **`storage`** — Classic warehouse with vertical elevator (`LIFT_01`), hanging crates, glass partition, office furniture variants, and portals.
-- **`rooftops`** — Twin midnight rooftops (`#000080` sky + city skyline), 4 breakable glass skylights + 2 windows, vertical `LIFT_SMALL_01`, ladder, stair, 4 portals, and 3 furniture layouts.
-- **`policestation`** — Courtyard & multi-story station with spinning `WINDMILL_PROPELLER` revolute prop, steel bollard (`GroundCircle`), `LIFT_SMALL_01`, permanent cover, `CLOUD` stairwell, ladder, and portals.
-- **`backstreets`** — Night alley with twin ramps, stairwell, 2 ladders, `CLOUD` walkways, glass windows, and portals.
+- **`rooftops`** — Twin midnight rooftops (`#000080` sky, drifting night clouds + city skyline), 4 breakable glass skylights + 2 windows, vertical `LIFT_SMALL_01`, 3 industrial fans, ladder, stair, 4 portals, and 3 furniture layouts.
+- **`policestation`** — Courtyard & multi-story station with spinning `WINDMILL_PROPELLER` revolute prop, steel bollard (`GroundCircle`), `LIFT_SMALL_01`, 4 industrial fans, permanent cover, `CLOUD` stairwell, ladder, and portals.
+- **`backstreets`** — Night alley with twin ramps, stairwell, 2 ladders, `CLOUD` walkways, 3 industrial fans, glass windows, and portals.
+- **`hazardous`** — Toxic chemical plant with instant-kill bubbling acid pit (`#80FF40` tank + `levels_front` immersion strip), 3 pouring acid streams, 2 horizontal elevators (`lift_1`, `lift_2`) + 1 vertical lift (`lift_small`), 3 hanging crates with dynamic `PathGrid` invalidation (`CRATE_1..3`), 4 portals, 4 fans, 2 glass walls, 6 randomized prop layouts, and 52-node `PathGrid`.
+- **`testingfloor`** — Multi-tiered laboratory with 2 interactive `BUTTON_01` wall switches (`btn_left` / `btn_right`) activated by Melee to shatter overhead trapdoors (`hatch_left` / `hatch_right`) and drop 10 hidden explosive barrels & crates from behind `levels_front` ceiling masks, 4 industrial fans, 7 hanging lamps, and 69-node `PathGrid`.
 - **`random`** — Deterministically picks an arena at match start (local, listen-host, or dedicated server).
 
 ---
@@ -37,8 +39,8 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 | `src/Superfighters.Server` | Headless dedicated server (`Superfighters.Server.exe`) |
 | `src/Superfighters.Client` | Raylib-cs desktop client (600×400 GPU character atlases + hybrid `LooseSpriteAtlas`, 1–4P local / 2–8P online, gamepad/XInput rumble, audio, menus, `F3` PathGrid & `F9` bug marker) |
 | `src/Superfighters.Tools` | Headless C# utilities (`BotArena` multi-core benchmark/soak runner) |
-| `content/base/` | JSON metadata for maps (`storage`, `rooftops`, `policestation`, `backstreets` with Flash `PathGrid`), weapons, characters, materials, premade objects, effects, and sounds |
-| `tests/` | `xUnit` suite (`154` tests: physics, determinism, combat, fire balance, parity, gamepad math & SFD Pro, sprite packer, custom characters, modular cosmetics & SVG rasterizer, per-bot AI difficulty, 12-stage campaign, brand & fast incremental reload, maps, bot AI, soak, and real UDP multiplayer) |
+| `content/base/` | JSON metadata for maps (`storage`, `rooftops`, `policestation`, `backstreets`, `hazardous`, `testingfloor` with Flash `PathGrid`), weapons, characters, materials, premade objects, effects, and sounds |
+| `tests/` | `xUnit` suite (`162` tests: physics, determinism, combat, fire balance, parity, gamepad math & SFD Pro, sprite packer, custom characters, modular cosmetics & SVG rasterizer, per-bot AI difficulty, 12-stage campaign, brand & fast incremental reload, all 6 maps + acid pit + trapdoor buttons, bot AI, soak, and real UDP multiplayer) |
 | `scripts/` | PowerShell verification/publish (`verify-v01.ps1`), recording, and bot arena scripts |
 | `mods/` | Community mods directory (JSON overrides & loose sprite folders — see [`mods/README.md`](mods/README.md)) |
 
@@ -67,7 +69,14 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 ```powershell
 .\scripts\verify-v01.ps1
 ```
-Outputs a self-contained folder at `publish\Superfighters-v0.6.4-win-x64\` (gitignored, automatically pruned of ~3,500+ unused legacy PNGs and built as a clean `WinExe` with zero console popup on launch). Zip the folder, share it, and launch **`Superfighters.exe`**.
+Outputs a self-contained folder at `publish\Superfighters-v0.7.0-win-x64\` (gitignored, automatically pruned of ~3,500+ unused legacy PNGs and built as a clean `WinExe` with zero console popup on launch). Zip the folder, share it, and launch **`Superfighters.exe`**.
+
+### Maps Batch 2, Interactive Hazards & Ambient Polish (`v0.7.0`)
+- **Map 5 — `Hazardous` (1:1 Flash Extraction):** Toxic chemical factory (`images/2230.png`) featuring the instant-kill acid pit (`MidPosY > 325` + `GIB` sound + deep object cleanup), deterministic 12-frame `BUBBLE` stream, 3 animated `POURING` acid pipes, 2 horizontal elevators (`lift_1`, `lift_2`) + 1 vertical lift (`lift_small`), 3 hanging crates (`CRATE_1..3` dynamically disabling `PathGrid` nodes on destruction), 4 portals, 2 glass walls, 10 hanging lamps, 6 conditional furniture/crate variants, `levels_front` immersion overlays, and a 52-node / 107-bind Flash `PathGrid`.
+- **Map 6 — `TestingFloor` (1:1 Flash Extraction):** High-chaos lab (`images/2242.png`) with 2 Melee-activated `BUTTON_01` wall triggers (`btn_left` / `btn_right`, flipping red frame 1 → dark pressed frame 2 with `NOAMMO_LIGHT` sound) that shatter `hatch_left` / `hatch_right` across both Box2D and `HitMask2D`, wake all 10 stacked explosive barrels & crates hidden behind opaque `#000000` `levels_front` roof wells, and synchronize reliably over UDP (`SimEventKind.MapButtonActivated`, `Protocol v4` preserved). Normal+ bots opportunistically punch trapdoor buttons when enemies pass beneath!
+- **Stage Mode 12/12 Real Official Maps:** With `hazardous.json` live, **all 12 stages** (including Stages 4, 8, and Stage 12 Boss Funnyman) run natively on their true original maps with **zero fallbacks**.
+- **Ambient World Props:** Added rotating industrial fans (`images/2212.png`) across `Rooftops`, `PoliceStation`, `Backstreets`, `Hazardous`, and `TestingFloor`, plus smoothly scrolling midnight clouds (`images/2217.png`) behind the `Rooftops` skyline.
+- **Full Settings Hub & Interactive Keyboard Remapping (`CONFIGURAÇÕES`):** Replaced the static controls page with a 3-tab Noir Arcade Settings menu (`GERAL, VÍDEO & ÁUDIO` | `TECLADO (P1 & P2)` | `CONTROLE / GAMEPAD`) featuring Borderless Fullscreen (`F11`), window resolution presets (`960×540` / `1280×720` / `1600×900` / `1920×1080`), FPS cap (`60` / `120` / `144` / `Unlimited`), corner FPS counter, screen shake toggle, persistent player name, **click-to-remap for all 13 keyboard actions on both Player 1 and Player 2**, per-player key reset, and Restore All Defaults — saved automatically in `keybindings.json`.
 
 ### Playtest Balance, `SFD Pro` Gamepad, Modular Cosmetics & `WinExe` Polish (`v0.6.4`)
 - **True Bot AI Difficulty Separation (`Easy` / `Normal` / `Hard` / `Insane`):** Enforced per-tier reaction `PhaseDelay`, real per-shot angular aim scatter (`±16°` on Easy down to `±1.2°` on Insane), Flash-accurate trigger hesitation, one-shot per-projectile dodge decisions (`0%` rocket/bullet dodge on Easy instead of per-tick compounding), melee cadence pacing, and dive cooldowns eliminating stair dive-spam.
@@ -78,7 +87,7 @@ Outputs a self-contained folder at `publish\Superfighters-v0.6.4-win-x64\` (giti
 
 ### Classic 2011 Match Organizer, Per-Bot Difficulty & Stage Mode (`v0.6.3`)
 - **8-Slot Classic Match Organizer (`MODO VS`):** Choose **`1P / 2P / 3P / 4P`** local humans and click any open **`[ + ]`** card to add up to 8 total fighters. Every single slot has its own **`< >` fighter selector** (including **`? ALEATÓRIO`** and custom fighters `#1..#255`), individual **Team (`SOLO` or `TEAM 1..4`)**, and every bot has its own **individual AI Difficulty (`Easy`, `Normal`, `Hard`, `Insane`)** plus a quick `[×]` remove button and instant `FFA` / `2v2` presets!
-- **Official 12-Stage `Stage Mode` (`1–4P` Local Co-op):** Faithfully reproduces all 12 classic *Superfighters* stages (culminating in **Stage 12 Boss: Funnyman + escort squad**), supports **1–4P local co-op** (Team 1 vs Team 2), shows a live enemy squad & arena preview for every stage, persists cleared stages (`★`) in `stage_progress.json`, and advances straight to the next stage on victory. *(Stages 4, 8, and 12 target `hazardous` and automatically use `backstreets` until `hazardous.json` lands in `v0.7.0`.)*
+- **Official 12-Stage `Stage Mode` (`1–4P` Local Co-op):** Faithfully reproduces all 12 classic *Superfighters* stages (culminating in **Stage 12 Boss: Funnyman + escort squad**), supports **1–4P local co-op** (Team 1 vs Team 2), shows a live enemy squad & arena preview for every stage, persists cleared stages (`★`) in `stage_progress.json`, and advances straight to the next stage on victory — now with **all 12/12 official maps active (`rooftops`, `storage`, `policestation`, `hazardous`)**.
 - **Per-Bot Controls in Multiplayer Lobby (`Protocol v4` preserved):** Hosts can edit each individual `[BOT]` row inline (`< >` character, Team pill, individual Difficulty pill, and `[×]` remove) and click the inline `[+]` empty slot row — all packed into unused `roleFlags` bits so `v0.6.0`–`v0.6.3` clients stay 100% wire-compatible!
 
 ### Character Creation & Embedded Zero-PNG `.svg` Studio (`v0.6.2`)
@@ -100,12 +109,12 @@ Outputs a self-contained folder at `publish\Superfighters-v0.6.4-win-x64\` (giti
 
 Supports **2 to 8 fighters** (humans + server-driven `PathGrid` AI bots with 4 difficulty tiers: `Easy`, `Normal`, `Hard`, `Insane`), **4 teams + Solo (FFA)**, **automatic late-join spectator mode**, clean disconnects, and an `ESC`/`Start` pause menu that does not freeze the room.
 
-> **Protocol `v4`:** Vanilla clients remain wire-compatible across **`v0.6.0`–`v0.6.4`** (`CharacterIndex` uses `byte` `1..255`, `AimHold`/`DiveAction` use reserved `InputButtons` bits `14..15`, and per-bot lobby difficulty packs into reserved `roleFlags` bits). Custom `.svg`/character mods update the SHA-256 `ContentHash` automatically so rooms stay in sync.
+> **Protocol `v4`:** Vanilla clients remain wire-compatible across **`v0.6.0`–`v0.7.0`** (`CharacterIndex` uses `byte` `1..255`, `AimHold`/`DiveAction` use reserved `InputButtons` bits `14..15`, per-bot lobby difficulty packs into reserved `roleFlags` bits, and map button clicks sync via reliable `SimEventKind.MapButtonActivated`). Custom `.svg`/character mods update the SHA-256 `ContentHash` automatically so rooms stay in sync.
 
 1. **Radmin VPN or LAN:** Connect all players to the same local network or Radmin VPN room.
 2. **Host:**
    - Launch `Superfighters.exe` → **Create Room** (`2` / `CRIAR SALA`).
-   - Set room name, map (`STORAGE`, `ROOFTOPS`, `POLICESTATION`, `BACKSTREETS`, or `ALEATÓRIO`), round limit (`FT`), bot difficulty (`IA:`), starter loadout toggle, optionally add/remove bots (`+ BOT` / `- BOT`), and click **Copy IP** (`COPIAR IP` — prioritizes `[RADMIN] 26.x.x.x:7777` or `[LAN]`).
+   - Set room name, map (`STORAGE`, `ROOFTOPS`, `POLICESTATION`, `BACKSTREETS`, `HAZARDOUS`, `TESTING FLOOR`, or `ALEATÓRIO`), round limit (`FT`), bot difficulty (`IA:`), starter loadout toggle, optionally add/remove bots (`+ BOT` / `- BOT`), and click **Copy IP** (`COPIAR IP` — prioritizes `[RADMIN] 26.x.x.x:7777` or `[LAN]`).
    - Pick character and team (`SOLO` or `TEAM 1..4`) and start the match (`INICIAR PARTIDA`).
 3. **Clients (Friends):**
    - Launch `Superfighters.exe` → **Join Room** (`3` / `ENTRAR NA SALA`).
@@ -184,8 +193,8 @@ On exit (or crash), the client writes a self-contained `.txt` telemetry report t
 | **`v0.6.1`** | Modernized 2011 Noir Arcade Menu | Authentic `images/3.png` pixel logo, left-docked noir rail w/ sliding selector, live `StartMenuGame()` AI demo skirmish backdrop (`[R]` rotate / toggleable), live animated chamfered fighter portrait tiles (mod-aware) in Local Setup & Lobby, sky+skyline map carousel previews, left-docked Noir Pause Drawer |
 | **`v0.6.2`** | Unlimited Custom Characters, SFD Palettes & Zero-PNG `.svg` Studio | Roster unlocked `1..255` (`Protocol v4` preserved), **77 canonical unique poses** w/ per-pose & per-animation base mix-and-match, automatic runtime 8-slot SFD semantic palette recolor protecting weapon/blood pixels, zero-dep Pixel-Vector `.svg` RAM rasterizer (`data-slot` & `eraser`), `--export-sprites --format svg`, in-game **`CRIAR LUTADOR`** customizer w/ hot-reload, and embedded offline web **`Character Studio` (`--studio`)** |
 | **`v0.6.3`** | Classic 2011 Match Organizer, Per-Bot Difficulty & 12-Stage `Stage Mode` | Classic 8-slot clickable `[+]` organizer (`1–4P` local + `? ALEATÓRIO`, per-bot team & individual difficulty), inline per-bot controls in Multiplayer Lobby (`Protocol v4` preserved), and the official 12-stage `Stage Mode` co-op campaign with Boss Funnyman & `stage_progress.json` |
-| **`v0.6.4` (Current)** | Playtest Balance, `SFD Pro` Gamepad, Modular Cosmetics & `WinExe` | Rebalanced 1:1 Fire damage & rolling, true Bot AI difficulty separation (`Easy`–`Insane`), native `SFD Pro` gamepad (`L2` Aim / `R2` Fire / `RB` Dive / `Y` Pickup / Auto-Sprint), live modular SFD cosmetics (`HeadGear`/`FaceGear`/`Torso`/`Arms`/`Hands`, 0 PNGs), silent `WinExe` (no terminal), `brand.json`, fast incremental reload, and pruned portable assets |
-| **`v0.7.0`** | New Maps (Batch 2) & Stage Hazards | `Hazardous` (acid pit, horizontal lifts), `TestingFloor` (`BUTTON_01` trapdoors), ambient fans & drifting clouds |
+| **`v0.6.4`** | Playtest Balance, `SFD Pro` Gamepad, Modular Cosmetics & `WinExe` | Rebalanced 1:1 Fire damage & rolling, true Bot AI difficulty separation (`Easy`–`Insane`), native `SFD Pro` gamepad (`L2` Aim / `R2` Fire / `RB` Dive / `Y` Pickup / Auto-Sprint), live modular SFD cosmetics (`HeadGear`/`FaceGear`/`Torso`/`Arms`/`Hands`, 0 PNGs), silent `WinExe` (no terminal), `brand.json`, fast incremental reload, and pruned portable assets |
+| **`v0.7.0` (Current)** | New Maps (Batch 2), Stage Hazards & Full Settings/Key Remapping | `Hazardous` (acid pit + bubbles + pouring streams + 2 horizontal lifts + hanging crate PathGrid), `TestingFloor` (`BUTTON_01` trapdoors + hidden overhead barrels + UDP sync), `Stage Mode` 12/12 real official maps, ambient industrial fans & `Rooftops` drifting clouds, plus full 3-tab Settings (Fullscreen/`F11`, resolution, FPS cap, shake, audio) and interactive P1/P2 keyboard remapping |
 | **`v0.8.0`** | Solo Modes | `Survival01` (enemy waves), `Tutorial` (15 lessons) |
 | **`v0.9.0`** | `Stage` Campaign & Achievements | 12 stages + boss, `SaveState`, achievements, and final polish |
 | **`v1.0.0`** | **Definitive 1:1 Release** | All 8 maps, weapons, modes, menus, and classic mechanics complete and optimized |

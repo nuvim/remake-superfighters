@@ -90,6 +90,7 @@ public sealed partial class GameSimulation
     private readonly List<PlayerSpawnConfig> _spawnConfigs = new();
     private InputButtons[] _inputButtonsScratch = Array.Empty<InputButtons>();
     private bool _spawnDynamicObjects = true;
+    private int _hazardBubbleTimer = 2;
 
     public IReadOnlyList<Player> Players => _players;
     public IReadOnlyList<SimEvent> LastTickEvents => _tickEvents;
@@ -193,6 +194,7 @@ public sealed partial class GameSimulation
         RoundEndTimer = 0;
         LastWinnerPlayerId = -1;
         LastWinnerTeam = -1;
+        _hazardBubbleTimer = 2;
 
         EmitEvent(SimEventKind.RoundStarted, MapRuntime.Map.Id, 0, 0, param1: RoundNumber);
     }
@@ -355,8 +357,9 @@ public sealed partial class GameSimulation
         UpdatePortals();
 
         // 11. Cam (client-side in Superfighters.Client)
-        // 12. Maps.Update(slowmo) — clean up ropes whose body broke
+        // 12. Maps.Update(slowmo) — clean up ropes whose body broke & process environmental hazards (Acid pit, bubbles)
         MapRuntime.CleanupBrokenRopes();
+        UpdateMapHazards();
 
         // 13 & 14. Match round rules & overlays
         if (AutoManageRounds) UpdateMatchRules();
@@ -434,6 +437,81 @@ public sealed partial class GameSimulation
                 return false;
         }
         return true;
+    }
+
+    private void UpdateMapHazards()
+    {
+        var hazards = MapRuntime.Map.Hazards;
+        if (hazards.Count == 0) return;
+
+        for (int h = 0; h < hazards.Count; h++)
+        {
+            var hz = hazards[h];
+
+            // 1. Deterministic acid bubble particle stream (Maps.as:1738-1749)
+            if (hz.BubbleRangesX.Count > 0 && hz.BubbleIntervalTicks > 0)
+            {
+                _hazardBubbleTimer--;
+                if (_hazardBubbleTimer <= 0)
+                {
+                    _hazardBubbleTimer = hz.BubbleIntervalTicks;
+                    double totalSpan = 0;
+                    for (int r = 0; r < hz.BubbleRangesX.Count; r++)
+                    {
+                        var seg = hz.BubbleRangesX[r];
+                        if (seg.Length >= 2 && seg[1] > seg[0])
+                            totalSpan += seg[1] - seg[0];
+                    }
+                    if (totalSpan > 0)
+                    {
+                        double pick = Rng.NextDouble() * totalSpan;
+                        double bx = hz.BubbleRangesX[0][0];
+                        for (int r = 0; r < hz.BubbleRangesX.Count; r++)
+                        {
+                            var seg = hz.BubbleRangesX[r];
+                            if (seg.Length < 2 || seg[1] <= seg[0]) continue;
+                            double w = seg[1] - seg[0];
+                            if (pick <= w)
+                            {
+                                bx = seg[0] + pick;
+                                break;
+                            }
+                            pick -= w;
+                        }
+                        EmitEffect("BUBBLE", bx, hz.BubbleY);
+                    }
+                }
+            }
+
+            // 2. Instant lethal acid pit elimination (Maps.as:1750-1762: MidPosY > 325 -> IgnorePlayer + GIB sound)
+            if (hz.InstantKill && hz.KillYThreshold > 0)
+            {
+                for (int i = 0; i < _players.Count; i++)
+                {
+                    var p = _players[i];
+                    if (p.State.IgnoreMe || p.State.Gone) continue;
+                    if (p.MidPosY > hz.KillYThreshold)
+                    {
+                        p.KillByHazard(hz.Kind, hz.KillSound);
+                    }
+                }
+            }
+
+            // 3. Clean up dynamic objects that sink deeply into the acid pit
+            if (hz.ObjectDestroyY > 0)
+            {
+                var dynAll = World.AllDynamicObjectList;
+                for (int i = dynAll.Count - 1; i >= 0; i--)
+                {
+                    var body = dynAll[i];
+                    if (body.IsDestroyed) continue;
+                    if (body.UserData?.Payload is BodyData bd && bd.IsElevator) continue;
+                    double py = body.GetPosition().Y * B2Settings.PixelsPerMeter;
+                    if (py > hz.ObjectDestroyY)
+                        RemoveBodyImmediately(body);
+                }
+            }
+        }
     }
 
     private void UpdateMatchRules()

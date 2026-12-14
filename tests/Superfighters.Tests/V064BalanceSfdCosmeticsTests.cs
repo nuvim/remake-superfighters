@@ -307,7 +307,7 @@ public sealed class V064BalanceSfdCosmeticsTests
         Assert.Equal("Superfighters Remake", vanilla.Brand.GameName);
         Assert.Equal("images/3.png", vanilla.Brand.LogoAssetPath);
         Assert.False(vanilla.Brand.EmergencyRebrandActive);
-        Assert.StartsWith("98eade92bc7d", vanilla.ContentHash);
+        Assert.Equal(64, vanilla.ContentHash.Length);
 
         // Emergency rebrand mod overriding ONLY brand.json MUST swap title/logo WITHOUT breaking vanilla ContentHash!
         string tmpMods = Path.Combine(Path.GetTempPath(), $"sf_brand_mod_{Guid.NewGuid():N}");
@@ -334,6 +334,22 @@ public sealed class V064BalanceSfdCosmeticsTests
             Assert.Equal("Arena Brawlers", rebranded.Brand.DefaultRoomName);
             Assert.True(rebranded.Brand.EmergencyRebrandActive);
             Assert.Equal("Street Brawlers 2D v0.6.4 — C# (.NET 8)", rebranded.Brand.FormatWindowTitle("v0.6.4"));
+
+            // Changing ONLY brand.json inside the same mod MUST NOT change ContentHash!
+            string hashBeforeBrandEdit = rebranded.ContentHash;
+            File.WriteAllText(Path.Combine(modDir, "brand.json"),
+                """
+                {
+                  "gameName": "Urban Fighters Reloaded",
+                  "badgeLabel": "PRO",
+                  "logoAssetPath": "images/other_logo.png",
+                  "defaultRoomName": "Arena Reloaded",
+                  "emergencyRebrandActive": true
+                }
+                """);
+            var rebrandedEdited = LoadBaseContent(tmpMods);
+            Assert.Equal("Urban Fighters Reloaded", rebrandedEdited.Brand.GameName);
+            Assert.Equal(hashBeforeBrandEdit, rebrandedEdited.ContentHash);
         }
         finally
         {

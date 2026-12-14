@@ -649,7 +649,7 @@ public sealed partial class MenuSystem
                 "rooftops" => "ROOFTOPS",
                 "storage" => "STORAGE",
                 "policestation" => "PRECINCT",
-                "hazardous" => "HAZARDOUS*",
+                "hazardous" => _content.Maps.ContainsKey("hazardous") ? "HAZARDOUS" : "HAZARDOUS*",
                 _ => sDef.PreferredMapId.ToUpperInvariant()
             };
             UiText.Draw(shortMap, tx + 8, ty + 27, 10, MutedSteel);
@@ -679,11 +679,29 @@ public sealed partial class MenuSystem
     private string GetHumanControlHint(int slotIndex, bool classicFlashControls, InputManager? inputMgr)
     {
         if (slotIndex == 0)
+        {
+            if (inputMgr != null)
+            {
+                string ml = InputManager.FormatKeyboardKey(inputMgr.P1.Melee);
+                string fr = InputManager.FormatKeyboardKey(inputMgr.P1.Fire);
+                string mv = inputMgr.P1.Left == KeyboardKey.Left ? "Setas" : $"{InputManager.FormatKeyboardKey(inputMgr.P1.Left)}/{InputManager.FormatKeyboardKey(inputMgr.P1.Right)}";
+                return $"{mv} + {ml}/{fr}";
+            }
             return classicFlashControls ? "Setas + N/M" : "WASD + F/G";
+        }
         if (slotIndex == 1)
-            return (inputMgr != null && !inputMgr.SharePad0WithP1 && inputMgr.ConnectedGamepads.Count > 0)
-                ? "WASD / Pad #1"
-                : (classicFlashControls ? "WASD + 1/2" : "Setas + Num");
+        {
+            if (inputMgr != null && !inputMgr.SharePad0WithP1 && inputMgr.ConnectedGamepads.Count > 0)
+                return "Tecl. / Pad #1";
+            if (inputMgr != null)
+            {
+                string ml = InputManager.FormatKeyboardKey(inputMgr.P2.Melee);
+                string fr = InputManager.FormatKeyboardKey(inputMgr.P2.Fire);
+                string mv = inputMgr.P2.Left == KeyboardKey.Left ? "Setas" : $"{InputManager.FormatKeyboardKey(inputMgr.P2.Left)}/{InputManager.FormatKeyboardKey(inputMgr.P2.Right)}";
+                return $"{mv} + {ml}/{fr}";
+            }
+            return classicFlashControls ? "WASD + 1/2" : "Setas + Num";
+        }
         int padIdx = inputMgr?.GetAssignedGamepadIndex(slotIndex) ?? slotIndex;
         return $"Gamepad #{padIdx + 1}";
     }
