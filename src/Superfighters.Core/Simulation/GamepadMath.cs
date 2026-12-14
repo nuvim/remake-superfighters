@@ -15,7 +15,8 @@ public enum GamepadBrand : byte
 public enum GamepadPreset : byte
 {
     ModernAction = 0,
-    ClassicArcade = 1
+    ClassicArcade = 1,
+    SfdPro = 2
 }
 
 /// <summary>
@@ -172,8 +173,11 @@ public static class GamepadMath
         string rt = GetGlyph(brand, "RT");
         string start = GetGlyph(brand, "Start");
 
-        return preset == GamepadPreset.ClassicArcade
-            ? $"[{tag}]: Stick/D-Pad + {south}Pular {west}Melee {east}Atirar {north}Gran {rt}Correr {lb}Pegar {lt}Powerup  |  {start}Pausa"
-            : $"[{tag}]: Stick + {south}Pular {west}Melee {rt}/{east}Atirar(R-Stick:Mira) {rb}Gran {north}Pegar {lb}Correr {lt}Powerup  |  {start}Pausa";
+        return preset switch
+        {
+            GamepadPreset.SfdPro => $"[{tag} SFD]: {lt}Mirar+{rt}Atirar {rb}Mergulho {south}Pular {east}Rolar {west}Melee {north}Pegar {lb}Gran  |  {start}Pausa",
+            GamepadPreset.ClassicArcade => $"[{tag}]: Stick/D-Pad + {south}Pular {west}Melee {east}Atirar {north}Gran {rt}Correr {lb}Pegar {lt}Powerup  |  {start}Pausa",
+            _ => $"[{tag}]: Stick + {south}Pular {west}Melee {rt}/{east}Atirar(R-Stick:Mira) {rb}Gran {north}Pegar {lb}Correr {lt}Powerup  |  {start}Pausa"
+        };
     }
 }

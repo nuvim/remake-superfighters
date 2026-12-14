@@ -125,6 +125,7 @@ public sealed class CombatBotDriver : IBotController
         if (b.GrenadeCooldown > 0) b.GrenadeCooldown--;
         if (b.MeleeCooldown > 0) b.MeleeCooldown--;
         if (b.JumpPulseCooldown > 0) b.JumpPulseCooldown--;
+        if (b.DiveCooldown > 0) b.DiveCooldown--;
         if (b.BurnRollCooldown > 0) b.BurnRollCooldown--;
         if (b.ReplanTimer > 0) b.ReplanTimer--;
         if (b.SightCheckTimer > 0) b.SightCheckTimer--;
@@ -273,15 +274,17 @@ public sealed class CombatBotDriver : IBotController
                 return extra | ExecuteMelee(sim, p, b, target, diff);
             }
 
-            // Tactical Sprint + Dive-Grab at mid-close range on flat ground (avoid cliffs!)
+            // Tactical Sprint + Dive-Grab at mid-close range on flat ground (Normal+ only, avoids cliffs!)
             int eDir = edx >= 0 ? 1 : -1;
-            if (p.State.OnGround && absEdx is >= 32.0 and <= 68.0 && absEdy <= 14.0 &&
+            if (diff >= BotDifficultyPreset.Normal && b.DiveCooldown <= 0 &&
+                p.State.OnGround && absEdx is >= 32.0 and <= 68.0 && absEdy <= 14.0 &&
                 p.State.SprintEnergy >= 35.0 && !IsDeepEdge(sim, p, eDir, 44) &&
                 (p.State.CurrentRangeWeapon == null || p.State.CurrentRangeWeapon.Ammo <= 0 || diff >= BotDifficultyPreset.Hard) &&
-                b.Rng.NextDouble() < (0.02 + diff.ToSkillValue() * 0.04))
+                b.Rng.NextDouble() < (diff == BotDifficultyPreset.Normal ? 0.015 : 0.045))
             {
                 b.EvadeDir = eDir;
                 b.DiveHoldTicks = 3;
+                b.DiveCooldown = 28;
                 return extra | (eDir > 0 ? InputButtons.Right : InputButtons.Left) | InputButtons.Sprint | InputButtons.Down | InputButtons.Kneel;
             }
 
@@ -304,17 +307,30 @@ public sealed class CombatBotDriver : IBotController
 
             // Safe Grenade / Molotov throw when enemy is mid-range and path ahead isn't a wall
             var throwable = p.State.CurrentThrowableWeapon;
+            double throwChance = diff switch
+            {
+                BotDifficultyPreset.Easy => 0.0025,
+                BotDifficultyPreset.Normal => 0.011,
+                BotDifficultyPreset.Hard => 0.026,
+                _ => 0.040
+            };
             if (p.State.OnGround && b.GrenadeCooldown <= 0 && throwable != null && throwable.Ammo > 0 &&
                 absEdx is >= 70.0 and <= 175.0 && absEdy <= 58.0 &&
                 !IsFriendlyNear(sim, p, target.MidPosX, target.MidPosY, 58.0) &&
                 HasClearThrowLane(sim, p, eDir) &&
-                b.Rng.NextDouble() < (0.008 + diff.ToSkillValue() * 0.032))
+                b.Rng.NextDouble() < throwChance)
             {
                 if (p.Facing != eDir)
                     return extra | (eDir > 0 ? InputButtons.Right : InputButtons.Left);
 
                 b.ThrowHoldTicks = Math.Clamp((int)Math.Round(absEdx / 24.0), 3, 9);
-                b.GrenadeCooldown = diff >= BotDifficultyPreset.Hard ? 60 : 96;
+                b.GrenadeCooldown = diff switch
+                {
+                    BotDifficultyPreset.Easy => 160,
+                    BotDifficultyPreset.Normal => 110,
+                    BotDifficultyPreset.Hard => 65,
+                    _ => 48
+                };
                 b.SetPhase(BotPhase.Throw, diff);
                 return extra | InputButtons.Throw;
             }
@@ -431,8 +447,9 @@ public sealed class CombatBotDriver : IBotController
             btns |= InputButtons.Down | InputButtons.Kneel;
         }
 
-        // Jump-kick while airborne near enemy
-        if (!p.State.OnGround && target != null && Math.Abs(target.MidPosX - p.MidPosX) < 30.0 && Math.Abs(target.MidPosY - p.MidPosY) < 22.0)
+        // Jump-kick while airborne near enemy (Flash Player.as:1331 — Normal+ only!)
+        if (diff >= BotDifficultyPreset.Normal && !p.State.OnGround && target != null &&
+            Math.Abs(target.MidPosX - p.MidPosX) < 30.0 && Math.Abs(target.MidPosY - p.MidPosY) < 22.0)
             btns |= InputButtons.Melee;
 
         return btns;
@@ -441,51 +458,67 @@ public sealed class CombatBotDriver : IBotController
     private static InputButtons TryDodgeOrDeflectIncoming(
         GameSimulation sim, Player p, BotBrainState b, BotDifficultyPreset diff)
     {
+        // Flash Player.as:1031 & 1065 — Easy bots NEVER dodge bullets or rockets!
+        if (diff == BotDifficultyPreset.Easy)
+            return InputButtons.None;
+
         if (!p.State.OnGround || p.State.Punching || p.State.Knockdowned)
             return InputButtons.None;
 
+        if (b.DodgeDecisions.Count > 48)
+            b.DodgeDecisions.Clear();
+
         double rocketChance = diff switch
         {
-            BotDifficultyPreset.Easy => 0.10,
-            BotDifficultyPreset.Normal => 0.55,
-            BotDifficultyPreset.Hard => 0.90,
-            _ => 1.00
+            BotDifficultyPreset.Normal => 0.40,
+            BotDifficultyPreset.Hard => 0.80,
+            _ => 0.96
         };
         double bulletChance = diff switch
         {
-            BotDifficultyPreset.Easy => 0.05,
-            BotDifficultyPreset.Normal => 0.32,
-            BotDifficultyPreset.Hard => 0.72,
-            _ => 0.92
+            BotDifficultyPreset.Normal => 0.24,
+            BotDifficultyPreset.Hard => 0.62,
+            _ => 0.88
         };
 
-        // Check rockets first (highest lethality!)
+        // Check rockets first (highest lethality!) — roll ONCE per projectile ID (never compound every tick!)
         var rockets = sim.Projectiles.Rockets;
         for (int i = 0; i < rockets.Count; i++)
         {
             var r = rockets[i];
             if (r.OwnerId == p.PlayerNr) continue;
             if (!WillHitPlayerSoon(r, p, maxTicks: 15.0, padX: 14.0, padY: 16.0)) continue;
-            if (b.Rng.NextDouble() > rocketChance) continue;
+            int rKey = r.Id ^ 0x40000000;
+            if (!b.DodgeDecisions.TryGetValue(rKey, out bool willDodgeRocket))
+            {
+                willDodgeRocket = b.Rng.NextDouble() < rocketChance;
+                b.DodgeDecisions[rKey] = willDodgeRocket;
+            }
+            if (!willDodgeRocket) continue;
             return PerformEvadeAction(sim, p, b, r.VelocityX >= 0 ? 1 : -1, allowDeflect: false, diff);
         }
 
         if (p.State.Aiming && b.IgnoreDodgeWhileAiming)
             return InputButtons.None;
 
-        // Check bullets
+        // Check bullets — roll ONCE per bullet ID so Normal=24%, Hard=62%, Insane=88% truly match!
         var bullets = sim.Projectiles.Projectiles;
         for (int i = 0; i < bullets.Count; i++)
         {
             var bl = bullets[i];
             if (bl.OwnerId == p.PlayerNr || bl.IsPlayerAvoided(p.PlayerNr)) continue;
             if (!WillHitPlayerSoon(bl, p, maxTicks: 7.0, padX: 10.0, padY: 10.0)) continue;
-            if (b.Rng.NextDouble() > bulletChance) continue;
+            if (!b.DodgeDecisions.TryGetValue(bl.Id, out bool willDodgeBullet))
+            {
+                willDodgeBullet = b.Rng.NextDouble() < bulletChance;
+                b.DodgeDecisions[bl.Id] = willDodgeBullet;
+            }
+            if (!willDodgeBullet) continue;
 
             bool hasBlade = p.State.CurrentMeleeWeapon != null &&
                             p.State.CurrentMeleeWeapon.Id is "SWORD" or "AXE" or "MACHETE";
             bool allowDeflect = hasBlade && !p.State.Aiming && diff >= BotDifficultyPreset.Hard &&
-                                b.Rng.NextDouble() < (diff == BotDifficultyPreset.Insane ? 0.55 : 0.30);
+                                b.Rng.NextDouble() < (diff == BotDifficultyPreset.Insane ? 0.55 : 0.28);
             return PerformEvadeAction(sim, p, b, bl.VelocityX >= 0 ? -1 : 1, allowDeflect, diff);
         }
 
@@ -891,13 +924,16 @@ public sealed class CombatBotDriver : IBotController
                 case PathBindKind.Dive:
                     int dvDir = moveDir != 0 ? moveDir : (node.PosX >= bind.Source.PosX ? 1 : -1);
                     btns |= (dvDir > 0 ? InputButtons.Right : InputButtons.Left) | InputButtons.Sprint;
-                    if (p.State.OnGround && !p.State.Diving)
+                    if (b.DiveCooldown <= 0 && p.State.OnGround && !p.State.Diving)
                     {
                         double dFromSrc = Math.Abs(p.PosX - bind.Source.PosX);
                         if (dFromSrc <= 16.0 || IsDeepEdge(sim, p, dvDir, 12))
                         {
                             if (p.State.Sprinting)
+                            {
+                                b.DiveCooldown = 24;
                                 btns |= InputButtons.Down | InputButtons.Kneel;
+                            }
                         }
                     }
                     return btns;
@@ -944,14 +980,15 @@ public sealed class CombatBotDriver : IBotController
     private static void StartAim(BotBrainState b, WeaponInstance gun, BotDifficultyPreset diff)
     {
         b.SetPhase(BotPhase.Aim, diff);
+        b.RollNextAimOffset(diff);
         b.AimTicks = 0;
-        b.BurstHoldTicks = gun.Id is "UZI" or "FLAMETHROWER" ? 6 + b.Rng.NextInt(0, 6) : 0;
+        b.BurstHoldTicks = gun.Id is "UZI" or "FLAMETHROWER" ? 5 + b.Rng.NextInt(0, 5) : 0;
         b.MaxAimTicks = diff switch
         {
-            BotDifficultyPreset.Easy => 16 + b.Rng.NextInt(0, 8),
-            BotDifficultyPreset.Normal => 11 + b.Rng.NextInt(0, 6),
-            BotDifficultyPreset.Hard => 7 + b.Rng.NextInt(0, 4),
-            _ => 5 + b.Rng.NextInt(0, 3)
+            BotDifficultyPreset.Easy => 28 + b.Rng.NextInt(0, 10),
+            BotDifficultyPreset.Normal => 17 + b.Rng.NextInt(0, 7),
+            BotDifficultyPreset.Hard => 9 + b.Rng.NextInt(0, 4),
+            _ => 6 + b.Rng.NextInt(0, 3)
         };
     }
 
@@ -1013,25 +1050,42 @@ public sealed class CombatBotDriver : IBotController
         }
 
         // Compute desired vertical pitch in degrees matching Player.Combat.cs (-90 up .. +90 down)
+        // Add real per-shot AimOffsetDeg (Flash Player.as:2653-2685) so Easy/Normal bots aren't flat-ground aimbots!
         double horiz = Math.Max(4.0, Math.Abs(dx));
-        double desiredPitchDeg = Math.Atan2(dy, horiz) * (180.0 / Math.PI);
+        double desiredPitchDeg = Math.Atan2(dy, horiz) * (180.0 / Math.PI) + b.AimOffsetDeg;
         if (!gun.CanShootDown && desiredPitchDeg > 0) desiredPitchDeg = 0;
+        desiredPitchDeg = Math.Clamp(desiredPitchDeg, -p.State.UpperAimPitch, p.State.LowerAimPitch);
 
         double pitchErr = desiredPitchDeg - p.State.CurrentAimPitch;
-        double tol = Math.Max(3.5, b.AimJitterDeg);
-        if (pitchErr < -tol) btns |= InputButtons.Up;
-        else if (pitchErr > tol) btns |= InputButtons.Down;
+        const double steerTol = 3.2;
+        if (pitchErr < -steerTol) btns |= InputButtons.Up;
+        else if (pitchErr > steerTol) btns |= InputButtons.Down;
+
+        // Enforce PhaseDelay (Flash BotState.SetDelay) before pulling trigger
+        if (b.PhaseDelay > 0)
+            return btns;
 
         int minDraw = diff switch
         {
-            BotDifficultyPreset.Easy => 8,
-            BotDifficultyPreset.Normal => 5,
-            BotDifficultyPreset.Hard => 3,
+            BotDifficultyPreset.Easy => 12,
+            BotDifficultyPreset.Normal => 7,
+            BotDifficultyPreset.Hard => 4,
             _ => 2
         };
 
-        bool aligned = Math.Abs(pitchErr) <= tol + 4.0;
-        if ((aligned && b.AimTicks >= minDraw) || b.AimTicks >= b.MaxAimTicks)
+        // Flash Player.as:2010-2030 trigger hesitation per tick once aligned
+        double fireChance = diff switch
+        {
+            BotDifficultyPreset.Easy => 0.16,
+            BotDifficultyPreset.Normal => 0.28,
+            BotDifficultyPreset.Hard => 0.55,
+            _ => 0.85
+        };
+
+        bool aligned = Math.Abs(pitchErr) <= steerTol + 2.5;
+        bool readyToShoot = (aligned && b.AimTicks >= minDraw && b.Rng.NextDouble() < fireChance) ||
+                            b.AimTicks >= b.MaxAimTicks;
+        if (readyToShoot)
         {
             // Automatic weapons (UZI / FLAMETHROWER) hold Fire briefly, semi-auto releases to fire!
             if (b.BurstHoldTicks > 0)
@@ -1042,11 +1096,12 @@ public sealed class CombatBotDriver : IBotController
 
             b.TargetHazardBarrel = null;
             b.AimTicks = 0;
+            b.RollNextAimOffset(diff);
             b.FireReleaseCooldown = diff switch
             {
-                BotDifficultyPreset.Easy => 12,
-                BotDifficultyPreset.Normal => 7,
-                BotDifficultyPreset.Hard => 4,
+                BotDifficultyPreset.Easy => 22,
+                BotDifficultyPreset.Normal => 12,
+                BotDifficultyPreset.Hard => 5,
                 _ => 2
             };
             b.SetPhase(BotPhase.Idle, diff);
@@ -1070,35 +1125,55 @@ public sealed class CombatBotDriver : IBotController
 
         if (!p.State.OnGround)
         {
+            if (diff == BotDifficultyPreset.Easy) return btns;
             b.MeleeCooldown = 6;
-            return btns | InputButtons.Melee; // Air Jump-Kick!
+            return btns | InputButtons.Melee; // Air Jump-Kick (Normal+ only!)
         }
 
-        if (b.MeleeCooldown > 0)
+        if (b.PhaseDelay > 0 || b.MeleeCooldown > 0)
             return btns;
 
+        // Flash Player.as:1338-1358 — Easy hesitates strongly in melee, Normal moderately, Hard/Insane crisp
+        double skipChance = diff switch
+        {
+            BotDifficultyPreset.Easy => 0.62,
+            BotDifficultyPreset.Normal => 0.38,
+            BotDifficultyPreset.Hard => 0.14,
+            _ => 0.0
+        };
+        if (skipChance > 0 && b.Rng.NextDouble() < skipChance)
+            return btns;
+
+        int swingCooldown = diff switch
+        {
+            BotDifficultyPreset.Easy => 10,
+            BotDifficultyPreset.Normal => 6,
+            BotDifficultyPreset.Hard => 3,
+            _ => 2
+        };
+
         double roll = b.Rng.NextDouble();
-        if (roll < 0.65)
+        if (roll < 0.70 || diff == BotDifficultyPreset.Easy)
         {
             b.MeleePulseToggle ^= 1;
-            b.MeleeCooldown = diff >= BotDifficultyPreset.Hard ? 2 : 4;
+            b.MeleeCooldown = swingCooldown;
             return btns | InputButtons.Melee;
         }
-        if (roll < 0.84)
+        if (roll < 0.86)
         {
-            b.MeleeCooldown = 7;
+            b.MeleeCooldown = swingCooldown + 4;
             return btns | InputButtons.Down | InputButtons.Kneel | InputButtons.Melee; // Standing kick
         }
-        // Tactical evade roll behind/away if safe from cliff
+        // Tactical evade roll behind/away if safe from cliff (Normal+ only)
         int away = ChooseSafeHorizontalDir(sim, p, -eDir);
         if (away != 0 && p.State.CanRoll)
         {
             b.EvadeDir = away;
             b.EvadeTicks = 4;
-            b.MeleeCooldown = 9;
+            b.MeleeCooldown = swingCooldown + 5;
             return (away > 0 ? InputButtons.Right : InputButtons.Left) | InputButtons.Down | InputButtons.Kneel;
         }
-        b.MeleeCooldown = 3;
+        b.MeleeCooldown = swingCooldown;
         return btns | InputButtons.Melee;
     }
 

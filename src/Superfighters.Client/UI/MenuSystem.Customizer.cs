@@ -17,17 +17,23 @@ public sealed class CharacterCustomizerState
     public string Name { get; set; } = "Cyber Johnny";
     public bool EditingName { get; set; }
     public int BaseCharIndex { get; set; } = 1; // 1..8 (default: 1 = Johnny camisa branca!)
-    public int PunchMixIndex { get; set; }      // 0 = herdar base, 1..8 = override PUNCH_01..03 / KICK
-    public int RunMixIndex { get; set; }        // 0 = herdar base, 1..8 = override RUN / SPRINT
-    public int AimMixIndex { get; set; }        // 0 = herdar base, 1..8 = override AIM_*
+    public int PunchMixIndex { get; set; }      // Legacy PoseBases preservation when loading Studio mods
+    public int RunMixIndex { get; set; }
+    public int AimMixIndex { get; set; }
     public int PreviewAnimIndex { get; set; }
     public int PreviewFacing { get; set; } = 1;
     public CharacterPaletteDef Palette { get; set; } = new();
+    public CharacterCosmeticsDef Cosmetics { get; set; } = new();
+
+    private CharacterDef? _cachedDraft;
+    private bool _draftDirty = true;
 
     public static readonly string[] PreviewAnims =
     {
         "IDLE", "RUN", "SPRINT", "PUNCH_01", "PUNCH_02", "KICK", "JUMPKICK", "AIM_PISTOL", "AIM_SNIPER", "JUMP"
     };
+
+    public void MarkDirty() => _draftDirty = true;
 
     public void ResetNew(int nextId)
     {
@@ -40,6 +46,8 @@ public sealed class CharacterCustomizerState
         RunMixIndex = 0;
         AimMixIndex = 0;
         Palette = new CharacterPaletteDef();
+        Cosmetics = new CharacterCosmeticsDef();
+        _draftDirty = true;
     }
 
     public void LoadFromMod(SavedCustomCharacterMod mod)
@@ -53,6 +61,18 @@ public sealed class CharacterCustomizerState
         RunMixIndex = ExtractMixId(mod.Character.PoseBases, "RUN");
         AimMixIndex = ExtractMixId(mod.Character.PoseBases, "AIM_PISTOL");
         Palette = mod.Character.Palette?.Clone() ?? new CharacterPaletteDef();
+        Cosmetics = mod.Character.Cosmetics?.Clone() ?? new CharacterCosmeticsDef();
+        _draftDirty = true;
+    }
+
+    public CharacterDef GetOrBuildDraftDef(string? authorName = null)
+    {
+        if (_cachedDraft == null || _draftDirty)
+        {
+            _cachedDraft = BuildDraftDef(authorName);
+            _draftDirty = false;
+        }
+        return _cachedDraft;
     }
 
     public CharacterDef BuildDraftDef(string? authorName = null)
@@ -79,6 +99,7 @@ public sealed class CharacterCustomizerState
             BaseCharacter = baseKey,
             PoseBases = poseBases,
             Palette = Palette.Clone(),
+            Cosmetics = Cosmetics.HasAnyCosmetic ? Cosmetics.Clone() : null,
             IsCustom = true,
             Author = string.IsNullOrWhiteSpace(authorName) ? "Local Creator" : authorName.Trim()
         };
@@ -116,6 +137,21 @@ public sealed partial class MenuSystem
 
     private static readonly string[] BuiltInShortNames =
         { "Johnny", "Boris", "Agent", "Billy", "Scott", "Funnyman", "Mac", "Jeff" };
+
+    private static readonly (string? Value, string Label)[] HeadGearOptions =
+        { (null, "Base"), ("Bald", "Careca"), ("BillyCap", "Boné Billy"), ("JeffHat", "Chapéu Jeff") };
+
+    private static readonly (string? Value, string Label)[] FaceGearOptions =
+        { (null, "Base"), ("Clean", "Limpo"), ("AgentShades", "Óculos Agent"), ("FunnymanFace", "Palhaço") };
+
+    private static readonly (string? Value, string Label)[] TorsoStyleOptions =
+        { (null, "Base"), ("Tank", "Regata"), ("Vest", "Colete Boris"), ("Suit", "Terno Agent"), ("ClownSuit", "Paletó"), ("Jacket", "Jaq. Mac"), ("Coat", "Jaq. Jeff") };
+
+    private static readonly (string? Value, string Label)[] ArmsStyleOptions =
+        { (null, "Base"), ("Bare", "Nus"), ("Sleeves", "Mangas"), ("Cuffed", "Manga Terno") };
+
+    private static readonly (string? Value, string Label)[] HandsStyleOptions =
+        { (null, "Base"), ("Bare", "Nuas"), ("Gloves", "Luvas") };
 
     /// <summary>
     /// 6. IN-GAME QUICK FIGHTER CUSTOMIZER (SFD-style 8-slot semantic palette + pose mix + 1-click Web SVG Studio).
@@ -216,7 +252,7 @@ public sealed partial class MenuSystem
         Raylib.DrawRectangle(boxX + 2, boxY + boxSize - 34, boxSize - 4, 32, new Color(132, 22, 10, 255));
         Raylib.DrawRectangleLines(boxX, boxY, boxSize, boxSize, ChalkWhite);
 
-        var draftDef = cust.BuildDraftDef(st.PlayerName);
+        var draftDef = cust.GetOrBuildDraftDef(st.PlayerName);
         string anim = CharacterCustomizerState.PreviewAnims[Math.Clamp(cust.PreviewAnimIndex, 0, CharacterCustomizerState.PreviewAnims.Length - 1)];
         int animFrame = 1 + ((int)(_uiTime * 8.0) % 7);
         _renderer?.DrawCharacterPreviewPortrait(
@@ -262,7 +298,7 @@ public sealed partial class MenuSystem
         {
             string nm = cust.Name;
             HandleTextInput(ref nm, 20);
-            cust.Name = nm;
+            if (nm != cust.Name) { cust.Name = nm; cust.MarkDirty(); }
             if (Raylib.IsKeyPressed(KeyboardKey.Enter) || Raylib.IsKeyPressed(KeyboardKey.Escape))
                 cust.EditingName = false;
         }
@@ -270,26 +306,42 @@ public sealed partial class MenuSystem
         Raylib.DrawRectangleLinesEx(nameRect, cust.EditingName ? 1.8f : 1f, cust.EditingName ? AccentGold : (nHov ? SteelBright : PanelBorder));
         UiText.Draw(cust.Name + (cust.EditingName ? "_" : ""), (int)nameRect.X + 8, (int)nameRect.Y + 6, 14, ChalkWhite);
 
-        // Base + Quick Mix-and-Match rows
-        int my = fy + 50;
-        DrawMixRow(lx, my, colW, "BASE PADRÃO:", BuiltInShortNames[Math.Clamp(cust.BaseCharIndex - 1, 0, 7)],
-            () => cust.BaseCharIndex = cust.BaseCharIndex <= 1 ? 8 : cust.BaseCharIndex - 1,
-            () => cust.BaseCharIndex = cust.BaseCharIndex >= 8 ? 1 : cust.BaseCharIndex + 1, AccentGold);
-        my += 30;
-        DrawMixRow(lx, my, colW, "MIX SOCO/CHUTE:", cust.PunchMixIndex == 0 ? "Herdar" : BuiltInShortNames[cust.PunchMixIndex - 1],
-            () => { cust.PunchMixIndex = (cust.PunchMixIndex + 8) % 9; cust.PreviewAnimIndex = 3; },
-            () => { cust.PunchMixIndex = (cust.PunchMixIndex + 1) % 9; cust.PreviewAnimIndex = 3; },
-            cust.PunchMixIndex == 0 ? MutedSteel : AccentCyan);
-        my += 30;
-        DrawMixRow(lx, my, colW, "MIX CORRIDA:", cust.RunMixIndex == 0 ? "Herdar" : BuiltInShortNames[cust.RunMixIndex - 1],
-            () => { cust.RunMixIndex = (cust.RunMixIndex + 8) % 9; cust.PreviewAnimIndex = 1; },
-            () => { cust.RunMixIndex = (cust.RunMixIndex + 1) % 9; cust.PreviewAnimIndex = 1; },
-            cust.RunMixIndex == 0 ? MutedSteel : AccentCyan);
-        my += 30;
-        DrawMixRow(lx, my, colW, "MIX ARMAS:", cust.AimMixIndex == 0 ? "Herdar" : BuiltInShortNames[cust.AimMixIndex - 1],
-            () => { cust.AimMixIndex = (cust.AimMixIndex + 8) % 9; cust.PreviewAnimIndex = 7; },
-            () => { cust.AimMixIndex = (cust.AimMixIndex + 1) % 9; cust.PreviewAnimIndex = 7; },
-            cust.AimMixIndex == 0 ? MutedSteel : AccentCyan);
+        // Modular SFD Cosmetic Pieces (Zero PNGs — composited live from all 8 fighters!)
+        int my = fy + 48;
+        int mStep = 26;
+        DrawMixRow(lx, my, colW, "BASE:", BuiltInShortNames[Math.Clamp(cust.BaseCharIndex - 1, 0, 7)],
+            () => { cust.BaseCharIndex = cust.BaseCharIndex <= 1 ? 8 : cust.BaseCharIndex - 1; cust.MarkDirty(); },
+            () => { cust.BaseCharIndex = cust.BaseCharIndex >= 8 ? 1 : cust.BaseCharIndex + 1; cust.MarkDirty(); }, AccentGold, rowH: 22);
+        my += mStep;
+        DrawMixRow(lx, my, colW, "CABEÇA:", FindOptionLabel(HeadGearOptions, cust.Cosmetics.HeadGear),
+            () => { cust.Cosmetics.HeadGear = CycleOption(HeadGearOptions, cust.Cosmetics.HeadGear, -1); cust.MarkDirty(); },
+            () => { cust.Cosmetics.HeadGear = CycleOption(HeadGearOptions, cust.Cosmetics.HeadGear, +1); cust.MarkDirty(); },
+            cust.Cosmetics.HeadGear == null ? MutedSteel : AccentCyan, rowH: 22);
+        my += mStep;
+        DrawMixRow(lx, my, colW, "ROSTO:", FindOptionLabel(FaceGearOptions, cust.Cosmetics.FaceGear),
+            () => { cust.Cosmetics.FaceGear = CycleOption(FaceGearOptions, cust.Cosmetics.FaceGear, -1); cust.MarkDirty(); },
+            () => { cust.Cosmetics.FaceGear = CycleOption(FaceGearOptions, cust.Cosmetics.FaceGear, +1); cust.MarkDirty(); },
+            cust.Cosmetics.FaceGear == null ? MutedSteel : AccentCyan, rowH: 22);
+        my += mStep;
+        DrawMixRow(lx, my, colW, "ROUPA:", FindOptionLabel(TorsoStyleOptions, cust.Cosmetics.TorsoStyle),
+            () => { cust.Cosmetics.TorsoStyle = CycleOption(TorsoStyleOptions, cust.Cosmetics.TorsoStyle, -1); cust.MarkDirty(); },
+            () => { cust.Cosmetics.TorsoStyle = CycleOption(TorsoStyleOptions, cust.Cosmetics.TorsoStyle, +1); cust.MarkDirty(); },
+            cust.Cosmetics.TorsoStyle == null ? MutedSteel : AccentCyan, rowH: 22);
+        my += mStep;
+        // Compact paired Arms + Hands selector buttons on last row
+        int halfW = (colW - 6) / 2;
+        if (DrawButton(new Rectangle(lx, my, halfW, 22), $"BRAÇOS: {FindOptionLabel(ArmsStyleOptions, cust.Cosmetics.ArmsStyle)}", primary: cust.Cosmetics.ArmsStyle != null, fontSize: 10))
+        {
+            PlayClick();
+            cust.Cosmetics.ArmsStyle = CycleOption(ArmsStyleOptions, cust.Cosmetics.ArmsStyle, +1);
+            cust.MarkDirty();
+        }
+        if (DrawButton(new Rectangle(lx + halfW + 6, my, halfW, 22), $"MÃOS: {FindOptionLabel(HandsStyleOptions, cust.Cosmetics.HandsStyle)}", primary: cust.Cosmetics.HandsStyle != null, fontSize: 10))
+        {
+            PlayClick();
+            cust.Cosmetics.HandsStyle = CycleOption(HandsStyleOptions, cust.Cosmetics.HandsStyle, +1);
+            cust.MarkDirty();
+        }
 
         // === RIGHT COLUMN: SFD 8-CHANNEL PALETTE (0 PNGs!) + PRESETS ===
         UiText.DrawTitle("PALETA SFD (0 PNGs)", rightX, topY, 20, ChalkWhite, shadow: false);
@@ -301,13 +353,13 @@ public sealed partial class MenuSystem
         int pry = topY + 28;
         (string Label, Action Apply)[] presets =
         {
-            ("Original", () => cust.Palette = new CharacterPaletteDef()),
-            ("Cyber", () => cust.Palette = new CharacterPaletteDef { Skin="#D2996C", Hair="#E63946", Shades="#00F5D4", Torso="#1D4ED8", Sleeves="#111827", Gloves="#09090B", Detail="#38BDF8" }),
-            ("SWAT", () => cust.Palette = new CharacterPaletteDef { Skin="#E8B088", Hair="#1E293B", Shades="#09090B", Torso="#1E3A8A", Sleeves="#111827", Gloves="#09090B", Detail="#94A3B8" }),
-            ("Hitman", () => cust.Palette = new CharacterPaletteDef { Skin="#FFE0C8", Shades="#09090B", Torso="#141418", Sleeves="#141418", Gloves="#262626", Detail="#DC2626" }),
-            ("Boxe", () => cust.Palette = new CharacterPaletteDef { Skin="#A06040", Hair="#111111", Torso="#FAFAFA", Gloves="#DC2626", Detail="#DC2626" }),
-            ("Ninja", () => cust.Palette = new CharacterPaletteDef { Skin="#E8B088", Hair="#111111", Shades="#991B1B", Torso="#141418", Sleeves="#141418", Gloves="#7F1D1D", Detail="#DC2626" }),
-            ("Aleatório", () => RandomizePalette(cust.Palette)),
+            ("Original", () => { cust.Palette = new CharacterPaletteDef(); cust.Cosmetics = new CharacterCosmeticsDef(); }),
+            ("Cyber", () => { cust.Cosmetics = new CharacterCosmeticsDef { HeadGear="BillyCap", FaceGear="AgentShades", TorsoStyle="Jacket", ArmsStyle="Sleeves", HandsStyle="Gloves" }; cust.Palette = new CharacterPaletteDef { Skin="#D2996C", Hair="#E63946", Shades="#00F5D4", Torso="#1D4ED8", Sleeves="#111827", Gloves="#09090B", Detail="#38BDF8" }; }),
+            ("SWAT", () => { cust.Cosmetics = new CharacterCosmeticsDef { HeadGear="BillyCap", FaceGear="AgentShades", TorsoStyle="Vest", ArmsStyle="Sleeves", HandsStyle="Gloves" }; cust.Palette = new CharacterPaletteDef { Skin="#E8B088", Hair="#1E293B", Shades="#09090B", Torso="#1E3A8A", Sleeves="#111827", Gloves="#09090B", Detail="#94A3B8" }; }),
+            ("Hitman", () => { cust.Cosmetics = new CharacterCosmeticsDef { HeadGear="Bald", FaceGear="AgentShades", TorsoStyle="Suit", ArmsStyle="Cuffed", HandsStyle="Gloves" }; cust.Palette = new CharacterPaletteDef { Skin="#FFE0C8", Shades="#09090B", Torso="#141418", Sleeves="#141418", Gloves="#262626", Detail="#DC2626" }; }),
+            ("Aviador", () => { cust.Cosmetics = new CharacterCosmeticsDef { HeadGear="JeffHat", FaceGear="AgentShades", TorsoStyle="Coat", ArmsStyle="Sleeves", HandsStyle="Gloves" }; cust.Palette = new CharacterPaletteDef { Skin="#E8B088", Hair="#5C3824", Shades="#09090B", Torso="#7F1D1D", Sleeves="#5C3824", Gloves="#262626", Detail="#FACC15" }; }),
+            ("Palhaço", () => { cust.Cosmetics = new CharacterCosmeticsDef { HeadGear="JeffHat", FaceGear="FunnymanFace", TorsoStyle="ClownSuit", ArmsStyle="Cuffed", HandsStyle="Gloves" }; cust.Palette = new CharacterPaletteDef { Hair="#16A34A", Torso="#7C3AED", Sleeves="#6D28D9", Gloves="#16A34A", Detail="#DC2626" }; }),
+            ("Aleatório", () => { RandomizeCosmetics(cust.Cosmetics); RandomizePalette(cust.Palette); }),
         };
         int pbx = rightX;
         int pbw = (rightW - (presets.Length - 1) * 5) / presets.Length;
@@ -317,6 +369,7 @@ public sealed partial class MenuSystem
             {
                 PlayClick();
                 presets[i].Apply();
+                cust.MarkDirty();
             }
             pbx += pbw + 5;
         }
@@ -357,6 +410,7 @@ public sealed partial class MenuSystem
                 {
                     PlayClick();
                     SetPaletteField(cust.Palette, row.Key, hx);
+                    cust.MarkDirty();
                 }
                 sx += swW + swGap;
             }
@@ -367,6 +421,7 @@ public sealed partial class MenuSystem
             {
                 PlayClick();
                 SetPaletteField(cust.Palette, row.Key, null);
+                cust.MarkDirty();
             }
         }
 
@@ -413,18 +468,50 @@ public sealed partial class MenuSystem
         DrawNoirFooter(sw, sh, "Clique nas cores para ver ao vivo   •   Salva em mods/char_<nome>/   •   ESC Voltar", connectedGamepads, activeBrand);
     }
 
-    private void DrawMixRow(int x, int y, int w, string label, string value, Action onPrev, Action onNext, Color valueColor)
+    private void DrawMixRow(int x, int y, int w, string label, string value, Action onPrev, Action onNext, Color valueColor, int rowH = 24)
     {
-        UiText.Draw(label, x, y + 6, 10, MutedSteel);
-        int bw = 26;
-        int valW = 88;
+        UiText.Draw(label, x, y + (rowH - 10) / 2, 10, MutedSteel);
+        int bw = 24;
+        int valW = 104;
         int rx = x + w - (bw * 2 + valW + 8);
-        if (DrawButton(new Rectangle(rx, y, bw, 24), "<", fontSize: 11)) { PlayClick(); onPrev(); }
-        Raylib.DrawRectangle(rx + bw + 4, y, valW, 24, new Color(12, 15, 22, 240));
-        Raylib.DrawRectangleLines(rx + bw + 4, y, valW, 24, PanelBorder);
+        if (DrawButton(new Rectangle(rx, y, bw, rowH), "<", fontSize: 11)) { PlayClick(); onPrev(); }
+        Raylib.DrawRectangle(rx + bw + 4, y, valW, rowH, new Color(12, 15, 22, 240));
+        Raylib.DrawRectangleLines(rx + bw + 4, y, valW, rowH, PanelBorder);
         int vw = UiText.Measure(value, 11);
-        UiText.Draw(value, rx + bw + 4 + (valW - vw) / 2, y + 6, 11, valueColor);
-        if (DrawButton(new Rectangle(rx + bw + valW + 8, y, bw, 24), ">", fontSize: 11)) { PlayClick(); onNext(); }
+        UiText.Draw(value, rx + bw + 4 + (valW - vw) / 2, y + (rowH - 11) / 2, 11, valueColor);
+        if (DrawButton(new Rectangle(rx + bw + valW + 8, y, bw, rowH), ">", fontSize: 11)) { PlayClick(); onNext(); }
+    }
+
+    private static string FindOptionLabel((string? Value, string Label)[] options, string? current)
+    {
+        for (int i = 0; i < options.Length; i++)
+            if (string.Equals(options[i].Value, current, StringComparison.OrdinalIgnoreCase))
+                return options[i].Label;
+        return options[0].Label;
+    }
+
+    private static string? CycleOption((string? Value, string Label)[] options, string? current, int delta)
+    {
+        int idx = 0;
+        for (int i = 0; i < options.Length; i++)
+        {
+            if (string.Equals(options[i].Value, current, StringComparison.OrdinalIgnoreCase))
+            {
+                idx = i;
+                break;
+            }
+        }
+        return options[(idx + delta % options.Length + options.Length) % options.Length].Value;
+    }
+
+    private static void RandomizeCosmetics(CharacterCosmeticsDef c)
+    {
+        var rng = Random.Shared;
+        c.HeadGear = HeadGearOptions[rng.Next(HeadGearOptions.Length)].Value;
+        c.FaceGear = FaceGearOptions[rng.Next(FaceGearOptions.Length)].Value;
+        c.TorsoStyle = TorsoStyleOptions[rng.Next(TorsoStyleOptions.Length)].Value;
+        c.ArmsStyle = ArmsStyleOptions[rng.Next(ArmsStyleOptions.Length)].Value;
+        c.HandsStyle = HandsStyleOptions[rng.Next(HandsStyleOptions.Length)].Value;
     }
 
     private static string? GetPaletteField(CharacterPaletteDef p, string key) => key switch

@@ -1,0 +1,10 @@
+{
+  "gameName": "Superfighters Remake",
+  "windowTitleTemplate": "{GameName} {Version} — C# (.NET 8)",
+  "badgeLabel": "REMAKE",
+  "logoAssetPath": "images/3.png",
+  "defaultRoomName": "Sala Superfighters",
+  "saveFolderName": "Superfighters",
+  "credits": "Non-commercial fan remake honoring MythoLogic Interactive's Superfighters (2011).",
+  "emergencyRebrandActive": false
+}

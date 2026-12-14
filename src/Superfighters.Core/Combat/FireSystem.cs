@@ -16,7 +16,7 @@ public sealed class FireNode
     public double LifeSpan { get; set; }
     public bool InAir { get; set; } = true;
     public bool SlowingDown { get; set; } = true;
-    public bool IsFlamethrower { get; init; }
+    public bool IsFlamethrower { get; set; }
     public double PassCloudTimer { get; set; }
     public int OwnerId { get; set; } = -1;
     public double OwnerResetTimer { get; set; } = 24.0;
@@ -28,7 +28,7 @@ public sealed class FireNode
     public double StillTicks { get; set; }
     public bool Completed { get; set; }
 
-    // AS3 FireNodeData.as:443-454 — burning dynamic objects scale their fire radius to max(5, hypot(w, h)/2)
+    // AS3 FireNodeData.as:88 (radius 5) & 443-454 (burning objects capped cleanly so crates don't ignite across rooms)
     public double Radius
     {
         get
@@ -37,9 +37,9 @@ public sealed class FireNode
             {
                 double w = BurningBody.UserData.WidthPx;
                 double h = BurningBody.UserData.HeightPx;
-                return Math.Max(5.0, Math.Sqrt(w * w + h * h) * 0.5);
+                return Math.Clamp(Math.Sqrt(w * w + h * h) * 0.42, 5.0, 12.0);
             }
-            return 6.0;
+            return 5.0;
         }
     }
 
@@ -242,7 +242,13 @@ public sealed class FireSystem
                 }
                 else if (p.State.BurnState > 0)
                 {
-                    p.FireContact(false, 1.0);
+                    // Apply self-burn ONCE per burning player per tick (never double-tick Rank 1 + Rank 2 simultaneously!)
+                    bool isPrimaryBurnNode = (n.PlayerBurnRank == 2) || (n.PlayerBurnRank == 1 && !p.State.FireRank2Attached);
+                    if (isPrimaryBurnNode)
+                    {
+                        double selfMult = n.PlayerBurnRank == 2 ? 0.85 : 0.65;
+                        p.FireContact(false, selfMult);
+                    }
                     n.PosX = p.MidPosX;
                     n.PosY = p.MidPosY;
                 }
@@ -360,7 +366,23 @@ public sealed class FireSystem
                     if (!_sim.HitMask.HitTestWorldOnly(n.PosX, n.PosY) && !_sim.HitMask.HitTestCloud(n.PosX, n.PosY))
                         break;
                 }
-                n.InAir = false;
+
+                // AS3 Fires.as:307-326 (_letFireDrop): only stick if floor is underneath; otherwise slide down walls!
+                bool floorBelow = _sim.HitMask.HitTestWorldOnly(n.PosX, n.PosY + 2.0) ||
+                                  (!ignoreCloud && _sim.HitMask.HitTestCloud(n.PosX, n.PosY + 2.0));
+                if (floorBelow)
+                {
+                    n.InAir = false;
+                    // AS3 FireNodeData.as:248-255 — landed flamethrower embers become normal ground fire!
+                    n.IsFlamethrower = false;
+                    n.OwnerId = -1;
+                    n.OwnerResetTimer = 0;
+                }
+                else
+                {
+                    n.VelY = 0;
+                    n.VelX = n.VelX < 0 ? 0.1 : (n.VelX > 0 ? -0.1 : 0);
+                }
                 break;
             }
 
@@ -370,6 +392,9 @@ public sealed class FireSystem
             if (carrier != null)
             {
                 n.InAir = false;
+                n.IsFlamethrower = false;
+                n.OwnerId = -1;
+                n.OwnerResetTimer = 0;
                 n.FollowBody = carrier;
                 n.FollowLocalPos = carrier.GetLocalPoint(new B2Vec2(n.PosX / B2Settings.PixelsPerMeter, n.PosY / B2Settings.PixelsPerMeter));
                 break;
@@ -463,12 +488,12 @@ public sealed class FireSystem
                 if (fn.OwnerId == p.PlayerNr || fn.BurnPlayerTarget == p) continue;
                 if (fn.BurningBody != null && fn.LifeSpan <= 6.0) continue;
                 double rad = fn.Radius;
-                if (Math.Abs(fn.PosX - p.MidPosX) <= 4.0 + rad &&
-                    fn.PosY <= p.PosY + 4.0 &&
-                    fn.PosY >= p.PosY - p.State.PlayerHeight - rad)
+                if (Math.Abs(fn.PosX - p.MidPosX) <= 3.5 + rad &&
+                    fn.PosY <= p.PosY + 2.0 &&
+                    fn.PosY >= p.PosY - p.State.PlayerHeight - rad * 0.6)
                 {
-                    if (fn.IsFlamethrower) p.State.BurnState += 20;
-                    p.FireContact(true, 3.0);
+                    if (fn.IsFlamethrower && fn.InAir) p.State.BurnState += 12;
+                    p.FireContact(true, 1.4);
                     break;
                 }
             }

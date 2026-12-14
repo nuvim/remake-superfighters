@@ -129,11 +129,11 @@ public static class CharacterPaletteRules
         if (jSkin && bSkin && IsNearRgb(jeff, 0x80, 0x20, 0x10, 12))
             return SemanticSlot.Hair;
 
-        // 8. Funnyman clown nose or Agent white cuff/collar
+        // 8. Funnyman clown nose/mouth (Detail) & Agent sunglasses white glint (Shades)
         if (jSkin && bSkin && IsNearRgb(funnyman, 0xFF, 0x00, 0x00, 12))
             return SemanticSlot.Detail;
         if (jBlack && IsNearRgb(agent, 0xFF, 0xFF, 0xFF, 10))
-            return SemanticSlot.Detail;
+            return SemanticSlot.Shades;
 
         // 9. Remaining face/head/hand skin
         if (jSkin || bSkin || IsNearRgb(billy, 0xA0, 0x60, 0x40, 12))
@@ -214,7 +214,12 @@ public static class CharacterPaletteRules
                 break;
 
             case SemanticSlot.Shades:
-                if (!string.IsNullOrWhiteSpace(palette.Shades))
+                // Agent's 2 iconic white sunglasses reflection dots always stay crisp white!
+                if (baseCharId == 3 && IsNearRgb(origRgba, 0xFF, 0xFF, 0xFF, 10))
+                    return origRgba;
+                if (baseCharId != 3 && baseCharId != 8 && IsNearRgb(origRgba, 0x00, 0x00, 0x00, 6))
+                    hex = palette.Outline; // Plain black eye outline on fighters without shades
+                else if (!string.IsNullOrWhiteSpace(palette.Shades))
                     hex = palette.Shades;
                 else if (baseCharId == 4 && IsNearRgb(origRgba, 0x00, 0x40, 0x00, 10))
                     hex = palette.Hair; // Billy's headband
@@ -256,6 +261,196 @@ public static class CharacterPaletteRules
         byte fg = (byte)Math.Clamp((int)MathF.Round(ng * shade), 0, 255);
         byte fb = (byte)Math.Clamp((int)MathF.Round(nb * shade), 0, 255);
         return PackRgba(fr, fg, fb, a);
+    }
+
+    /// <summary>
+    /// Composites modular SFD cosmetic pieces (HeadGear, FaceGear, TorsoStyle, ArmsStyle, HandsStyle)
+    /// directly from the 8 aligned built-in atlases at a single pixel, then applies CharacterPaletteDef.
+    /// </summary>
+    public static uint ComposeModularCosmeticPixel(
+        ReadOnlySpan<uint> rgba8,
+        int baseCharId,
+        SemanticSlot slot,
+        CharacterCosmeticsDef? cosmetics,
+        CharacterPaletteDef? palette)
+    {
+        int baseIdx = Math.Clamp(baseCharId - 1, 0, 7);
+        if (rgba8.Length < 8)
+            return 0;
+
+        if (cosmetics == null || !cosmetics.HasAnyCosmetic)
+        {
+            uint orig = rgba8[baseIdx];
+            return IsOpaque(orig) ? ApplyPaletteToPixel(baseCharId, orig, slot, palette) : 0;
+        }
+
+        if (slot == SemanticSlot.WeaponFx)
+        {
+            uint orig = rgba8[baseIdx];
+            return IsOpaque(orig) ? orig : 0;
+        }
+
+        uint johnny = rgba8[0];
+        uint agent = rgba8[2];
+        uint billy = rgba8[3];
+        uint funnyman = rgba8[5];
+
+        bool isBillyExtraTop = !IsOpaque(johnny) && IsOpaque(billy);
+        bool isAgentShadesGlint = IsNearRgb(johnny, 0, 0, 0, 8) && IsNearRgb(agent, 0xFF, 0xFF, 0xFF, 10);
+        bool isClownNose = slot == SemanticSlot.Detail && IsNearRgb(funnyman, 0xFF, 0x00, 0x00, 12) && IsNearRgb(johnny, 0xFF, 0xC0, 0xA0, 10);
+        int bareSkinDonor = baseCharId == 4 ? 4 : (baseCharId == 6 ? 6 : 1);
+
+        int donorId = baseCharId;
+        uint donorPx = rgba8[baseIdx];
+
+        // 1. HeadGear (Bald / BillyCap / JeffHat)
+        if (!string.IsNullOrWhiteSpace(cosmetics.HeadGear))
+        {
+            string hg = cosmetics.HeadGear.Trim().ToLowerInvariant();
+            if (hg is "billycap" or "cap" or "bone")
+            {
+                if (isBillyExtraTop || slot == SemanticSlot.Hair)
+                {
+                    donorId = 4;
+                    donorPx = billy;
+                }
+            }
+            else if (hg is "jeffhat" or "hat" or "chapeu")
+            {
+                if (isBillyExtraTop)
+                    return 0;
+                if (slot == SemanticSlot.Hair)
+                {
+                    donorId = 8;
+                    donorPx = rgba8[7];
+                }
+            }
+            else if (hg is "bald" or "none" or "careca")
+            {
+                if (isBillyExtraTop)
+                    return 0;
+                if (slot == SemanticSlot.Hair)
+                {
+                    donorId = bareSkinDonor;
+                    donorPx = rgba8[bareSkinDonor - 1];
+                }
+            }
+        }
+
+        // 2. FaceGear (Clean / AgentShades / FunnymanFace)
+        if (!string.IsNullOrWhiteSpace(cosmetics.FaceGear))
+        {
+            string fg = cosmetics.FaceGear.Trim().ToLowerInvariant();
+            if (fg is "agentshades" or "shades" or "oculos")
+            {
+                if (isAgentShadesGlint || (slot == SemanticSlot.Shades && IsNearRgb(agent, 0, 0, 0, 8)))
+                {
+                    donorId = 3;
+                    donorPx = agent;
+                }
+            }
+            else if (fg is "funnymanface" or "clown" or "palhaco")
+            {
+                if (isAgentShadesGlint)
+                {
+                    donorId = 1;
+                    donorPx = johnny;
+                }
+                else if (slot == SemanticSlot.Skin || isClownNose)
+                {
+                    donorId = 6;
+                    donorPx = funnyman;
+                }
+            }
+            else if (fg is "clean" or "none" or "limpo")
+            {
+                if (isAgentShadesGlint)
+                {
+                    donorId = 1;
+                    donorPx = johnny;
+                }
+                else if (slot == SemanticSlot.Shades || isClownNose)
+                {
+                    donorId = bareSkinDonor;
+                    donorPx = rgba8[bareSkinDonor - 1];
+                }
+            }
+        }
+
+        // 3. TorsoStyle (Tank / Vest / Suit / ClownSuit / Jacket / Coat)
+        int selectedTorsoDonor = 0;
+        if (!string.IsNullOrWhiteSpace(cosmetics.TorsoStyle))
+        {
+            selectedTorsoDonor = cosmetics.TorsoStyle.Trim().ToLowerInvariant() switch
+            {
+                "tank" or "johnny" => 1,
+                "vest" or "boris" => 2,
+                "suit" or "agent" => 3,
+                "clownsuit" or "funnyman" => 6,
+                "jacket" or "mac" => 7,
+                "coat" or "jeff" => 8,
+                _ => 0
+            };
+            bool isChestSlot = slot == SemanticSlot.Torso || (slot == SemanticSlot.Detail && !isClownNose);
+            if (isChestSlot && selectedTorsoDonor > 0)
+            {
+                donorId = selectedTorsoDonor;
+                donorPx = rgba8[selectedTorsoDonor - 1];
+            }
+        }
+
+        // 4. ArmsStyle (Bare / Sleeves / Cuffed)
+        if (!string.IsNullOrWhiteSpace(cosmetics.ArmsStyle))
+        {
+            string ar = cosmetics.ArmsStyle.Trim().ToLowerInvariant();
+            if (ar is "bare" or "nus")
+            {
+                if (slot == SemanticSlot.Sleeves)
+                {
+                    donorId = bareSkinDonor;
+                    donorPx = rgba8[bareSkinDonor - 1];
+                }
+            }
+            else if (ar is "sleeves" or "mangas")
+            {
+                if (slot == SemanticSlot.Sleeves)
+                {
+                    // Auto-match selected torso's sleeves (Coat->Jeff, Jacket->Mac, Suit->Agent, Clown->Funnyman, else Boris)
+                    int sleeveDonor = selectedTorsoDonor is 2 or 3 or 6 or 7 or 8 ? selectedTorsoDonor : 2;
+                    donorId = sleeveDonor;
+                    donorPx = rgba8[sleeveDonor - 1];
+                }
+            }
+            else if (ar is "cuffed" or "punho" or "terno")
+            {
+                if (slot == SemanticSlot.Sleeves)
+                {
+                    donorId = 3;
+                    donorPx = agent;
+                }
+            }
+        }
+
+        // 5. HandsStyle (Bare / Gloves)
+        if (!string.IsNullOrWhiteSpace(cosmetics.HandsStyle))
+        {
+            string ha = cosmetics.HandsStyle.Trim().ToLowerInvariant();
+            if (ha is "bare" or "nuas" && slot == SemanticSlot.Gloves)
+            {
+                donorId = bareSkinDonor;
+                donorPx = rgba8[bareSkinDonor - 1];
+            }
+            else if (ha is "gloves" or "luvas" && slot == SemanticSlot.Gloves)
+            {
+                donorId = 2;
+                donorPx = rgba8[1];
+            }
+        }
+
+        if (!IsOpaque(donorPx))
+            return 0;
+
+        return ApplyPaletteToPixel(donorId, donorPx, slot, palette);
     }
 
     public static SemanticSlot ParseSlotName(string? raw)

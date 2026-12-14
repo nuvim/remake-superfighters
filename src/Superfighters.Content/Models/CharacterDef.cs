@@ -34,6 +34,40 @@ public sealed class CharacterPaletteDef
     };
 }
 
+/// <summary>
+/// Modular SFD-style cosmetic piece overrides composited at runtime from the 8 aligned built-in
+/// atlases (zero PNGs on disk, works across all 77 canonical poses and all 55 Flash animations).
+/// </summary>
+public sealed class CharacterCosmeticsDef
+{
+    /// <summary>Default (inherit base) | Bald | BillyCap | JeffHat</summary>
+    public string? HeadGear { get; set; }
+    /// <summary>Default (inherit base) | Clean | AgentShades | FunnymanFace</summary>
+    public string? FaceGear { get; set; }
+    /// <summary>Default (inherit base) | Tank | Vest | Suit | ClownSuit | Jacket | Coat</summary>
+    public string? TorsoStyle { get; set; }
+    /// <summary>Default (inherit base) | Bare | Sleeves | Cuffed</summary>
+    public string? ArmsStyle { get; set; }
+    /// <summary>Default (inherit base) | Bare | Gloves</summary>
+    public string? HandsStyle { get; set; }
+
+    public bool HasAnyCosmetic =>
+        !string.IsNullOrWhiteSpace(HeadGear) ||
+        !string.IsNullOrWhiteSpace(FaceGear) ||
+        !string.IsNullOrWhiteSpace(TorsoStyle) ||
+        !string.IsNullOrWhiteSpace(ArmsStyle) ||
+        !string.IsNullOrWhiteSpace(HandsStyle);
+
+    public CharacterCosmeticsDef Clone() => new()
+    {
+        HeadGear = HeadGear,
+        FaceGear = FaceGear,
+        TorsoStyle = TorsoStyle,
+        ArmsStyle = ArmsStyle,
+        HandsStyle = HandsStyle
+    };
+}
+
 public sealed class CharacterDef
 {
     public int Id { get; set; }
@@ -64,6 +98,12 @@ public sealed class CharacterDef
     public CharacterPaletteDef? Palette { get; set; }
 
     /// <summary>
+    /// Optional modular SFD-style cosmetic pieces (cap, hat, shades, clown face, jackets, cuffs, gloves)
+    /// extracted from the 8 aligned built-in atlases with zero PNG generation.
+    /// </summary>
+    public CharacterCosmeticsDef? Cosmetics { get; set; }
+
+    /// <summary>
     /// Marks user/mod-authored fighters created via Character Studio or the in-game customizer.
     /// </summary>
     public bool IsCustom { get; set; }
@@ -77,7 +117,8 @@ public sealed class CharacterDef
         IsCustom ||
         !string.IsNullOrWhiteSpace(BaseCharacter) ||
         (PoseBases is { Count: > 0 }) ||
-        (Palette?.HasAnyColor == true);
+        (Palette?.HasAnyColor == true) ||
+        (Cosmetics?.HasAnyCosmetic == true);
 
     public string ResolveBaseSpriteKey(SpriteDatabase? db = null)
     {

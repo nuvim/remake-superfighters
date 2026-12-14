@@ -14,6 +14,8 @@ using Superfighters.Core.Snapshots;
 using Superfighters.Core.Telemetry;
 using Superfighters.Net;
 
+ClientConsoleHelper.AttachIfCliMode(args);
+
 if (args.Any(a => a.Equals("--smoke-test", StringComparison.OrdinalIgnoreCase)))
 {
     return SmokeTestRunner.Run();
@@ -211,7 +213,7 @@ AppDomain.CurrentDomain.ProcessExit += (_, _) =>
 
 // Avoid combining VSyncHint + SetTargetFPS(60) which causes double-pacing 30Hz stalls on Intel integrated GPUs
 Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-Raylib.InitWindow(1280, 720, $"Superfighters Remake {MenuSystem.DisplayVersion} — C# (.NET 8)");
+Raylib.InitWindow(1280, 720, content.Brand.FormatWindowTitle(MenuSystem.DisplayVersion));
 Raylib.SetTargetFPS(60);
 Raylib.SetExitKey(KeyboardKey.Null); // ESC opens Pause overlay in match or navigates back in menus
 UiText.Initialize();
@@ -255,8 +257,7 @@ var studioSyncLock = new object();
 
 void ReloadCustomCharactersInPlace(string? bannerMsg = null, int? selectAsPlayer1Id = null)
 {
-    var fresh = ContentPaths.LoadRegistry(paths);
-    content.ReplaceCharactersAndModStateFrom(fresh);
+    ContentPaths.ReloadCharactersFast(paths, content);
     cachedCustomMods = CharacterModWriter.ListCustomCharacters(paths.ModsDir);
     renderer.ReloadCustomCharacters();
     menuState.Player1Char = selectAsPlayer1Id.HasValue && content.Characters.ContainsKey(selectAsPlayer1Id.Value)
@@ -489,7 +490,9 @@ void StartHostRoom()
     CleanupSessions();
     telemetry.ModeLabel = "multiplayer-host";
     string defaultRoom = $"{menuState.PlayerName}'s Room";
-    if (string.IsNullOrWhiteSpace(menuState.RoomName) || menuState.RoomName == "Sala Superfighters")
+    if (string.IsNullOrWhiteSpace(menuState.RoomName)
+        || menuState.RoomName == "Sala Superfighters"
+        || menuState.RoomName == content.Brand.DefaultRoomName)
         menuState.RoomName = defaultRoom;
 
     string mapId = content.Maps.ContainsKey(menuState.SelectedMapId) ? menuState.SelectedMapId : content.Maps.Keys.First();

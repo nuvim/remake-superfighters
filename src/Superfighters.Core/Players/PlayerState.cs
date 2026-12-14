@@ -670,14 +670,17 @@ public sealed class PlayerState
 
     public void DecreaseBurnState()
     {
-        if (BurnState < 100 && !Burned && !InWorldFire)
+        if (Burned) return;
+        // Rolling out of fire clears lingering InWorldFire latch and reliably extinguishes Rank 1 (<100) or halves Rank 2 (100 -> 45)
+        if (BurnState < 100 && (!InWorldFire || BurnState < 60))
         {
             BurnState = 0;
         }
         else
         {
-            BurnState = Math.Max(50, BurnState - 50);
+            BurnState = Math.Max(0, BurnState - 55);
         }
+        _inWorldFire = 0;
     }
 
     public bool BloodVisible => _hp <= 25 && !Burned;

@@ -71,6 +71,12 @@ public static class ContentPaths
         return loader.Load(paths.ContentBaseDir, paths.ModsDir, paths.AssetsDir);
     }
 
+    public static void ReloadCharactersFast(RuntimePaths paths, GameContentRegistry registry)
+    {
+        var loader = new ModLoader();
+        loader.ReloadCharactersIncremental(registry, paths.ContentBaseDir, paths.ModsDir, paths.AssetsDir);
+    }
+
     private static string? FindContentRoot(string dir)
     {
         if (Directory.Exists(Path.Combine(dir, "content", "base")))

@@ -362,6 +362,8 @@ public sealed partial class Player
         if (WasKeyJustPressed(InputButtons.Kneel)) KneelPressed();
         if (WasKeyJustReleased(InputButtons.Kneel)) KneelReleased();
         if (WasKeyJustPressed(InputButtons.Melee)) MeleePressed();
+        if (WasKeyJustPressed(InputButtons.AimHold)) AimHoldDown();
+        if (WasKeyJustReleased(InputButtons.AimHold)) AimHoldUp();
         if (WasKeyJustPressed(InputButtons.Fire)) RangedDown();
         if (WasKeyJustReleased(InputButtons.Fire)) RangedUp();
         if (WasKeyJustPressed(InputButtons.Throw)) ThrowDown();
@@ -369,6 +371,7 @@ public sealed partial class Player
         if (WasKeyJustPressed(InputButtons.Powerup)) UsePowerup();
         if (WasKeyJustPressed(InputButtons.Drop)) DropCurrentWeapon();
         if (WasKeyJustPressed(InputButtons.Pickup)) TryGrabWeapon();
+        if (WasKeyJustPressed(InputButtons.DiveAction)) QuickDive();
     }
 
     private void MainUpdate()
@@ -412,10 +415,13 @@ public sealed partial class Player
 
         if (State.ControllAble)
         {
-            if (_startAimAsap && IsKeyDown(InputButtons.Fire) && !State.Aiming && !State.Jumping)
+            if (_startAimAsap && (IsKeyDown(InputButtons.Fire) || IsKeyDown(InputButtons.AimHold)) && !State.Aiming && !State.Jumping)
             {
                 _startAimAsap = false;
-                RangedDown();
+                if (IsKeyDown(InputButtons.AimHold) && !IsKeyDown(InputButtons.Fire))
+                    AimHoldDown();
+                else
+                    RangedDown();
             }
 
             if (State.Aiming)
@@ -790,6 +796,9 @@ public sealed partial class Player
     partial void Kick(bool fromStanding, bool isJumpKick);
     partial void RangedDown();
     partial void RangedUp();
+    partial void AimHoldDown();
+    partial void AimHoldUp();
+    partial void QuickDive();
     partial void ThrowDown();
     partial void ThrowUp();
     partial void DropThrowable();

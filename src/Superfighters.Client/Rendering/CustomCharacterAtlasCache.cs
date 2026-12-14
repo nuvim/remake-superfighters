@@ -31,8 +31,9 @@ public sealed class CustomCharacterAtlasCache : IDisposable
     private readonly HashSet<int> _charsWithSvgPoses = new();
     private bool _svgScanDone;
 
-    // Reusable single preview texture for the in-game customizer (no VRAM churn while tweaking sliders!)
+    // Reusable single preview texture & scratch buffer for the in-game customizer (zero LOH churn while tweaking!)
     private Texture2D _previewTexture;
+    private byte[]? _previewScratch;
     private string _lastPreviewSignature = string.Empty;
 
     public int BakedAtlasCount => _charTextures.Count + _labelOverrideTextures.Count + (_previewTexture.Id != 0 ? 1 : 0);
@@ -214,7 +215,7 @@ public sealed class CustomCharacterAtlasCache : IDisposable
     }
 
     /// <summary>
-    /// Fast in-memory preview atlas for the in-game customizer (reuses a single GPU texture via UpdateTexture!).
+    /// Fast zero-LOH in-memory preview atlas for the in-game customizer (reuses a single GPU texture &amp; CPU scratch buffer!).
     /// </summary>
     public Texture2D? GetOrUpdatePreviewAtlas(CharacterDef draftDef, string? signature = null)
     {
@@ -224,14 +225,15 @@ public sealed class CustomCharacterAtlasCache : IDisposable
         if (_previewTexture.Id != 0 && sig == _lastPreviewSignature)
             return _previewTexture;
 
-        byte[] baked = BakeAtlasBytes(draftDef, forceUniformBaseKey: null, applySvgOverlays: true);
+        _previewScratch ??= new byte[PixelCount * 4];
+        BakeAtlasBytesInto(draftDef, _previewScratch, forceUniformBaseKey: null, applySvgOverlays: true);
         if (_previewTexture.Id == 0)
         {
-            _previewTexture = UploadRgbaTexture(baked, AtlasW, AtlasH);
+            _previewTexture = UploadRgbaTexture(_previewScratch, AtlasW, AtlasH);
         }
         else
         {
-            UpdateRgbaTexture(_previewTexture, baked);
+            UpdateRgbaTexture(_previewTexture, _previewScratch);
         }
         _lastPreviewSignature = sig;
         return _previewTexture;
@@ -240,11 +242,21 @@ public sealed class CustomCharacterAtlasCache : IDisposable
     public byte[] BakeAtlasBytes(CharacterDef def, string? forceUniformBaseKey = null, bool applySvgOverlays = true)
     {
         var dst = new byte[PixelCount * 4];
+        BakeAtlasBytesInto(def, dst, forceUniformBaseKey, applySvgOverlays);
+        return dst;
+    }
+
+    private void BakeAtlasBytesInto(CharacterDef def, byte[] dst, string? forceUniformBaseKey, bool applySvgOverlays)
+    {
+        Array.Clear(dst, 0, dst.Length);
         if (!EnsureBaseDataLoaded() || _semanticMask == null)
-            return dst;
+            return;
 
         if (!_svgScanDone) ScanPoseSvgOverlays();
         _poseSvgPaths.TryGetValue(def.Id, out var svgMap);
+
+        bool useCosmetics = def.Cosmetics?.HasAnyCosmetic == true;
+        Span<uint> tuple = stackalloc uint[8];
 
         var cat = Catalog;
         foreach (var pose in cat.Poses)
@@ -278,11 +290,30 @@ public sealed class CustomCharacterAtlasCache : IDisposable
                         {
                             int p = rowStart + x;
                             int o = p * 4;
-                            byte a = src[o + 3];
-                            if (a == 0) continue;
+                            uint mapped;
+                            if (useCosmetics)
+                            {
+                                bool any = false;
+                                for (int c = 0; c < 8; c++)
+                                {
+                                    var cb = _baseRgba[c];
+                                    if (cb == null) { tuple[c] = 0; continue; }
+                                    byte ca = cb[o + 3];
+                                    if (ca > 0) any = true;
+                                    tuple[c] = CharacterPaletteRules.PackRgba(cb[o], cb[o + 1], cb[o + 2], ca);
+                                }
+                                if (!any) continue;
+                                mapped = CharacterPaletteRules.ComposeModularCosmeticPixel(tuple, baseId, _semanticMask[p], def.Cosmetics, def.Palette);
+                                if ((mapped >> 24) == 0) continue;
+                            }
+                            else
+                            {
+                                byte a = src[o + 3];
+                                if (a == 0) continue;
+                                uint orig = CharacterPaletteRules.PackRgba(src[o], src[o + 1], src[o + 2], a);
+                                mapped = CharacterPaletteRules.ApplyPaletteToPixel(baseId, orig, _semanticMask[p], def.Palette);
+                            }
 
-                            uint orig = CharacterPaletteRules.PackRgba(src[o], src[o + 1], src[o + 2], a);
-                            uint mapped = CharacterPaletteRules.ApplyPaletteToPixel(baseId, orig, _semanticMask[p], def.Palette);
                             dst[o] = (byte)(mapped & 0xFF);
                             dst[o + 1] = (byte)((mapped >> 8) & 0xFF);
                             dst[o + 2] = (byte)((mapped >> 16) & 0xFF);
@@ -295,8 +326,6 @@ public sealed class CustomCharacterAtlasCache : IDisposable
             if (svg != null)
                 SvgSpriteRasterizer.CompositeOver(dst, AtlasW, AtlasH, pose.SrcX, pose.SrcY, svg);
         }
-
-        return dst;
     }
 
     /// <summary>
@@ -380,10 +409,11 @@ public sealed class CustomCharacterAtlasCache : IDisposable
     private static string BuildSignature(CharacterDef d)
     {
         var p = d.Palette;
+        var c = d.Cosmetics;
         string poses = d.PoseBases is { Count: > 0 }
             ? string.Join(";", d.PoseBases.OrderBy(k => k.Key, StringComparer.OrdinalIgnoreCase).Select(k => $"{k.Key}={k.Value}"))
             : "";
-        return $"{d.Id}|{d.BaseCharacter}|{p?.Skin}|{p?.Hair}|{p?.Gloves}|{p?.Shades}|{p?.Torso}|{p?.Sleeves}|{p?.Detail}|{p?.Outline}|{poses}";
+        return $"{d.Id}|{d.BaseCharacter}|{c?.HeadGear}|{c?.FaceGear}|{c?.TorsoStyle}|{c?.ArmsStyle}|{c?.HandsStyle}|{p?.Skin}|{p?.Hair}|{p?.Gloves}|{p?.Shades}|{p?.Torso}|{p?.Sleeves}|{p?.Detail}|{p?.Outline}|{poses}";
     }
 
     public static unsafe Image CreateRaylibImageFromRgba(byte[] rgba, int width, int height)

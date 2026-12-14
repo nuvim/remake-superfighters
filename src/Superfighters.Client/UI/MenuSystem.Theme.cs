@@ -258,7 +258,8 @@ public sealed partial class MenuSystem
         Raylib.DrawRectangle(0, HeaderHeight - 2, sw, 2, AccentRed);
 
         int logoLeft = 20;
-        var logoTex = _renderer?.GetOrLoadUiTexture("images/3.png");
+        string logoAsset = string.IsNullOrWhiteSpace(_content.Brand.LogoAssetPath) ? "images/3.png" : _content.Brand.LogoAssetPath;
+        var logoTex = _renderer?.GetOrLoadUiTexture(logoAsset);
         int badgeX;
         if (logoTex.HasValue && logoTex.Value.Width > 0)
         {
@@ -276,15 +277,18 @@ public sealed partial class MenuSystem
         }
         else
         {
-            // Clean typographic fallback if images/3.png is absent
-            Raylib.DrawRectangle(logoLeft, 14, 240, 2, ChalkWhite);
-            UiText.DrawTitle("SUPERFIGHTERS", logoLeft, 20, 28, ChalkWhite);
-            Raylib.DrawRectangle(logoLeft, 56, 240, 2, ChalkWhite);
-            badgeX = logoLeft + 252;
+            // Clean typographic fallback if logo asset is absent (or replaced in emergency rebrand)
+            string brandTitle = (string.IsNullOrWhiteSpace(_content.Brand.GameName) ? "SUPERFIGHTERS" : _content.Brand.GameName).ToUpperInvariant();
+            int titleW = Math.Max(220, UiText.MeasureTitle(brandTitle, 28) + 8);
+            Raylib.DrawRectangle(logoLeft, 14, titleW, 2, ChalkWhite);
+            UiText.DrawTitle(brandTitle, logoLeft, 20, 28, ChalkWhite);
+            Raylib.DrawRectangle(logoLeft, 56, titleW, 2, ChalkWhite);
+            badgeX = logoLeft + titleW + 12;
         }
 
         // Compact REMAKE stamp + breadcrumb
-        string stampText = $"REMAKE {DisplayVersion}";
+        string badgePrefix = (string.IsNullOrWhiteSpace(_content.Brand.BadgeLabel) ? "REMAKE" : _content.Brand.BadgeLabel).ToUpperInvariant();
+        string stampText = $"{badgePrefix} {DisplayVersion}";
         int stw = UiText.MeasureTitle(stampText, 11);
         var stampRect = new Rectangle(badgeX, 16, Math.Max(108, stw + 14), 20);
         Raylib.DrawRectangleRec(stampRect, AccentRed);

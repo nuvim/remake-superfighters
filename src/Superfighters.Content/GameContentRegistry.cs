@@ -7,6 +7,11 @@ public sealed class GameContentRegistry
     public List<ModManifest> LoadedMods { get; } = new();
     public List<string> Warnings { get; } = new();
     public string ContentHash { get; internal set; } = string.Empty;
+    public BrandConfig Brand { get; internal set; } = new();
+
+    internal ModManifest? BaseManifest { get; set; }
+    internal Dictionary<int, CharacterDef> BaseCharacters { get; } = new();
+    internal string? FallbackAssetsDir { get; set; }
 
     public Dictionary<string, WeaponDef> Weapons { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, MapDef> Maps { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -31,6 +36,8 @@ public sealed class GameContentRegistry
             _assetSearchRoots.Insert(0, Path.GetFullPath(rootPath));
         }
     }
+
+    internal void ClearAssetSearchRoots() => _assetSearchRoots.Clear();
 
     public string? ResolveAssetPath(string relativePath)
     {

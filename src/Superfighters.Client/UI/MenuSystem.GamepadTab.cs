@@ -9,14 +9,16 @@ public sealed partial class MenuSystem
 {
     private static readonly (string Key, string Label)[] RemapRows =
     {
+        ("Aim", "Mirar (Segurar)"),
+        ("Fire", "Atirar"),
+        ("Dive", "Mergulho (1-Toque)"),
+        ("KneelRoll", "Rolar / Agachar"),
         ("Jump", "Pular"),
-        ("Melee", "Melee / Chute"),
-        ("Fire", "Mirar / Atirar"),
-        ("Throw", "Granada / Molotov"),
+        ("Melee", "Melee / Defletir"),
         ("Pickup", "Pegar / Trocar"),
+        ("Throw", "Granada / Molotov"),
         ("Sprint", "Correr (Sprint)"),
-        ("Powerup", "Usar Powerup"),
-        ("Drop", "Largar Arma")
+        ("Powerup", "Powerup / Slowmo")
     };
 
     private void DrawGamepadTab(
@@ -69,20 +71,27 @@ public sealed partial class MenuSystem
         int leftW = 490;
         int lx = px + 22;
 
-        // Preset toggle
-        UiText.Draw("Preset Gamepad:", lx, y + 6, 14, AccentCyan);
+        // Preset toggle (3 presets: SFD PRO native default, Modern Action, Classic Arcade)
+        UiText.Draw("Preset:", lx, y + 6, 13, AccentCyan);
+        bool isSfd = padCfg.Preset == GamepadPreset.SfdPro;
         bool isModernPad = padCfg.Preset == GamepadPreset.ModernAction;
-        if (DrawButton(new Rectangle(lx + 150, y, 160, 28), isModernPad ? "[ON] AÇÃO MODERNO" : "AÇÃO MODERNO", primary: isModernPad, fontSize: 12))
+        bool isArcade = padCfg.Preset == GamepadPreset.ClassicArcade;
+        if (DrawButton(new Rectangle(lx + 62, y, 152, 28), isSfd ? "[ON] SFD PRO" : "SFD PRO (L2/R2)", primary: isSfd, fontSize: 11))
+        {
+            PlayClick();
+            inputMgr.ApplyGamepadPreset(GamepadPreset.SfdPro, save: true);
+        }
+        if (DrawButton(new Rectangle(lx + 220, y, 126, 28), isModernPad ? "[ON] MODERNO" : "MODERNO", primary: isModernPad, fontSize: 11))
         {
             PlayClick();
             inputMgr.ApplyGamepadPreset(GamepadPreset.ModernAction, save: true);
         }
-        if (DrawButton(new Rectangle(lx + 318, y, 160, 28), !isModernPad ? "[ON] ARCADE" : "CLÁSSICO ARCADE", primary: !isModernPad, fontSize: 12))
+        if (DrawButton(new Rectangle(lx + 352, y, 126, 28), isArcade ? "[ON] ARCADE" : "ARCADE", primary: isArcade, fontSize: 11))
         {
             PlayClick();
             inputMgr.ApplyGamepadPreset(GamepadPreset.ClassicArcade, save: true);
         }
-        y += 36;
+        y += 34;
 
         // Deadzone slider buttons
         UiText.Draw($"Zona Morta Radial:  {(int)MathF.Round(padCfg.Deadzone * 100f)}%", lx, y + 5, 14, Color.White);
@@ -106,68 +115,78 @@ public sealed partial class MenuSystem
         }
         y += 34;
 
-        // Right-stick aim + Rumble toggles
-        if (DrawButton(new Rectangle(lx, y, 224, 28),
-            padCfg.EnableRightStickAim ? "Mira Stick Direito: SIM" : "Mira Stick Direito: NÃO",
-            primary: padCfg.EnableRightStickAim, fontSize: 12))
+        // Right-stick aim + Auto-Sprint + Rumble toggles
+        if (DrawButton(new Rectangle(lx, y, 154, 26),
+            padCfg.EnableRightStickAim ? "Mira R-Stick: SIM" : "Mira R-Stick: NÃO",
+            primary: padCfg.EnableRightStickAim, fontSize: 11))
         {
             PlayClick();
             padCfg.EnableRightStickAim = !padCfg.EnableRightStickAim;
             inputMgr.SaveCurrent();
         }
-        if (DrawButton(new Rectangle(lx + 232, y, 146, 28),
-            padCfg.EnableRumble ? "Vibração: SIM" : "Vibração: NÃO",
-            primary: padCfg.EnableRumble, fontSize: 12))
+        if (DrawButton(new Rectangle(lx + 160, y, 146, 26),
+            padCfg.AutoStickSprint ? "Auto-Sprint: SIM" : "Auto-Sprint: NÃO",
+            primary: padCfg.AutoStickSprint, fontSize: 11))
+        {
+            PlayClick();
+            padCfg.AutoStickSprint = !padCfg.AutoStickSprint;
+            inputMgr.SaveCurrent();
+        }
+        if (DrawButton(new Rectangle(lx + 312, y, 94, 26),
+            padCfg.EnableRumble ? "Vibra: SIM" : "Vibra: NÃO",
+            primary: padCfg.EnableRumble, fontSize: 11))
         {
             PlayClick();
             padCfg.EnableRumble = !padCfg.EnableRumble;
             inputMgr.SaveCurrent();
         }
-        if (DrawButton(new Rectangle(lx + 386, y, 92, 28), "TESTAR", fontSize: 12))
+        if (DrawButton(new Rectangle(lx + 412, y, 66, 26), "TESTAR", fontSize: 11))
         {
             PlayClick();
             onTestRumble?.Invoke();
         }
-        y += 34;
+        y += 32;
 
         // Share Pad 1 toggle (great for 1 keyboard + 1 controller 2P local!)
         string shareLbl = inputMgr.SharePad0WithP1
             ? "Controle #1 no Local: P1 (Tecl.1 + Pad 1)"
             : "Controle #1 no Local: P2 (P1=Tecl. / P2=Pad 1)";
-        if (DrawButton(new Rectangle(lx, y, leftW - 12, 26), shareLbl, primary: !inputMgr.SharePad0WithP1, fontSize: 12))
+        if (DrawButton(new Rectangle(lx, y, leftW - 12, 24), shareLbl, primary: !inputMgr.SharePad0WithP1, fontSize: 11))
         {
             PlayClick();
             inputMgr.SharePad0WithP1 = !inputMgr.SharePad0WithP1;
         }
-        y += 36;
+        y += 30;
 
-        // Remappable actions grid (2 columns x 4 rows)
-        UiText.Draw("REMAPEAR BOTÕES (clique e aperte o botão no controle; ESC cancela):", lx, y, 12, AccentGold);
-        y += 18;
+        // Remappable actions grid (2 columns x 5 rows)
+        UiText.Draw("REMAPEAR BOTÕES (clique e aperte o botão no controle; ESC cancela):", lx, y, 11, AccentGold);
+        y += 16;
         int colW = 234;
         for (int i = 0; i < RemapRows.Length; i++)
         {
             int col = i % 2;
             int row = i / 2;
             int rx = lx + col * (colW + 10);
-            int ry = y + row * 34;
+            int ry = y + row * 28;
             var (key, lbl) = RemapRows[i];
             bool waiting = string.Equals(st.RemappingGamepadAction, key, StringComparison.Ordinal);
             var curBtn = ReadRemap(padCfg, key);
-            string glyph = waiting ? "APERTE..." : inputMgr.FormatGamepadButton(curBtn, brand);
+            string glyph = waiting ? "APERTE..." : (curBtn == GamepadButton.Unknown ? "---" : inputMgr.FormatGamepadButton(curBtn, brand));
 
-            Raylib.DrawRectangle(rx, ry, colW, 28, new Color(20, 24, 34, 255));
-            Raylib.DrawRectangleLines(rx, ry, colW, 28, waiting ? AccentGold : PanelBorder);
-            UiText.Draw(lbl, rx + 8, ry + 7, 12, Color.White);
-            if (DrawButton(new Rectangle(rx + colW - 84, ry + 2, 80, 24), glyph, primary: waiting, fontSize: 11))
+            Raylib.DrawRectangle(rx, ry, colW, 24, new Color(20, 24, 34, 255));
+            Raylib.DrawRectangleLines(rx, ry, colW, 24, waiting ? AccentGold : PanelBorder);
+            UiText.Draw(lbl, rx + 8, ry + 6, 11, Color.White);
+            if (DrawButton(new Rectangle(rx + colW - 82, ry + 2, 78, 20), glyph, primary: waiting, fontSize: 10))
             {
                 st.RemappingGamepadAction = waiting ? null : key;
             }
         }
 
         // Note on analog triggers
-        int noteY = y + 4 * 34 + 6;
-        UiText.Draw($"Gatilhos analógicos: {GamepadMath.GetGlyph(brand, "RT")}={(padCfg.RightTriggerAxisFires ? "Atirar" : "Correr")}  |  {GamepadMath.GetGlyph(brand, "LT")}=Powerup  |  Menus: D-Pad/Stick + {GamepadMath.GetGlyph(brand, "South")}/{GamepadMath.GetGlyph(brand, "East")}",
+        int noteY = y + 5 * 28 + 4;
+        string ltDesc = padCfg.LeftTriggerAxisAims ? "Mirar (SFD)" : (padCfg.LeftTriggerAxisPowerup ? "Powerup" : "Livre");
+        string rtDesc = padCfg.RightTriggerAxisFires ? "Atirar" : "Correr";
+        UiText.Draw($"Gatilhos: {GamepadMath.GetGlyph(brand, "LT")}={ltDesc}  |  {GamepadMath.GetGlyph(brand, "RT")}={rtDesc}  |  Stick >85%: Sprint automático",
             lx, noteY, 11, Color.LightGray);
 
         // Right column: LIVE VISUAL GAMEPAD TESTER
@@ -254,11 +273,14 @@ public sealed partial class MenuSystem
 
     private static GamepadButton ReadRemap(GamepadBindings cfg, string key) => key switch
     {
+        "Aim" => cfg.Aim,
+        "Fire" => cfg.Fire,
+        "Dive" => cfg.Dive,
+        "KneelRoll" => cfg.KneelRoll,
         "Jump" => cfg.Jump,
         "Melee" => cfg.Melee,
-        "Fire" => cfg.Fire,
-        "Throw" => cfg.Throw,
         "Pickup" => cfg.Pickup,
+        "Throw" => cfg.Throw,
         "Sprint" => cfg.Sprint,
         "Powerup" => cfg.Powerup,
         "Drop" => cfg.Drop,
@@ -269,11 +291,14 @@ public sealed partial class MenuSystem
     {
         switch (key)
         {
+            case "Aim": cfg.Aim = btn; break;
+            case "Fire": cfg.Fire = btn; break;
+            case "Dive": cfg.Dive = btn; break;
+            case "KneelRoll": cfg.KneelRoll = btn; break;
             case "Jump": cfg.Jump = btn; break;
             case "Melee": cfg.Melee = btn; break;
-            case "Fire": cfg.Fire = btn; break;
-            case "Throw": cfg.Throw = btn; break;
             case "Pickup": cfg.Pickup = btn; break;
+            case "Throw": cfg.Throw = btn; break;
             case "Sprint": cfg.Sprint = btn; break;
             case "Powerup": cfg.Powerup = btn; break;
             case "Drop": cfg.Drop = btn; break;

@@ -624,6 +624,66 @@ public sealed partial class Player
         return (worldX, worldY);
     }
 
+    // SFD Pro native gamepad: hold L2/LT to aim cleanly without firing on release; press R2/RT to fire!
+    partial void AimHoldDown()
+    {
+        if (_cancelAimingAsap || _gameSpeed == 0 || State.StuckToRocket || State.Staggering) return;
+        if (State.Climbing || State.CurrentRangeWeapon == null) return;
+
+        if (!State.ControllAble || State.Jumping)
+        {
+            _startAimAsap = true;
+            return;
+        }
+
+        if (State.Aiming && State.AimMode == 1)
+            AbortAiming(false);
+
+        if (!State.Throwing && !State.Aiming)
+        {
+            State.FastTrigger = false;
+            State.AimMode = 0;
+            State.Aiming = true;
+            State.AimTurningAround = true;
+            State.DrawDelay = 1;
+            State.BackToIdleTimer = 6;
+            _cancelAimingAsap = false;
+            if (!string.IsNullOrWhiteSpace(State.CurrentRangeWeapon.Properties.AimSound))
+                _sim.EmitSound(State.CurrentRangeWeapon.Properties.AimSound, PosX, PosY);
+        }
+        else if (State.Aiming && State.AimMode == 0)
+        {
+            _cancelAimingAsap = false;
+            if (State.BackToIdleTimer < 6)
+                State.BackToIdleTimer = 6;
+        }
+    }
+
+    partial void AimHoldUp()
+    {
+        if (State.StuckToRocket || State.Staggering) return;
+        _startAimAsap = false;
+        if (!IsKeyDown(InputButtons.Fire) && State.Aiming && State.AimMode == 0 && !State.AFSInProgress)
+        {
+            State.FastTrigger = false;
+            AbortAiming(false);
+        }
+    }
+
+    // SFD Pro native gamepad: 1-tap RB/R1 instant Dive (including Dive-Grab!)
+    partial void QuickDive()
+    {
+        if (_gameSpeed == 0 || !State.ControllAble || !State.OnGround) return;
+        if (State.Diving || State.Rolling || State.Falling || State.Climbing || State.Staggering || State.StuckToRocket) return;
+        if (!State.CanDive || !CanDive()) return;
+
+        if (State.Aiming)
+            AbortAiming(false);
+
+        State.ShortDiveAvailable = State.SprintEnergy < 12.0;
+        Dive();
+    }
+
     // AS3: Player.as:6236-6279, 6465-6808 (Aiming & Fire Sequence - AFS)
     partial void RangedDown()
     {
@@ -659,6 +719,20 @@ public sealed partial class Player
             _cancelAimingAsap = false;
             if (State.BackToIdleTimer < 6)
                 State.BackToIdleTimer = 6;
+
+            // SFD Pro L2 + R2: when already holding AimHold (L2), pressing Fire (R2) shoots immediately on press!
+            if (IsKeyDown(InputButtons.AimHold))
+            {
+                if (!State.AimTurningAroundDelay && !State.AFSInProgress && State.CurrentWeaponCooldown <= 0 && State.DrawDelay <= 0)
+                {
+                    State.FastTrigger = false;
+                    FireWeapon();
+                }
+                else
+                {
+                    State.FastTrigger = true;
+                }
+            }
         }
 
         if (_sim.Telemetry != null) _sim.Telemetry.Log(_sim.Tick, "combat", "ranged_down", TelemetrySeverity.Info, PlayerNr, PosX, PosY,
@@ -677,6 +751,13 @@ public sealed partial class Player
         if (State.StuckToRocket || State.Staggering) return;
         _startAimAsap = false;
         if (State.Throwing || !State.Aiming || State.AimMode != 0 || State.CurrentRangeWeapon == null) return;
+
+        // Under SFD Pro (holding AimHold / L2), shots fire on R2 press — releasing R2 keeps aiming cleanly without double-firing!
+        if (IsKeyDown(InputButtons.AimHold))
+        {
+            State.BackToIdleTimer = 6;
+            return;
+        }
 
         bool willFire = !State.AimTurningAroundDelay && !State.AFSInProgress &&
                         State.CurrentWeaponCooldown <= 0 && State.DrawDelay <= 0;
@@ -770,9 +851,10 @@ public sealed partial class Player
                 }
             }
 
-            // Flamethrower burst continuation while holding Fire (fires 10-tick AFS bursts cleanly)
+            // Continuous fire while holding Fire (Flamethrower always, plus UZI under SFD Pro L2+R2 hold)
             if (State.Aiming && State.AimMode == 0 && State.CurrentRangeWeapon != null &&
-                State.CurrentRangeWeapon.Id == "FLAMETHROWER" &&
+                (State.CurrentRangeWeapon.Id == "FLAMETHROWER" ||
+                 (State.CurrentRangeWeapon.Id == "UZI" && IsKeyDown(InputButtons.AimHold))) &&
                 IsKeyDown(InputButtons.Fire) && !State.AFSInProgress &&
                 State.DrawDelay <= 0 && State.CurrentWeaponCooldown <= 0 && !State.AimTurningAroundDelay)
             {
@@ -907,7 +989,18 @@ public sealed partial class Player
             }
             if (State.Aiming && State.AimMode == 0)
             {
-                if (!IsKeyDown(InputButtons.Fire) || _cancelAimingAsap)
+                bool holdingAim = IsKeyDown(InputButtons.AimHold);
+                if (holdingAim && !_cancelAimingAsap)
+                {
+                    State.BackToIdleTimer = 6;
+                    if (State.FastTrigger && !State.AimTurningAroundDelay && State.DrawDelay <= 0 && State.CurrentWeaponCooldown <= 0)
+                    {
+                        State.FastTrigger = false;
+                        _afsUpdated = false;
+                        FireWeapon();
+                    }
+                }
+                else if (!IsKeyDown(InputButtons.Fire) || _cancelAimingAsap)
                 {
                     if (State.FastTrigger && !_cancelAimingAsap)
                     {

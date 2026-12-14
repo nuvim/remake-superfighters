@@ -1,6 +1,6 @@
 param(
     [switch]$SkipPublish,
-    [string]$Version = "v0.6.3"
+    [string]$Version = "v0.6.4"
 )
 
 $ErrorActionPreference = "Stop"
@@ -115,16 +115,51 @@ if (-not $SkipPublish) {
         if (Test-Path $unusedPath) { Remove-Item $unusedPath -Force }
     }
 
+    # Prune legacy FFDec character sprite folders unused at runtime (characters render from images/<atlas>.png)
+    $pubSpritesDir = Join-Path $pubDir "assets\sprites"
+    if (Test-Path $pubSpritesDir) {
+        $keepSpriteDirs = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
+        Get-ChildItem -Path (Join-Path $repoRoot "content\base"), (Join-Path $repoRoot "src") -Recurse -File |
+            Where-Object { $_.Name -ne "sprite_database.json" } |
+            Select-String -Pattern "sprites/([^/`"'\s\\]+)" -AllMatches |
+            ForEach-Object {
+                foreach ($m in $_.Matches) { [void]$keepSpriteDirs.Add($m.Groups[1].Value) }
+            }
+        $spriteDbFile = Join-Path $repoRoot "content\base\characters\sprite_database.json"
+        if (Test-Path $spriteDbFile) {
+            $dbObj = Get-Content $spriteDbFile -Raw | ConvertFrom-Json
+            foreach ($prop in $dbObj.subSprites.PSObject.Properties) {
+                $subVal = $prop.Value
+                $needsFallback = $false
+                foreach ($fr in $subVal.frames) {
+                    if ($null -eq $fr.slices -or $fr.slices.Count -eq 0) { $needsFallback = $true; break }
+                }
+                if ($needsFallback -and $subVal.basePath -match "sprites/([^/\\]+)") {
+                    [void]$keepSpriteDirs.Add($Matches[1])
+                }
+            }
+        }
+        $prunedDirs = 0
+        $prunedFiles = 0
+        foreach ($d in (Get-ChildItem -Path $pubSpritesDir -Directory)) {
+            if (-not $keepSpriteDirs.Contains($d.Name)) {
+                $prunedFiles += (Get-ChildItem -Path $d.FullName -Recurse -File).Count
+                Remove-Item -Path $d.FullName -Recurse -Force
+                $prunedDirs++
+            }
+        }
+        $remainingFiles = (Get-ChildItem -Path (Join-Path $pubDir "assets") -Recurse -File).Count
+        Write-Host "[OK] Pruned $prunedDirs unused legacy sprite dirs ($prunedFiles PNGs removed; $remainingFiles asset files kept)." -ForegroundColor Green
+    }
+
     # Run published Superfighters.exe --smoke-test from an OUTSIDE working directory ($env:TEMP)
+    # Note: Superfighters.exe is a WinExe (no console popup on double-click), so wait synchronously via Start-Process!
     $exePath = Join-Path $pubDir "Superfighters.exe"
     if (-not (Test-Path $exePath)) { throw "Published Superfighters.exe not found at $exePath" }
 
-    Push-Location $env:TEMP
-    try {
-        & $exePath --smoke-test
-        if ($LASTEXITCODE -ne 0) { throw "Portable Superfighters.exe --smoke-test failed outside repo (exit $LASTEXITCODE)" }
-    } finally {
-        Pop-Location
+    $smokeProc = Start-Process -FilePath $exePath -ArgumentList "--smoke-test" -WorkingDirectory $env:TEMP -Wait -PassThru -NoNewWindow
+    if ($smokeProc.ExitCode -ne 0) {
+        throw "Portable Superfighters.exe --smoke-test failed outside repo (exit $($smokeProc.ExitCode))"
     }
 
     if (-not (Test-Path (Join-Path $pubDir "logs\latest_summary.md"))) {

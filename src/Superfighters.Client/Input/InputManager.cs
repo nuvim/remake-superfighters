@@ -102,46 +102,77 @@ public sealed class PlayerKeyBindings
 
 public sealed class GamepadBindings
 {
-    public GamepadPreset Preset { get; set; } = GamepadPreset.ModernAction;
+    public GamepadPreset Preset { get; set; } = GamepadPreset.SfdPro;
     public float Deadzone { get; set; } = 0.24f;
     public bool LeftStickUpToJump { get; set; }
     public bool EnableRightStickAim { get; set; } = true;
     public bool EnableRumble { get; set; } = true;
     public float RumbleIntensity { get; set; } = 0.75f;
+    public bool AutoStickSprint { get; set; } = true;
     public bool RightTriggerAxisFires { get; set; } = true;
-    public bool LeftTriggerAxisPowerup { get; set; } = true;
+    public bool LeftTriggerAxisAims { get; set; } = true;
+    public bool LeftTriggerAxisPowerup { get; set; }
 
     public GamepadButton Jump { get; set; } = GamepadButton.RightFaceDown;       // A / Cross
+    public GamepadButton KneelRoll { get; set; } = GamepadButton.RightFaceRight; // B / Circle (Roll / Crouch)
     public GamepadButton Melee { get; set; } = GamepadButton.RightFaceLeft;      // X / Square
-    public GamepadButton Fire { get; set; } = GamepadButton.RightFaceRight;      // B / Circle (+ RT)
-    public GamepadButton Throw { get; set; } = GamepadButton.RightTrigger1;      // RB / R1
-    public GamepadButton Pickup { get; set; } = GamepadButton.RightFaceUp;       // Y / Triangle
-    public GamepadButton Sprint { get; set; } = GamepadButton.LeftTrigger1;      // LB / L1
-    public GamepadButton Powerup { get; set; } = GamepadButton.LeftTrigger2;     // LT / L2
+    public GamepadButton Pickup { get; set; } = GamepadButton.RightFaceUp;       // Y / Triangle (Direct Pickup)
+    public GamepadButton Aim { get; set; } = GamepadButton.LeftTrigger2;         // LT / L2 / ZL (Hold to Aim)
+    public GamepadButton Fire { get; set; } = GamepadButton.RightTrigger2;       // RT / R2 / ZR (Fire)
+    public GamepadButton Dive { get; set; } = GamepadButton.RightTrigger1;       // RB / R1 / R (1-tap Dive!)
+    public GamepadButton Throw { get; set; } = GamepadButton.LeftTrigger1;       // LB / L1 / L (Grenade / Molotov)
+    public GamepadButton Sprint { get; set; } = GamepadButton.LeftThumb;         // L3 (+ fluid Auto-Stick Sprint)
+    public GamepadButton Powerup { get; set; } = GamepadButton.RightThumb;       // R3 / D-Pad Up
     public GamepadButton Drop { get; set; } = GamepadButton.MiddleLeft;          // View / Share
     public GamepadButton Pause { get; set; } = GamepadButton.MiddleRight;        // Start / Options
 
-    public static GamepadBindings ModernAction() => new();
+    public static GamepadBindings SfdPro() => new();
+
+    public static GamepadBindings ModernAction() => new()
+    {
+        Preset = GamepadPreset.ModernAction,
+        AutoStickSprint = false,
+        RightTriggerAxisFires = true,
+        LeftTriggerAxisAims = false,
+        LeftTriggerAxisPowerup = true,
+        Jump = GamepadButton.RightFaceDown,
+        KneelRoll = GamepadButton.Unknown,
+        Melee = GamepadButton.RightFaceLeft,
+        Fire = GamepadButton.RightFaceRight,
+        Aim = GamepadButton.Unknown,
+        Dive = GamepadButton.Unknown,
+        Throw = GamepadButton.RightTrigger1,
+        Pickup = GamepadButton.RightFaceUp,
+        Sprint = GamepadButton.LeftTrigger1,
+        Powerup = GamepadButton.LeftTrigger2,
+        Drop = GamepadButton.MiddleLeft,
+        Pause = GamepadButton.MiddleRight
+    };
 
     public static GamepadBindings ClassicArcade() => new()
     {
         Preset = GamepadPreset.ClassicArcade,
+        AutoStickSprint = false,
+        RightTriggerAxisFires = false,
+        LeftTriggerAxisAims = false,
+        LeftTriggerAxisPowerup = true,
         Jump = GamepadButton.RightFaceDown,
+        KneelRoll = GamepadButton.Unknown,
         Melee = GamepadButton.RightFaceLeft,
         Fire = GamepadButton.RightFaceRight,
+        Aim = GamepadButton.Unknown,
+        Dive = GamepadButton.Unknown,
         Throw = GamepadButton.RightFaceUp,
         Sprint = GamepadButton.RightTrigger2,
         Pickup = GamepadButton.LeftTrigger1,
         Drop = GamepadButton.RightTrigger1,
-        Powerup = GamepadButton.LeftTrigger2,
-        RightTriggerAxisFires = false,
-        LeftTriggerAxisPowerup = true
+        Powerup = GamepadButton.LeftTrigger2
     };
 }
 
 public sealed class InputConfigFile
 {
-    public const int CurrentSchemaVersion = 4;
+    public const int CurrentSchemaVersion = 5;
 
     // Must default to 0 so legacy schema-less keybindings.json files trigger clean migration.
     public int SchemaVersion { get; set; }
@@ -152,7 +183,7 @@ public sealed class InputConfigFile
     public bool EnableMenuDemo { get; set; } = true;
     public PlayerKeyBindings? Player1 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings? Player2 { get; set; } = PlayerKeyBindings.ClassicFlashPlayer2();
-    public GamepadBindings? Gamepad { get; set; } = GamepadBindings.ModernAction();
+    public GamepadBindings? Gamepad { get; set; } = GamepadBindings.SfdPro();
 }
 
 public readonly record struct ConnectedGamepadInfo(int Index, string Name, GamepadBrand Brand);
@@ -225,7 +256,7 @@ public sealed class InputManager
     public bool EnableMenuDemo { get; private set; } = true;
     public PlayerKeyBindings P1 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer1();
     public PlayerKeyBindings P2 { get; private set; } = PlayerKeyBindings.ClassicFlashPlayer2();
-    public GamepadBindings Pad { get; private set; } = GamepadBindings.ModernAction();
+    public GamepadBindings Pad { get; private set; } = GamepadBindings.SfdPro();
 
     /// <summary>True when the most recent user button/stick press came from a gamepad (drives HUD prompts).</summary>
     public bool LastInputWasGamepad { get; private set; }
@@ -254,12 +285,27 @@ public sealed class InputManager
                     bool isModern = ActivePreset == ControlPreset.ModernWasd;
                     P1 = loaded.Player1 ?? (isModern ? PlayerKeyBindings.ModernWasdPlayer1() : PlayerKeyBindings.ClassicFlashPlayer1());
                     P2 = loaded.Player2 ?? (isModern ? PlayerKeyBindings.ModernWasdPlayer2() : PlayerKeyBindings.ClassicFlashPlayer2());
-                    Pad = loaded.Gamepad ?? GamepadBindings.ModernAction();
+                    Pad = loaded.Gamepad ?? GamepadBindings.SfdPro();
+                    if (loaded.SchemaVersion < 5 && Pad.Preset == GamepadPreset.ModernAction)
+                    {
+                        // Seamless v0.6.3 -> v0.6.4 migration: adopt SFD Pro (L2/R2/RB) while keeping user's deadzone & rumble prefs
+                        float dz = Pad.Deadzone;
+                        bool upJump = Pad.LeftStickUpToJump;
+                        bool rsAim = Pad.EnableRightStickAim;
+                        bool rumble = Pad.EnableRumble;
+                        float rumbleInt = Pad.RumbleIntensity;
+                        Pad = GamepadBindings.SfdPro();
+                        Pad.Deadzone = dz;
+                        Pad.LeftStickUpToJump = upJump;
+                        Pad.EnableRightStickAim = rsAim;
+                        Pad.EnableRumble = rumble;
+                        Pad.RumbleIntensity = rumbleInt;
+                    }
                     Pad.Deadzone = Math.Clamp(Pad.Deadzone, 0.10f, 0.55f);
                     Pad.RumbleIntensity = Math.Clamp(Pad.RumbleIntensity, 0f, 1f);
 
                     if (loaded.SchemaVersion < InputConfigFile.CurrentSchemaVersion)
-                        Save(configPath); // Seamless v3 -> v4 migration keeping all user settings
+                        Save(configPath); // Seamless v3/v4 -> v5 migration keeping all user settings
                     return;
                 }
             }
@@ -301,7 +347,12 @@ public sealed class InputManager
         bool rumble = Pad.EnableRumble;
         float rumbleInt = Pad.RumbleIntensity;
 
-        Pad = preset == GamepadPreset.ClassicArcade ? GamepadBindings.ClassicArcade() : GamepadBindings.ModernAction();
+        Pad = preset switch
+        {
+            GamepadPreset.SfdPro => GamepadBindings.SfdPro(),
+            GamepadPreset.ClassicArcade => GamepadBindings.ClassicArcade(),
+            _ => GamepadBindings.ModernAction()
+        };
         Pad.Deadzone = dz;
         Pad.LeftStickUpToJump = upJump;
         Pad.EnableRightStickAim = rAim;
@@ -709,8 +760,11 @@ public sealed class InputManager
             b |= InputButtons.Down | InputButtons.Kneel;
 
         if (IsPadDown(padIndex, Pad.Jump)) b |= InputButtons.Jump;
+        if (IsPadDown(padIndex, Pad.KneelRoll)) b |= InputButtons.Kneel | InputButtons.Down;
         if (IsPadDown(padIndex, Pad.Melee)) b |= InputButtons.Melee;
+        if (IsPadDown(padIndex, Pad.Aim)) b |= InputButtons.AimHold;
         if (IsPadDown(padIndex, Pad.Fire)) b |= InputButtons.Fire;
+        if (IsPadDown(padIndex, Pad.Dive)) b |= InputButtons.DiveAction;
         if (IsPadDown(padIndex, Pad.Throw)) b |= InputButtons.Throw;
         if (IsPadDown(padIndex, Pad.Pickup)) b |= InputButtons.Pickup;
         if (IsPadDown(padIndex, Pad.Sprint)) b |= InputButtons.Sprint;
@@ -720,16 +774,29 @@ public sealed class InputManager
         // Analog triggers (handles Xbox/XInput/GLFW drivers reporting triggers on [-1, +1] axis only)
         float rt = GetNormalizedTrigger(padIndex, rightTrigger: true);
         float lt = GetNormalizedTrigger(padIndex, rightTrigger: false);
-        if (Pad.RightTriggerAxisFires && rt > 0.30f) b |= InputButtons.Fire;
+        if (Pad.RightTriggerAxisFires && rt > 0.28f) b |= InputButtons.Fire;
         if (Pad.Preset == GamepadPreset.ClassicArcade && rt > 0.30f) b |= InputButtons.Sprint;
+        if (Pad.LeftTriggerAxisAims && lt > 0.24f) b |= InputButtons.AimHold;
         if (Pad.LeftTriggerAxisPowerup && lt > 0.30f) b |= InputButtons.Powerup;
 
-        // Optional right-stick aiming pitch & turn control while aiming/holding Fire
+        // SFD Pro: fluid stick sprint when pushing Left Stick hard horizontally (>= 85%) while not aiming
+        bool aimingActive = (b & (InputButtons.AimHold | InputButtons.Fire)) != 0;
+        if (Pad.AutoStickSprint && !aimingActive && MathF.Abs(lx) >= 0.85f)
+            b |= InputButtons.Sprint;
+
+        // SFD Pro: D-Pad Up doubles as convenient Powerup activation when not aiming
+        if (Pad.Preset == GamepadPreset.SfdPro && !aimingActive &&
+            Raylib.IsGamepadButtonDown(padIndex, GamepadButton.LeftFaceUp))
+        {
+            b |= InputButtons.Powerup;
+        }
+
+        // Right-stick aiming pitch & turn control while aiming (L2 AimHold or R2 Fire!)
         if (Pad.EnableRightStickAim)
         {
             float rx = Raylib.GetGamepadAxisMovement(padIndex, GamepadAxis.RightX);
             float ry = Raylib.GetGamepadAxisMovement(padIndex, GamepadAxis.RightY);
-            var aimBits = GamepadMath.ComputeRightStickAimButtons(rx, ry, Pad.Deadzone, (b & InputButtons.Fire) != 0);
+            var aimBits = GamepadMath.ComputeRightStickAimButtons(rx, ry, Pad.Deadzone, aimingActive);
             if (aimBits != InputButtons.None)
             {
                 // Right stick vertical takes priority for pitch while aiming

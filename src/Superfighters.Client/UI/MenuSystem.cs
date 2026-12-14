@@ -153,7 +153,7 @@ public sealed class MenuState
 /// </summary>
 public sealed partial class MenuSystem
 {
-    public const string DisplayVersion = "v0.6.3";
+    public const string DisplayVersion = "v0.6.4";
 
     // Authentic 2011 Noir Arcade color tokens
     private static readonly Color BgDark = new(6, 7, 10, 255);

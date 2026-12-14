@@ -23,6 +23,7 @@ public sealed class ModLoader
 
         if (!string.IsNullOrWhiteSpace(fallbackAssetsDir))
         {
+            registry.FallbackAssetsDir = fallbackAssetsDir;
             registry.AddAssetSearchRoot(fallbackAssetsDir);
         }
 
@@ -49,6 +50,57 @@ public sealed class ModLoader
         ValidateRegistry(registry);
         registry.ContentHash = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
         return registry;
+    }
+
+    /// <summary>
+    /// Fast incremental hot-reload for custom character saves/deletions (~5 ms instead of ~800 ms):
+    /// avoids re-parsing base maps, weapons, sounds, and the 1.87 MB <c>sprite_database.json</c>
+    /// while recomputing the exact byte-identical <see cref="GameContentRegistry.ContentHash"/>.
+    /// </summary>
+    public void ReloadCharactersIncremental(
+        GameContentRegistry registry,
+        string contentBaseDir,
+        string? modsDir = null,
+        string? fallbackAssetsDir = null)
+    {
+        string? effectiveFallback = !string.IsNullOrWhiteSpace(fallbackAssetsDir)
+            ? fallbackAssetsDir
+            : registry.FallbackAssetsDir;
+
+        registry.ClearAssetSearchRoots();
+        if (!string.IsNullOrWhiteSpace(effectiveFallback))
+            registry.AddAssetSearchRoot(effectiveFallback);
+
+        registry.Characters.Clear();
+        registry.CharactersByKey.Clear();
+        foreach (var kv in registry.BaseCharacters)
+        {
+            registry.Characters[kv.Key] = kv.Value;
+            registry.CharactersByKey[kv.Value.Key] = kv.Value;
+        }
+
+        registry.LoadedMods.Clear();
+        if (registry.BaseManifest != null)
+            registry.LoadedMods.Add(registry.BaseManifest);
+
+        using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+
+        if (Directory.Exists(contentBaseDir))
+        {
+            registry.AddAssetSearchRoot(contentBaseDir);
+            HashLayerFilesOnly(contentBaseDir, sha, isBase: true);
+        }
+
+        if (!string.IsNullOrWhiteSpace(modsDir) && Directory.Exists(modsDir))
+        {
+            var modDirs = DiscoverOrderedMods(modsDir, registry);
+            foreach (string modDir in modDirs)
+            {
+                ReloadModLayerCharactersAndHash(modDir, registry, sha);
+            }
+        }
+
+        registry.ContentHash = Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant();
     }
 
     private static void ValidateRegistry(GameContentRegistry registry)
@@ -163,6 +215,11 @@ public sealed class ModLoader
             manifest.Id = Path.GetFileName(layerDir);
 
         registry.LoadedMods.Add(manifest);
+        if (isBase)
+            registry.BaseManifest = manifest;
+
+        // Optional brand.json (emergency IP-rebrand manifest) — intentionally excluded from gameplay ContentHash
+        LoadBrandFile(layerDir, registry);
 
         LoadDirectoryJson<MaterialDef>(layerDir, Path.Combine(layerDir, "materials"), "materials", sha, registry, (item) =>
         {
@@ -196,6 +253,8 @@ public sealed class ModLoader
                 item.IsCustom = true;
             registry.Characters[item.Id] = item;
             registry.CharactersByKey[item.Key] = item;
+            if (isBase)
+                registry.BaseCharacters[item.Id] = item;
         }, fileFilter: f => !Path.GetFileName(f).Contains("sprite_database", StringComparison.OrdinalIgnoreCase));
 
         // Hash custom .svg sprites inside mod folders so multiplayer detects SVG visual mods accurately
@@ -392,5 +451,175 @@ public sealed class ModLoader
         }
         if (bytes.Length > segStart)
             sha.AppendData(bytes, segStart, bytes.Length - segStart);
+    }
+
+    private static void LoadBrandFile(string layerDir, GameContentRegistry registry)
+    {
+        string brandPath = Path.Combine(layerDir, "brand.json");
+        if (!File.Exists(brandPath))
+            return;
+
+        try
+        {
+            var brand = JsonSerializer.Deserialize<BrandConfig>(File.ReadAllBytes(brandPath), JsonOptions);
+            if (brand == null)
+                return;
+
+            if (!string.IsNullOrWhiteSpace(brand.GameName))
+                registry.Brand.GameName = brand.GameName;
+            if (!string.IsNullOrWhiteSpace(brand.WindowTitleTemplate))
+                registry.Brand.WindowTitleTemplate = brand.WindowTitleTemplate;
+            if (!string.IsNullOrWhiteSpace(brand.BadgeLabel))
+                registry.Brand.BadgeLabel = brand.BadgeLabel;
+            if (!string.IsNullOrWhiteSpace(brand.LogoAssetPath))
+                registry.Brand.LogoAssetPath = brand.LogoAssetPath;
+            if (!string.IsNullOrWhiteSpace(brand.DefaultRoomName))
+                registry.Brand.DefaultRoomName = brand.DefaultRoomName;
+            if (!string.IsNullOrWhiteSpace(brand.SaveFolderName))
+                registry.Brand.SaveFolderName = brand.SaveFolderName;
+            if (!string.IsNullOrWhiteSpace(brand.Credits))
+                registry.Brand.Credits = brand.Credits;
+            registry.Brand.EmergencyRebrandActive = brand.EmergencyRebrandActive;
+        }
+        catch (Exception ex)
+        {
+            registry.Warnings.Add($"Failed to parse brand config {brandPath}: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Hashes all files of a content layer in the exact deterministic sequence as <see cref="LoadLayer"/>
+    /// without running any JSON deserialization (used by <see cref="ReloadCharactersIncremental"/>).
+    /// </summary>
+    private static void HashLayerFilesOnly(string layerDir, IncrementalHash sha, bool isBase)
+    {
+        string manifestPath = Path.Combine(layerDir, "mod.json");
+        if (File.Exists(manifestPath))
+            HashFile(sha, layerDir, manifestPath, File.ReadAllBytes(manifestPath));
+
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "materials"), sha,
+            f => !Path.GetFileName(f).Contains("premade", StringComparison.OrdinalIgnoreCase));
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "materials"), sha,
+            f => Path.GetFileName(f).Contains("premade", StringComparison.OrdinalIgnoreCase));
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "weapons"), sha);
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "characters"), sha,
+            f => !Path.GetFileName(f).Contains("sprite_database", StringComparison.OrdinalIgnoreCase));
+
+        if (!isBase)
+        {
+            string modSpritesDir = Path.Combine(layerDir, "sprites");
+            if (Directory.Exists(modSpritesDir))
+            {
+                foreach (string svgFile in Directory.GetFiles(modSpritesDir, "*.svg", SearchOption.AllDirectories)
+                             .OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+                {
+                    HashFile(sha, layerDir, svgFile, File.ReadAllBytes(svgFile));
+                }
+            }
+        }
+
+        string spriteDbPath = Path.Combine(layerDir, "characters", "sprite_database.json");
+        if (File.Exists(spriteDbPath))
+            HashFile(sha, layerDir, spriteDbPath, File.ReadAllBytes(spriteDbPath));
+
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "maps"), sha,
+            f => !Path.GetFileName(f).EndsWith("_raw.json", StringComparison.OrdinalIgnoreCase));
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "effects"), sha);
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "sounds"), sha);
+    }
+
+    private static void ReloadModLayerCharactersAndHash(string layerDir, GameContentRegistry registry, IncrementalHash sha)
+    {
+        registry.AddAssetSearchRoot(layerDir);
+
+        string manifestPath = Path.Combine(layerDir, "mod.json");
+        ModManifest manifest;
+        if (File.Exists(manifestPath))
+        {
+            byte[] raw = File.ReadAllBytes(manifestPath);
+            HashFile(sha, layerDir, manifestPath, raw);
+            try
+            {
+                manifest = JsonSerializer.Deserialize<ModManifest>(raw, JsonOptions) ?? new ModManifest();
+            }
+            catch (Exception ex)
+            {
+                registry.Warnings.Add($"Failed to parse manifest {manifestPath}: {ex.Message}");
+                manifest = new ModManifest();
+            }
+        }
+        else
+        {
+            manifest = new ModManifest
+            {
+                Id = Path.GetFileName(layerDir),
+                Name = Path.GetFileName(layerDir),
+                Version = "1.0.0"
+            };
+        }
+
+        if (string.IsNullOrWhiteSpace(manifest.Id))
+            manifest.Id = Path.GetFileName(layerDir);
+
+        registry.LoadedMods.Add(manifest);
+        LoadBrandFile(layerDir, registry);
+
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "materials"), sha,
+            f => !Path.GetFileName(f).Contains("premade", StringComparison.OrdinalIgnoreCase));
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "materials"), sha,
+            f => Path.GetFileName(f).Contains("premade", StringComparison.OrdinalIgnoreCase));
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "weapons"), sha);
+
+        LoadDirectoryJson<CharacterDef>(layerDir, Path.Combine(layerDir, "characters"), "characters", sha, registry, (item) =>
+        {
+            if (item.Id is < 1 or > 255)
+                return;
+            if (string.IsNullOrWhiteSpace(item.Key))
+                item.Key = $"CHAR_{item.Id}";
+            if (string.IsNullOrWhiteSpace(item.Name))
+                item.Name = item.Key;
+            if (string.IsNullOrWhiteSpace(item.SpriteKey))
+                item.SpriteKey = $"custom_{item.Key.Trim().ToLowerInvariant().Replace(' ', '_')}";
+            if (item.Id >= 9)
+                item.IsCustom = true;
+            registry.Characters[item.Id] = item;
+            registry.CharactersByKey[item.Key] = item;
+        }, fileFilter: f => !Path.GetFileName(f).Contains("sprite_database", StringComparison.OrdinalIgnoreCase));
+
+        string modSpritesDir = Path.Combine(layerDir, "sprites");
+        if (Directory.Exists(modSpritesDir))
+        {
+            foreach (string svgFile in Directory.GetFiles(modSpritesDir, "*.svg", SearchOption.AllDirectories)
+                         .OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+            {
+                HashFile(sha, layerDir, svgFile, File.ReadAllBytes(svgFile));
+            }
+        }
+
+        string spriteDbPath = Path.Combine(layerDir, "characters", "sprite_database.json");
+        if (File.Exists(spriteDbPath))
+            HashFile(sha, layerDir, spriteDbPath, File.ReadAllBytes(spriteDbPath));
+
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "maps"), sha,
+            f => !Path.GetFileName(f).EndsWith("_raw.json", StringComparison.OrdinalIgnoreCase));
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "effects"), sha);
+        HashDirectoryJsonOnly(layerDir, Path.Combine(layerDir, "sounds"), sha);
+    }
+
+    private static void HashDirectoryJsonOnly(
+        string layerDir,
+        string directory,
+        IncrementalHash sha,
+        Func<string, bool>? fileFilter = null)
+    {
+        if (!Directory.Exists(directory))
+            return;
+
+        foreach (string file in Directory.GetFiles(directory, "*.json").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+        {
+            if (fileFilter != null && !fileFilter(file))
+                continue;
+            HashFile(sha, layerDir, file, File.ReadAllBytes(file));
+        }
     }
 }

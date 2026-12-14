@@ -22,10 +22,14 @@ public enum InputButtons : ushort
     Sprint = 1 << 10,
     Drop = 1 << 11,
     Pickup = 1 << 12,
-    // Reserved v2.0 Deluxe action bits (zero extra bytes in ushort wire mask)
+    // Reserved v2.0 Deluxe & SFD Pro native gamepad action bits (zero extra bytes in ushort wire mask)
     Block = 1 << 13,
     Interact = 1 << 14,
-    AltAction = 1 << 15
+    AltAction = 1 << 15,
+
+    // Semantic aliases for SFD Pro native gamepad controls (L2 AimHold & RB 1-tap Dive)
+    AimHold = Interact,
+    DiveAction = AltAction
 }
 
 public struct InputFrame

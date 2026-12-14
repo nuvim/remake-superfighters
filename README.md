@@ -1,6 +1,6 @@
-# Superfighters Remake (`v0.6.3`)
+# Superfighters Remake (`v0.6.4`)
 
-An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, featuring a **classic 2011 8-slot Match Organizer** (with clickable `[+]` bot slots, per-bot individual difficulty & team controls, and the official **12-stage `Stage Mode`** co-op campaign with Boss Funnyman), a **modernized 2011 Noir Arcade menu** with a live AI demo skirmish backdrop, an **unlimited custom character roster (`1..255`) with embedded zero-PNG `.svg` Character Studio (`--studio`) & SFD-style quick customizer**, faithful gameplay parity, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, **console-grade controller/gamepad support**, **Flash 1:1 `PathGrid` bot AI**, a **hybrid loose-folder sprite modding pipeline (`.png` & `.svg`)**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
+An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the classic **Superfighters (Flash, 2011)**, featuring **rebalanced 1:1 fire physics & distinct Bot AI difficulty tiers (`Easy`/`Normal`/`Hard`/`Insane`)**, **native `SFD Pro` gamepad controls (`L2/LT` Aim, `R2/RT` Fire, `RB/R1` 1-tap Dive, `Y/△` Direct Pickup, Auto-Sprint)**, **live modular SFD cosmetics** (mix-and-match caps, hats, shades, jackets, coats, sleeves, and gloves directly from the 8 aligned atlases with **zero PNGs**), a **silent `WinExe` desktop build** (zero terminal popup on launch), a **classic 2011 8-slot Match Organizer** with clickable `[+]` bot slots & the official **12-stage `Stage Mode`** co-op campaign, an **unlimited custom character roster (`1..255`) with embedded `.svg` Character Studio (`--studio`)**, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, a **data-driven `brand.json` contingency layer**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
 
 > **AI Assistance Disclosure:** This project is developed with the assistance of **Artificial Intelligence** (architecture, code authoring/refactoring, automated tests, performance optimization, and telemetry analysis) under human direction, curation, and playtesting. No AI tool configurations, prompts, or internal agent planning files are committed to this repository.
 
@@ -10,7 +10,7 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 
 ## Permanent Versioning Policy
 
-- **`0.x.y` (Current: `v0.6.3`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.6.0`, `0.6.1`, `0.6.2`, `0.6.3`, `0.6.4`, `0.7.0`).
+- **`0.x.y` (Current: `v0.6.4`)** — Active development and parity releases targeting the original Flash game (e.g., `0.5.0`, `0.6.0`, `0.6.1`, `0.6.2`, `0.6.3`, `0.6.4`, `0.7.0`).
 - **`1.0.0`** — Reserved **exclusively** for the definitive release with **all 8 original maps**, all weapons, menus, game modes (`Stage`, `Survival`, `Tutorial`, `VS`), and classic mechanics **100% functional and optimized**.
 - **`2.0.0+`** — Modern expansions beyond the original game (new weapons, *Superfighters Deluxe*-inspired mechanics such as ledge grab, weapon throwing, and persistent dropped items — foundational schemas already built in and disabled by default under `ClassicFlash`).
 
@@ -38,7 +38,7 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 | `src/Superfighters.Client` | Raylib-cs desktop client (600×400 GPU character atlases + hybrid `LooseSpriteAtlas`, 1–4P local / 2–8P online, gamepad/XInput rumble, audio, menus, `F3` PathGrid & `F9` bug marker) |
 | `src/Superfighters.Tools` | Headless C# utilities (`BotArena` multi-core benchmark/soak runner) |
 | `content/base/` | JSON metadata for maps (`storage`, `rooftops`, `policestation`, `backstreets` with Flash `PathGrid`), weapons, characters, materials, premade objects, effects, and sounds |
-| `tests/` | `xUnit` suite (`147` tests: physics, determinism, combat, parity, gamepad math, sprite packer, custom characters & SVG rasterizer, per-bot AI difficulty, 12-stage campaign, maps, bot AI, soak, and real UDP multiplayer) |
+| `tests/` | `xUnit` suite (`154` tests: physics, determinism, combat, fire balance, parity, gamepad math & SFD Pro, sprite packer, custom characters, modular cosmetics & SVG rasterizer, per-bot AI difficulty, 12-stage campaign, brand & fast incremental reload, maps, bot AI, soak, and real UDP multiplayer) |
 | `scripts/` | PowerShell verification/publish (`verify-v01.ps1`), recording, and bot arena scripts |
 | `mods/` | Community mods directory (JSON overrides & loose sprite folders — see [`mods/README.md`](mods/README.md)) |
 
@@ -67,7 +67,14 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** remake inspired by the c
 ```powershell
 .\scripts\verify-v01.ps1
 ```
-Outputs a self-contained folder at `publish\Superfighters-v0.6.3-win-x64\` (gitignored). Zip the folder, share it, and launch **`Superfighters.exe`**.
+Outputs a self-contained folder at `publish\Superfighters-v0.6.4-win-x64\` (gitignored, automatically pruned of ~3,500+ unused legacy PNGs and built as a clean `WinExe` with zero console popup on launch). Zip the folder, share it, and launch **`Superfighters.exe`**.
+
+### Playtest Balance, `SFD Pro` Gamepad, Modular Cosmetics & `WinExe` Polish (`v0.6.4`)
+- **True Bot AI Difficulty Separation (`Easy` / `Normal` / `Hard` / `Insane`):** Enforced per-tier reaction `PhaseDelay`, real per-shot angular aim scatter (`±16°` on Easy down to `±1.2°` on Insane), Flash-accurate trigger hesitation, one-shot per-projectile dodge decisions (`0%` rocket/bullet dodge on Easy instead of per-tick compounding), melee cadence pacing, and dive cooldowns eliminating stair dive-spam.
+- **Rebalanced 1:1 Fire Physics & Rolling:** Cleared `IsFlamethrower` on landed ground embers (`FireNodeData.as`), enabled wall-drop ember gravity (`_letFireDrop`), applied burning self-damage once per tick per fighter (no Rank 1 + Rank 2 double-ticking), tightened fire contact radii, and fixed rolling so 1–2 rolls cleanly clear `InWorldFire` and extinguish flames.
+- **`SFD Pro` Native Gamepad Controls (New Default):** Hold **`LT/L2`** to aim with the right stick, tap/hold **`RT/R2`** to fire immediately without double-firing on release, **`RB/R1`** for instant 1-tap Dive, **`Y/△`** for direct pickup/swap, **`B/○`** for Crouch/Roll, and smooth **`Auto-Sprint`** past 85% left-stick tilt (`Modern` & `Classic Arcade` presets remain selectable alongside 10 remappable actions).
+- **Modular SFD Cosmetics (Zero PNGs):** Mix and match real accessories extracted live from the 8 pixel-aligned atlases right inside **`CRIAR LUTADOR`** — **HeadGear** (Billy's cap, Jeff's hat), **FaceGear** (Agent's shades, Funnyman's clown face), **TorsoStyle** (Tank, Vest, Suit, Clown Suit, Mac's Jacket, Jeff's Coat), **ArmsStyle** (Bare, Sleeves, Agent White Cuffs), and **HandsStyle** (Bare, Boris Gloves) — with reusable zero-LOH preview buffers and ~5 ms fast incremental hot-reload on save.
+- **Silent `WinExe` Launch & `brand.json` Contingency:** Normal launches open the game window with **zero background terminal** (CLI tools like `--smoke-test`, `--studio`, and `--console` still attach stdout cleanly). `content/base/brand.json` decouples game title, header logo, credits, and default room name without altering gameplay `ContentHash` compatibility.
 
 ### Classic 2011 Match Organizer, Per-Bot Difficulty & Stage Mode (`v0.6.3`)
 - **8-Slot Classic Match Organizer (`MODO VS`):** Choose **`1P / 2P / 3P / 4P`** local humans and click any open **`[ + ]`** card to add up to 8 total fighters. Every single slot has its own **`< >` fighter selector** (including **`? ALEATÓRIO`** and custom fighters `#1..#255`), individual **Team (`SOLO` or `TEAM 1..4`)**, and every bot has its own **individual AI Difficulty (`Easy`, `Normal`, `Hard`, `Insane`)** plus a quick `[×]` remove button and instant `FFA` / `2v2` presets!
@@ -93,7 +100,7 @@ Outputs a self-contained folder at `publish\Superfighters-v0.6.3-win-x64\` (giti
 
 Supports **2 to 8 fighters** (humans + server-driven `PathGrid` AI bots with 4 difficulty tiers: `Easy`, `Normal`, `Hard`, `Insane`), **4 teams + Solo (FFA)**, **automatic late-join spectator mode**, clean disconnects, and an `ESC`/`Start` pause menu that does not freeze the room.
 
-> **Protocol `v4`:** Vanilla clients remain wire-compatible across **`v0.6.0`, `v0.6.1`, `v0.6.2`, and `v0.6.3`** (`CharacterIndex` uses `byte` `1..255` and per-bot lobby difficulty packs into reserved `roleFlags` bits). Custom `.svg`/character mods update the SHA-256 `ContentHash` automatically so rooms stay in sync.
+> **Protocol `v4`:** Vanilla clients remain wire-compatible across **`v0.6.0`–`v0.6.4`** (`CharacterIndex` uses `byte` `1..255`, `AimHold`/`DiveAction` use reserved `InputButtons` bits `14..15`, and per-bot lobby difficulty packs into reserved `roleFlags` bits). Custom `.svg`/character mods update the SHA-256 `ContentHash` automatically so rooms stay in sync.
 
 1. **Radmin VPN or LAN:** Connect all players to the same local network or Radmin VPN room.
 2. **Host:**
@@ -131,7 +138,7 @@ Default keyboard layout is **Classic Flash** (switchable to **Modern WASD** in *
 ### Gamepad / Controller Features (Xbox, PlayStation, Nintendo Switch, Generic USB)
 - **Up to 4 local human fighters** on one PC (`1–2` keyboards + controllers), tracking up to **8 hot-pluggable gamepads** with connect/disconnect toasts.
 - **Full menu, lobby, room browser, and pause navigation** with smooth hold-repeat and brand-matched glyphs (`[A]/[B]/[X]/[Y]`, `[X]/[O]/[SQ]/[TRI]`, `[ZL]/[ZR]`).
-- **2 controller presets** (`Modern Action` & `Classic Arcade`), **radial deadzone** slider, normalized analog triggers (`LT`/`RT`), **right-stick aiming** while holding Fire, **click-to-remap button grid**, **live visual controller tester**, and **Windows XInput rumble/vibration** (shots, explosions, melee, KOs — toggleable with test button).
+- **3 controller presets** (**`SFD Pro (L2/R2)`** default, `Modern Action`, and `Classic Arcade`), **Auto-Sprint** toggle, **radial deadzone** slider, normalized analog triggers (`LT`/`RT`), **right-stick aiming**, **10-action click-to-remap button grid**, **live visual controller tester**, and **Windows XInput rumble/vibration** (shots, explosions, melee, KOs — toggleable with test button).
 - **`Pad #1 → P1 / P2` toggle:** easily play 2P local with 1 keyboard + 1 controller!
 
 ---
@@ -175,7 +182,9 @@ On exit (or crash), the client writes a self-contained `.txt` telemetry report t
 | **`v0.5.1`** | Post-playtest multiplayer hotfix | Keyframe-relative delta snapshots (`Sequenced`, `< MTU`), async IP lookup, starter loadout (`PISTOL` + `3 GRENADE`), tiled glass, weapon outlines, circular `HitMask2D`, UTF-8 accents |
 | **`v0.6.0`** | Maps Batch 1, `PathGrid` Bot AI, Gamepads & Modding Foundation | `Rooftops`, `PoliceStation` (`WINDMILL_PROPELLER`), `Backstreets`, `RANDOM` map, horizontal elevator engine, Flash 1:1 `PathGrid` A* Bot AI (`Easy`/`Normal`/`Hard`/`Insane`) + `F3` overlay, console-grade Gamepad support (4P local, XInput rumble, R-stick aim, live tester), hybrid loose-folder sprite pipeline + `--export-sprites`, Protocol `v4`, and `v2.0` Deluxe foundation schemas |
 | **`v0.6.1`** | Modernized 2011 Noir Arcade Menu | Authentic `images/3.png` pixel logo, left-docked noir rail w/ sliding selector, live `StartMenuGame()` AI demo skirmish backdrop (`[R]` rotate / toggleable), live animated chamfered fighter portrait tiles (mod-aware) in Local Setup & Lobby, sky+skyline map carousel previews, left-docked Noir Pause Drawer |
-| **`v0.6.2` (Current)** | Unlimited Custom Characters, SFD Palettes & Zero-PNG `.svg` Studio | Roster unlocked `1..255` (`Protocol v4` preserved), **77 canonical unique poses** w/ per-pose & per-animation base mix-and-match (Johnny/Boris/.../blank), automatic runtime 8-slot SFD semantic palette recolor protecting weapon/blood pixels, zero-dep Pixel-Vector `.svg` RAM rasterizer (`data-slot` & `eraser`), `--export-sprites --format svg`, in-game **`CRIAR LUTADOR`** customizer w/ hot-reload, and embedded offline web **`Character Studio` (`--studio`)** |
+| **`v0.6.2`** | Unlimited Custom Characters, SFD Palettes & Zero-PNG `.svg` Studio | Roster unlocked `1..255` (`Protocol v4` preserved), **77 canonical unique poses** w/ per-pose & per-animation base mix-and-match, automatic runtime 8-slot SFD semantic palette recolor protecting weapon/blood pixels, zero-dep Pixel-Vector `.svg` RAM rasterizer (`data-slot` & `eraser`), `--export-sprites --format svg`, in-game **`CRIAR LUTADOR`** customizer w/ hot-reload, and embedded offline web **`Character Studio` (`--studio`)** |
+| **`v0.6.3`** | Classic 2011 Match Organizer, Per-Bot Difficulty & 12-Stage `Stage Mode` | Classic 8-slot clickable `[+]` organizer (`1–4P` local + `? ALEATÓRIO`, per-bot team & individual difficulty), inline per-bot controls in Multiplayer Lobby (`Protocol v4` preserved), and the official 12-stage `Stage Mode` co-op campaign with Boss Funnyman & `stage_progress.json` |
+| **`v0.6.4` (Current)** | Playtest Balance, `SFD Pro` Gamepad, Modular Cosmetics & `WinExe` | Rebalanced 1:1 Fire damage & rolling, true Bot AI difficulty separation (`Easy`–`Insane`), native `SFD Pro` gamepad (`L2` Aim / `R2` Fire / `RB` Dive / `Y` Pickup / Auto-Sprint), live modular SFD cosmetics (`HeadGear`/`FaceGear`/`Torso`/`Arms`/`Hands`, 0 PNGs), silent `WinExe` (no terminal), `brand.json`, fast incremental reload, and pruned portable assets |
 | **`v0.7.0`** | New Maps (Batch 2) & Stage Hazards | `Hazardous` (acid pit, horizontal lifts), `TestingFloor` (`BUTTON_01` trapdoors), ambient fans & drifting clouds |
 | **`v0.8.0`** | Solo Modes | `Survival01` (enemy waves), `Tutorial` (15 lessons) |
 | **`v0.9.0`** | `Stage` Campaign & Achievements | 12 stages + boss, `SaveState`, achievements, and final polish |

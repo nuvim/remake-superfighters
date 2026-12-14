@@ -216,8 +216,9 @@ public static class SmokeTestRunner
                         mgrV3.P1.Jump == KeyboardKey.Space &&
                         mgrV3.Pad.EnableRumble &&
                         mgrV3.Pad.EnableRightStickAim &&
+                        mgrV3.Pad.Preset == GamepadPreset.SfdPro &&
                         mgrV3.EnableMenuDemo &&
-                        File.ReadAllText(tmpFile).Contains("\"SchemaVersion\": 4");
+                        File.ReadAllText(tmpFile).Contains("\"SchemaVersion\": 5");
 
             return legacyOk && v3Ok;
         }
@@ -240,7 +241,7 @@ public static class SmokeTestRunner
 
         Raylib.SetTraceLogLevel(TraceLogLevel.Warning);
         Raylib.SetConfigFlags(ConfigFlags.HiddenWindow);
-        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.3");
+        Raylib.InitWindow(640, 360, "Superfighters Visual Audit v0.6.4");
 
         try
         {
@@ -1001,6 +1002,153 @@ public static class SmokeTestRunner
                     onUpdateBotSlot: (_, _, _, _) => { },
                     onRemoveBotById: _ => { });
             });
+
+            // Scene 26-28 (v0.6.4): Modular SFD Cosmetics Customizer, 8-Card Modular Cosmetics Showcase, & SFD Pro Gamepad Tab
+            var stCustV064 = new CharacterCustomizerState
+            {
+                CharacterId = 10,
+                Name = "Boris Agent Coat",
+                BaseCharIndex = 2, // Boris base
+                PreviewAnimIndex = 0,
+                Cosmetics = new Superfighters.Content.Models.CharacterCosmeticsDef
+                {
+                    HeadGear = "BillyCap",
+                    FaceGear = "AgentShades",
+                    TorsoStyle = "Coat",
+                    ArmsStyle = "Cuffed",
+                    HandsStyle = "Gloves"
+                },
+                Palette = new Superfighters.Content.Models.CharacterPaletteDef
+                {
+                    Hair = "#1D4ED8",
+                    Shades = "#00F5D4",
+                    Torso = "#991B1B",
+                    Sleeves = "#1F2937",
+                    Gloves = "#111827",
+                    Detail = "#FACC15"
+                }
+            };
+            CaptureMenu("audit_v064_cosmetics_customizer.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.5, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawCharacterCustomizer(stMain, stCustV064, sw, sh,
+                    onSave: (_, _) => { }, onOpenWebStudio: () => { },
+                    onReloadMods: () => { }, onBack: () => { },
+                    hasLiveBackdrop: true,
+                    connectedGamepads: 1, activeBrand: GamepadBrand.PlayStation,
+                    muted: false, onToggleMute: () => { });
+            });
+
+            var stPadV064 = new MenuState { PlayerName = "Luiz", ControlsTab = 1 };
+            auditInput.ApplyGamepadPreset(GamepadPreset.SfdPro, save: false);
+            CaptureMenu("audit_v064_gamepad_sfd_pro.png", () =>
+            {
+                demo.Draw(menuRenderer, sw, sh, 1.55, MenuSystem.HeaderHeight, 0, heavyDim: true);
+                menuUi.DrawControlsAndMods(stPadV064, sw, sh,
+                    ControlPreset.ClassicFlash, _ => { },
+                    JumpKickMode.RemakeEnhanced, _ => { },
+                    () => { },
+                    masterVolume: 0.75f, muted: false,
+                    onChangeAudio: (_, _) => { },
+                    inputMgr: auditInput,
+                    onTestRumble: () => { },
+                    hasLiveBackdrop: true,
+                    enableMenuDemo: true,
+                    onToggleMenuDemo: _ => { });
+            });
+
+            {
+                var cosContent = ContentPaths.LoadRegistry(paths);
+                var modularShowcase = new[]
+                {
+                    new Superfighters.Content.Models.CharacterDef
+                    {
+                        Id = 94, Key = "MOD_BORIS_COAT", Name = "Boris+Shades+Coat", SpriteKey = "custom_mod_boris_coat",
+                        BaseCharacter = "player_boris", IsCustom = true,
+                        Cosmetics = new Superfighters.Content.Models.CharacterCosmeticsDef
+                        {
+                            HeadGear = "BillyCap", FaceGear = "AgentShades", TorsoStyle = "Coat", ArmsStyle = "Sleeves", HandsStyle = "Gloves"
+                        }
+                    },
+                    new Superfighters.Content.Models.CharacterDef
+                    {
+                        Id = 95, Key = "MOD_JOHNNY_HITMAN", Name = "Johnny+Hat+Suit", SpriteKey = "custom_mod_johnny_hitman",
+                        BaseCharacter = "player_johnny", IsCustom = true,
+                        Cosmetics = new Superfighters.Content.Models.CharacterCosmeticsDef
+                        {
+                            HeadGear = "JeffHat", FaceGear = "AgentShades", TorsoStyle = "Suit", ArmsStyle = "Cuffed", HandsStyle = "Gloves"
+                        },
+                        Palette = new Superfighters.Content.Models.CharacterPaletteDef
+                        {
+                            Hair = "#111827", Torso = "#1E293B", Sleeves = "#1E293B", Detail = "#DC2626", Gloves = "#09090B"
+                        }
+                    },
+                    new Superfighters.Content.Models.CharacterDef
+                    {
+                        Id = 96, Key = "MOD_BILLY_JACKET", Name = "Billy+MacJacket", SpriteKey = "custom_mod_billy_jacket",
+                        BaseCharacter = "player_billy", IsCustom = true,
+                        Cosmetics = new Superfighters.Content.Models.CharacterCosmeticsDef
+                        {
+                            HeadGear = "BillyCap", FaceGear = "AgentShades", TorsoStyle = "Jacket", ArmsStyle = "Sleeves", HandsStyle = "Gloves"
+                        },
+                        Palette = new Superfighters.Content.Models.CharacterPaletteDef
+                        {
+                            Hair = "#16A34A", Torso = "#1D4ED8", Sleeves = "#1E3A8A", Detail = "#FACC15"
+                        }
+                    },
+                    new Superfighters.Content.Models.CharacterDef
+                    {
+                        Id = 97, Key = "MOD_CLOWN_AGENT", Name = "Funnyman+Suit", SpriteKey = "custom_mod_clown_agent",
+                        BaseCharacter = "player_johnny", IsCustom = true,
+                        Cosmetics = new Superfighters.Content.Models.CharacterCosmeticsDef
+                        {
+                            HeadGear = "Bald", FaceGear = "FunnymanFace", TorsoStyle = "Suit", ArmsStyle = "Cuffed", HandsStyle = "Gloves"
+                        }
+                    }
+                };
+                foreach (var mc in modularShowcase)
+                    cosContent.Characters[mc.Id] = mc;
+                using var cosRenderer = new FlashSpriteRenderer(cosContent);
+                cosRenderer.ReloadCustomCharacters();
+
+                CaptureMenu("audit_v064_modular_cosmetics_showcase.png", () =>
+                {
+                    Raylib.ClearBackground(new Color(10, 12, 17, 255));
+                    UiText.DrawTitle("v0.6.4 MODULAR SFD COSMETICS AUDIT (ZERO PNGs ON DISK)", 32, 24, 24, Color.White);
+                    UiText.Draw("Pecas extraidas em tempo real dos 8 atlas alinhados (Boné Billy, Chapéu Jeff, Óculos Agent, Jaqueta Mac, Casaco Jeff, Punhos, Luvas)", 32, 56, 13, new Color(165, 175, 192, 255));
+
+                    var cards = new (int Id, string Title, string Sub, string Anim, int Frame)[]
+                    {
+                        (2,  "1. BORIS ORIG", "Base (Regata + Luvas)", "IDLE", 1),
+                        (94, "2. BORIS MODULAR", "Boné Billy + Óculos + Casaco", "IDLE", 1),
+                        (94, "2b. BORIS SNIPER", "AIM_SNIPER (Arma 100% limpa!)", "AIM_SNIPER", 1),
+                        (95, "3. JOHNNY HITMAN", "Chapéu Jeff + Terno + Punhos", "IDLE", 1),
+                        (95, "3b. HITMAN PUNCH", "PUNCH_01 (Cosméticos em ação)", "PUNCH_01", 3),
+                        (96, "4. BILLY JACKET", "Boné + Óculos + Jaqueta Mac", "IDLE", 1),
+                        (97, "5. CLOWN SUIT", "Rosto Palhaço + Terno + Luvas", "IDLE", 1),
+                        (97, "5b. CLOWN RUN", "RUN (Quadros alinhados)", "RUN", 2),
+                    };
+
+                    int cols = 4;
+                    int cw = 285, ch = 278, gap = 22;
+                    int sx0 = (sw - (cols * cw + (cols - 1) * gap)) / 2;
+                    int sy0 = 104;
+                    for (int i = 0; i < cards.Length; i++)
+                    {
+                        int r = i / cols, c = i % cols;
+                        int cx = sx0 + c * (cw + gap);
+                        int cy = sy0 + r * (ch + gap);
+                        Raylib.DrawRectangle(cx, cy, cw, ch, new Color(18, 22, 30, 255));
+                        Raylib.DrawRectangleLines(cx, cy, cw, ch, new Color(74, 84, 102, 255));
+                        var box = new Rectangle(cx + 32, cy + 20, cw - 64, 190);
+                        Raylib.DrawRectangleRec(box, new Color(196, 36, 20, 255));
+                        Raylib.DrawRectangleLinesEx(box, 2f, Color.White);
+                        cosRenderer.DrawCharacterPortrait(cards[i].Id, box, 1.0, cards[i].Anim, cards[i].Frame, 1, zoom: 5.8f);
+                        UiText.DrawTitle(cards[i].Title, cx + 16, cy + 222, 15, Color.White, shadow: false);
+                        UiText.Draw(cards[i].Sub, cx + 16, cy + 246, 12, new Color(165, 178, 198, 255));
+                    }
+                });
+            }
         }
         finally
         {

@@ -42,11 +42,12 @@ public sealed class BotBrainState
     public int SightCheckTimer;
     public int RandomizeTimer;
 
-    // Difficulty-modulated style parameters (Flash Player.as:983 BotRandomize)
+    // Difficulty-modulated style parameters (Flash Player.as:983 BotRandomize & 2653 BotAimY)
     public double FollowToAimMinDist = 42.0;
     public bool RunOften = true;
     public bool IgnoreDodgeWhileAiming;
     public double AimJitterDeg = 5.0;
+    public double AimOffsetDeg;
 
     // Input pulse / hold counters
     public int AimTicks;
@@ -61,6 +62,7 @@ public sealed class BotBrainState
     public int JumpPulseCooldown;
     public int CloudDropStage; // 0=idle, 1=down1, 2=release, 3=down2
     public int DiveHoldTicks;
+    public int DiveCooldown;
     public int EvadeDir;
     public int EvadeTicks;
     public int PatrolDir;
@@ -72,9 +74,10 @@ public sealed class BotBrainState
     public double LastY;
     public int StuckTicks;
 
-    // Temporary unreachable cooldowns (entity id -> expiry tick)
+    // Temporary unreachable cooldowns (entity id -> expiry tick) & per-projectile one-shot dodge decisions
     public readonly Dictionary<int, int> UnavailablePlayers = new();
     public readonly Dictionary<int, int> UnavailableWeapons = new();
+    public readonly Dictionary<int, bool> DodgeDecisions = new();
 
     public BotBrainState(ulong seed, int initialDir)
     {
@@ -94,24 +97,52 @@ public sealed class BotBrainState
 
     public void RandomizeStyle(BotDifficultyPreset diff)
     {
-        double skill = diff.ToSkillValue();
         FollowToAimMinDist = diff switch
         {
-            BotDifficultyPreset.Easy => 48.0 + Rng.NextInt(0, 3) * 25.0,
-            BotDifficultyPreset.Normal => 26.0 + Rng.NextInt(0, 3) * 22.0,
-            BotDifficultyPreset.Hard => 18.0 + Rng.NextInt(0, 3) * 18.0,
-            _ => 16.0 + Rng.NextInt(0, 2) * 16.0
+            BotDifficultyPreset.Easy => 56.0 + Rng.NextInt(0, 3) * 30.0,
+            BotDifficultyPreset.Normal => 34.0 + Rng.NextInt(0, 3) * 24.0,
+            BotDifficultyPreset.Hard => 20.0 + Rng.NextInt(0, 3) * 18.0,
+            _ => 16.0 + Rng.NextInt(0, 2) * 14.0
         };
-        RunOften = diff >= BotDifficultyPreset.Hard || Rng.NextDouble() < skill * 0.85;
-        IgnoreDodgeWhileAiming = diff == BotDifficultyPreset.Easy || (diff == BotDifficultyPreset.Normal && Rng.NextDouble() < 0.45);
+        // Flash Player.as:999-1009 — Easy never sprints casually, Normal 40%, Hard/Insane always
+        RunOften = diff switch
+        {
+            BotDifficultyPreset.Easy => false,
+            BotDifficultyPreset.Normal => Rng.NextDouble() < 0.40,
+            _ => true
+        };
+        IgnoreDodgeWhileAiming = diff switch
+        {
+            BotDifficultyPreset.Easy => true,
+            BotDifficultyPreset.Normal => Rng.NextDouble() < 0.55,
+            BotDifficultyPreset.Hard => Rng.NextDouble() < 0.25,
+            _ => false
+        };
+        // Flash Player.as:2653-2679 — Easy ±16 deg, Normal ±10.5 deg, Hard ±4.5 deg, Insane ±1.2 deg
         AimJitterDeg = diff switch
         {
-            BotDifficultyPreset.Easy => 13.0,
-            BotDifficultyPreset.Normal => 6.0,
-            BotDifficultyPreset.Hard => 2.5,
-            _ => 0.8
+            BotDifficultyPreset.Easy => 16.0,
+            BotDifficultyPreset.Normal => 10.5,
+            BotDifficultyPreset.Hard => 4.5,
+            _ => 1.2
         };
+        RollNextAimOffset(diff);
         RandomizeTimer = 48 + Rng.NextInt(0, 48);
+    }
+
+    /// <summary>
+    /// Samples a fixed per-shot angular error (mirroring Flash BotState.RandomFirePosition / BotAimY)
+    /// so Easy &amp; Normal bots genuinely miss a fair percentage of shots even on flat ground!
+    /// </summary>
+    public void RollNextAimOffset(BotDifficultyPreset diff)
+    {
+        double u = Rng.NextDouble() * 2.0 - 1.0; // [-1, +1]
+        double off = u * AimJitterDeg;
+        if (diff == BotDifficultyPreset.Easy && Math.Abs(off) < 5.0 && Rng.NextDouble() < 0.55)
+        {
+            off = (off >= 0 ? 1.0 : -1.0) * (6.0 + Rng.NextDouble() * (AimJitterDeg - 6.0));
+        }
+        AimOffsetDeg = off;
     }
 
     public void SetPhase(BotPhase next, BotDifficultyPreset diff)
@@ -122,8 +153,8 @@ public sealed class BotBrainState
             ? 0
             : diff switch
             {
-                BotDifficultyPreset.Easy => 5 + Rng.NextInt(0, 3),
-                BotDifficultyPreset.Normal => 2 + Rng.NextInt(0, 3),
+                BotDifficultyPreset.Easy => 7 + Rng.NextInt(0, 4),
+                BotDifficultyPreset.Normal => 3 + Rng.NextInt(0, 3),
                 BotDifficultyPreset.Hard => Rng.NextInt(0, 2),
                 _ => 0
             };
