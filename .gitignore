@@ -45,6 +45,9 @@ docs/archive/
 mods/.cache/
 logs/
 keybindings.json
+savegame.json
+stage_progress.json
+portable.flag
 telemetria_*.txt
 *.sfrep
 *.jsonl

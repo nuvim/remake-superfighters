@@ -3919,8 +3919,8 @@
       "Kind": "FAN",
       "X": 581.95,
       "Y": 314,
-      "Width": 11,
-      "Height": 11,
+      "Width": 9.55,
+      "Height": 9.55,
       "Speed": 12,
       "ImagePaths": [
         "images/2212.png"
@@ -3930,8 +3930,8 @@
       "Kind": "FAN",
       "X": 615.95,
       "Y": 314,
-      "Width": 11,
-      "Height": 11,
+      "Width": 9.55,
+      "Height": 9.55,
       "Speed": 12,
       "ImagePaths": [
         "images/2212.png"
@@ -3941,8 +3941,8 @@
       "Kind": "FAN",
       "X": 649.95,
       "Y": 314,
-      "Width": 11,
-      "Height": 11,
+      "Width": 9.55,
+      "Height": 9.55,
       "Speed": 12,
       "ImagePaths": [
         "images/2212.png"
@@ -3952,8 +3952,8 @@
       "Kind": "FAN",
       "X": 683.95,
       "Y": 314,
-      "Width": 11,
-      "Height": 11,
+      "Width": 9.55,
+      "Height": 9.55,
       "Speed": 12,
       "ImagePaths": [
         "images/2212.png"

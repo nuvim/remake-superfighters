@@ -11,6 +11,7 @@ public sealed class WeaponInstance
     public WeaponDef Properties { get; }
     public int Ammo { get; set; }
     public int Cooldown { get; set; }
+    public bool InfiniteAmmo { get; set; }
 
     public string Id => Properties.Id;
     public WeaponCategory Category => Properties.Category;

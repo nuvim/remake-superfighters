@@ -189,7 +189,23 @@ public sealed class ProjectilesUpdater
     // AS3: ProjectilesUpdater.as:340-485 — queries LaserSolidList, records red dots on glass/clouds, backtracks 0.1x, full 900px range
     public List<(double X, double Y)> CalculateLaser(double startX, double startY, double angleDeg, int coverObjectId, Player owner)
     {
-        var pts = new List<(double X, double Y)>();
+        var pts = new List<(double X, double Y)>(4);
+        CalculateLaserInto(startX, startY, angleDeg, coverObjectId, owner, pts, includeStartPoint: false);
+        return pts;
+    }
+
+    public void CalculateLaserInto(
+        double startX,
+        double startY,
+        double angleDeg,
+        int coverObjectId,
+        Player owner,
+        List<(double X, double Y)> pts,
+        bool includeStartPoint = true)
+    {
+        pts.Clear();
+        if (includeStartPoint)
+            pts.Add((startX, startY));
         double rad = angleDeg * (Math.PI / 180.0);
         double stepX = Math.Cos(rad) * 2.0;
         double stepY = Math.Sin(rad) * 2.0;
@@ -206,7 +222,7 @@ public sealed class ProjectilesUpdater
             if (OutsideWorld(x, y))
             {
                 pts.Add((x, y));
-                return pts;
+                return;
             }
 
             if (!inCloud && _sim.HitMask.HitTestCloud(x, y, _sim.World))
@@ -240,7 +256,7 @@ public sealed class ProjectilesUpdater
                     }
                     if (hitDyn.UserData?.LaserVisibleOnObject != false)
                         pts.Add((x, y));
-                    return pts;
+                    return;
                 }
             }
             else
@@ -257,7 +273,7 @@ public sealed class ProjectilesUpdater
                     if (HitAnyPlayer(x, y, owner.PlayerNr) == null) break;
                 }
                 pts.Add((x, y));
-                return pts;
+                return;
             }
 
             if (_sim.HitMask.HitTestWorldOnly(x, y))
@@ -272,13 +288,12 @@ public sealed class ProjectilesUpdater
                         if (!_sim.HitMask.HitTestWorldOnly(x, y)) break;
                     }
                     pts.Add((x, y));
-                    return pts;
+                    return;
                 }
             }
         }
 
         pts.Add((x, y));
-        return pts;
     }
 
     // AS3: ProjectilesUpdater.as:182-286 — computes white aim square (_aim_mc) up to AIM_SQUARE_DISTANCE (8 steps × 2px = 16px)

@@ -24,7 +24,10 @@ public sealed partial class MenuSystem
         bool hasLiveBackdrop = false,
         bool muted = false,
         Action? onToggleMute = null,
-        Action<int>? onStartStage = null)
+        Action<int>? onStartStage = null,
+        Action? onStartSurvival = null,
+        Action? onStartSandbox = null,
+        SaveGameData? saveGame = null)
     {
         if (!hasLiveBackdrop)
             Raylib.ClearBackground(BgDark);
@@ -35,11 +38,12 @@ public sealed partial class MenuSystem
         st.SyncLocalSlotsWithHumanCount();
         st.SelectedStageNumber = Math.Clamp(st.SelectedStageNumber, 1, StageCampaignCatalog.TotalStages);
 
-        // Quick LB/RB or Tab switch between VS & Stage Mode
+        // Quick LB/RB or Tab cycle across VS -> Stage -> Survival
         if (nav.PrevTab || nav.NextTab || Raylib.IsKeyPressed(KeyboardKey.Tab))
         {
             PlayClick();
-            st.LocalMode = st.LocalMode == LocalSetupMode.Versus ? LocalSetupMode.Stage : LocalSetupMode.Versus;
+            int dir = nav.PrevTab ? -1 : 1;
+            st.LocalMode = (LocalSetupMode)(((int)st.LocalMode + dir + 3) % 3);
         }
 
         int slide = GetSlideOffsetPx(18);
@@ -56,27 +60,50 @@ public sealed partial class MenuSystem
         // =====================================================================
         int barY = py + 12;
         int pad = 18;
+        bool isVs = st.LocalMode == LocalSetupMode.Versus;
         bool isStage = st.LocalMode == LocalSetupMode.Stage;
+        bool isSurvival = st.LocalMode == LocalSetupMode.Survival;
 
-        if (DrawButton(new Rectangle(px + pad, barY, 134, 32), "MODO VS", primary: !isStage, fontSize: 13))
+        if (DrawButton(new Rectangle(px + pad, barY, 108, 32), "MODO VS", primary: isVs, fontSize: 12))
         {
-            if (isStage) { PlayClick(); st.LocalMode = LocalSetupMode.Versus; }
+            if (!isVs) { PlayClick(); st.LocalMode = LocalSetupMode.Versus; }
         }
 
-        string stageTabLbl = $"STAGE MODE ({st.ClearedStages.Count}/12)";
-        if (DrawButton(new Rectangle(px + pad + 142, barY, 198, 32), stageTabLbl, primary: isStage, fontSize: 13))
+        string stageTabLbl = $"STAGE ({st.ClearedStages.Count}/12)";
+        if (DrawButton(new Rectangle(px + pad + 114, barY, 134, 32), stageTabLbl, primary: isStage, fontSize: 12))
         {
             if (!isStage) { PlayClick(); st.LocalMode = LocalSetupMode.Stage; }
         }
 
-        // Local Humans 1P..4P selector pills
-        int hx = px + pad + 362;
-        UiText.Draw("HUMANOS:", hx, barY + 9, 12, MutedSteel);
-        hx += 72;
-        for (int p = 1; p <= 4; p++)
+        if (DrawButton(new Rectangle(px + pad + 254, barY, 114, 32), "SURVIVAL", primary: isSurvival, fontSize: 12))
+        {
+            if (!isSurvival) { PlayClick(); st.LocalMode = LocalSetupMode.Survival; }
+        }
+
+        if (onStartSandbox != null)
+        {
+            if (DrawButton(new Rectangle(px + pad + 374, barY, 96, 32), "SANDBOX", fontSize: 11))
+            {
+                PlayClick();
+                onStartSandbox();
+                return;
+            }
+        }
+
+        // Local Humans 1P..4P selector pills (1P..2P for Survival)
+        int maxHumans = isSurvival ? 2 : 4;
+        if (isSurvival && st.LocalHumanCount > 2)
+        {
+            st.LocalHumanCount = 2;
+            st.SyncLocalSlotsWithHumanCount();
+        }
+        int hx = px + pad + (onStartSandbox != null ? 484 : 384);
+        UiText.Draw("HUMANOS:", hx, barY + 9, 11, MutedSteel);
+        hx += 66;
+        for (int p = 1; p <= maxHumans; p++)
         {
             bool sel = st.LocalHumanCount == p;
-            var pRect = new Rectangle(hx + (p - 1) * 44, barY + 1, 38, 30);
+            var pRect = new Rectangle(hx + (p - 1) * 40, barY + 1, 35, 30);
             if (DrawPillButton(pRect, $"{p}P", sel ? AccentGold : SteelBright, fontSize: 12, clickable: true, active: sel))
             {
                 PlayClick();
@@ -86,11 +113,11 @@ public sealed partial class MenuSystem
         }
 
         // Optional Pad #1 assignment toggle when gamepads are attached
-        int afterHumansX = hx + 4 * 44 + 8;
-        if (inputMgr != null && st.LocalHumanCount >= 2 && padCount > 0 && afterHumansX + 190 < px + pw - 160)
+        int afterHumansX = hx + maxHumans * 40 + 8;
+        if (inputMgr != null && st.LocalHumanCount >= 2 && padCount > 0 && afterHumansX + 165 < px + pw - 165)
         {
-            string padAssign = inputMgr.SharePad0WithP1 ? "Pad #1 → P1" : "Pad #1 → P2 (1T+1P)";
-            if (DrawButton(new Rectangle(afterHumansX, barY + 2, 166, 28), padAssign, primary: !inputMgr.SharePad0WithP1, fontSize: 11))
+            string padAssign = inputMgr.SharePad0WithP1 ? "Pad #1 → P1" : "Pad #1 → P2";
+            if (DrawButton(new Rectangle(afterHumansX, barY + 2, 120, 28), padAssign, primary: !inputMgr.SharePad0WithP1, fontSize: 11))
             {
                 PlayClick();
                 inputMgr.SharePad0WithP1 = !inputMgr.SharePad0WithP1;
@@ -100,13 +127,15 @@ public sealed partial class MenuSystem
         // Far-right live summary badge
         int activeTotal = st.CountActiveLocalSlots();
         var curStage = StageCampaignCatalog.GetStage(st.SelectedStageNumber);
-        string rightChip = isStage
-            ? $"CO-OP {st.LocalHumanCount}P vs {curStage.EnemyDifficulties.Length} INIMIGOS"
-            : $"LUTADORES: {activeTotal}/8";
+        string rightChip = isSurvival
+            ? (st.LocalHumanCount >= 2 ? "2P CO-OP • ONDAS INFINITAS" : "1P SOLO • ONDAS INFINITAS")
+            : isStage
+                ? $"CO-OP {st.LocalHumanCount}P vs {curStage.EnemyDifficulties.Length} INIMIGOS"
+                : $"LUTADORES: {activeTotal}/8";
         int rcw = UiText.Measure(rightChip, 11) + 18;
         int rcx = px + pw - pad - rcw;
         Raylib.DrawRectangle(rcx, barY + 4, rcw, 24, new Color(24, 30, 40, 245));
-        Raylib.DrawRectangleLines(rcx, barY + 4, rcw, 24, isStage ? AccentRed : AccentGold);
+        Raylib.DrawRectangleLines(rcx, barY + 4, rcw, 24, isSurvival ? AccentCyan : (isStage ? AccentRed : AccentGold));
         UiText.Draw(rightChip, rcx + 9, barY + 10, 11, AccentGold);
 
         Raylib.DrawLine(px + pad, py + 52, px + pw - pad, py + 52, new Color(72, 80, 96, 185));
@@ -117,19 +146,25 @@ public sealed partial class MenuSystem
 
         bool canStart;
         string startButtonLabel;
-        if (!isStage)
+        if (isVs)
         {
             DrawVersusOrganizer(st, px, contentY, pw, contentH, pad, classicFlashControls, inputMgr, nav);
             canStart = st.CountActiveLocalSlots() >= 2;
             startButtonLabel = canStart ? $"INICIAR PARTIDA ({st.CountActiveLocalSlots()} LUTADORES)" : "ADICIONE AO MENOS 2 LUTADORES";
         }
-        else
+        else if (isStage)
         {
             DrawStageModeOrganizer(st, px, contentY, pw, contentH, pad, classicFlashControls, inputMgr, nav);
             canStart = true;
             startButtonLabel = curStage.IsBossStage
-                ? $"INICIAR FASE 12 — BOSS FUNNYMAN"
+                ? "INICIAR FASE 12 — BOSS FUNNYMAN"
                 : $"INICIAR FASE {curStage.Number:00} — {curStage.Title.ToUpperInvariant()}";
+        }
+        else
+        {
+            DrawSurvivalOrganizer(st, saveGame, px, contentY, pw, contentH, pad, getMapPreview);
+            canStart = true;
+            startButtonLabel = st.LocalHumanCount >= 2 ? "INICIAR SURVIVAL (2P CO-OP)" : "INICIAR SURVIVAL (1P SOLO)";
         }
 
         // =====================================================================
@@ -141,15 +176,12 @@ public sealed partial class MenuSystem
         if ((DrawButton(new Rectangle(px + pad, botBarY, actW, 38), startButtonLabel, primary: canStart, danger: !canStart, fontSize: 15) && canStart) || startTrigger)
         {
             PlayClick();
-            if (isStage)
-            {
-                if (onStartStage != null) onStartStage(st.SelectedStageNumber);
-                else onStartLocal();
-            }
+            if (isSurvival && onStartSurvival != null)
+                onStartSurvival();
+            else if (isStage && onStartStage != null)
+                onStartStage(st.SelectedStageNumber);
             else
-            {
                 onStartLocal();
-            }
         }
 
         if (DrawButton(new Rectangle(px + pw - actW - pad, botBarY, actW, 38), "VOLTAR (ESC)", fontSize: 14) ||
@@ -159,12 +191,16 @@ public sealed partial class MenuSystem
             onBack();
         }
 
-        string headerTitle = isStage
-            ? "STAGE MODE — CAMPANHA CLÁSSICA 12 FASES"
-            : "ORGANIZADOR DE PARTIDA — MODO VS (1-4P / BOTS)";
-        string footerHint = isStage
-            ? "TAB Alternar VS/Stage  •  Clique em uma Fase (01–12)  •  ENTER Iniciar Fase  •  ESC Voltar"
-            : "TAB Alternar VS/Stage  •  Clique em [+] para adicionar Bot  •  Clique no Time/IA para personalizar individualmente";
+        string headerTitle = isSurvival
+            ? "SURVIVAL — ONDAS INFINITAS 1:1 FLASH"
+            : isStage
+                ? "STAGE MODE — CAMPANHA CLÁSSICA 12 FASES"
+                : "ORGANIZADOR DE PARTIDA — MODO VS (1-4P / BOTS)";
+        string footerHint = isSurvival
+            ? "TAB Alternar Modo  •  Escolha 1P Solo ou 2P Co-op e seu lutador  •  ENTER Iniciar Survival"
+            : isStage
+                ? "TAB Alternar Modo  •  Clique em uma Fase (01–12)  •  ENTER Iniciar Fase  •  ESC Voltar"
+                : "TAB Alternar Modo  •  Clique em [+] para adicionar Bot  •  Clique no Time/IA para personalizar";
 
         DrawNoirHeader(st, sw, headerTitle, padCount, brand, muted, onToggleMute);
         DrawNoirFooter(sw, sh, footerHint, padCount, brand);
@@ -745,6 +781,113 @@ public sealed partial class MenuSystem
         }
         for (int i = 4; i < 8; i++)
             st.LocalSlots[i].IsActive = false;
+    }
+
+    private void DrawSurvivalOrganizer(
+        MenuState st,
+        SaveGameData? saveGame,
+        int px,
+        int contentY,
+        int pw,
+        int contentH,
+        int pad,
+        Func<string, Texture2D?>? getMapPreview)
+    {
+        int colGap = 16;
+        int leftW = (pw - pad * 2 - colGap) / 2;
+        int rightW = pw - pad * 2 - colGap - leftW;
+        int lx = px + pad;
+        int rx = lx + leftW + colGap;
+        int humanCount = Math.Clamp(st.LocalHumanCount, 1, 2);
+
+        // Left: 1P Solo / 2P Co-op fighter selection cards
+        Raylib.DrawRectangle(lx, contentY, leftW, contentH, new Color(13, 16, 23, 240));
+        Raylib.DrawRectangleLines(lx, contentY, leftW, contentH, PanelBorder);
+        Raylib.DrawRectangle(lx, contentY, leftW, 3, AccentCyan);
+
+        int y = contentY + 12;
+        UiText.DrawTitle("ESQUADRÃO SURVIVAL (TIME 1)", lx + 14, y, 14, AccentCyan, shadow: false);
+        y += 28;
+
+        for (int i = 0; i < humanCount; i++)
+        {
+            var slot = st.LocalSlots[i];
+            int cardH = 112;
+            int cy = y + i * (cardH + 12);
+            Raylib.DrawRectangle(lx + 14, cy, leftW - 28, cardH, new Color(18, 22, 30, 240));
+            Raylib.DrawRectangleLines(lx + 14, cy, leftW - 28, cardH, i == 0 ? AccentGold : AccentCyan);
+
+            string pname = i == 0 ? $"PLAYER 1 — {st.PlayerName}" : "PLAYER 2 — CO-OP LOCAL";
+            UiText.Draw(pname, lx + 26, cy + 10, 13, i == 0 ? AccentGold : AccentCyan);
+            UiText.Draw($"LUTADOR: {GetCharName(slot.CharacterIndex)}", lx + 26, cy + 36, 14, ChalkWhite);
+
+            if (DrawButton(new Rectangle(lx + 26, cy + 68, 96, 30), "< ANTERIOR", fontSize: 11))
+            {
+                PlayClick();
+                slot.CharacterIndex = CycleCharacterWithRandom(slot.CharacterIndex, -1);
+                st.SyncLegacyPlayerChars();
+            }
+            if (DrawButton(new Rectangle(lx + 130, cy + 68, 96, 30), "PRÓXIMO >", fontSize: 11))
+            {
+                PlayClick();
+                slot.CharacterIndex = CycleCharacterWithRandom(slot.CharacterIndex, 1);
+                st.SyncLegacyPlayerChars();
+            }
+            if (DrawButton(new Rectangle(lx + 234, cy + 68, 108, 30), "? ALEATÓRIO", fontSize: 11))
+            {
+                PlayClick();
+                slot.CharacterIndex = 0;
+                st.SyncLegacyPlayerChars();
+            }
+        }
+
+        // Rules summary at bottom of left panel
+        int rulesY = contentY + contentH - 74;
+        Raylib.DrawLine(lx + 14, rulesY - 8, lx + leftW - 14, rulesY - 8, new Color(64, 72, 86, 160));
+        UiText.Draw("• Ondas infinitas (2 bots a cada 20s) escalando 30+ kits oficiais!", lx + 14, rulesY, 11, MutedSteel);
+        UiText.Draw("• Alçapões com botões [Melee], portais laterais e armas no centro.", lx + 14, rulesY + 18, 11, MutedSteel);
+        UiText.Draw("• Medalhas: Bronze (Onda 4)  •  Prata (Onda 6)  •  Ouro (Onda 8).", lx + 14, rulesY + 36, 11, AccentGold);
+
+        // Right: Survival01 arena preview + Personal Best card
+        Raylib.DrawRectangle(rx, contentY, rightW, contentH, new Color(13, 16, 23, 240));
+        Raylib.DrawRectangleLines(rx, contentY, rightW, contentH, PanelBorder);
+        Raylib.DrawRectangle(rx, contentY, rightW, 3, AccentGold);
+
+        int ry = contentY + 12;
+        UiText.DrawTitle("ARENA: SURVIVAL 01", rx + 14, ry, 14, AccentGold, shadow: false);
+        ry += 26;
+
+        int prevW = rightW - 28;
+        int prevH = Math.Min(195, contentH - 180);
+        var prevRect = new Rectangle(rx + 14, ry, prevW, prevH);
+        Raylib.DrawRectangleRec(prevRect, new Color(8, 10, 14, 255));
+        var tex = getMapPreview?.Invoke("survival01");
+        if (tex.HasValue)
+        {
+            var t = tex.Value;
+            float scale = MathF.Min(prevRect.Width / t.Width, prevRect.Height / t.Height);
+            float dw = t.Width * scale;
+            float dh = t.Height * scale;
+            Raylib.DrawTexturePro(t, new Rectangle(0, 0, t.Width, t.Height),
+                new Rectangle(prevRect.X + (prevRect.Width - dw) * 0.5f, prevRect.Y + (prevRect.Height - dh) * 0.5f, dw, dh),
+                System.Numerics.Vector2.Zero, 0f, Color.White);
+        }
+        Raylib.DrawRectangleLinesEx(prevRect, 1.5f, PanelBorder);
+        ry += prevH + 14;
+
+        var rec = saveGame != null ? (humanCount >= 2 ? saveGame.BestSurvivalCoop : saveGame.BestSurvivalSolo) : null;
+        string pbTitle = humanCount >= 2 ? "SEU RECORDE (2P CO-OP)" : "SEU RECORDE (1P SOLO)";
+        UiText.DrawTitle(pbTitle, rx + 14, ry, 13, AccentCyan, shadow: false);
+        ry += 24;
+        if (rec != null && rec.BestScore > 0)
+        {
+            UiText.Draw($"PONTUAÇÃO: {rec.BestScore:N0} PTS   •   ONDA {rec.BestWave:00}", rx + 14, ry, 13, AccentGold);
+            UiText.Draw($"TEMPO: {rec.BestTimeFormatted}   •   ABATES: {rec.BestKills}", rx + 14, ry + 22, 12, ChalkWhite);
+        }
+        else
+        {
+            UiText.Draw("Nenhum recorde registrado ainda — sobreviva o máximo possível!", rx + 14, ry, 12, MutedSteel);
+        }
     }
 
     private int PickUnusedCharacter(MenuState st, int skipIndex)

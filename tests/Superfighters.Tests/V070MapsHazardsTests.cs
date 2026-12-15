@@ -294,7 +294,7 @@ public sealed class V070MapsHazardsTests
     public void StageMode_All12StagesResolveRealOfficialMapsWithZeroFallbacks()
     {
         var reg = LoadBase();
-        Assert.Equal(6, reg.Maps.Count);
+        Assert.True(reg.Maps.Count >= 6);
 
         for (int stageNum = 1; stageNum <= StageCampaignCatalog.TotalStages; stageNum++)
         {

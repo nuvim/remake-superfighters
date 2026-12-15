@@ -288,8 +288,12 @@ public sealed class HostServer : IDisposable
             });
         }
 
-        foreach (var cl in _clientsByPeerId.Values.OrderBy(c => c.PlayerId))
+        var sortedClients = new List<ConnectedClient>(_clientsByPeerId.Count);
+        foreach (var cl in _clientsByPeerId.Values) sortedClients.Add(cl);
+        sortedClients.Sort((a, b) => a.PlayerId.CompareTo(b.PlayerId));
+        for (int ci = 0; ci < sortedClients.Count; ci++)
         {
+            var cl = sortedClients[ci];
             lobby.Players.Add(new LobbyPlayerInfo
             {
                 PlayerId = cl.PlayerId,
@@ -526,29 +530,29 @@ public sealed class HostServer : IDisposable
             if (roundChanged || _keyframeBaseline == null)
             {
                 // Round reset rebuilds all map bodies: push one reliable keyframe per round as the new baseline
-                byte[] kfBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot, MaxWireDebris);
+                var (kfBuf, kfLen) = SnapshotSerializer.WriteWorldSnapshotBuffer(LatestSnapshot, MaxWireDebris);
                 _keyframeBaseline = LatestSnapshot;
                 _lastKeyframeTick = LatestSnapshot.Tick;
                 _lastBroadcastRound = Simulation.RoundNumber;
                 _roundStartTick = LatestSnapshot.Tick;
                 _sentRoundSettleKeyframe = false;
-                RecordSnapshotWireSize(kfBytes.Length, isDelta: false);
-                Broadcast(kfBytes, DeliveryMethod.ReliableOrdered);
+                RecordSnapshotWireSize(kfLen, isDelta: false);
+                BroadcastSlice(kfBuf, kfLen, DeliveryMethod.ReliableOrdered);
             }
             else if (needPeriodicKeyframe)
             {
                 int minMtu = GetMinPeerSinglePacketSize(DeliveryMethod.Sequenced);
-                byte[] kfBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot, MaxWireDebris);
-                if (kfBytes.Length > minMtu)
-                    kfBytes = SnapshotSerializer.WriteWorldSnapshot(LatestSnapshot, maxDebris: 0);
+                var (kfBuf, kfLen) = SnapshotSerializer.WriteWorldSnapshotBuffer(LatestSnapshot, MaxWireDebris);
+                if (kfLen > minMtu)
+                    (kfBuf, kfLen) = SnapshotSerializer.WriteWorldSnapshotBuffer(LatestSnapshot, maxDebris: 0);
 
-                if (kfBytes.Length <= minMtu)
+                if (kfLen <= minMtu)
                 {
                     _keyframeBaseline = LatestSnapshot;
                     _lastKeyframeTick = LatestSnapshot.Tick;
                     if (needSettleKeyframe) _sentRoundSettleKeyframe = true;
-                    RecordSnapshotWireSize(kfBytes.Length, isDelta: false);
-                    BroadcastSnapshotSequenced(kfBytes);
+                    RecordSnapshotWireSize(kfLen, isDelta: false);
+                    BroadcastSnapshotSequencedSlice(kfBuf, kfLen);
                 }
                 else
                 {
@@ -573,12 +577,12 @@ public sealed class HostServer : IDisposable
     private void SendDeltaTick(WorldSnapshot current, int minMtu)
     {
         var baseline = _keyframeBaseline!;
-        byte[] deltaBytes = SnapshotSerializer.WriteWorldSnapshotDelta(baseline, current, MaxWireDebris);
-        if (deltaBytes.Length > minMtu)
-            deltaBytes = SnapshotSerializer.WriteWorldSnapshotDelta(baseline, current, maxDebris: 0);
+        var (deltaBuf, deltaLen) = SnapshotSerializer.WriteWorldSnapshotDeltaBuffer(baseline, current, MaxWireDebris);
+        if (deltaLen > minMtu)
+            (deltaBuf, deltaLen) = SnapshotSerializer.WriteWorldSnapshotDeltaBuffer(baseline, current, maxDebris: 0);
 
-        RecordSnapshotWireSize(deltaBytes.Length, isDelta: true);
-        BroadcastSnapshotSequenced(deltaBytes);
+        RecordSnapshotWireSize(deltaLen, isDelta: true);
+        BroadcastSnapshotSequencedSlice(deltaBuf, deltaLen);
     }
 
     private void RecordSnapshotWireSize(int len, bool isDelta)
@@ -600,18 +604,24 @@ public sealed class HostServer : IDisposable
         return min == int.MaxValue ? 1200 : min;
     }
 
-    private void BroadcastSnapshotSequenced(byte[] data)
+    private void BroadcastSlice(byte[] data, int length, DeliveryMethod method)
+    {
+        foreach (var cl in _clientsByPeerId.Values)
+            cl.Peer.Send(data, 0, length, method);
+    }
+
+    private void BroadcastSnapshotSequencedSlice(byte[] data, int length)
     {
         foreach (var cl in _clientsByPeerId.Values)
         {
             int cap = cl.Peer.GetMaxSinglePacketSize(DeliveryMethod.Sequenced);
-            if (data.Length > cap)
+            if (length > cap)
             {
                 // Drop oversized periodic snapshot rather than causing ReliableUnordered retransmission stalls on lossy Wi-Fi
                 DroppedOversizedSnapshots++;
                 continue;
             }
-            cl.Peer.Send(data, DeliveryMethod.Sequenced);
+            cl.Peer.Send(data, 0, length, DeliveryMethod.Sequenced);
         }
     }
 

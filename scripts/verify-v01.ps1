@@ -1,6 +1,6 @@
 param(
     [switch]$SkipPublish,
-    [string]$Version = "v0.7.0"
+    [string]$Version = "v1.0.0-rc1"
 )
 
 $ErrorActionPreference = "Stop"
@@ -106,6 +106,7 @@ if (-not $SkipPublish) {
 
     Copy-Item -Path (Join-Path $repoRoot "content") -Destination (Join-Path $pubDir "content") -Recurse -Force
     New-Item -ItemType Directory -Path (Join-Path $pubDir "mods") -Force | Out-Null
+    Set-Content -Path (Join-Path $pubDir "portable.flag") -Value "portable=true" -Encoding Ascii
     if ($null -eq $localAssetsDir) {
         throw "Local assets/ folder not found. Place extracted assets in .\assets\ before publishing a portable build."
     }
@@ -166,6 +167,48 @@ if (-not $SkipPublish) {
         throw "Portable build did not generate logs/latest_summary.md inside publish folder!"
     }
     Write-Host "[OK] Portable win-x64 build verified cleanly from outside repository ($pubDir)." -ForegroundColor Green
+
+    # Clean smoke-test runtime artifacts before packaging portable ZIP
+    $pubLogsDir = Join-Path $pubDir "logs"
+    if (Test-Path $pubLogsDir) { Remove-Item $pubLogsDir -Recurse -Force }
+    foreach ($tmpCfg in @("keybindings.json", "savegame.json", "telemetria_ultima_sessao.txt")) {
+        $tmpCfgPath = Join-Path $pubDir $tmpCfg
+        if (Test-Path $tmpCfgPath) { Remove-Item $tmpCfgPath -Force }
+    }
+
+    # Package portable ZIP using .NET ZipFile (fast & reliable in PowerShell 5.1) and enforce < 40 MB budget
+    $zipPath = Join-Path $repoRoot "publish\Superfighters-$Version-win-x64.zip"
+    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::CreateFromDirectory($pubDir, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $false)
+    $zipMb = [math]::Round((Get-Item $zipPath).Length / 1MB, 2)
+    if ($zipMb -gt 40.0) {
+        throw "SIZE BUDGET EXCEEDED: $zipPath is $zipMb MB (limit: 40 MB)!"
+    }
+    Write-Host "[OK] Portable ZIP created: $zipPath ($zipMb MB < 40 MB budget)." -ForegroundColor Green
+
+    # Optional Inno Setup 6 Windows Installer compilation (when ISCC.exe is installed)
+    $issPath = Join-Path $repoRoot "installer\Superfighters.iss"
+    $isccExe = $null
+    foreach ($cand in @(
+        (Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"),
+        (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe"),
+        (Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe")
+    )) {
+        if ($cand -and (Test-Path $cand)) { $isccExe = $cand; break }
+    }
+    if (-not $isccExe) {
+        $cmdIscc = Get-Command "ISCC.exe" -ErrorAction SilentlyContinue
+        if ($cmdIscc) { $isccExe = $cmdIscc.Source }
+    }
+    if ($isccExe -and (Test-Path $issPath)) {
+        $verPlain = $Version.TrimStart('v')
+        & $isccExe "/DAppVersion=$verPlain" "/DSourceDir=$pubDir" $issPath
+        if ($LASTEXITCODE -ne 0) { throw "Inno Setup compilation failed with exit code $LASTEXITCODE" }
+        Write-Host "[OK] Windows Setup installer compiled via Inno Setup ($isccExe)." -ForegroundColor Green
+    } else {
+        Write-Host "[SKIP] Inno Setup 6 (ISCC.exe) not installed; installer/Superfighters.iss is ready for installer builds." -ForegroundColor Yellow
+    }
 }
 
 Write-Host ""

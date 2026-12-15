@@ -187,8 +187,8 @@ public sealed class GameClient : IDisposable
             _inputHistory[InputRedundancyCount - 1] = (seq, tick, buttons);
         }
 
-        byte[] pkt = SnapshotSerializer.WriteClientInputBatch(LocalPlayerId, _inputHistory.AsSpan(0, _inputHistoryCount));
-        _serverPeer.Send(pkt, DeliveryMethod.Unreliable);
+        var (pktBuf, pktLen) = SnapshotSerializer.WriteClientInputBatchBuffer(LocalPlayerId, _inputHistory.AsSpan(0, _inputHistoryCount));
+        _serverPeer.Send(pktBuf, 0, pktLen, DeliveryMethod.Unreliable);
     }
 
     public void Update(double dtSeconds, double nowSeconds = 0, InputButtons? liveButtons = null)

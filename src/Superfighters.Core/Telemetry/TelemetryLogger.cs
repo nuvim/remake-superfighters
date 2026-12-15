@@ -84,6 +84,8 @@ public sealed class TelemetryLogger : IDisposable
     public string MapId { get; set; } = "storage";
     public string ModeLabel { get; set; } = "local";
     public bool EnablePlayerTickStream { get; set; }
+    public int PlayerTickSampleInterval { get; set; } = 12;
+    public bool EnableVerboseContactLogging { get; set; }
 
     public long TotalEvents => Interlocked.Read(ref _totalEvents);
     public long WarnCount => Interlocked.Read(ref _warnCount);

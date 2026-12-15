@@ -60,6 +60,8 @@ public sealed partial class GameSimulation
     public int LastWinnerPlayerId { get; private set; } = -1;
     public int LastWinnerTeam { get; private set; } = -1;
     public bool AutoManageRounds { get; set; } = true;
+    public SurvivalModeController? SurvivalMode { get; set; }
+    public TutorialModeController? TutorialMode { get; set; }
     /// <summary>
     /// Unified ruleset container enabling future v2.0 Deluxe rules without affecting ClassicFlash 1:1 parity.
     /// </summary>
@@ -195,8 +197,56 @@ public sealed partial class GameSimulation
         LastWinnerPlayerId = -1;
         LastWinnerTeam = -1;
         _hazardBubbleTimer = 2;
+        SurvivalMode?.Reset();
+        TutorialMode?.Reset();
 
         EmitEvent(SimEventKind.RoundStarted, MapRuntime.Map.Id, 0, 0, param1: RoundNumber);
+    }
+
+    public Player SpawnRuntimePlayer(PlayerSpawnConfig cfg, bool giveDefaultLoadout = false)
+    {
+        int nextId = cfg.PlayerId;
+        if (nextId < 0 || GetPlayer(nextId) != null)
+        {
+            int maxId = -1;
+            for (int i = 0; i < _players.Count; i++)
+                if (_players[i].PlayerNr > maxId) maxId = _players[i].PlayerNr;
+            nextId = maxId + 1;
+        }
+        var spawns = MapRuntime.Map.PlayerSpawns;
+        double sx = cfg.SpawnX ?? (spawns.Count > 0 ? spawns[nextId % spawns.Count].X : 170);
+        double sy = cfg.SpawnY ?? (spawns.Count > 0 ? spawns[nextId % spawns.Count].Y : 200);
+        var player = new Player(this, nextId, cfg.Name, cfg.CharacterIndex, cfg.Team, sx, sy, Content.SpriteDatabase)
+        {
+            Activated = Phase != RoundPhase.Countdown,
+            IsBot = cfg.IsBot,
+            BotDifficulty = cfg.BotDifficulty
+        };
+        if (giveDefaultLoadout)
+        {
+            player.GiveWeapon("PISTOL");
+            player.GiveWeapon("GRENADE", 3);
+        }
+        _players.Add(player);
+        return player;
+    }
+
+    public void DespawnPlayer(Player player)
+    {
+        player.RemoveFromList = true;
+        player.State.Gone = true;
+        _players.Remove(player);
+    }
+
+    public void SetMatchOver(int winnerPlayerId = -1, int winnerTeam = -1)
+    {
+        if (Phase == RoundPhase.MatchOver) return;
+        LastWinnerPlayerId = winnerPlayerId;
+        LastWinnerTeam = winnerTeam;
+        Phase = RoundPhase.MatchOver;
+        RoundEndTimer = 72;
+        EmitEvent(SimEventKind.RoundEnded, "MATCH_OVER", 0, 0,
+            actorId: winnerPlayerId, param1: RoundNumber, param2: winnerTeam);
     }
 
     public void AddSpawnConfigForNextRound(PlayerSpawnConfig cfg)
@@ -254,7 +304,7 @@ public sealed partial class GameSimulation
         {
             var p = _players[i];
             InputFrame frame = new(Tick, p.PlayerNr, InputButtons.None);
-            if (inputs != null)
+            if (p.Activated && inputs != null)
             {
                 for (int j = 0; j < inputs.Count; j++)
                 {
@@ -357,18 +407,26 @@ public sealed partial class GameSimulation
         UpdatePortals();
 
         // 11. Cam (client-side in Superfighters.Client)
-        // 12. Maps.Update(slowmo) — clean up ropes whose body broke & process environmental hazards (Acid pit, bubbles)
+        // 12. Maps.Update(slowmo) — clean up ropes, environmental hazards, & active solo/co-op mode controllers
         MapRuntime.CleanupBrokenRopes();
         UpdateMapHazards();
+        if (Phase == RoundPhase.Playing)
+        {
+            SurvivalMode?.Update(this, gameSpeed);
+            TutorialMode?.Update(this, gameSpeed);
+        }
 
         // 13 & 14. Match round rules & overlays
-        if (AutoManageRounds) UpdateMatchRules();
+        if (AutoManageRounds && SurvivalMode == null && TutorialMode == null)
+            UpdateMatchRules();
 
         // Telemetry Watchdog, optional v2 player tick stream, & RingBuffer capture
         Watchdog.InspectTick(Tick, _players, World, MapRuntime.Map.MapArea, Telemetry);
-        if (Telemetry?.EnablePlayerTickStream == true && Tick % 4 == 0)
+        if (Telemetry?.EnablePlayerTickStream == true)
         {
-            EmitPlayerTickSamples();
+            int interval = Math.Max(1, Telemetry.PlayerTickSampleInterval);
+            if (Tick % interval == 0)
+                EmitPlayerTickSamples();
         }
         CaptureRingBufferTick(inputButtonsRow);
 
@@ -408,6 +466,23 @@ public sealed partial class GameSimulation
     // AS3: Player.as:8598-8643 — final-kill slowmo fires when <= 1 surviving team remains (works in 2v2!)
     public bool CanActivateDeathSlowmo(int victimId)
     {
+        if (TutorialMode != null)
+            return false;
+
+        if (SurvivalMode != null)
+        {
+            var victim = GetPlayer(victimId);
+            if (victim == null || victim.State.Team != 1)
+                return false;
+            for (int i = 0; i < _players.Count; i++)
+            {
+                var p = _players[i];
+                if (p.PlayerNr != victimId && p.State.Team == 1 && p.State.Hp > 0 && !p.State.IgnoreMe && !p.State.Gone)
+                    return false;
+            }
+            return true;
+        }
+
         int soloAlive = 0;
         int firstTeam = -1;
         int distinctTeams = 0;
@@ -804,7 +879,7 @@ public sealed partial class GameSimulation
 
             if (relSpeed >= 2.0)
             {
-                if (_sim.Telemetry != null)
+                if (_sim.Telemetry is { EnableVerboseContactLogging: true })
                 {
                     if (_lastImpactLogTick != _sim.Tick)
                     {

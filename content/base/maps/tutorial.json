@@ -1,0 +1,332 @@
+{
+  "Id": "tutorial",
+  "MapName": "TUTORIAL",
+  "FlashLevelIndex": 1,
+  "BackgroundImage": "images/2516.png",
+  "BackgroundOffsetX": 0.5,
+  "BackgroundOffsetY": 0.5,
+  "BackdropImage": null,
+  "BackdropOffsetX": 0,
+  "BackdropOffsetY": 0,
+  "SkyColorHex": null,
+  "BottomFillHex": null,
+  "BottomFillStartY": 0,
+  "MapArea": {
+    "X": 1,
+    "Y": -25,
+    "Width": 347,
+    "Height": 260
+  },
+  "PlayerSpawns": [
+    {
+      "X": 169,
+      "Y": 198
+    }
+  ],
+  "WeaponSpawns": [],
+  "Portals": [],
+  "GroundBoxes": [
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": -1.1333333333333333,
+      "Y": 3.5,
+      "Angle": 0,
+      "RawWidth": 3.6666666666666665,
+      "RawHeight": 11.933333333333334,
+      "WidthExpanded": 3.683333333333333,
+      "HeightExpanded": 11.950000000000001,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 6.533333333333333,
+      "Y": -1.1666666666666667,
+      "Angle": 0,
+      "RawWidth": 15.066666666666666,
+      "RawHeight": 3.466666666666667,
+      "WidthExpanded": 15.083333333333334,
+      "HeightExpanded": 3.4833333333333334,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 6.116666666666666,
+      "Y": 8.466666666666667,
+      "Angle": 0,
+      "RawWidth": 15.633333333333333,
+      "RawHeight": 3.066666666666667,
+      "WidthExpanded": 15.65,
+      "HeightExpanded": 3.0833333333333335,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    },
+    {
+      "VarName": null,
+      "Material": "Ground",
+      "X": 12.966666666666667,
+      "Y": 3.433333333333333,
+      "Angle": 0,
+      "RawWidth": 4.066666666666666,
+      "RawHeight": 12.7,
+      "WidthExpanded": 4.083333333333333,
+      "HeightExpanded": 12.716666666666667,
+      "Tags": [
+        "NONE"
+      ],
+      "TiltValue": 0
+    }
+  ],
+  "GroundPolygons": [],
+  "GroundCircles": [],
+  "Objects": [],
+  "HangingLamps": [],
+  "HangingCrates": [],
+  "GlassWalls": [],
+  "Elevators": [],
+  "RevoluteProps": [],
+  "Buttons": [],
+  "Hazards": [],
+  "AmbientProps": [],
+  "ForegroundRects": [],
+  "PathGrid": {
+    "Nodes": [
+      {
+        "Id": 0,
+        "X": 26,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 1,
+        "X": 60,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 2,
+        "X": 94,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 3,
+        "X": 129,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 4,
+        "X": 163,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 5,
+        "X": 198,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 6,
+        "X": 231,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 7,
+        "X": 266,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 8,
+        "X": 298,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      },
+      {
+        "Id": 9,
+        "X": 323,
+        "Y": 204,
+        "Kind": "GROUND",
+        "Tag": null,
+        "ParentVarName": null
+      }
+    ],
+    "Binds": [
+      {
+        "FromId": 9,
+        "ToId": 8,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 25,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 8,
+        "ToId": 7,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 32,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 7,
+        "ToId": 6,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 6,
+        "ToId": 5,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 5,
+        "ToId": 4,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 4,
+        "ToId": 3,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 3,
+        "ToId": 2,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 2,
+        "ToId": 1,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 1,
+        "ToId": 0,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 0,
+        "ToId": 1,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 1,
+        "ToId": 2,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 2,
+        "ToId": 3,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 3,
+        "ToId": 4,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 34,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 4,
+        "ToId": 5,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 5,
+        "ToId": 6,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 33,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 6,
+        "ToId": 7,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 35,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 7,
+        "ToId": 8,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 32,
+        "Bidirectional": false
+      },
+      {
+        "FromId": 8,
+        "ToId": 9,
+        "Kind": "ROAD",
+        "IsDynamic": false,
+        "Cost": 25,
+        "Bidirectional": false
+      }
+    ]
+  }
+}

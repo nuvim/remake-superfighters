@@ -448,6 +448,13 @@ public sealed class B2World
     public List<B2Body> QueryAABB(B2AABB aabb)
     {
         var results = new List<B2Body>();
+        QueryAABB(aabb, results);
+        return results;
+    }
+
+    public void QueryAABB(B2AABB aabb, List<B2Body> results)
+    {
+        results.Clear();
         for (int i = 0; i < _bodies.Count; i++)
         {
             var b = _bodies[i];
@@ -462,7 +469,6 @@ public sealed class B2World
                 }
             }
         }
-        return results;
     }
 
     // =========================================================================

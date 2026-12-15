@@ -34,6 +34,8 @@ public static class SnapshotSerializer
     private static HashSet<int>? t_currBodyIdSet;
     [ThreadStatic]
     private static List<int>? t_removedBodyIdsScratch;
+    [ThreadStatic]
+    private static List<SnapshotBody>? t_changedBodiesScratch;
 
     private static MemoryStream RentStream(int initialCapacity = 512)
     {
@@ -237,6 +239,12 @@ public static class SnapshotSerializer
     /// </summary>
     public static byte[] WriteClientInputBatch(int playerId, ReadOnlySpan<(int Sequence, int Tick, InputButtons Buttons)> entries)
     {
+        var (buf, len) = WriteClientInputBatchBuffer(playerId, entries);
+        return buf.AsSpan(0, len).ToArray();
+    }
+
+    public static (byte[] Buffer, int Length) WriteClientInputBatchBuffer(int playerId, ReadOnlySpan<(int Sequence, int Tick, InputButtons Buttons)> entries)
+    {
         int count = Math.Clamp(entries.Length, 1, MaxInputBatch);
         var ms = RentStream(32);
         using var bw = new BinaryWriter(ms, Encoding.UTF8, leaveOpen: true);
@@ -249,7 +257,8 @@ public static class SnapshotSerializer
             bw.Write(entries[i].Tick);
             bw.Write((ushort)entries[i].Buttons);
         }
-        return ms.ToArray();
+        bw.Flush();
+        return (ms.GetBuffer(), (int)ms.Length);
     }
 
     public static (int PlayerId, List<(int Sequence, int Tick, InputButtons Buttons)> Entries) ReadClientInputBatch(BinaryReader br)
@@ -349,6 +358,12 @@ public static class SnapshotSerializer
 
     public static byte[] WriteWorldSnapshot(WorldSnapshot snap, int maxDebris = MaxBodiesPerPacket)
     {
+        var (buf, len) = WriteWorldSnapshotBuffer(snap, maxDebris);
+        return buf.AsSpan(0, len).ToArray();
+    }
+
+    public static (byte[] Buffer, int Length) WriteWorldSnapshotBuffer(WorldSnapshot snap, int maxDebris = MaxBodiesPerPacket)
+    {
         var palMap = t_paletteMap ??= new Dictionary<string, byte>(64, StringComparer.Ordinal);
         var palList = t_paletteList ??= new List<string>(64);
         palMap.Clear();
@@ -385,7 +400,8 @@ public static class SnapshotSerializer
             WriteBody(bw, bodies[i], palMap, palList);
 
         WriteProjectilesFiresRopes(bw, snap.Projectiles, snap.Fires, snap.Ropes);
-        return ms.ToArray();
+        bw.Flush();
+        return (ms.GetBuffer(), (int)ms.Length);
     }
 
     /// <summary>
@@ -395,12 +411,20 @@ public static class SnapshotSerializer
     /// </summary>
     public static byte[] WriteWorldSnapshotDelta(WorldSnapshot baseline, WorldSnapshot current, int maxDebris = 12)
     {
+        var (buf, len) = WriteWorldSnapshotDeltaBuffer(baseline, current, maxDebris);
+        return buf.AsSpan(0, len).ToArray();
+    }
+
+    public static (byte[] Buffer, int Length) WriteWorldSnapshotDeltaBuffer(WorldSnapshot baseline, WorldSnapshot current, int maxDebris = 12)
+    {
         var baseMap = t_baseBodyMap ??= new Dictionary<int, SnapshotBody>(64);
         var currIds = t_currBodyIdSet ??= new HashSet<int>(64);
         var removed = t_removedBodyIdsScratch ??= new List<int>(16);
+        var changed = t_changedBodiesScratch ??= new List<SnapshotBody>(16);
         baseMap.Clear();
         currIds.Clear();
         removed.Clear();
+        changed.Clear();
 
         for (int i = 0; i < baseline.Bodies.Count; i++)
         {
@@ -409,7 +433,6 @@ public static class SnapshotSerializer
         }
 
         var filteredCurr = FilterBodiesForWire(current.Bodies, maxDebris);
-        var changed = new List<SnapshotBody>(16);
         for (int i = 0; i < filteredCurr.Count; i++)
         {
             var cb = filteredCurr[i];
@@ -463,7 +486,8 @@ public static class SnapshotSerializer
             bw.Write(removed[i]);
 
         WriteProjectilesFiresRopes(bw, current.Projectiles, current.Fires, current.Ropes);
-        return ms.ToArray();
+        bw.Flush();
+        return (ms.GetBuffer(), (int)ms.Length);
     }
 
     private static void WriteHeaderAndPlayers(

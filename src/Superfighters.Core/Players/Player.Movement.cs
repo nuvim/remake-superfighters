@@ -183,7 +183,7 @@ public sealed partial class Player
     {
         if (State.TakingCover)
         {
-            if (State.LastDirX == dir)
+            if (State.LastDirX == dir && !State.Sprinting)
             {
                 State.Running = false;
                 return;
@@ -969,13 +969,16 @@ public sealed partial class Player
             return;
         }
 
+        if (State.IsImmune) return;
+
         var dynList = World.DynamicHitBoxObjectList;
         for (int i = 0; i < dynList.Count; i++)
         {
             var body = dynList[i];
             if (body.IsDestroyed || body == _standingOnObject) continue;
             if (body.UserData?.Payload is not BodyData bd || !bd.CanKnockDownPlayer) continue;
-            if (body.GetLinearVelocity().Length() < 2.0) continue;
+            double minKnockdownSpeed = bd.CrushDamage > 0 ? 2.0 : 2.8;
+            if (body.GetLinearVelocity().Length() < minKnockdownSpeed) continue;
 
             double hitX = 0, hitY = 0;
             bool hit = false;
@@ -1044,9 +1047,11 @@ public sealed partial class Player
         Fall();
         bd.ApplyImpactDamage(5);
 
-        if (State.TotalAirVelocity > origSpeed && State.TotalAirVelocity > 1e-6)
+        // AS3 Player.as:4194-4201 — clamp player launch speed to 0.8x original object speed
+        double maxLaunchSpeed = origSpeed * 0.8;
+        if (State.TotalAirVelocity > maxLaunchSpeed && State.TotalAirVelocity > 1e-6)
         {
-            double s = origSpeed / State.TotalAirVelocity;
+            double s = maxLaunchSpeed / State.TotalAirVelocity;
             State.AirVelocityX *= s;
             State.AirVelocityY *= s;
         }
@@ -1259,6 +1264,8 @@ public sealed partial class Player
         _lastBounceY = _thisY;
         DropGrabbedPlayer();
         CheckAimDrop(false);
+        _cancelAimingAsap = false;
+        _startAimAsap = false;
         if (State.Knockdowned && State.AirVelocityY > -0.1) State.AirVelocityY = -0.1;
         if (addInputVel)
         {

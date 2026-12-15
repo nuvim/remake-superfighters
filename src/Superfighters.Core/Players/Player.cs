@@ -19,9 +19,11 @@ public sealed partial class Player
     public int CharacterIndex { get; set; }
     public string CharacterKey { get; }
     public bool IsBot { get; set; }
+    public bool BotPaused { get; set; }
     public BotDifficultyPreset? BotDifficulty { get; set; }
     public bool Activated { get; set; } = true;
     public bool RemoveFromList { get; set; }
+    public bool CanDespawn => State.IgnoreMe || State.Gone || (State.Hp <= 0 && _despawnTimer <= 0);
     public int Kills { get; set; }
     public int Deaths { get; set; }
     public int LastDamagerId { get; set; } = -1;
@@ -116,6 +118,15 @@ public sealed partial class Player
     private bool _afsUpdated;
     private bool _prevOnGround = true;
     private int _dropPickupCooldownTicks;
+    private readonly List<Player> _meleeTargetsScratch = new(8);
+    private readonly Dictionary<string, WeaponSocketCacheEntry> _weaponSocketCache = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly struct WeaponSocketCacheEntry
+    {
+        public double AnimWpnX { get; init; }
+        public double AnimWpnY { get; init; }
+        public WeaponSocketsDef? Sockets { get; init; }
+    }
 
     private readonly GameSimulation _sim;
     private B2World World => _sim.World;
@@ -278,6 +289,33 @@ public sealed partial class Player
         _slowmotionModifier = modifier;
     }
 
+    // AS3: Player.as Revive(x, y) — used in Tutorial auto-revive
+    public void Revive(double x, double y)
+    {
+        State.SetForceHp(100);
+        State.IgnoreMe = false;
+        State.Gone = false;
+        State.Falling = false;
+        State.Knockdowned = false;
+        State.Staggering = false;
+        State.Diving = false;
+        State.Rolling = false;
+        State.Climbing = false;
+        State.TakingCover = false;
+        State.Aiming = false;
+        State.BurnState = 0;
+        State.AirVelocityX = 0;
+        State.AirVelocityY = 0;
+        State.ImmunityTimer = 48;
+        _despawnTimer = 24 * 6;
+        _deathScreamDone = false;
+        _cancelAimingAsap = false;
+        _startAimAsap = false;
+        RemoveFromList = false;
+        SetCoordinates(x, y, resetPrev: true, keepGrab: false);
+        Animation.ShowAnimation("IDLE", forceRestart: true);
+    }
+
     public void Update(double worldGameSpeed)
     {
         TeleportedThisTick = false;
@@ -413,7 +451,7 @@ public sealed partial class Player
             State.TakingCover = false;
         }
 
-        if (State.ControllAble)
+        if (Activated && State.ControllAble)
         {
             if (_startAimAsap && (IsKeyDown(InputButtons.Fire) || IsKeyDown(InputButtons.AimHold)) && !State.Aiming && !State.Jumping)
             {
@@ -498,17 +536,18 @@ public sealed partial class Player
                     }
                 }
 
-                // Kneel / Dive / Roll (AS3: Player.as:3260-3298)
-                if (IsKeyDown(InputButtons.Kneel) && !State.TakingCover)
+                // Kneel / Dive / Roll (AS3: Player.as:3260-3298; allow Roll/Dive escape out of TakingCover)
+                if (IsKeyDown(InputButtons.Kneel))
                 {
                     if (State.OnGround)
                     {
                         if (!IsKeyDown(InputButtons.Left) && !IsKeyDown(InputButtons.Right))
                         {
-                            if (!State.DisableKneel) State.Kneeling = true;
+                            if (!State.TakingCover && !State.DisableKneel) State.Kneeling = true;
                         }
                         else
                         {
+                            if (State.TakingCover) State.TakingCover = false;
                             if (!CheckForceKneeling()) State.Kneeling = false;
                             if (State.Sprinting)
                             {

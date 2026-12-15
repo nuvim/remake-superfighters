@@ -16,6 +16,8 @@ public static class UiText
     private static Font _titleFont;
     private static bool _hasCustomFont;
     private static bool _hasTitleFont;
+    private static readonly Dictionary<(string Text, int Size, bool IsTitle), int> _measureCache = new(256);
+    private const int MaxMeasureCacheEntries = 1024;
 
     public static bool HasCustomFont => _hasCustomFont;
 
@@ -95,6 +97,7 @@ public static class UiText
 
     public static void Unload()
     {
+        _measureCache.Clear();
         if (_hasCustomFont)
         {
             Raylib.UnloadFont(_font);
@@ -134,13 +137,23 @@ public static class UiText
     public static int MeasureTitle(string? text, int fontSize)
     {
         if (string.IsNullOrEmpty(text)) return 0;
+        var key = (text, fontSize, true);
+        if (_measureCache.TryGetValue(key, out int cached))
+            return cached;
+        int w;
         if (_hasTitleFont)
         {
             float scaledSize = fontSize * 1.18f;
             float spacing = MathF.Max(0.8f, fontSize * 0.055f);
-            return (int)MathF.Ceiling(Raylib.MeasureTextEx(_titleFont, text, scaledSize, spacing).X);
+            w = (int)MathF.Ceiling(Raylib.MeasureTextEx(_titleFont, text, scaledSize, spacing).X);
         }
-        return Measure(text, fontSize);
+        else
+        {
+            w = Measure(text, fontSize);
+        }
+        if (_measureCache.Count >= MaxMeasureCacheEntries) _measureCache.Clear();
+        _measureCache[key] = w;
+        return w;
     }
 
     public static void Draw(string? text, int x, int y, int fontSize, Color color)
@@ -161,13 +174,23 @@ public static class UiText
     public static int Measure(string? text, int fontSize)
     {
         if (string.IsNullOrEmpty(text)) return 0;
+        var key = (text, fontSize, false);
+        if (_measureCache.TryGetValue(key, out int cached))
+            return cached;
+        int w;
         if (_hasCustomFont)
         {
             float scaledSize = fontSize * 1.15f;
             float spacing = MathF.Max(0.4f, fontSize * 0.03f);
-            return (int)MathF.Ceiling(Raylib.MeasureTextEx(_font, text, scaledSize, spacing).X);
+            w = (int)MathF.Ceiling(Raylib.MeasureTextEx(_font, text, scaledSize, spacing).X);
         }
-        return Raylib.MeasureText(TransliterateToAscii(text), fontSize);
+        else
+        {
+            w = Raylib.MeasureText(TransliterateToAscii(text), fontSize);
+        }
+        if (_measureCache.Count >= MaxMeasureCacheEntries) _measureCache.Clear();
+        _measureCache[key] = w;
+        return w;
     }
 
     /// <summary>

@@ -1,4 +1,5 @@
 using Raylib_cs;
+using Superfighters.Client.Input;
 using Superfighters.Client.Rendering;
 using Superfighters.Client.Telemetry;
 using Superfighters.Core.Simulation;
@@ -74,7 +75,8 @@ public sealed class HudRenderer
         string? noticeBanner = null,
         string? gamepadFooterPrompt = null,
         string? customMatchOverHeader = null,
-        string? customMatchOverHint = null)
+        string? customMatchOverHint = null,
+        bool suppressDefaultMatchOver = false)
     {
         // AS3 Slowmotion.as:61-86 — full-screen bright pulse tint while slowmo is active
         if (world.SlowmoBrightness > 0.005)
@@ -202,15 +204,15 @@ public sealed class HudRenderer
             Raylib.DrawText(specTxt, sx, sy + 1, 14, Color.White);
         }
 
-        // Countdown banner
+        // Countdown banner (aligned with GameSimulation.Step unlock at CountdownTicks == 15)
         if (world.Phase == RoundPhase.Countdown)
         {
-            string label = world.CountdownTicks > 32 ? "3" : world.CountdownTicks > 16 ? "2" : world.CountdownTicks > 4 ? "1" : "FIGHT!";
+            string label = world.CountdownTicks > 36 ? "3" : world.CountdownTicks > 26 ? "2" : world.CountdownTicks > 15 ? "1" : "FIGHT!";
             int lw = Raylib.MeasureText(label, 64);
             Raylib.DrawText(label, (screenWidth - lw) / 2 + 3, screenHeight / 2 - 42, 64, Color.Black);
             Raylib.DrawText(label, (screenWidth - lw) / 2, screenHeight / 2 - 45, 64, new Color(255, 215, 60, 255));
         }
-        else if (world.Phase is RoundPhase.RoundOver or RoundPhase.MatchOver)
+        else if (!suppressDefaultMatchOver && world.Phase is RoundPhase.RoundOver or RoundPhase.MatchOver)
         {
             string winnerName = "EMPATE";
             if (world.LastWinnerTeam > 0)
@@ -278,6 +280,167 @@ public sealed class HudRenderer
             Raylib.DrawRectangleLines(tx - 10, ty - 6, tw + 20, 26, new Color(120, 255, 160, 255));
             Raylib.DrawText(bugMarker.LastToastMessage, tx, ty, 14, Color.White);
         }
+    }
+
+    public void DrawSurvivalHud(
+        SurvivalStats stats,
+        SurvivalRecord? personalBest,
+        int screenWidth,
+        int screenHeight,
+        int topBarH,
+        bool isGameOver,
+        bool isNewRecord)
+    {
+        // Live compact digital Survival strip right under the top bar
+        int barW = Math.Min(screenWidth - 40, 560);
+        int bx = (screenWidth - barW) / 2;
+        int by = topBarH + 6;
+        Raylib.DrawRectangle(bx, by, barW, 26, new Color(10, 12, 18, 224));
+        Raylib.DrawRectangleLines(bx, by, barW, 26, new Color(245, 186, 48, 220));
+
+        string hudLine = $"TEMPO {stats.FormattedTime}   |   ONDA {stats.Wave:00}   |   ABATES {stats.Kills}   |   {stats.TotalScore:N0} PTS";
+        int lw = UiText.Measure(hudLine, 12);
+        UiText.Draw(hudLine, bx + (barW - lw) / 2, by + 7, 12, new Color(255, 224, 110, 255));
+
+        // Earned medals pill on right end of strip
+        string medalTag = stats.GoldMedal ? "OURO" : stats.SilverMedal ? "PRATA" : stats.BronzeMedal ? "BRONZE" : string.Empty;
+        if (medalTag.Length > 0)
+        {
+            Color mCol = stats.GoldMedal ? new Color(245, 186, 48, 255)
+                : stats.SilverMedal ? new Color(206, 218, 232, 255)
+                : new Color(205, 135, 72, 255);
+            int mw = UiText.Measure(medalTag, 10) + 12;
+            int mx = bx + barW - mw - 4;
+            Raylib.DrawRectangle(mx, by + 4, mw, 18, new Color(26, 30, 38, 240));
+            Raylib.DrawRectangleLines(mx, by + 4, mw, 18, mCol);
+            UiText.Draw(medalTag, mx + 6, by + 8, 10, mCol);
+        }
+
+        if (!isGameOver) return;
+
+        // Game Over Summary Card
+        int cw = Math.Min(screenWidth - 40, 520);
+        int ch = 228;
+        int cx = (screenWidth - cw) / 2;
+        int cy = (screenHeight - ch) / 2;
+
+        Raylib.DrawRectangle(cx, cy, cw, ch, new Color(10, 12, 18, 242));
+        Raylib.DrawRectangleLines(cx, cy, cw, ch, isNewRecord ? new Color(245, 186, 48, 255) : new Color(226, 38, 18, 255));
+        Raylib.DrawRectangle(cx, cy, cw, 4, isNewRecord ? new Color(245, 186, 48, 255) : new Color(226, 38, 18, 255));
+
+        string title = isNewRecord ? "SURVIVAL — NOVO RECORDE!" : "SURVIVAL — FIM DE JOGO";
+        int tw = UiText.Measure(title, 22);
+        UiText.Draw(title, cx + (cw - tw) / 2, cy + 14, 22, isNewRecord ? new Color(255, 220, 80, 255) : Color.White);
+
+        int ry = cy + 52;
+        UiText.Draw($"TEMPO SOBREVIVIDO:  {stats.FormattedTime}  (+{stats.TimeScore:N0} pts)", cx + 26, ry, 13, Color.LightGray);
+        UiText.Draw($"ONDA ALCANÇADA:     ONDA {stats.Wave:00}      (+{stats.WaveScore:N0} pts)", cx + 26, ry + 22, 13, Color.LightGray);
+        UiText.Draw($"INIMIGOS ABATIDOS:  {stats.Kills}            (+{stats.KillsScore:N0} pts)", cx + 26, ry + 44, 13, Color.LightGray);
+        UiText.Draw($"DANO BÔNUS:         {stats.DamageBonus}            (+{stats.DamageBonusScore:N0} pts)", cx + 26, ry + 66, 13, Color.LightGray);
+
+        Raylib.DrawLine(cx + 22, ry + 92, cx + cw - 22, ry + 92, new Color(75, 82, 96, 200));
+        string totalTxt = $"PONTUAÇÃO TOTAL: {stats.TotalScore:N0} PTS";
+        UiText.Draw(totalTxt, cx + 26, ry + 102, 16, new Color(255, 220, 80, 255));
+
+        if (personalBest != null && personalBest.BestScore > 0)
+        {
+            string pbTxt = $"RECORDE PESSOAL: {personalBest.BestScore:N0} PTS (Onda {personalBest.BestWave:00} • {personalBest.BestTimeFormatted})";
+            UiText.Draw(pbTxt, cx + 26, ry + 126, 11, new Color(136, 206, 242, 255));
+        }
+
+        string hint = "ENTER: Revanche  |  ESC: Pausa / Menu";
+        int hw = UiText.Measure(hint, 13);
+        UiText.Draw(hint, cx + (cw - hw) / 2, cy + ch - 28, 13, Color.LightGray);
+    }
+
+    public void DrawTutorialHud(
+        TutorialModeController tut,
+        InputManager inputMgr,
+        int screenWidth,
+        int screenHeight,
+        int topBarH)
+    {
+        bool usePad = inputMgr.LastInputWasGamepad && inputMgr.ConnectedGamepads.Count > 0;
+        var brand = inputMgr.LastActiveBrand;
+        var padPreset = inputMgr.Pad.Preset;
+
+        string K(string action) => InputManager.FormatKeyboardKey(inputMgr.GetKeyBinding(0, action));
+        string kLeft = usePad ? "Stick ←" : K("Left");
+        string kRight = usePad ? "Stick →" : K("Right");
+        string kJump = usePad ? GamepadMath.GetGlyph(brand, "South") : K("Jump");
+        string kKneel = usePad ? GamepadMath.GetGlyph(brand, "East") : K("Kneel");
+        string kSprint = usePad ? (padPreset == GamepadPreset.SfdPro ? "Stick >85%/L3" : "L3/RT") : K("Sprint");
+        string kDive = usePad ? (padPreset == GamepadPreset.SfdPro ? GamepadMath.GetGlyph(brand, "RB") : $"{kSprint}+{kKneel}") : $"{kSprint} + {kLeft}/{kRight} + {kKneel}";
+        string kMelee = usePad ? GamepadMath.GetGlyph(brand, "West") : K("Melee");
+        string kFire = usePad ? (padPreset == GamepadPreset.SfdPro ? $"{GamepadMath.GetGlyph(brand, "LT")}+{GamepadMath.GetGlyph(brand, "RT")}" : GamepadMath.GetGlyph(brand, "RT")) : K("Fire");
+        string kThrow = usePad ? GamepadMath.GetGlyph(brand, "LB") : K("Throw");
+        string kSwap = usePad ? GamepadMath.GetGlyph(brand, "North") : $"{K("Down")}+{kMelee} ou {K("Pickup")}";
+        string kPowerup = usePad ? "D-Pad ↑ / R3" : K("Powerup");
+
+        if (tut.Completed)
+        {
+            int cw = Math.Min(screenWidth - 40, 480);
+            int ch = 128;
+            int cx = (screenWidth - cw) / 2;
+            int cy = (screenHeight - ch) / 2;
+            Raylib.DrawRectangle(cx, cy, cw, ch, new Color(10, 14, 20, 240));
+            Raylib.DrawRectangleLines(cx, cy, cw, ch, new Color(54, 201, 100, 255));
+            Raylib.DrawRectangle(cx, cy, cw, 4, new Color(54, 201, 100, 255));
+            const string doneTitle = "TUTORIAL 15/15 CONCLUÍDO!";
+            int dtw = UiText.Measure(doneTitle, 22);
+            UiText.Draw(doneTitle, cx + (cw - dtw) / 2, cy + 18, 22, new Color(95, 235, 120, 255));
+            const string doneSub = "Você dominou todos os movimentos e armas de Superfighters.";
+            int dsw = UiText.Measure(doneSub, 13);
+            UiText.Draw(doneSub, cx + (cw - dsw) / 2, cy + 54, 13, Color.White);
+            const string doneHint = "ENTER: Repetir Tutorial  |  ESC: Voltar ao Menu";
+            int dhw = UiText.Measure(doneHint, 13);
+            UiText.Draw(doneHint, cx + (cw - dhw) / 2, cy + 92, 13, new Color(255, 220, 80, 255));
+            return;
+        }
+
+        var (title, instruction, progress) = tut.CurrentStep switch
+        {
+            1 => ("MOVIMENTAÇÃO", $"Mova para Esquerda [{kLeft}] e Direita [{kRight}].", $"{(tut.MovedLeft ? "[OK]" : "[  ]")} Esq   {(tut.MovedRight ? "[OK]" : "[  ]")} Dir"),
+            2 => ("PULO E AGACHAR", $"Pule [{kJump}] e Agache [{kKneel}].", $"{(tut.Jumped ? "[OK]" : "[  ]")} Pular   {(tut.Crouched ? "[OK]" : "[  ]")} Agachar"),
+            3 => ("ROLADA (ESQUIVA)", $"Role segurando [{kKneel}] + [{kLeft} ou {kRight}].", "Esquiva rápida de tiros e apaga fogo"),
+            4 => ("CORRIDA (SPRINT)", $"Corra [{kSprint}] para Esquerda e Direita.", $"{(tut.SprintedLeft ? "[OK]" : "[  ]")} Esq   {(tut.SprintedRight ? "[OK]" : "[  ]")} Dir"),
+            5 => ("MERGULHO (DIVE)", $"Mergulhe pressionando [{kDive}].", "Derruba inimigos no impacto!"),
+            6 => ("COMBATE CORPO A CORPO", $"Derrote o bot de treino usando [{kMelee}] (combo 1-2-3).", "Aproxime-se e acerte 3 combos"),
+            7 => ("PEGAR ARMA", "Caminhe até a PISTOLA no chão para equipar automaticamente.", "Slot vazio coleta ao tocar"),
+            8 => ("MIRAR E ATIRAR", $"Segure [{kFire}] + Cima/Baixo para mirar e solte/atire nos 3 alvos!", $"Alvos restantes: {tut.TargetsRemaining}"),
+            9 => ("TROCAR DE ARMA", $"Vá até o RIFLE no chão e pressione [{kSwap}] para trocar.", "Troca sua arma atual pela do chão"),
+            10 => ("ALVOS EM AMBOS OS LADOS", $"Destrua os 4 alvos à esquerda e direita usando [{kFire}].", $"Alvos restantes: {tut.TargetsRemaining}"),
+            11 => ("PEGAR GRANADAS", "Pegue as GRANADAS no chão.", "Munição infinita nesta lição"),
+            12 => ("ARREMESSAR GRANADAS", $"Segure [{kThrow}] para mirar/cozinhar e solte para destruir 2 alvos!", $"Alvos restantes: {tut.TargetsRemaining}"),
+            13 => ("COBERTURA (COVER)", $"Encoste na CAIXA e empurre [{kLeft}/{kRight}] contra ela para se proteger.", "A caixa reaparece se for destruída"),
+            14 => ("PEGAR POWERUP", "Caminhe até o SLOWMO no chão para coletá-lo.", "Powerups aparecem no canto do HUD"),
+            15 => ("ATIVAR SLOWMOTION", $"Pressione [{kPowerup}] para ativar a câmera lenta e concluir!", "Última lição — 15/15"),
+            _ => ("TUTORIAL", "Siga as instruções na tela.", string.Empty)
+        };
+
+        int bw = Math.Min(screenWidth - 40, 620);
+        int bh = 74;
+        int bx = (screenWidth - bw) / 2;
+        int by = topBarH + 8;
+
+        Raylib.DrawRectangle(bx, by, bw, bh, new Color(10, 14, 22, 232));
+        Raylib.DrawRectangleLines(bx, by, bw, bh, new Color(136, 206, 242, 235));
+        Raylib.DrawRectangle(bx, by, bw, 3, new Color(245, 186, 48, 255));
+
+        string stepHdr = $"LIÇÃO {tut.CurrentStep:00}/15 — {title}";
+        UiText.Draw(stepHdr, bx + 14, by + 9, 13, new Color(245, 186, 48, 255));
+
+        // Mini progress bar top-right
+        int progW = 136;
+        int progX = bx + bw - progW - 14;
+        Raylib.DrawRectangle(progX, by + 12, progW, 8, new Color(26, 32, 42, 255));
+        int fill = (int)(progW * Math.Clamp((tut.CurrentStep - 1) / (double)TutorialModeController.TotalLessons, 0.0, 1.0));
+        Raylib.DrawRectangle(progX, by + 12, fill, 8, new Color(54, 201, 100, 255));
+        Raylib.DrawRectangleLines(progX, by + 12, progW, 8, new Color(84, 96, 114, 255));
+
+        UiText.Draw(instruction, bx + 14, by + 30, 13, Color.White);
+        if (!string.IsNullOrEmpty(progress))
+            UiText.Draw(progress, bx + 14, by + 51, 11, new Color(136, 206, 242, 255));
     }
 
     private static string ShortWeapon(string id, bool compact)
