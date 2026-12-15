@@ -75,15 +75,26 @@ public sealed partial class CombatBotDriver
                 return dirBtn | InputButtons.Jump | InputButtons.Up;
         }
 
-        // Exit cover if pinned while trying to move
+        // Exit cover if pinned while trying to move — UNLESS glass is directly in front, in which case punch through it!
         if (p.State.TakingCover)
+        {
+            int coverDir = node.PosX >= p.PosX ? 1 : -1;
+            if (TryBreakBlockingGlass(sim, p, b, coverDir, node, bind, out var coverGlassBtns))
+                return coverGlassBtns;
             return InputButtons.Up | InputButtons.Jump;
+        }
 
         // Wait calmly for moving elevator alignment (Flash PathBind.TargetNodeCloseEnough)
+        // Still break any blocking glass (e.g. Rooftops lift window) while approaching/waiting!
         if (bind != null && bind.IsDynamic && !bind.IsTargetCloseEnough())
         {
             b.StuckTicks = 0; // Waiting on elevator is NOT being stuck!
             double sdx = bind.Source.PosX - p.PosX;
+            int waitDir = Math.Abs(sdx) > BotBrainState.WalkToleranceX
+                ? (sdx > 0 ? 1 : -1)
+                : (node.PosX >= p.PosX ? 1 : -1);
+            if (TryBreakBlockingGlass(sim, p, b, waitDir, node, bind, out var waitGlassBtns))
+                return waitGlassBtns;
             if (Math.Abs(sdx) > BotBrainState.WalkToleranceX)
                 return sdx > 0 ? InputButtons.Right : InputButtons.Left;
             return InputButtons.None;
@@ -92,6 +103,16 @@ public sealed partial class CombatBotDriver
         int moveDir = 0;
         if (p.PosX > node.PosX + BotBrainState.WalkToleranceX) moveDir = -1;
         else if (p.PosX < node.PosX - BotBrainState.WalkToleranceX) moveDir = 1;
+
+        int aimDir = moveDir != 0
+            ? moveDir
+            : (bind != null && Math.Abs(node.PosX - bind.Source.PosX) > 2.0
+                ? (node.PosX > bind.Source.PosX ? 1 : -1)
+                : p.Facing);
+
+        // Break any glass wall / skylight blocking the active path regardless of bind type
+        if (TryBreakBlockingGlass(sim, p, b, aimDir, node, bind, out var glassBtns))
+            return glassBtns;
 
         InputButtons btns = InputButtons.None;
 
@@ -244,13 +265,128 @@ public sealed partial class CombatBotDriver
     private static bool HasObstacleAhead(GameSimulation sim, Player p, int dir)
         => GetObstacleAhead(sim, p, dir) != null;
 
+    private static bool TryBreakBlockingGlass(
+        GameSimulation sim,
+        Player p,
+        BotBrainState b,
+        int dir,
+        PathGridNode targetNode,
+        PathGridBind? bind,
+        out InputButtons btns)
+    {
+        btns = InputButtons.None;
+        if (sim.World.IsGlassList.Count == 0)
+            return false;
+
+        int lookDir = dir != 0 ? dir : p.Facing;
+        InputButtons dirBtn = lookDir > 0 ? InputButtons.Right : InputButtons.Left;
+
+        // 1. Vertical/angled glass window directly ahead along our movement direction
+        if (HasGlassAhead(sim, p, lookDir))
+        {
+            if (p.Facing != lookDir)
+            {
+                // Turn into the glass first so the melee strike lands directly on it
+                btns = dirBtn;
+                return true;
+            }
+            if (b.MeleeCooldown <= 0)
+            {
+                b.MeleeCooldown = 6;
+                btns = dirBtn | InputButtons.Melee;
+                return true;
+            }
+            // Hold direction between melee pulses so Melee edge-triggers cleanly on next swing
+            btns = dirBtn;
+            return true;
+        }
+
+        // 2. Horizontal overhead skylight when jumping/climbing upward (e.g. Rooftops)
+        bool wantsUp = targetNode.PosY < p.PosY - 12.0
+                    || bind?.Kind is PathBindKind.Jump or PathBindKind.SprintJump or PathBindKind.Ladder;
+        if (wantsUp && HasGlassOverhead(sim, p, lookDir))
+        {
+            if (p.State.OnGround && !p.State.Jumping && b.JumpPulseCooldown <= 0)
+            {
+                b.JumpPulseCooldown = 6;
+                btns = dirBtn | InputButtons.Jump | InputButtons.Up;
+                return true;
+            }
+            if (!p.State.OnGround && b.MeleeCooldown <= 0)
+            {
+                b.MeleeCooldown = 6;
+                btns = dirBtn | InputButtons.Melee;
+                return true;
+            }
+        }
+
+        // 3. Standing directly on top of a horizontal skylight while trying to drop down through it
+        bool wantsDown = targetNode.PosY > p.PosY + 14.0
+                      || bind?.Kind is PathBindKind.CloudDown or PathBindKind.Dive;
+        if (wantsDown && p.State.OnGround && HasGlassBelow(sim, p))
+        {
+            if (b.MeleeCooldown <= 0)
+            {
+                b.MeleeCooldown = 6;
+                // Standing kick (Down+Kneel+Melee) hits _standingOnObject unlike standing punch!
+                btns = dirBtn | InputButtons.Down | InputButtons.Kneel | InputButtons.Melee;
+                return true;
+            }
+            btns = dirBtn;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool HasGlassAhead(GameSimulation sim, Player p, int dir)
+    {
+        // Tight 2px sweep guarantees hitting 3px-thick SOLID_GLASS_01 windows even when flush against them
+        for (int dx = 4; dx <= 12; dx += 2)
+        {
+            double px = p.PosX + dir * dx;
+            if (sim.HitMask.GetGlassAt(px, p.PosY - 3.0, sim.World) != null ||
+                sim.HitMask.GetGlassAt(px, p.PosY - 9.0, sim.World) != null ||
+                sim.HitMask.GetGlassAt(px, p.PosY - 15.0, sim.World) != null)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool HasGlassOverhead(GameSimulation sim, Player p, int dir)
+    {
+        for (int oy = -16; oy >= -28; oy -= 4)
+        {
+            double py = p.PosY + oy;
+            if (sim.HitMask.GetGlassAt(p.PosX, py, sim.World) != null ||
+                sim.HitMask.GetGlassAt(p.PosX + dir * 6.0, py, sim.World) != null)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool HasGlassBelow(GameSimulation sim, Player p)
+    {
+        return sim.HitMask.GetGlassAt(p.PosX, p.PosY + 1.0, sim.World) != null
+            || sim.HitMask.GetGlassAt(p.PosX, p.PosY + 3.0, sim.World) != null
+            || sim.HitMask.GetGlassAt(p.PosX - 3.0, p.PosY + 2.0, sim.World) != null
+            || sim.HitMask.GetGlassAt(p.PosX + 3.0, p.PosY + 2.0, sim.World) != null;
+    }
+
     private static BodyData? GetObstacleAhead(GameSimulation sim, Player p, int dir)
     {
-        double probeX = p.PosX + dir * 10.0;
         double probeY = p.PosY - 6.0;
-        var dyn = sim.HitMask.GetDynamicHitBodyAt(probeX, probeY, sim.World, includeCloud: false);
-        if (dyn != null && dyn.UserData?.Payload is BodyData bd && (bd.Kickable || bd.IsGlass))
-            return bd;
+        for (int dx = 6; dx <= 12; dx += 3)
+        {
+            double probeX = p.PosX + dir * dx;
+            var dyn = sim.HitMask.GetDynamicHitBodyAt(probeX, probeY, sim.World, includeCloud: false);
+            if (dyn != null && dyn.UserData?.Payload is BodyData bd && (bd.Kickable || bd.IsGlass))
+                return bd;
+        }
         return null;
     }
 

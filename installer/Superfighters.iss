@@ -1,16 +1,16 @@
 ; Superfighters Remake - Inno Setup 6 Windows Installer Script
 ; Compiles alongside the portable build via:
-;   ISCC.exe /DAppVersion=1.0.0-rc1 /DSourceDir=..\publish\Superfighters-v1.0.0-rc1-win-x64 installer\Superfighters.iss
+;   ISCC.exe /DAppVersion=1.0.0 /DSourceDir=..\publish\Superfighters-v1.0.0-win-x64 installer\Superfighters.iss
 ;
 ; Installed copies omit portable.flag so saves, keybindings, mods, and logs are written cleanly to:
 ;   %LOCALAPPDATA%\SuperfightersRemake\
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0-rc1"
+  #define AppVersion "1.0.0"
 #endif
 
 #ifndef SourceDir
-  #define SourceDir "..\publish\Superfighters-v1.0.0-rc1-win-x64"
+  #define SourceDir "..\publish\Superfighters-v1.0.0-win-x64"
 #endif
 
 #define AppName "Superfighters Remake"

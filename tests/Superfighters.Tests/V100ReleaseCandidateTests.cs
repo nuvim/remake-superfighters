@@ -11,7 +11,7 @@ using Xunit;
 namespace Superfighters.Tests;
 
 /// <summary>
-/// v1.0.0-rc1 End-to-End Verification Suite:
+/// v1.0.0 End-to-End Verification Suite:
 /// - Phase 1: Playtest fixes (Countdown lock, _cancelAimingAsap zero weapon lockout, collectable disarms, crate physics/cover escape, symmetric 3s HP regen, PoliceStation fans)
 /// - Phase 2: Map 7/8 (Survival01) + SurvivalModeController waves, loadouts, medals, corpse despawn & determinism
 /// - Phase 3: Map 8/8 (Tutorial) + all 15 interactive lessons -> completion, Lesson 13 crate auto-respawn, auto-revive
@@ -671,5 +671,102 @@ public sealed class V100ReleaseCandidateTests
         Assert.Equal(0, sim.Watchdog.ErrorCount);
         Assert.True(avgTotalMs < 2.5, $"Average 4P combat tick exceeded budget: total={avgTotalMs:F3} ms (sim={avgSimMs:F3}, ai={avgAiMs:F3}, limit < 2.5 ms).");
         Assert.True(bytesPerTick < 16384.0, $"Average 4P combat GC allocation exceeded budget: {bytesPerTick:F0} bytes/tick (limit < 16384 B).");
+    }
+
+    [Fact]
+    public void V100_BotBreaksVerticalGlassWindow_ToReachObjective()
+    {
+        var reg = LoadBase();
+        var sim = new GameSimulation(reg, "rooftops", seed: 101001UL, spawnDynamicObjects: true)
+        {
+            AutoManageRounds = false,
+            GiveDefaultStartLoadout = false
+        };
+
+        // Reproduce exact Rooftops lift-window scenario: bot inside room right beside the vertical
+        // glass wall at x=245 (y=247..285), enemy on the left rooftop building across the gap
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "Bot", CharacterIndex = 1, Team = 2, IsBot = true, BotDifficulty = BotDifficultyPreset.Normal, SpawnX = 258, SpawnY = 283 },
+            new PlayerSpawnConfig { PlayerId = 1, Name = "Target", CharacterIndex = 2, Team = 1, IsBot = false, SpawnX = 160, SpawnY = 278 }
+        }, startWithCountdown: false);
+
+        var windowGlass = sim.World.IsGlassList
+            .FirstOrDefault(g => !g.IsDestroyed && Math.Abs(g.GetPosition().X * B2Settings.PixelsPerMeter - 245.0) < 5.0);
+        Assert.NotNull(windowGlass);
+
+        var bots = new CombatBotDriver(101001UL, BotDifficultyPreset.Normal);
+        for (int t = 0; t < 96 && !windowGlass!.IsDestroyed; t++)
+        {
+            var inputs = bots.ComputeInputs(sim);
+            sim.Step(inputs);
+        }
+
+        Assert.True(windowGlass!.IsDestroyed, "Bot MUST shatter the blocking 3px vertical glass window to reach its path objective.");
+    }
+
+    [Fact]
+    public void V100_ComfyChair_HasCompoundFlatBaseAndDoesNotRollAway()
+    {
+        var reg = LoadBase();
+        var sim = new GameSimulation(reg, "storage", seed: 101002UL, spawnDynamicObjects: false)
+        {
+            AutoManageRounds = false
+        };
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "Observer", CharacterIndex = 1, Team = 1, SpawnX = 185, SpawnY = 272 }
+        }, startWithCountdown: false);
+
+        // Spawn COMFY_CHAIR on flat Storage floor (x=250 px, y=268 px)
+        var chair = sim.MapRuntime.SpawnPremadeObject("COMFY_CHAIR", 250.0 / B2Settings.PixelsPerMeter, 266.0 / B2Settings.PixelsPerMeter);
+        Assert.NotNull(chair);
+        Assert.Equal(2, chair!.Shapes.Count); // Circle + flat 14x9 bottom box (MapPremadeItems.as:2014-2023)
+
+        // Let it settle onto the floor
+        for (int t = 0; t < 30; t++) sim.Step();
+        double settledX = chair.GetPosition().X * B2Settings.PixelsPerMeter;
+
+        // Give a gentle nudge — with flat base, it should settle upright rather than rolling endlessly
+        chair.WakeUp();
+        chair.SetLinearVelocity(new B2Vec2(0.8, 0.0));
+        for (int t = 0; t < 96; t++) sim.Step();
+
+        double finalX = chair.GetPosition().X * B2Settings.PixelsPerMeter;
+        double finalSpeed = Math.Abs(chair.GetLinearVelocity().X) + Math.Abs(chair.GetAngularVelocity());
+        Assert.InRange(Math.Abs(finalX - settledX), 0.0, 45.0);
+        Assert.True(finalSpeed < 0.25, $"COMFY_CHAIR kept rolling unexpectedly (speed={finalSpeed:F3}).");
+    }
+
+    [Fact]
+    public void V100_FlashWorldBars_ShowHealthBarHidesAtFullHp_AndTriggersOnDamageAndSprint()
+    {
+        var reg = LoadBase();
+        var sim = new GameSimulation(reg, "storage", seed: 101003UL, spawnDynamicObjects: false)
+        {
+            AutoManageRounds = false
+        };
+        sim.ConfigurePlayers(new[]
+        {
+            new PlayerSpawnConfig { PlayerId = 0, Name = "Fighter", CharacterIndex = 1, Team = 1, SpawnX = 185, SpawnY = 272 }
+        }, startWithCountdown: false);
+
+        var p0 = sim.GetPlayer(0)!;
+        sim.Step();
+
+        // At steady full HP & full stamina, Flash hides BOTH world bars!
+        Assert.False(p0.State.ShowHealthBar);
+        Assert.Equal(100.0, p0.State.SprintEnergy, 2);
+
+        // Taking damage immediately shows the translucent health bar, then hides it after ~30 ticks (~1.25s)
+        p0.ExplosionHit(0, 0, 10);
+        Assert.True(p0.State.ShowHealthBar);
+        for (int t = 0; t < 34; t++) sim.Step();
+        Assert.False(p0.State.ShowHealthBar, "Health bar should fade out after _showHealthTimer reaches -24.");
+
+        // Sprinting drains SprintEnergy < 100 so the translucent white bottom stamina bar renders!
+        for (int t = 0; t < 8; t++)
+            sim.Step(new[] { new InputFrame(sim.Tick, 0, InputButtons.Right | InputButtons.Sprint) });
+        Assert.True(p0.State.SprintEnergy < 100.0, "Sprinting must lower SprintEnergy below 100 to reveal bottom stamina bar.");
     }
 }

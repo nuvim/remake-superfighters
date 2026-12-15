@@ -81,6 +81,23 @@ public sealed partial class MapRuntime
             cDef.Filter.MaskBits = maskBits;
             cDef.Filter.IsGhost = isGhost;
             body.CreateShape(cDef);
+
+            // AS3 MapPremadeItems.as:2014-2023 — COMFY_CHAIR has a flat bottom box (14x9 px @ y=+3.5 px)
+            // welded onto its circle shape so it rests upright on floors instead of rolling like a ball!
+            if (upper == "COMFY_CHAIR")
+            {
+                var chairBase = new B2PolygonDef
+                {
+                    Density = density,
+                    Friction = mat.Friction,
+                    Restitution = mat.Restitution
+                };
+                chairBase.SetAsOrientedBox(14.0 / 60.0, 9.0 / 60.0, new B2Vec2(0.0, 3.5 / 30.0), 0.0);
+                chairBase.Filter.CategoryBits = 2;
+                chairBase.Filter.MaskBits = maskBits;
+                chairBase.Filter.IsGhost = isGhost;
+                body.CreateShape(chairBase);
+            }
         }
         else if (def != null && string.Equals(def.ShapeKind, "Polygon", StringComparison.OrdinalIgnoreCase) &&
                  def.PolygonVerticesPx.Count >= 3 && def.PolygonVerticesPx.Count <= 8)

@@ -135,7 +135,7 @@ public static class SmokeTestRunner
                 Raylib.ClearBackground(new Color(18, 20, 26, 255));
                 Raylib.BeginMode2D(cam);
                 renderer.DrawWorld(renderState, frame / 60.0);
-                hud.DrawWorldBars(renderState);
+                hud.DrawWorldBars(renderState, cam.Zoom);
                 if (debug.Enabled || bugMarker.ForceDebugOverlayForCapture)
                     debug.DrawWorldOverlay(renderState);
                 Raylib.EndMode2D();

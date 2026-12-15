@@ -26,6 +26,8 @@ public sealed class RenderPlayerState
     public double PlayerHeight { get; set; } = 18;
     public double PlayerEdgeDistance { get; set; } = 4;
     public bool ShowHealthBar { get; set; }
+    public bool Diving { get; set; }
+    public bool StuckToRocket { get; set; }
     public bool IgnoreMe { get; set; }
     public bool Gone { get; set; }
     public bool CameraIgnoreMe { get; set; }
@@ -319,7 +321,9 @@ public sealed class RenderWorldState
             rp.SprintEnergy = p.State.SprintEnergy;
             rp.PlayerHeight = p.State.PlayerHeight;
             rp.PlayerEdgeDistance = p.State.PlayerEdgeDistance;
-            rp.ShowHealthBar = p.State.ShowHealthBar || p.State.Hp < 100;
+            rp.ShowHealthBar = p.State.ShowHealthBar;
+            rp.Diving = p.State.Diving;
+            rp.StuckToRocket = p.State.StuckToRocket;
             rp.IgnoreMe = p.State.IgnoreMe;
             rp.Gone = p.State.Gone;
             rp.CameraIgnoreMe = p.State.CameraIgnoreMe;
@@ -545,6 +549,8 @@ public sealed class RenderWorldState
             rp.PlayerHeight = cp.PlayerHeight;
             rp.PlayerEdgeDistance = 4.0;
             rp.ShowHealthBar = (cp.Flags & SnapshotPlayerFlags.ShowHealthBar) != 0;
+            rp.Diving = string.Equals(cp.Animation, "DIVE", StringComparison.OrdinalIgnoreCase);
+            rp.StuckToRocket = false;
             rp.IgnoreMe = (cp.Flags & SnapshotPlayerFlags.IgnoreMe) != 0;
             rp.Gone = (cp.Flags & SnapshotPlayerFlags.Gone) != 0;
             rp.CameraIgnoreMe = (cp.Flags & SnapshotPlayerFlags.CameraIgnoreMe) != 0;

@@ -1,4 +1,4 @@
-# Superfighters Remake (`v1.0.0-rc1`)
+# Superfighters Remake (`v1.0.0`)
 
 An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** 1:1 remake inspired by the classic **Superfighters (Flash, 2011)** — now featuring **all 8/8 classic Flash arenas (`Storage`, `Rooftops`, `PoliceStation`, `Backstreets`, `Hazardous`, `TestingFloor`, `Survival01`, `Tutorial`) + `RANDOM`**, **all 5 classic game modes (`VS Mode`, `Stage Mode 12/12`, `Survival Mode 1–2P Co-op`, `Interactive 15-Lesson Tutorial`, `Sandbox`)**, **unified `savegame.json` with Records & 8 Achievements**, **18/18 classic weapons & items**, **symmetric 1:1 Flash HP regeneration & combat mechanics**, **native `SFD Pro` gamepad controls (`L2/LT` Aim, `R2/RT` Fire, `RB/R1` Dive, `Y/△` Direct Pickup, Auto-Sprint)**, **live modular SFD cosmetics & embedded zero-PNG `.svg` Character Studio (`--studio`)**, **2–8 player multiplayer** (LAN, Radmin VPN, direct IP/hostname, and dedicated headless server), **up to 4-player local couch multiplayer**, **zero-alloc hot-path optimizations**, **silent `WinExe` desktop launch**, **Windows Installer (`installer/Superfighters.iss`) + Portable ZIP**, deterministic **24 Hz Box2D 2.0** physics with interpolated **60–144 FPS** rendering, and automatic session telemetry.
 
@@ -11,7 +11,7 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** 1:1 remake inspired by t
 ## Permanent Versioning Policy
 
 - **`0.x.y`** — Active parity development releases (`v0.5.0` → `v0.7.0`).
-- **`1.0.0-rc1` → `1.0.0` (Current)** — Definitive 1:1 Flash parity release with **all 8/8 original maps**, all 18 weapons/items, all 5 game modes (`VS`, `Stage 12/12`, `Survival`, `Tutorial`, `Sandbox`), unified savegame/records, performance optimizations, clean modular architecture, and Windows Installer + Portable packaging.
+- **`1.0.0` (Current)** — Definitive 1:1 Flash parity release with **all 8/8 original maps**, all 18 weapons/items, all 5 game modes (`VS`, `Stage 12/12`, `Survival`, `Tutorial`, `Sandbox`), unified savegame/records, performance optimizations, clean modular architecture, and Windows Installer + Portable packaging.
 - **`1.1.0+`** — Guided customization audit & 2-Layer Mannequin/Accessory Studio.
 - **`2.0.0+`** — Modern expansions beyond the original game (*Superfighters Deluxe*-inspired mechanics such as ledge grab, weapon throwing, persistent dropped items, new weapons/maps — foundational schemas already built in and disabled by default under `ClassicFlash`).
 - **`2.5.0+`** — Portable handheld & mobile targets (R36S/R35S Linux ARM64 & Android).
@@ -74,14 +74,19 @@ An independent **C# (.NET 8 + Raylib-cs + LiteNetLib)** 1:1 remake inspired by t
 ```powershell
 .\scripts\verify-v01.ps1
 ```
-Runs all **6 verification gates** (architecture separation, 0-warning Release build, full xUnit test + perf/GC suite, graphical `--smoke-test`, local asset integrity, external portable `--smoke-test` from `$env:TEMP`), packages **`publish\Superfighters-v1.0.0-rc1-win-x64.zip`** (`< 40 MB`, `WinExe` with `portable.flag`), and automatically compiles **`Superfighters-v1.0.0-rc1-Setup-win-x64.exe`** whenever Inno Setup 6 (`ISCC.exe`) is installed.
+Runs all **6 verification gates** (architecture separation, 0-warning Release build, full xUnit test + perf/GC suite, graphical `--smoke-test`, local asset integrity, external portable `--smoke-test` from `$env:TEMP`), packages **`publish\Superfighters-v1.0.0-win-x64.zip`** (`< 40 MB`, `WinExe` with `portable.flag`), and automatically compiles **`Superfighters-v1.0.0-Setup-win-x64.exe`** whenever Inno Setup 6 (`ISCC.exe`) is installed.
 
 - **Portable mode (`portable.flag` present):** saves `keybindings.json`, `savegame.json`, `mods/`, `logs/`, and `telemetria_ultima_sessao.txt` right next to `Superfighters.exe`.
 - **Installed mode (Inno Setup / read-only `Program Files`):** automatically stores user data under `%LOCALAPPDATA%\SuperfightersRemake\` so upgrades and uninstalls never erase progress.
 
 ---
 
-## What's New in `v1.0.0-rc1`
+## What's New in `v1.0.0`
+
+- **Final `v1.0.0` Polish:**
+  - **Smart Bot Glass Breaking:** Bots detect 3px-thick vertical glass windows (`SOLID_GLASS_01`) and horizontal skylights across all PathGrid bind types (`Road`, `Jump`, `SprintJump`, `Dive`, `Roll`, `Ladder`, and elevator approach) and shatter them cleanly with Melee/Kick to reach enemies, weapons, and lifts.
+  - **Authentic 1:1 Flash World Bars (`PlayerBars.as`):** Replaced the oversized permanent overhead bar with Flash's sleek translucent (`alpha = 0.5`), zoom-compensated `20×2` bars positioned **below the fighter's feet** — the HP bar appears briefly on damage/healing (hidden at steady full HP) and the white Stamina bar appears right underneath whenever sprinting/recovering (`SprintEnergy < 100`).
+  - **1:1 Compound `COMFY_CHAIR` Physics:** Added the original Flash flat bottom box (`14×9 px` @ `y = +3.5 px`) welded onto `COMFY_CHAIR`'s circle shape so office armchairs rest upright instead of rolling endlessly across floors.
 
 - **All `v0.7.0` Playtest Fixes:**
   - Strict **Countdown input lock** (`3... 2... 1... FIGHT!`) blocking both human and bot movement/combat until fight start.
@@ -99,7 +104,7 @@ Runs all **6 verification gates** (architecture separation, 0-warning Release bu
 
 Supports **2 to 8 fighters** (humans + server-driven `PathGrid` AI bots with 4 difficulty tiers: `Easy`, `Normal`, `Hard`, `Insane`), **4 teams + Solo (FFA)**, **automatic late-join spectator mode**, clean disconnects, and an `ESC`/`Start` pause menu that does not freeze the room.
 
-> **Protocol `v4`:** Vanilla clients remain wire-compatible across **`v0.6.0`–`v1.0.0-rc1`**. Custom `.svg`/character mods update the SHA-256 `ContentHash` automatically so rooms stay in sync.
+> **Protocol `v4`:** Vanilla clients remain wire-compatible across **`v0.6.0`–`v1.0.0`**. Custom `.svg`/character mods update the SHA-256 `ContentHash` automatically so rooms stay in sync.
 
 1. **Radmin VPN or LAN:** Connect all players to the same local network or Radmin VPN room.
 2. **Host:** Launch `Superfighters.exe` → **`MULTIPLAYER`** → **`[+] CRIAR SALA (HOST)`**, configure map, rounds, bots, and click **`COPIAR IP`** (prioritizes `[RADMIN] 26.x.x.x:7777` or `[LAN]`).
@@ -152,7 +157,7 @@ On exit (or crash), the client writes a self-contained `.txt` telemetry report t
 | **`v0.5.0`–`v0.5.1`** | Playable Core, 2–8P Multiplayer & Atlases | `Storage`, 18 weapons/items, 8 characters, delta snapshots, starter loadout, auto `.txt` telemetry |
 | **`v0.6.0`–`v0.6.4`** | Maps Batch 1, AI, Gamepads, Noir UI, Cosmetics & Stage Mode | `Rooftops`, `PoliceStation`, `Backstreets`, Flash `PathGrid` A* Bot AI, `SFD Pro` gamepads + XInput rumble, Noir Arcade Menu + live demo backdrop, `.svg` Character Studio + modular cosmetics, 8-slot Match Organizer, 12-stage campaign, silent `WinExe`, `brand.json` |
 | **`v0.7.0`** | Maps Batch 2, Hazards & Settings/Remapping | `Hazardous` (acid pit + bubbles + horizontal lifts), `TestingFloor` (`BUTTON_01` trapdoors), 12/12 official Stage Mode maps, ambient fans & clouds, full 3-tab Settings & P1/P2 key remapping |
-| **`v1.0.0-rc1` (Current)** | **Complete 1:1 Flash Parity, Optimizations & Installer** | Playtest fixes, **`Survival01`** + Survival Mode (`1–2P`), **`Tutorial`** (15 lessons), unified `savegame.json` + Records/Achievements, zero-alloc hot paths & modular architecture, `installer/Superfighters.iss` + Portable/Installed path detection |
+| **`v1.0.0` (Current)** | **Definitive 1:1 Flash Parity, Optimizations & Installer** | Playtest fixes, bot glass breaking, 1:1 translucent bottom HP/stamina bars, compound `COMFY_CHAIR`, **`Survival01`** + Survival Mode (`1–2P`), **`Tutorial`** (15 lessons), unified `savegame.json` + Records/Achievements, zero-alloc hot paths & modular architecture, `installer/Superfighters.iss` + Portable/Installed path detection |
 | **`v1.1.0+`** | Customization Audit & 2-Layer Mannequin Studio | Guided accessory audit + Mannequin/Accessory 2-layer editor |
 | **`v2.0.0+`** | Modern *Deluxe* Expansions | Ledge grabbing, item/weapon throwing, persistent dropped items, manual blocking, custom maps/weapons |
 | **`v2.5.0+`** | Handheld & Mobile Targets | R36S/R35S (Linux ARM64) and Android touch/gamepad builds |

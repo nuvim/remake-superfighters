@@ -699,7 +699,7 @@ public sealed partial class GameHost
         var cam = _camCtrl.ComputeCamera(_renderState, sw, sh, camDt);
         Raylib.BeginMode2D(cam);
         _renderer.DrawWorld(_renderState, now);
-        _hud.DrawWorldBars(_renderState);
+        _hud.DrawWorldBars(_renderState, cam.Zoom);
         if (_debug.ShowPathGrid)
             _debug.DrawPathGridOverlay(_renderState);
         if (_debug.Enabled || _bugMarker.ForceDebugOverlayForCapture)

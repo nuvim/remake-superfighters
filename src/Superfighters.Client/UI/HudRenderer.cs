@@ -36,29 +36,57 @@ public sealed class HudRenderer
 
     public int GetTopBarHeight(int playerCount) => playerCount > 4 ? 94 : 64;
 
-    public void DrawWorldBars(RenderWorldState world)
+    /// <summary>
+    /// 1:1 port of Code/Data/Players/PlayerBars.as (Update):
+    /// Sleek translucent (alpha 0.5) 20x2 world bars positioned below the fighter's feet,
+    /// zoom-compensated via (0.5 + 0.5 / zoom). Health bar only appears briefly when HP changes
+    /// (ShowHealthBar), and white stamina bar appears right beneath whenever SprintEnergy &lt; 100.
+    /// </summary>
+    public void DrawWorldBars(RenderWorldState world, float cameraZoom = 1.0f)
     {
+        float scale = 0.5f + 0.5f / Math.Max(0.5f, cameraZoom);
+        float barW = 20f * scale;
+        float barH = 2f * scale;
+        const byte barAlpha = 128; // Flash PlayerBars.as:61,84 — alpha = 0.5
+        var bgColor = new Color((byte)0, (byte)0, (byte)0, barAlpha);
+        var staminaColor = new Color((byte)255, (byte)255, (byte)255, barAlpha);
+
         for (int i = 0; i < world.Players.Count; i++)
         {
             var p = world.Players[i];
-            if (p.IgnoreMe || p.Gone || p.Hp <= 0) continue;
+            if (p.IgnoreMe || p.Gone || p.Hp <= 0 || p.StuckToRocket) continue;
 
-            float barW = 20f;
-            float barH = 2.6f;
+            bool showHp = p.ShowHealthBar;
+            bool showStamina = p.SprintEnergy < 99.9;
+            if (!showHp && !showStamina) continue;
+
+            // PlayerBars.as:199-207 — param2 starts at feet (PosY), +30 - (Diving ? 14 : 22) = PosY + (16 or 8)
+            float barBottomY = (float)p.PosY + (p.Diving ? 16f : 8f);
             float bx = (float)p.PosX - barW * 0.5f;
-            float by = (float)(p.PosY - p.PlayerHeight - 7.5);
 
-            // Background
-            Raylib.DrawRectangleRec(new Rectangle(bx - 0.5f, by - 0.5f, barW + 1f, barH + 1f), new Color(15, 15, 18, 210));
-            // Trailing red damage bar
-            float trailFrac = (float)Math.Clamp(p.BarHp / 100.0, 0.0, 1.0);
-            Raylib.DrawRectangleRec(new Rectangle(bx, by, barW * trailFrac, barH), new Color(220, 45, 35, 230));
-            // Live HP fill
-            float hpFrac = (float)Math.Clamp(p.Hp / 100.0, 0.0, 1.0);
-            Color hpCol = hpFrac > 0.5f ? new Color(65, 225, 85, 255)
-                : hpFrac > 0.25f ? new Color(245, 195, 45, 255)
-                : new Color(235, 55, 45, 255);
-            Raylib.DrawRectangleRec(new Rectangle(bx, by, barW * hpFrac, barH), hpCol);
+            if (showHp)
+            {
+                float frac = (float)Math.Clamp(p.BarHp / 100.0, 0.0, 1.0);
+                byte r = (byte)Math.Clamp(255 - (int)Math.Round(255f * frac), 0, 255);
+                byte g = (byte)Math.Clamp((int)Math.Round(255f * frac), 0, 255);
+                float topY = barBottomY - barH;
+
+                Raylib.DrawRectangleRec(new Rectangle(bx, topY, barW, barH), bgColor);
+                if (frac > 0.001f)
+                    Raylib.DrawRectangleRec(new Rectangle(bx, topY, barW * frac, barH), new Color(r, g, (byte)40, barAlpha));
+
+                barBottomY += 3f * scale;
+            }
+
+            if (showStamina)
+            {
+                float stamFrac = (float)Math.Clamp(p.SprintEnergy / 100.0, 0.0, 1.0);
+                float topY = barBottomY - barH;
+
+                Raylib.DrawRectangleRec(new Rectangle(bx, topY, barW, barH), bgColor);
+                if (stamFrac > 0.001f)
+                    Raylib.DrawRectangleRec(new Rectangle(bx, topY, barW * stamFrac, barH), staminaColor);
+            }
         }
     }
 
