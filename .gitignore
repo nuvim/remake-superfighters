@@ -22,6 +22,7 @@ __pycache__/
 /decompiled/
 /reference/
 /sprite_kit/
+/contexto pra IA/
 /tools/
 *.swf
 *.swc
@@ -41,8 +42,10 @@ CODEBASE.md
 plan-*.md
 docs/archive/
 
-# Runtime mod cache, config, telemetry exports & archives
+# Runtime mod cache, local user-created mods, config, telemetry exports & archives
 mods/.cache/
+mods/char_*/
+mods/map_*/
 logs/
 keybindings.json
 savegame.json

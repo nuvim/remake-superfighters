@@ -55,7 +55,6 @@ Source: "{#SourceDir}\*"; DestDir: "{app}"; Excludes: "portable.flag,logs\*,keyb
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"
-Name: "{group}\{#AppName} Character Studio (.SVG)"; Filename: "{app}\{#AppExeName}"; Parameters: "--studio"; WorkingDir: "{app}"
 Name: "{group}\{cm:UninstallProgram,{#AppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
 
